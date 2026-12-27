@@ -46,7 +46,7 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | done | 1 |
 | 5 | T1 | Try every check in the iPhone simulator with the real backend. Failures become new tasks | Checker, not a builder | - | B4, M2, M3, M4, M5 | S1.1 to S1.9 | doing | 1 |
 | 5 | R1 | Independent review of all slice 1 code, security and privacy | Reviewer, not a builder | - | B1 to M5 | - | done | 1 |
-| 5 | R2 | Fix the review's app findings: "without traffic" in the evidence, check that areas come back in order, honest privacy line, failed link | Mobile | `build/s1-review-fixes` | R1 | S1.7 | doing | 1 |
+| 5 | R2 | Fix the review's app findings: "without traffic" in the evidence, check that areas come back in order, honest privacy line, failed link | Mobile | `build/s1-review-fixes` | R1 | S1.7 | done | 1 |
 
 If a place is free early, start M5 or the next task whose dependencies are merged.
 
