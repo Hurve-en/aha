@@ -123,7 +123,7 @@ So OSRM only calculates roads, with `exclude=ferry`, and we keep a short list of
 | Danao – Consuelo (Camotes) | 10.52020, 124.03065 | 10.63735, 124.29708 | 120 | Operator listing |
 | Maya – Malapascua | 11.27451, 124.06411 | 11.32969, 124.11280 | 35 | [Ferry guide](https://suroy.ph/northern-cebu-ferry-guide-hagnaya-maya-malapascua/) says 30 to 45 |
 | Angasil (Mactan) – Santa Rosa (Olango) | 10.30173, 124.01901 | 10.27472, 124.04093 | 20 | OpenStreetMap |
-| Pilar – Tudela (Camotes) | 10.80570, 124.57134 | 10.63474, 124.47042 | 92 | **Our estimate**: 24.5 km at 16 km/h |
+| Pilar – Jagutapay, Tudela (Camotes) | 10.80570, 124.57134 | 10.68547, 124.49820 | 60 | [Operator listing](https://pamasahe.com/routes/jagutapay-pilar-jomalia-shipping-schedule-fares) |
 
 Times are sailing only. Waiting is not included, so the app marks the trip "needs a ferry" and says that waiting makes its time less exact.
 
@@ -136,7 +136,7 @@ Times are sailing only. Waiting is not included, so the app marks the trip "need
 5. Round the finished trip once, to whole minutes.
 6. **Stop with an error** if any area and place pair has no time. Never write 0.
 
-With these steps, Lahug to Kota Beach is 215 min with a ferry, Lahug to Santiago Bay 177 min with a ferry, and Malapascua Island to a Malapascua beach 8 min without one **[Tested]**.
+With these steps, Lahug to Kota Beach is 215 min with a ferry, Lahug to Santiago Bay 177 min with a ferry, and Malapascua Island to a Malapascua beach 7 min without one **[Tested]**.
 
 ```sh
 # Run in a folder outside the repo that holds philippines-latest.osm.pbf. "osmium" is
@@ -152,7 +152,7 @@ docker run -d --rm --name aha-osrm -p 127.0.0.1:5055:5000 -v "$PWD:/d:ro" ghcr.i
 
 These are the commands that ran, from bash. In zsh, `$OSRM` is not split into words. Stop `aha-osrm` afterwards.
 
-### Starting areas: about 190
+### Starting areas: 185
 
 - **50 cities and towns,** each as one area at its OpenStreetMap town point.
 - **The barangays of Cebu City, Mandaue and Lapu-Lapu,** because these are large or split by water.

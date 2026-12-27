@@ -4,8 +4,8 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 
 ## Now
 - **Current phase:** building slice 1
-- **Last thing that ran:** F1, B1 and B2 merged into `dev`. 62 database tests and 9 area tests pass
-- **Next action:** finish M1, B3 and P7. Then M2, M3 and M4 start after M1, and B4 after B3
+- **Last thing that ran:** F1, B1, B2 and B3 merged into `dev`. 3,700 travel times saved, none missing
+- **Next action:** finish M1, B4 and P7. Then M2, M3, M4 and M5 start after M1
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -36,11 +36,11 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 2 | B1 | Database: tables, read-only access, `list_categories`, `suggest_places`, input errors, and tests with made-up data | Backend | `build/s1-database` | F1 | S1.1, S1.2, S1.3, S1.4, S1.5, S1.8, S1.9 | done | 1 |
 | 2 | B2 | 185 starting areas and the 5 ferry crossings | Backend | `build/s1-areas` | F1 | S1.3 | done | 1 |
 | 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | doing | 1 |
-| 3 | B3 | Travel times tool, its tests, and the saved times | Backend | `build/s1-travel-times` | B2 | S1.3 | doing | 1 |
+| 3 | B3 | Travel times tool, its tests, and the saved times | Backend | `build/s1-travel-times` | B2 | S1.3 | done | 1 |
 | 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | todo | 0 |
 | 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | todo | 0 |
 | 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | todo | 0 |
-| 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | todo | 0 |
+| 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | doing | 1 |
 | 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | todo | 0 |
 | 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | todo | 0 |
 | 5 | T1 | Try every check in the iPhone simulator with the real backend. Failures become new tasks | Checker, not a builder | - | B4, M2, M3, M4, M5 | S1.1 to S1.9 | todo | 0 |
@@ -70,7 +70,7 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 - Mobile builds against `fixtures/` and never waits for Backend. Put screen tests in the task's own feature folder.
 - B1: start from the tested prototype SQL, slice 1 parts only, with the category change in `ARCHITECTURE.md`. Leave out `more_count`, rate limits and all plan tables. Made-up test data must include: S1.1's three places, a full tie decided by id, a missing travel time, an inactive place, a category with 2 places, unknown prices, a ferry trip beside a road trip, and 0, 1, 2, 3 and 4 matches.
 - B2: the prototype used names as ids. Make the real ids described in `ARCHITECTURE.md`. The test checks that ids and names are unique, every point is inside Cebu, and all 53 cities and towns are covered.
-- B3 may also update `data/crossings.json`, for the Pilar to Tudela time only.
+- Adding or removing a place or area fails `npm test` until `node tools/travel-times.ts` is run again. This is on purpose. P7's branch needs it before merging.
 - M2: show the city or town beside each area, and search the name, municipality and island. Otherwise "Olango" finds nothing.
 - B4: a stopped local database keeps its data, so `supabase start` won't load a new `seed.sql`. That needs `supabase db reset`.
 - B3: starts with the places already in `dev`. When P7 is merged, run B3's and B4's tools again as a small new task.
