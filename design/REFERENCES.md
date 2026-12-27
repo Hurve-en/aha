@@ -1,6 +1,8 @@
 # Design directions
 
-Pick one. The real choice is **what leads the top 3 screen**.
+> **Chosen on 2026-12-27:** 1, Departure board, with direction 3's answer buttons on the friends' page. iPhone first.
+
+The real choice is **what leads the top 3 screen**.
 
 | | 1. Departure board | 2. Magazine | 3. Guest list |
 |---|---|---|---|
@@ -15,7 +17,7 @@ Pick one. The real choice is **what leads the top 3 screen**.
 
 **One addition whichever you pick:** use direction 3's row of answer buttons on the friend's page. That page can't show travel times, so direction 1 has little to lead with there.
 
-The apps below are iPhone screenshots. Borrow the ideas, then build them with normal Android behaviour. All links were opened on 2026-12-27.
+The apps below are iPhone screenshots. Borrow the ideas, not the screens. All links were opened on 2026-12-27.
 
 ---
 
@@ -70,9 +72,3 @@ The apps below are iPhone screenshots. Borrow the ideas, then build them with no
 - **Colours:** a light background and one bright colour per plan. Initials get soft colours, always with a letter.
 - **Type:** a rounded, friendly sans serif with large plan titles.
 - **Main risk:** the cards look empty before anyone answers, which is exactly when the organizer first sees them. Responses also only arrive in slice 3. Heavy blur is worth avoiding: the [team that worked on Partiful's Android app](https://swmansion.com/case-studies/partiful/) replaced it with a gradient after poor performance.
-
----
-
-## Your answer
-
-Reply with **1, 2 or 3**, plus anything you want borrowed from another one. Next comes a small design system, then the top 3 screen.

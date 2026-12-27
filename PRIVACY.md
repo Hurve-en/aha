@@ -9,21 +9,22 @@ You don't have an account, but AHA may still hold a little information about you
 **What we hold about you**
 - The name or nickname the organizer typed
 - The general area you are coming from, chosen from a list. Never your exact address or GPS location
-- Your answer, if you give one, such as "I can't come"
+- Your answers, if you give any: which places work for you, or "I can't come"
 
 **Why:** to suggest places that are fair for the whole group to travel to, and to show the organizer who answered. We don't sell it or use it for ads.
 
 **Who can see it**
 - The organizer sees your name, area and answer.
 - Anyone with the plan's link can see the names in the plan and can respond. **Areas and travel times are never shown there.**
-- Companies that run AHA for us handle it on our behalf: Supabase (database) and Cloudflare (website). They may also process technical details such as your IP address. The country where data is stored is **[not decided]**.
+- Companies that run AHA for us handle it on our behalf: Supabase (database) and Cloudflare (website). They may also process technical details such as your IP address. We keep IP addresses ourselves for about a day, only to block misuse. The country where data is stored is **[not decided]**.
 - We don't send your name or area to Google or YouTube when we look up a place.
+- The organizer's app shows areas on a map from Apple. Apple may see which part of the map is viewed. We don't send it your name. **[to check before release]**
 
 **You choose whether to answer.** If you don't, the organizer sees "no response".
 
 ## If you are an organizer
 
-We also hold your login details and saved plans. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
+You can get suggestions without an account. Then the names stay on your phone, and only the areas are sent to us, without being saved. If you save a plan, we also hold your login details, your name and your saved plans. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
 
 ## How long we keep it
 
@@ -33,6 +34,7 @@ This is our proposal, **[not decided]**:
 |---|---|
 | Friends' names, areas and answers | 30 days after the hangout starts |
 | The same, in a plan with no start time | 30 days after the plan was last changed |
+| IP addresses kept to block misuse | Within about a day |
 | Plans that the organizer deletes | Right away |
 | Organizer's account | When the organizer deletes it, together with its plans |
 

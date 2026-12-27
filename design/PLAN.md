@@ -1,12 +1,12 @@
 # Design plan
 
-Written before looking at any reference. No design system exists yet. Once Hurveen picks a direction in `REFERENCES.md`, a small one comes next: colours, type, spacing, card, button, chip.
+> The first plan, written before any reference and before the direction was chosen (Departure board, iPhone first). Where it differs from [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), that file wins.
 
 ## Who uses it, and where
 
 | Person | Situation | What that means for the design |
 |---|---|---|
-| **Organizer**, in the Android app | Outdoors or on a jeepney, one hand, bright sun, slow data, friends waiting in the group chat | Few steps, big targets, strong contrast, useful before photos load |
+| **Organizer**, in the iPhone app | Outdoors or on a jeepney, one hand, bright sun, slow data, friends waiting in the group chat | Few steps, big targets, strong contrast, useful before photos load |
 | **Friend**, on the web page | Taps a link inside Messenger, has never heard of AHA, gives it 20 seconds | No login, no app needed, answer on the first screen |
 | **Visitor**, on the website | Curious after a friend's link or a post | Understand it and get the app in one screen |
 
@@ -29,7 +29,7 @@ flowchart LR
 | 1 | Friends and areas | Who is coming, and what is still missing |
 | 1 | Category and filters | One category is enough. Filters are optional |
 | 1 | **Top 3** | **Which place is fairest, and why** |
-| 1 | Place details | Is this place right for us? |
+| Later | Place details | Is this place right for us? |
 | 2 | Sign in | Why it is needed: to save and share this plan |
 | 2 | Saved plans | Which plan still needs action |
 | 3 | Share link | One button to send it to the group chat |
@@ -41,7 +41,7 @@ flowchart LR
 
 **Speed target:** the organizer reaches the top 3 in under 60 seconds with 4 friends. This is a goal to test, not a measured result.
 
-**Assumption to confirm:** sign in appears when the organizer saves or shares, not at the start. The README says log in first, but showing value first loses fewer people, and slice 1 has no accounts anyway.
+**Decided:** sign in appears when the organizer saves or shares, not at the start.
 
 ## The top 3 card
 
@@ -60,7 +60,7 @@ A friend group argues about one thing first: "how far is it for me?" The card an
 - One reason in words, such as "Fairest for everyone". Not a percentage nobody can check.
 - All 3 places can be compared with little or no scrolling on a small phone (360 x 640).
 - All 3 cards are the same height. A long name wraps to 2 lines, then cuts off.
-- Travel times are estimates without live traffic, so the screen says "about".
+- Travel times are estimates without live traffic, so the screen says "without traffic".
 - **Friend's page:** no areas, travel times or "longest trip". It shows name, area of the place, price and photo. Even the fairness reason must not hint at where someone lives.
 
 ## States

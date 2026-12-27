@@ -1,30 +1,36 @@
 # Development roadmap: AHA
 
-Build one thin slice at a time, iPhone first. Start a slice only when the one before it is done. Check numbers such as S1.1 and question numbers such as Q1 are in [PRD.md](PRD.md).
+Build one thin slice at a time, iPhone first. Start a slice only when the one before it is done. Check numbers such as S1.1 and answer numbers such as Q1 are in [PRD.md](PRD.md). Tasks are on the board in [MEMORY.md](MEMORY.md).
 
 **Every slice is done when:** its PRD checks pass, types, lint, tests and build pass, and someone other than the builder has reviewed it.
 
 ## Slice 1: top 3
 - **Goal:** enter a group and get up to 3 fair places on an iPhone. No account; nothing is saved.
-- **Needs first:** answers to Q1, Q2, Q3, Q8 and Q11, the first checked places, and saved travel times.
+- **Needs first:** nothing from Hurveen. The first places and the design are ready.
+- **Scope:** about right after these cuts. Moved later: rate limits (before going online), place details screen, "map failed" screen, and moving map labels apart. The biggest piece of work is the starting areas and travel times, not the app.
 - **Steps:**
   - [ ] Types, lint, one passing test, and CI that runs them
-  - [ ] Fair ranking, tested with made-up travel times
-  - [ ] Category and price filters
-  - [ ] Enter the group and see the results on iPhone
+  - [ ] Fair ranking, with category and price filters, tested with made-up travel times
+  - [ ] Starting areas for the whole province, ferry crossings and saved travel times
+  - [ ] Enter the group, pick a category and price, and see the list
+  - [ ] The map, and everyone's trip time for the chosen place
 - **Test plan:**
   - Ranking: S1.1 and S1.2, plus both ties in Q2.
-  - Island: one island friend, everyone on the same island, a place on the island.
+  - Island: one island friend, everyone on the same island, a place on the island, and a Mactan trip that must not be marked as a ferry.
+  - Test data: use made-up places, areas and times for the ranking, ties, a missing time, a closed place and the match counts. The real places can't show those, and they change as we add more. Use real data only for the final check in the simulator.
   - Matches: exactly 0, 1, 2, 3 and 4 matching places.
   - Missing data: unknown price with the filter on and off. A missing travel time must never count as 0 minutes.
   - Wrong input: no people, blank name, an area not on the list.
   - Failure: with no internet, the app says so and lets the person retry.
-- **Done when:** S1.1 to S1.5 pass in the iPhone simulator, and Hurveen has tried it on his iPhone.
+  - Map: one area shared by friends, 10 people, and the list with the map removed.
+- **Done when:** S1.1 to S1.9 pass, checked by someone who didn't build it, in the iPhone simulator.
+- **After that, without holding up slice 2:** Hurveen tries it on his iPhone, and compares 10 trips he knows with the saved times.
 
 ## Slice 2: accounts and saved plans
 - **Goal:** the organizer logs in, saves plans and picks a final place.
-- **Needs first:** answers to Q9 and Q10 (retention).
+- **Needs first:** nothing from Hurveen while it runs on the Mac. An online database needs his yes.
 - **Steps:**
+  - [ ] Rate limits, before the backend goes online
   - [ ] Login and logout
   - [ ] Save, reopen and delete a plan
   - [ ] See more places and finalize
@@ -39,7 +45,7 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
 
 ## Slice 3: friend link and response page
 - **Goal:** friends respond in a browser without an account.
-- **Needs first:** answers to Q5, Q6, Q7 and Q10 (deletion button), and a legal review of the privacy notice before real friends use it.
+- **Needs first:** a legal review of the privacy notice, and the paid Supabase plan, before real friends use it. Building can start without them.
 - **Steps:**
   - [ ] Create a link that can't be guessed
   - [ ] Response page with a link to the privacy notice
@@ -56,10 +62,10 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
 
 ## Slice 4: ratings and trending
 - **Goal:** show live ratings and videos without changing what is fair.
-- **Needs first:** the answer to Q4, a check of Google's and YouTube's current display rules, and the owner's approval if a lookup could cost money.
+- **Needs first:** Hurveen's choice in Q4, and his approval for the Google billing account.
 - **Steps:**
   - [ ] Look up ratings for the short list only
-  - [ ] Trending filter
+  - [ ] Trending filter: strong ratings, or a recent video with many views
   - [ ] Videos beside a place
 - **Test plan:**
   - Failures: slow, failed, over the limit, no match, and a place with no reviews.
@@ -70,7 +76,7 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
 
 ## Slice 5: website
 - **Goal:** explain AHA and lead iPhone users to the app.
-- **Needs first:** the chosen design and a reviewed privacy notice.
+- **Needs first:** a reviewed privacy notice.
 - **Steps:**
   - [ ] Home page
   - [ ] Privacy notice page

@@ -31,7 +31,7 @@ Blue is only for ferries. Red is only for "I can't come" and errors. A word or i
 | `person` / `personTint` | #8F3213 / #FFE4D6 | People on the map, initials, longest trip |
 | `ferry` / `ferryTint` | #184F70 / #E2EFF6 | "Needs a ferry" |
 | `danger` / `dangerTint` | #A3261F / #FBE9E7 | "I can't come", errors |
-| `mapLand` / `mapSea` / `mapCoast` | #F6F7F2 / #D9E8EC / #B4CAD0 | Quiet map style, so pins stand out |
+| `mapLand` / `mapSea` / `mapCoast` | #F6F7F2 / #D9E8EC / #B4CAD0 | Plain background behind the map, and the stand-in map in `screens.html`. Apple Maps can't be recoloured |
 
 ### Contrast, calculated with the WCAG formula
 
@@ -73,7 +73,7 @@ Big numbers stay `ink` when a row is chosen. Green on `greenTint` is 6.79, under
 | `support` | 13 / 18 | 500 (700 on answer buttons, chips and links) | Price and area, helper text |
 | `label` | 12 / 16 | 700 (500 under a screen title and on map notes) | Column titles, tags, pins. Nothing is smaller |
 
-**Times:** under 60 minutes, "35 min". From 60, "1h 15m". The word "about" sits in the column title "Longest trip, about" and in the evidence sentence.
+**Times:** under 60 minutes, "35 min". From 60, "1h 15m". The column title is always "Longest trip, without traffic". The word "about" sits in the evidence sentence. Never promise a real arrival time: these are times on empty roads.
 
 ## Space, shape and size
 
@@ -94,13 +94,13 @@ Material Community Icons from `@expo/vector-icons`, 24 in controls and 16 beside
 
 | Use | Name | Use | Name |
 |---|---|---|---|
-| Food | `silverware-fork-knife` | Back | `chevron-left` |
+| Restaurants | `silverware-fork-knife` | Back | `chevron-left` |
 | Games and activities | `bowling` | Filters | `tune-variant` |
 | Beaches | `beach` | Close | `close` |
 | Attractions | `binoculars` | Chosen, saved | `check` |
-| Coffee, when it has 3 places | `coffee-outline` | Needs a ferry | `ferry` |
+| Cafes, when there are 3 places | `coffee-outline` | Needs a ferry | `ferry` |
 | Works for me | `party-popper` | Not this place | `thumb-down-outline` |
-| I can't come | `calendar-remove-outline` | Map failed | `map-marker-off-outline` |
+| I can't come | `calendar-remove-outline` | Map failed (later) | `map-marker-off-outline` |
 
 ## Motion
 
@@ -137,7 +137,8 @@ From top to bottom: screen bar, column titles, three rows, then the map in all r
 | Number | Same shape, number and colour as its map pin |
 | Tags | "Fairest" on row 1 only. "Needs a ferry" when anyone needs one to reach it |
 | Name | 2 lines at most, then "..." |
-| Support line | Category icon, price, area. Price is never cut, area can be. "Price unknown" when missing |
+| Support line | Category icon, price, area. Price is never cut, area can be. "Price unknown" when missing. In Games and activities, the kind comes first: "Karting · ₱500–₱999" |
+| Price | From `price_level`: "Under ₱200", "₱200–₱499", "₱500–₱999" or "₱1,000+". The friends' page adds "each". Never an exact price: `price_note` is a sentence for people, not a number |
 | Time | Longest trip, then whose it is: "Ben's trip" or "Your trip" |
 
 | State | Look |
@@ -159,12 +160,13 @@ From top to bottom: screen bar, column titles, three rows, then the map in all r
   3. From 7 areas: initials only, two letters if they clash. Only the longest trip keeps its time.
   4. Labels still touching: move them apart with a 3-point gap and draw the stem.
   5. Under 700 tall with a place chosen: use initials and hide the other places.
-- Labels stay below the top 24 points, where the map credit and "Friends shown by area" sit. The evidence must never cover the map credit.
+- **Slice 1 builds rules 1, 2 and 3 only.** Rules 4 and 5 come later, if real use shows overlaps. The evidence already lists everyone.
+- Labels stay below the top 24 points, where one `label` line sits: "Shown by area · © OpenStreetMap contributors". It opens openstreetmap.org/copyright. The screens still show the older "Friends shown by area". When there is no map, the line sits under the rows. Keep Apple's own map logo and legal link visible too: the evidence must never cover them.
 - The "Stand-in map" note in `screens.html` is not part of the app.
 
 ### Evidence
 
-- **First line** answers "is it fair?" Place 1: "Nobody travels more than about 35 min". Others: "About 6 min longer than the fairest place". If the longest trips tie: "Same longest trip as place 1, more travel in total".
+- **First line** answers "is it fair?" Place 1: "Every trip is about 35 min or less". Others: "About 6 min longer than the fairest place". If the longest trips tie: "Same longest trip as place 1, more travel in total".
 - **Second line** gives the other places' longest trips, whose trip is longest, or "Ferry waiting makes Ely's time less exact". Leave it out under 700 tall, except for the ferry line, which replaces the first.
 - **People:** one tile each, longest trip first, with a bar compared to the longest. 5 per line, 2 lines for 6 to 10 people. Under 700 tall, one line that scrolls sideways, with part of the next tile showing.
 - It never depends on the map.
@@ -175,11 +177,11 @@ From top to bottom: screen bar, column titles, three rows, then the map in all r
 |---|---|
 | Loading | Row shapes in place, "Checking how far everyone travels" in the map space |
 | Map slow | Plain `mapSea` background, then the map fades in |
-| Map failed | "The map didn't load" and "Try the map again". Rows and evidence still work |
-| Offline | Same as map failed, with "You're offline" |
+| Map failed (not in slice 1: the map library reports no tile error, so pins may sit on a plain background) | "The map didn't load" and "Try the map again". Rows and evidence still work |
+| Offline during a search | The search failed layout, with "You're offline". Results already on screen stay usable |
 | Only 1 or 2 matches | Real rows only, and a strip: "2 more were left out because we don't know their price" with "Change filters" |
 | 3 matches, some left out | The same strip, one line, 44 tall, under the rows |
-| No match | Names the filter that blocked it. The main button makes the smallest change that helps |
+| No match | Names the filter that blocked it. The main button removes the price limit and searches again. The second goes back to the categories |
 | Search failed | Uses the no match layout: "We couldn't check the places", "Try again". Everything entered is kept |
 
 ## Other components
@@ -192,8 +194,11 @@ From top to bottom: screen bar, column titles, three rows, then the map in all r
 | Person row | Area chosen, area missing (`person` outline, "Choose area"), swipe left to remove, which is also offered inside the area sheet. "You" can't be removed |
 | Area sheet | Search box, matches, areas already in this plan. No match: "No area called ..., try the town name" |
 | Category choice | One at a time. Chosen: `greenTint`, `green` outline and a check |
-| Price chip | One at a time: Any, ₱100, ₱300, ₱700 |
+| Price chip | One at a time: Any, ₱200, ₱500, ₱1,000. These match the price levels. Each chip means every price in the range fits the limit |
 | Answer button | Normal, chosen (solid with a check), saving, failed ("Not saved. Try again") |
+
+## Not in slice 1
+The place details screen (no photo source or extra facts yet), and the map failed state.
 
 ## Friends' answer page (web)
 
@@ -205,14 +210,16 @@ Works on any phone. It never shows areas, trip times, ferry marks, place numbers
 | **Not this place** | One place | Replaces "Works for me" on that place |
 | **I can't come** | The whole plan | Alone at the bottom, and asks once to confirm. Then the place buttons turn off and "I can come after all" appears |
 
-- Places are listed A to Z, because the fair order would hint at where people live.
+- Places are listed A to Z, because the fair order would hint at where people live. The database sends them in this order.
+- The title names the organizer, who is asked for their name when saving the plan.
+- The page remembers this friend's own answers in this browser only. The database never sends anyone's answers back.
 - Each tap saves by itself. There is no Send button, so nobody forgets it.
 - The page map shows places only, and opens after a tap to save data.
 - Closed plan: the final place, or "This plan is closed". Expired: only "This link has expired".
 
 ## Accessibility
 
-- **VoiceOver** reads a row as one button: "1, fairest. Ngohiong Express, Hipodromo. Longest trip about 35 minutes, Ben. 112 pesos each. Cebu City." Opening the evidence moves focus to its first line. Map pins are hidden from VoiceOver, because the evidence says the same.
+- **VoiceOver** reads a row as one button: "1, fairest. Ngohiong Express, Hipodromo. Longest trip about 35 minutes, Ben. Under 200 pesos each. Cebu City." Opening the evidence moves focus to its first line. Map pins are hidden from VoiceOver, because the evidence says the same.
 - **Dynamic Type:** text grows with the phone's setting. Rows grow and the whole screen scrolls, with the map fixed at 280 tall. Limit `bigNumber` to 1.4 times and pin labels to 1.2 times. Tags may wrap.
 - **Back swipe** from the left edge always works, so the map must not catch it. Android's back button does the same: it closes the evidence first.
 - Every swipe also has a button.
