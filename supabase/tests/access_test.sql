@@ -39,7 +39,7 @@ from unnest(array['areas', 'places', 'travel_times']) as name, unnest(array['ano
 set local role anon;
 
 select results_eq('select id from public.areas', $$values ('open')$$, 'areas in use can be read, retired ones are hidden');
-select results_eq('select id from public.places', $$values ('diner')$$, 'places can be read');
+select results_eq('select id from public.places', $$values ('wrong')$$, 'places can be read');
 select results_eq('select minutes::int from public.travel_times', 'values (10)', 'travel times can be read');
 
 select throws_ok(format('insert into public.%I default values', name), '42501', null, 'cannot add to ' || name)
