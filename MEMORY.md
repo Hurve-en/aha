@@ -4,20 +4,21 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 
 ## Now
 - **Current phase:** planning
-- **Last thing that ran:** repo setup
-- **Next action:** finish the four planning tasks, then Hurveen picks a design
-- **Blocked by:** Gmail tools don't load in the Claude session, so design references go on a private page until they do
+- **Last thing that ran:** PRD and design references finished. Hurveen chose the design
+- **Next action:** finish P2, P3 and P6, then the Manager checks everything (P5)
+- **Blocked by:** Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
 States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 
 | ID | Task | Agent | Branch | State | Tries |
 |---|---|---|---|---|---|
-| P1 | PRD, roadmap and privacy notice | Product | `docs/product` | doing | 1 |
+| P1 | PRD, roadmap and privacy notice | Product | `docs/product` | checking | 1 |
 | P2 | Architecture, API, database design, travel times, project rules | Architect | `docs/architecture` | doing | 1 |
 | P3 | First 20 Cebu places, one on an island | Place data | `data/first-places` | doing | 1 |
-| P4 | Design plan, then references | UI/UX designer | `design/references` | doing | 1 |
-| P5 | Check the four results against each other | Manager | - | todo | 0 |
+| P4 | Design plan, then references | UI/UX designer | `design/references` | checking | 1 |
+| P6 | Design system and slice 1 screens | UI/UX designer | `design/system` | doing | 1 |
+| P5 | Check all planning results against each other | Manager | - | todo | 0 |
 | S1 | Slice 1: top 3 | Backend, Mobile | - | todo | 0 |
 | S2 | Slice 2: accounts and saved plans | Backend, Mobile | - | todo | 0 |
 | S3 | Slice 3: friend link and response page | Backend, Web | - | todo | 0 |
@@ -35,6 +36,9 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | 2026-12-27 | Trending means recent with many views, or strong ratings and reviews. YouTube videos are shown beside a place but not scored | YouTube's rules limit combining its data. TikTok's research access isn't open to us | No automatic trending score |
 | 2026-12-27 | Google ratings are looked up live for a short list and never stored | Google's rules, and a small free limit | Ratings can't rank every place |
 | 2026-12-27 | Only the organizer has an account. Friends respond through an expiring link and see no areas or travel times | Quick to use, and private | Anyone with the link can respond |
+| 2026-12-27 | Design: Departure board, with Guest list's answer buttons on the friends' page | Hurveen's choice. It makes fairness the biggest thing on screen | Less photo appeal |
+| 2026-12-27 | The top 3 screen has a map with each friend's area and the 3 places. Choosing a place shows every friend's trip time | Hurveen's choice. It is the evidence that a place is fair | More data to load, so the list must work before the map does |
+| 2026-12-27 | Only the organizer sees friends on the map, as area pins. The friends' page can show places only | Keeps starting points private | Friends can't check the fairness themselves |
 | 2026-12-27 | Build in 5 slices, Android first | A working result early | iPhone users wait |
 
 ## How we work
