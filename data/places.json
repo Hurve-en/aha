@@ -13,6 +13,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
+    "price_pesos": 112,
     "price_note": "Ngohiong ₱15 each; a filling meal about ₱112.",
     "price_checked_on": "2026-10-29",
     "osm_id": null,
@@ -37,7 +38,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 2,
-    "price_note": "1/8 kg lechon ₱390; sharing 3/4 kg and rice among four is about ₱335 each, before service charge. Menu is from November 2024.",
+    "price_pesos": 460,
+    "price_note": "1/8 kg lechon ₱390 and rice ₱70, before a service charge. Sharing 3/4 kg among four is about ₱335 each. Menu is from November 2024.",
     "price_checked_on": "2024-11-21",
     "osm_id": "way/1457059666",
     "sources": [
@@ -65,7 +67,8 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": 3,
-    "price_note": "Most mains ₱395-₱525 and rice ₱75 a cup, plus 6% service charge.",
+    "price_pesos": 636,
+    "price_note": "Most mains ₱395-₱525 and rice ₱75 a cup, plus 6% service charge, so up to ₱636.",
     "price_checked_on": "2026-11-16",
     "osm_id": null,
     "sources": [
@@ -93,7 +96,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 4,
-    "price_note": "Beef steaks from ₱980, sets from ₱1,980, plus 5% service charge.",
+    "price_pesos": 3481,
+    "price_note": "Beef steaks ₱980-₱3,250 and garlic rice ₱65, plus 5% service charge, so up to about ₱3,481.",
     "price_checked_on": "2026-09-30",
     "osm_id": "node/5140135864",
     "sources": [
@@ -122,6 +126,7 @@
     "municipality": "Compostela",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No peso prices found for this branch.",
     "price_checked_on": null,
     "osm_id": "node/11404350569",
@@ -149,9 +154,10 @@
     "lon": 123.8487,
     "municipality": "Talisay City",
     "island": null,
-    "price_level": 1,
-    "price_note": "Lechon ₱500 a kilo in September, so about ₱125 for a quarter kilo each. It was about ₱900 a kilo in July, and December can be higher.",
-    "price_checked_on": "2026-09-07",
+    "price_level": 2,
+    "price_pesos": 225,
+    "price_note": "A quarter kilo of lechon was ₱225 in July at ₱900 a kilo, and ₱125 in September at ₱500. December can be higher. Rice is extra.",
+    "price_checked_on": "2026-07-21",
     "osm_id": null,
     "sources": [
       {
@@ -177,7 +183,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
-    "price_note": "Lechon value meal ₱180; a quarter kilo is ₱265.",
+    "price_pesos": 180,
+    "price_note": "Lechon value meal with two puso and a soft drink ₱180; a quarter kilo alone is ₱265.",
     "price_checked_on": "2026-10-30",
     "osm_id": "node/14108924801",
     "sources": [
@@ -204,6 +211,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 2,
+    "price_pesos": 250,
     "price_note": "Chicken leg ₱160, garlic rice ₱50 and a soft drink ₱40, about ₱250.",
     "price_checked_on": "2026-10-31",
     "osm_id": null,
@@ -232,7 +240,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 2,
-    "price_note": "Ribchero ₱390; pochero ₱900 to share.",
+    "price_pesos": 390,
+    "price_note": "Ribchero ₱390; a shared meal is also about ₱390 each. Rice and drinks are extra.",
     "price_checked_on": "2026-10-30",
     "osm_id": "node/2844212528",
     "sources": [
@@ -261,6 +270,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
+    "price_pesos": 120,
     "price_note": "Linarang fish stew ₱120 a bowl in early 2026; rice is extra. Morning to early afternoon only.",
     "price_checked_on": "2026-01-01",
     "osm_id": null,
@@ -289,7 +299,8 @@
     "lon": 123.9084,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
+    "price_level": 3,
+    "price_pesos": 500,
     "price_note": "About ₱200-₱500 for a meal with a drink. Opens at 4 PM.",
     "price_checked_on": "2026-10-01",
     "osm_id": null,
@@ -317,6 +328,7 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No price found from the last few years.",
     "price_checked_on": null,
     "osm_id": "node/6361726485",
@@ -344,7 +356,8 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": 2,
-    "price_note": "Ramen bowls from ₱360.",
+    "price_pesos": 440,
+    "price_note": "Ramen bowls ₱360-₱440.",
     "price_checked_on": "2026-09-05",
     "osm_id": "node/13542479687",
     "sources": [
@@ -368,6 +381,7 @@
     "municipality": "Consolacion",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No recent price. A February 2024 blog paid ₱100 for goat kaldereta.",
     "price_checked_on": null,
     "osm_id": null,
@@ -396,6 +410,7 @@
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No peso prices found.",
     "price_checked_on": null,
     "osm_id": null,
@@ -425,6 +440,7 @@
     "municipality": "Naga City",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No recent price for this branch. Crispy pata was ₱560-₱760 in January 2024.",
     "price_checked_on": null,
     "osm_id": "node/11468819021",
@@ -448,7 +464,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 2,
-    "price_note": "Filter coffee ₱180-₱300.",
+    "price_pesos": 300,
+    "price_note": "Filter coffee ₱180-₱300. Food is extra.",
     "price_checked_on": "2026-08-17",
     "osm_id": null,
     "sources": [
@@ -474,8 +491,9 @@
     "lon": 123.9045979,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 3,
-    "price_note": "Coffee ₱150-₱220 and brunch ₱350-₱720, plus 10% service charge on food. Menu is from April 2025.",
+    "price_level": 4,
+    "price_pesos": 1012,
+    "price_note": "Coffee ₱150-₱220 and brunch ₱350-₱720, plus 10% service charge on food, so up to ₱1,012 for both. Menu is from April 2025.",
     "price_checked_on": "2025-04-10",
     "osm_id": "node/13358477202",
     "sources": [
@@ -502,6 +520,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
+    "price_pesos": 150,
     "price_note": "Coffee ₱99-₱150.",
     "price_checked_on": "2026-10-29",
     "osm_id": "node/12634944480",
@@ -526,6 +545,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 2,
+    "price_pesos": 480,
     "price_note": "Matcha latte ₱270-₱480.",
     "price_checked_on": "2026-01-13",
     "osm_id": null,
@@ -553,6 +573,7 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": 2,
+    "price_pesos": 280,
     "price_note": "Matcha latte ₱250 hot, ₱280 iced. Menu is from December 2024.",
     "price_checked_on": "2024-12-01",
     "osm_id": "node/13190726409",
@@ -584,7 +605,8 @@
     "municipality": "Moalboal",
     "island": null,
     "price_level": 3,
-    "price_note": "Rice meals ₱380-₱450 and coffee ₱200, so about ₱580.",
+    "price_pesos": 650,
+    "price_note": "Rice meals ₱380-₱450 and coffee ₱200, so up to ₱650.",
     "price_checked_on": "2026-12-27",
     "osm_id": "node/12656535293",
     "sources": [
@@ -608,6 +630,7 @@
     "municipality": "Moalboal",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No peso prices found.",
     "price_checked_on": null,
     "osm_id": "way/1093720009",
@@ -640,6 +663,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "Pay per game with a loaded card; no peso prices found.",
     "price_checked_on": null,
     "osm_id": null,
@@ -664,6 +688,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 2,
+    "price_pesos": 210,
     "price_note": "₱160 a game at the regular rate, plus ₱50 shoe rental last published in March 2024.",
     "price_checked_on": "2026-12-27",
     "osm_id": null,
@@ -675,6 +700,39 @@
       {
         "url": "https://stardeals.ph/deals/sm-bowling",
         "supports": "Voucher offer running into February 2027: regular value ₱160 a game, with SM City Cebu hours"
+      },
+      {
+        "url": "https://www.smsupermalls.com/whats-new/begginers-guide-how-to-play-bowling/",
+        "supports": "₱50 shoe rental, March 2024"
+      }
+    ]
+  },
+  {
+    "id": "sm-bowling-seaside-cebu",
+    "name": "SM Bowling (SM Seaside City Cebu)",
+    "category": "games",
+    "tags": [
+      "bowling",
+      "indoor",
+      "mall"
+    ],
+    "lat": 10.2818233,
+    "lon": 123.8824099,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 210,
+    "price_note": "₱160 a game at the regular rate, from a deal page valid December 2026 to February 2027, plus ₱50 shoe rental last published in March 2024.",
+    "price_checked_on": "2026-12-27",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://mb.com.ph/2026/08/26/cebu-dining-and-attractions-where-to-eat-shop-and-play",
+        "supports": "Bowling at SM Seaside City Cebu, 2026-08-26"
+      },
+      {
+        "url": "https://stardeals.ph/deals/sm-bowling",
+        "supports": "Voucher offer valid 2026-12-01 to 2027-02-28: regular value ₱160 a game, on the 3rd floor of SM Seaside"
       },
       {
         "url": "https://www.smsupermalls.com/whats-new/begginers-guide-how-to-play-bowling/",
@@ -699,6 +757,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "Pay per game with a loaded card; no peso prices found.",
     "price_checked_on": null,
     "osm_id": null,
@@ -723,6 +782,7 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "Pay per game with a loaded card; no peso prices found.",
     "price_checked_on": null,
     "osm_id": null,
@@ -756,6 +816,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No price since the 2026 reopening. A two-hour pass was ₱330-₱350 in June 2024.",
     "price_checked_on": null,
     "osm_id": null,
@@ -767,6 +828,10 @@
       {
         "url": "https://www.smsupermalls.com/whats-new/news/discover-dine-and-play-cebu-s-growing-collection-of-destination-attractions-captivates-travelers",
         "supports": "SM lists the rink at SM Seaside, August 2026"
+      },
+      {
+        "url": "https://suroy.ph/sm-seaside-city-cebu/",
+        "supports": "Rink open since April 2026, with no new rates published, updated 2026-12-19"
       }
     ]
   },
@@ -784,6 +849,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 3,
+    "price_pesos": 850,
     "price_note": "Eight laps: ₱600 single-seater, ₱650 twin-seater, ₱850 SODI RX8.",
     "price_checked_on": "2025-04-15",
     "osm_id": "way/918675823",
@@ -813,6 +879,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No recent price. In April 2019 a room for 6-8 people was ₱298 an hour.",
     "price_checked_on": null,
     "osm_id": "node/7137532085",
@@ -841,7 +908,8 @@
     "municipality": "Moalboal",
     "island": null,
     "price_level": 1,
-    "price_note": "Entrance ₱10-₱20 plus a ₱25 environmental fee, from visitor reports up to May 2025.",
+    "price_pesos": 45,
+    "price_note": "Entrance ₱10-₱20 plus a ₱25 environmental fee, so up to ₱45, from visitor reports up to May 2025. Parking is extra.",
     "price_checked_on": "2025-05-01",
     "osm_id": "relation/5324259",
     "sources": [
@@ -874,7 +942,8 @@
     "municipality": "Santa Fe",
     "island": "Bantayan",
     "price_level": 1,
-    "price_note": "Free public beach; ₱30 arrival fee at Santa Fe. Ferry not included.",
+    "price_pesos": 30,
+    "price_note": "Free public beach; ₱30 arrival fee at Santa Fe. The ferry is extra: about ₱370-₱392 each way plus a ₱25 terminal fee.",
     "price_checked_on": "2026-10-30",
     "osm_id": "way/46873795",
     "sources": [
@@ -902,7 +971,8 @@
     "municipality": "San Francisco",
     "island": "Pacijan (Camotes)",
     "price_level": 1,
-    "price_note": "Free beach access. Ferry not included.",
+    "price_pesos": 0,
+    "price_note": "Free beach access. The ferry is extra: about ₱400-₱450 each way from Danao.",
     "price_checked_on": "2026-09-01",
     "osm_id": "node/4472547376",
     "sources": [
@@ -930,6 +1000,7 @@
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
     "price_level": 4,
+    "price_pesos": 1300,
     "price_note": "Walk-in day pass advertised at ₱1,088 in May 2026; a visitor paid ₱1,300 in June.",
     "price_checked_on": "2026-06-01",
     "osm_id": "node/4634503189",
@@ -954,7 +1025,8 @@
     "municipality": "Daanbantayan",
     "island": "Malapascua",
     "price_level": 1,
-    "price_note": "No beach ticket found; arrival fees are about ₱95-₱160. The boat from Maya is not included.",
+    "price_pesos": 160,
+    "price_note": "No beach ticket found; arrival fees are about ₱95-₱160. The boat from Maya is extra: ₱200-₱240 each way.",
     "price_checked_on": "2026-09-01",
     "osm_id": "way/47061488",
     "sources": [
@@ -983,13 +1055,22 @@
     "municipality": "Oslob",
     "island": "Sumilon",
     "price_level": null,
-    "price_note": "Sanctuary fee is changing and unconfirmed. The boat is about ₱1,500 for up to 10 people.",
+    "price_pesos": null,
+    "price_note": "Entrance is ₱50-₱100 each, but a boat is required: about ₱1,500, shared by up to 10 people. The cost each depends on the group.",
     "price_checked_on": null,
     "osm_id": "relation/13880157",
     "sources": [
       {
         "url": "https://suroy.ph/sumilon-island-and-sandbar-in-cebu/",
         "supports": "Boats and access, checked 2026-10-27"
+      },
+      {
+        "url": "https://verafiles.org/articles/marine-conservation-breeds-life-a-dive-into-sumilons-decades-of-protection",
+        "supports": "₱100 entrance and ₱1,500 boat fee in the management plan, 2026-10-05"
+      },
+      {
+        "url": "https://www.jonnymelon.com/sumilon-island-cebu/",
+        "supports": "₱1,500 a boat and ₱50 entrance each, 2026-02-06"
       }
     ]
   },
@@ -1007,6 +1088,7 @@
     "municipality": "Alcoy",
     "island": null,
     "price_level": 1,
+    "price_pesos": 10,
     "price_note": "₱10 environmental fee on the public stretch; cottages cost extra.",
     "price_checked_on": "2026-05-01",
     "osm_id": "node/4293723890",
@@ -1014,6 +1096,90 @@
       {
         "url": "https://suroy.ph/tingko-beach-in-alcoy-cebu/",
         "supports": "Fee from a May 2026 guide, rechecked 2026-10-29"
+      }
+    ]
+  },
+  {
+    "id": "vano-beach",
+    "name": "Vaño Beach",
+    "category": "beach",
+    "tags": [
+      "swimming",
+      "budget"
+    ],
+    "lat": 10.2582202,
+    "lon": 123.9817202,
+    "municipality": "Lapu-Lapu City",
+    "island": "Mactan",
+    "price_level": 1,
+    "price_pesos": 150,
+    "price_note": "Adult entrance ₱150. Pool, cottages and showers cost extra.",
+    "price_checked_on": "2026-06-15",
+    "osm_id": "way/47873257",
+    "sources": [
+      {
+        "url": "https://sugbo.ph/2026/vano-beach-guide-for-your-2026-getaway/",
+        "supports": "Entrance and other fees, 2026-06-15"
+      },
+      {
+        "url": "https://app.wanderlog.com/place/details/264452",
+        "supports": "Visitor reports up to August 2026"
+      }
+    ]
+  },
+  {
+    "id": "hadsan-beach",
+    "name": "Hadsan Beach",
+    "category": "beach",
+    "tags": [
+      "swimming",
+      "budget"
+    ],
+    "lat": 10.2790557,
+    "lon": 123.9954765,
+    "municipality": "Lapu-Lapu City",
+    "island": "Mactan",
+    "price_level": 1,
+    "price_pesos": 180,
+    "price_note": "Day entrance ₱180. Cottages and showers cost extra. Rocky shore.",
+    "price_checked_on": "2026-10-31",
+    "osm_id": "way/46416342",
+    "sources": [
+      {
+        "url": "https://wanderlog.com/place/details/9449168",
+        "supports": "Visitor reports, including the ₱180 day entrance on 2026-10-31"
+      },
+      {
+        "url": "https://www.inmactan.com/guides/mactan-beaches",
+        "supports": "Listed as open to day visitors, updated March 2026"
+      }
+    ]
+  },
+  {
+    "id": "hermits-cove-aloguinsan",
+    "name": "Hermit's Cove",
+    "category": "beach",
+    "tags": [
+      "swimming",
+      "budget"
+    ],
+    "lat": 10.2016399,
+    "lon": 123.5341457,
+    "municipality": "Aloguinsan",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 100,
+    "price_note": "Entrance ₱100, including a cottage.",
+    "price_checked_on": "2026-10-28",
+    "osm_id": "node/4327572989",
+    "sources": [
+      {
+        "url": "https://suroy.ph/hermits-cove-the-paradise-beach-of-aloguinsan/",
+        "supports": "Fees, checked 2026-10-28"
+      },
+      {
+        "url": "https://sugbo.ph/2026/low-cost-beach-escape-with-grilling-swimming-and-sunset-moments/",
+        "supports": "Visit report, 2026-05-19"
       }
     ]
   },
@@ -1031,7 +1197,8 @@
     "lon": 123.8782249,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 3,
+    "price_level": 4,
+    "price_pesos": 1000,
     "price_note": "Online ₱750 weekdays and ₱900 weekends; regular ₱800 and ₱1,000.",
     "price_checked_on": "2026-10-31",
     "osm_id": "way/1545703283",
@@ -1060,7 +1227,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
-    "price_note": "Reported entrance ₱120 weekdays and ₱150 weekends.",
+    "price_pesos": 150,
+    "price_note": "Reported entrance ₱120 weekdays and ₱150 weekends. Parking is extra.",
     "price_checked_on": "2026-08-01",
     "osm_id": "way/614656886",
     "sources": [
@@ -1089,13 +1257,14 @@
     "municipality": "Carmen",
     "island": null,
     "price_level": 4,
-    "price_note": "Tickets from ₱1,200; rides cost extra.",
-    "price_checked_on": "2026-10-27",
+    "price_pesos": 1300,
+    "price_note": "Weekend ticket ₱1,300 and weekday ₱1,100 at the gate in June 2025; from ₱1,200 in October 2026. Rides cost extra.",
+    "price_checked_on": "2025-06-01",
     "osm_id": "way/614142037",
     "sources": [
       {
         "url": "https://suroy.ph/cebu-safari-adventure-park-guide/",
-        "supports": "Ticket price, opening days and hours, checked 2026-10-27"
+        "supports": "Gate prices from June 2025; starting price, opening days and hours, checked 2026-10-27"
       },
       {
         "url": "https://www.cebusafari.ph/visitor-information/",
@@ -1118,6 +1287,7 @@
     "municipality": "Minglanilla",
     "island": null,
     "price_level": 3,
+    "price_pesos": 800,
     "price_note": "Five rides ₱500; unlimited rides ₱650 Thursday-Friday or ₱800 weekends. Open Thursday to Sunday.",
     "price_checked_on": "2026-10-24",
     "osm_id": "relation/18737947",
@@ -1142,7 +1312,8 @@
     "municipality": "Badian",
     "island": null,
     "price_level": 2,
-    "price_note": "Entrance ₱200. Canyoneering costs extra.",
+    "price_pesos": 200,
+    "price_note": "Entrance ₱200. Canyoneering, rafts, tables and lockers cost extra.",
     "price_checked_on": "2026-10-01",
     "osm_id": "node/2503547854",
     "sources": [
@@ -1174,6 +1345,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
+    "price_pesos": 100,
     "price_note": "Entrance ₱100; parking is extra.",
     "price_checked_on": "2026-10-30",
     "osm_id": "way/65600726",
@@ -1206,8 +1378,9 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
+    "price_pesos": 50,
     "price_note": "Adult entrance ₱30 in July 2026; ₱50 in a March 2026 city report.",
-    "price_checked_on": "2026-07-01",
+    "price_checked_on": "2026-03-21",
     "osm_id": "way/332819231",
     "sources": [
       {
@@ -1234,6 +1407,7 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
+    "price_pesos": 150,
     "price_note": "Entrance ₱150.",
     "price_checked_on": "2026-04-18",
     "osm_id": null,
@@ -1262,6 +1436,7 @@
     "municipality": "Danao City",
     "island": null,
     "price_level": null,
+    "price_pesos": null,
     "price_note": "No entrance fee found, but no source says it is free.",
     "price_checked_on": null,
     "osm_id": "way/957126139",
@@ -1287,7 +1462,8 @@
     "municipality": "Dalaguete",
     "island": null,
     "price_level": 1,
-    "price_note": "Registration ₱50, or ₱150 with a guide.",
+    "price_pesos": 150,
+    "price_note": "Registration ₱50, or ₱150 with a guide, who may be required.",
     "price_checked_on": "2026-10-30",
     "osm_id": "node/2394100711",
     "sources": [
@@ -1298,6 +1474,267 @@
       {
         "url": "https://3d-universal.com/en/blogs/ultimate-guide-to-osmena-peak-2025-edition.html",
         "supports": "Hiking guide with the same ₱50 fee, updated 2026-07-30"
+      }
+    ]
+  },
+  {
+    "id": "ayala-center-cebu",
+    "name": "Ayala Center Cebu",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.3181002,
+    "lon": 123.9051635,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-12-21",
+    "osm_id": "way/1290804007",
+    "sources": [
+      {
+        "url": "https://www.philstar.com/region/2026/12/21/2578087/ayala-malls-network-expands-35-opens-4-level-cebu-mall",
+        "supports": "Named as one of three Ayala malls in Cebu, 2026-12-21"
+      },
+      {
+        "url": "https://mciaa.gov.ph/2026/01/08/balik-cebu-program-at-ayala-center-cebu/",
+        "supports": "Airport authority event held at the mall, 2026-01-08"
+      }
+    ]
+  },
+  {
+    "id": "ayala-malls-central-bloc",
+    "name": "Ayala Malls Central Bloc",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.3306902,
+    "lon": 123.9076427,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-12-21",
+    "osm_id": "way/156416254",
+    "sources": [
+      {
+        "url": "https://www.philstar.com/region/2026/12/21/2578087/ayala-malls-network-expands-35-opens-4-level-cebu-mall",
+        "supports": "Named as one of three Ayala malls in Cebu, 2026-12-21"
+      },
+      {
+        "url": "https://www.timezonegames.com/en-ph/locations/timezone-ayala-malls-central-bloc",
+        "supports": "Official page of a tenant, with address and hours"
+      }
+    ]
+  },
+  {
+    "id": "sm-city-cebu",
+    "name": "SM City Cebu",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.3116437,
+    "lon": 123.91813,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-06-26",
+    "osm_id": "way/29261597",
+    "sources": [
+      {
+        "url": "https://www.sunstar.com.ph/cebu/business/sm-malls-in-cebu-build-excitement-with-purpose",
+        "supports": "Report on SM malls in Cebu, 2026-06-24"
+      },
+      {
+        "url": "https://tribune.net.ph/2026/06/26/sm-expands-lifestyle-tourism-footprint-across-cebu",
+        "supports": "Report on SM malls in Cebu, 2026-06-26"
+      }
+    ]
+  },
+  {
+    "id": "sm-seaside-city-cebu",
+    "name": "SM Seaside City Cebu",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.2818233,
+    "lon": 123.8824099,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-06-26",
+    "osm_id": "relation/7722019",
+    "sources": [
+      {
+        "url": "https://www.sunstar.com.ph/cebu/business/sm-malls-in-cebu-build-excitement-with-purpose",
+        "supports": "Report on SM malls in Cebu, 2026-06-24"
+      },
+      {
+        "url": "https://tribune.net.ph/2026/06/26/sm-expands-lifestyle-tourism-footprint-across-cebu",
+        "supports": "Report on SM malls in Cebu, 2026-06-26"
+      }
+    ]
+  },
+  {
+    "id": "robinsons-galleria-cebu",
+    "name": "Robinsons Galleria Cebu",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.3040543,
+    "lon": 123.9112238,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-03-13",
+    "osm_id": "way/375611654",
+    "sources": [
+      {
+        "url": "https://www.cebu.gov.ph/11061/rebranded-our-cebu-expo-showcases-products-from-cebus-4th-district/",
+        "supports": "Province held an expo at the mall, 2026-03-13"
+      },
+      {
+        "url": "https://robinsonsland.com/stories/robinsons-malls-lights-visayas-festive-celebrations-sinulog-and-dinagyang-2026-1860",
+        "supports": "Owner lists January 2026 events at the mall"
+      }
+    ]
+  },
+  {
+    "id": "sm-j-mall",
+    "name": "SM J Mall",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.335703,
+    "lon": 123.9345035,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-06-26",
+    "osm_id": "way/821829490",
+    "sources": [
+      {
+        "url": "https://www.sunstar.com.ph/cebu/business/sm-malls-in-cebu-build-excitement-with-purpose",
+        "supports": "Report on SM malls in Cebu, 2026-06-24"
+      },
+      {
+        "url": "https://tribune.net.ph/2026/06/26/sm-expands-lifestyle-tourism-footprint-across-cebu",
+        "supports": "Report on SM malls in Cebu, 2026-06-26"
+      }
+    ]
+  },
+  {
+    "id": "ayala-malls-gatewalk",
+    "name": "Ayala Malls Gatewalk",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.3170502,
+    "lon": 123.925548,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-12-21",
+    "osm_id": "relation/19773056",
+    "sources": [
+      {
+        "url": "https://www.philstar.com/region/2026/12/21/2578087/ayala-malls-network-expands-35-opens-4-level-cebu-mall",
+        "supports": "Mall opened in Mandaue, 2026-12-21"
+      },
+      {
+        "url": "https://suroy.ph/ayala-malls-gatewalk-mandaue-guide/",
+        "supports": "Visitor guide after opening, updated 2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "mahi-center",
+    "name": "Mahi Center",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.3265792,
+    "lon": 123.9789795,
+    "municipality": "Lapu-Lapu City",
+    "island": "Mactan",
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-05-01",
+    "osm_id": "way/1230770829",
+    "sources": [
+      {
+        "url": "https://context.ph/2026/04/15/appleone-launches-mixed-use-mahi-center-near-cebu-airport/",
+        "supports": "Three-storey mall launched, 2026-04-15"
+      },
+      {
+        "url": "https://tribune.net.ph/2026/05/01/mactan-reimagined-lifestyle-ecosystem-of-mahi-center",
+        "supports": "Feature on the open center, 2026-05-01"
+      }
+    ]
+  },
+  {
+    "id": "sm-city-consolacion",
+    "name": "SM City Consolacion",
+    "category": "mall",
+    "tags": [
+      "shopping",
+      "food",
+      "indoor"
+    ],
+    "lat": 10.3804189,
+    "lon": 123.9643391,
+    "municipality": "Consolacion",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 0,
+    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_checked_on": "2026-06-24",
+    "osm_id": "way/166194492",
+    "sources": [
+      {
+        "url": "https://www.sunstar.com.ph/cebu/business/sm-malls-in-cebu-build-excitement-with-purpose",
+        "supports": "Report on SM malls in Cebu, 2026-06-24"
+      },
+      {
+        "url": "https://www.smsupermalls.com/mall-directory/sm-city-consolacion/information",
+        "supports": "Official page with address and daily hours, seen 2026-12-27"
       }
     ]
   }
