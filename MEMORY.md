@@ -15,7 +15,7 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 |---|---|---|---|---|---|
 | P1 | PRD, roadmap and privacy notice | Product | `docs/product` | checking | 1 |
 | P2 | Architecture, API, database design, travel times, project rules | Architect | `docs/architecture` | doing | 1 |
-| P3 | First 20 Cebu places, one on an island | Place data | `data/first-places` | doing | 1 |
+| P3 | First 20 Cebu places, one on an island | Place data | `data/first-places` | checking | 1 |
 | P4 | Design plan, then references | UI/UX designer | `design/references` | checking | 1 |
 | P6 | Design system and slice 1 screens | UI/UX designer | `design/system` | doing | 1 |
 | P5 | Check all planning results against each other | Manager | - | todo | 0 |
@@ -39,7 +39,10 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | 2026-12-27 | Design: Departure board, with Guest list's answer buttons on the friends' page | Hurveen's choice. It makes fairness the biggest thing on screen | Less photo appeal |
 | 2026-12-27 | The top 3 screen has a map with each friend's area and the 3 places. Choosing a place shows every friend's trip time | Hurveen's choice. It is the evidence that a place is fair | More data to load, so the list must work before the map does |
 | 2026-12-27 | Only the organizer sees friends on the map, as area pins. The friends' page can show places only | Keeps starting points private | Friends can't check the fairness themselves |
-| 2026-12-27 | Build in 5 slices, Android first | A working result early | iPhone users wait |
+| 2026-12-27 | Build in 5 slices, iPhone first. Replaces "Android first" | Hurveen only has an iPhone, so he can try every slice | Publishing costs $99 a year instead of $25 once. Android users wait |
+| 2026-12-27 | Hurveen tries slices in Expo Go on his iPhone | Free, with no paid Apple account | Only libraries that Expo Go includes can be used until we make our own build |
+| 2026-12-27 | Sign in only when saving or sharing a plan | People see a top 3 before being asked for anything | Unsaved plans are lost when the app closes |
+| 2026-12-27 | Karting, games and karaoke form one category, "Games and activities" | Only one kart track was confirmed, and a category needs 3 places | Less specific choice |
 
 ## How we work
 - Branch from `dev` for every task. Checked work merges into `dev`. Only Hurveen approves `dev` into `main`.
@@ -49,4 +52,6 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 
 ## Things to know
 - OpenStreetMap returned 1,123 named entries for Cebu on 2026-12-27, but no kart tracks, prices or ratings.
+- The local Android emulator stalls while starting (tried 3 times on 2026-12-27). GitHub Actions can run Android emulators, and standard runners are free for public repos.
+- 14 of the first 20 places rely only on Suroy.ph. They need a second source before launch.
 - The Android SDK is in `~/Library/Android/sdk`. `adb` and `emulator` are not on the PATH.

@@ -51,9 +51,9 @@ Everything is written in **TypeScript**.
 | Location search | PostGIS, inside Supabase | Finds places near the group |
 | Website | Astro, hosted on Cloudflare | Explains the app, links to the download, and hosts the page where friends respond |
 
-**Launch order:** Android first, then iPhone.
+**Launch order:** iPhone first, then Android.
 
-**Costs:** building and testing fits within free plans. Publishing costs $25 once for Google Play and $99 per year for the Apple App Store. Free Supabase projects pause after 1 week of inactivity, and the first paid plan starts at $25 per month.
+**Costs:** building and testing fits within free plans. Publishing costs $99 per year for the Apple App Store and $25 once for Google Play. Free Supabase projects pause after 1 week of inactivity, and the first paid plan starts at $25 per month.
 
 ## Still to decide
 
