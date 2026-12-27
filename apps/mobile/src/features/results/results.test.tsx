@@ -12,6 +12,7 @@ import {
   areas,
   failures,
   ferryPlaces,
+  ferryPlan,
   noPlaces,
   noPlacesWithUnknownPrices,
   onePlace,
@@ -35,7 +36,12 @@ const search = jest.mocked(suggestPlaces);
 const IPHONE = { width: 390, height: 844, scale: 3, fontScale: 1 };
 const REMOVE_LIMIT = 'Remove the price limit';
 
-const answerWith = (data: SuggestResponse) => search.mockResolvedValue({ ok: true, data });
+/** Like the real call, only accepts an answer for the areas that were asked for. */
+const answerWith = (data: SuggestResponse) =>
+  search.mockImplementation(async ({ p_area_ids }) => {
+    expect(data.origins.map(({ area_id }) => area_id)).toEqual(p_area_ids);
+    return { ok: true, data };
+  });
 const failWith = (error: ApiFailure) => search.mockResolvedValueOnce({ ok: false, error });
 const resize = (change: Partial<typeof IPHONE>) =>
   act(async () => Dimensions.set({ window: { ...IPHONE, ...change }, screen: { ...IPHONE, ...change } }));
@@ -146,7 +152,7 @@ test('VoiceOver reads a row as one sentence', async () => {
 
 test('VoiceOver hears the ferry, the hours and the organizer', async () => {
   answerWith(ferryPlaces);
-  await openResults({ ...samplePlan, travellers: samplePlan.travellers.slice(0, 3), category: 'attraction', budget: null });
+  await openResults(ferryPlan);
 
   expect(row(2).props.accessibilityLabel).toBe(
     '3. Island Lookout. Longest trip, without traffic, about 4 hours 50 minutes, Ana. Needs a ferry. 200 to 499 pesos each. Starfruit.',
@@ -267,7 +273,7 @@ test('two people from the same area, and two with the same name, keep their own 
 
 test('ferry trips are marked, and the evidence says waiting makes the time less exact', async () => {
   answerWith(ferryPlaces);
-  await openResults({ ...samplePlan, travellers: samplePlan.travellers.slice(0, 3), category: 'attraction', budget: null });
+  await openResults(ferryPlan);
   expect(screen.getAllByText('Needs a ferry')).toHaveLength(3);
 
   await tapRow(0);
@@ -309,7 +315,7 @@ test('one person sees only their own trip', async () => {
   await tapRow(0);
 
   expect(screen.getByText('Restaurants, up to ₱1,000 · 1 person')).toBeOnTheScreen();
-  expect(screen.getByText('Your trip is about 15 min')).toBeOnTheScreen();
+  expect(screen.getByText('Without traffic, your trip is about 15 min')).toBeOnTheScreen();
   expect(tripLabels()).toHaveLength(1);
 });
 
@@ -336,7 +342,7 @@ test.each([
 test('on a small phone only one sentence shows, and the ferry comes first', async () => {
   await resize({ width: 360, height: 640 });
   answerWith(ferryPlaces);
-  await openResults({ ...samplePlan, travellers: samplePlan.travellers.slice(0, 3), category: 'attraction', budget: null });
+  await openResults(ferryPlan);
   await tapRow(0);
 
   expect(screen.getByText("Ferry waiting makes Ben's time less exact.")).toBeOnTheScreen();

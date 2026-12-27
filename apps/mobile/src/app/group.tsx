@@ -45,7 +45,7 @@ export default function GroupScreen() {
       <View style={styles.privacy}>
         <Icon name="lock-outline" color="inkMuted" small />
         <Text variant="support" color="inkMuted" style={styles.grow}>
-          Pick an area, not an address. Only you see where people start.
+          Pick an area, not an address. Friends never see where others start.
         </Text>
       </View>
       {travellers.map((traveller) => (

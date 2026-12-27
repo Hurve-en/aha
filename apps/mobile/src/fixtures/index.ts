@@ -119,6 +119,17 @@ export const ferryPlaces: SuggestResponse = {
   left_out_unknown_price: 0,
 };
 
+/** You, Ana and Ben, who starts on the island. Matches `ferryPlaces`. */
+export const ferryPlan: PlanState = {
+  travellers: [
+    { id: 'you', name: 'You', area: mango },
+    { id: 'sample-ana', name: 'Ana', area: coconut },
+    { id: 'sample-ben', name: 'Ben', area: starfruit },
+  ],
+  category: 'attraction',
+  budget: null,
+};
+
 /** The biggest group. Several people share an area. */
 export const tenPeople: SuggestResponse = {
   places: [

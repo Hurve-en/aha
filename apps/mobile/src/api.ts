@@ -29,7 +29,7 @@ export function listCategories(): Promise<ApiResult<Category[]>> {
 }
 
 export function suggestPlaces(request: SuggestRequest): Promise<ApiResult<SuggestResponse>> {
-  return send(getClient().rpc('suggest_places', request), (data) => matchesPeople(data, request.p_area_ids.length));
+  return send(getClient().rpc('suggest_places', request), (data) => matchesPeople(data, request.p_area_ids));
 }
 
 /** Text to show for a failure. `whatFailed` is the title when the connection isn't the cause. */
@@ -116,12 +116,13 @@ function isInvalidInputCode(code: string | undefined): code is InvalidInputCode 
   return code !== undefined && Object.hasOwn(INVALID_INPUT_TEXT, code);
 }
 
-/** Trips are matched to people by position, so one missing item would show someone else's time. */
-function matchesPeople(data: unknown, peopleCount: number): boolean {
+/** Trips are matched to people by position, so a missing or moved item would show someone else's time or area. */
+function matchesPeople(data: unknown, areaIds: string[]): boolean {
   const { places, origins } = (data ?? {}) as Partial<SuggestResponse>;
   return (
     Array.isArray(places) &&
-    origins?.length === peopleCount &&
-    places.every((place) => place.trips?.length === peopleCount)
+    origins?.length === areaIds.length &&
+    areaIds.every((id, index) => origins[index]?.area_id === id) &&
+    places.every((place) => place.trips?.length === areaIds.length)
   );
 }

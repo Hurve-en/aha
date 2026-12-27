@@ -166,7 +166,7 @@ From top to bottom: screen bar, column titles, three rows, then the map in all r
 
 ### Evidence
 
-- **First line** answers "is it fair?" Place 1: "Every trip is about 35 min or less". Others: "About 6 min longer than the fairest place". If the longest trips tie: "Same longest trip as place 1, more travel in total".
+- **First line** answers "is it fair?" Place 1: "Without traffic, every trip is about 35 min or less", or "Without traffic, your trip is about 15 min" for one person. Others: "About 6 min longer than the fairest place". If the longest trips tie: "Same longest trip as place 1, more travel in total".
 - **Second line** gives the other places' longest trips, whose trip is longest, or "Ferry waiting makes Ely's time less exact". Leave it out under 700 tall, except for the ferry line, which replaces the first.
 - **People:** one tile each, longest trip first, with a bar compared to the longest. 5 per line, 2 lines for 6 to 10 people. Under 700 tall, one line that scrolls sideways, with part of the next tile showing.
 - It never depends on the map.
