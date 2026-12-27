@@ -160,15 +160,16 @@ From top to bottom: screen bar, column titles, three rows, then the map in all r
   3. From 7 areas: initials only, two letters if they clash. Only the longest trip keeps its time.
   4. Labels still touching: move them apart with a 3-point gap and draw the stem.
   5. Under 700 tall with a place chosen: use initials and hide the other places.
-- **Slice 1 builds rules 1, 2 and 3 only.** Rules 4 and 5 come later, if real use shows overlaps. The evidence already lists everyone.
-- Labels stay below the top 24 points, where one `label` line sits: "Shown by area · © OpenStreetMap contributors". It opens openstreetmap.org/copyright. The screens still show the older "Friends shown by area". When there is no map, the line sits under the rows. Keep Apple's own map logo and legal link visible too: the evidence must never cover them.
+- **Slice 1 builds rules 1, 2 and 3.** It also moves a label 22 points down or up when a place or another label would hide it. The rest of rules 4 and 5 come later, if real use shows overlaps.
+- **On top, in this order:** the chosen place, the longest trip, places 1, 2 and 3, people in the order of the plan, then places not chosen. The order never changes between two identical searches. The evidence already lists everyone.
+- Pins stay below the top 20 points, where one `label` line sits: "Shown by area · © OpenStreetMap contributors". It opens openstreetmap.org/copyright. The screens still show the older "Friends shown by area". When there is no map, the line sits under the rows. With large text it sits above the map, never over it. Keep Apple's own map logo and legal link visible too: the evidence must never cover them.
 - The "Stand-in map" note in `screens.html` is not part of the app.
 
 ### Evidence
 
-- **First line** answers "is it fair?" Place 1: "Without traffic, every trip is about 35 min or less", or "Without traffic, your trip is about 15 min" for one person. Others: "About 6 min longer than the fairest place". If the longest trips tie: "Same longest trip as place 1, more travel in total".
+- **First line** answers "is it fair?" Place 1: "Without traffic, about 35 min or less each", or "Without traffic, your trip is about 15 min" for one person. Others: "About 6 min longer than the fairest place". If the longest trips tie: "Same longest trip as place 1, more travel in total".
 - **Second line** gives the other places' longest trips, whose trip is longest, or "Ferry waiting makes Ely's time less exact". Leave it out under 700 tall, except for the ferry line, which replaces the first.
-- **People:** one tile each, longest trip first, with a bar compared to the longest. 5 per line, 2 lines for 6 to 10 people. Under 700 tall, one line that scrolls sideways, with part of the next tile showing.
+- **People:** one tile each, longest trip first, with a bar compared to the longest. Friends with the same name also show their area, and only their line of tiles gets taller. 5 per line, 2 lines for 6 to 10 people. Under 700 tall, one line that scrolls sideways, with part of the next tile showing.
 - It never depends on the map.
 
 ### States
@@ -221,5 +222,5 @@ Works on any phone. It never shows areas, trip times, ferry marks, place numbers
 
 - **VoiceOver** reads a row as one button: "1, fairest. Ngohiong Express, Hipodromo. Longest trip about 35 minutes, Ben. Under 200 pesos each. Cebu City." Opening the evidence moves focus to its first line. Map pins are hidden from VoiceOver, because the evidence says the same.
 - **Dynamic Type:** text grows with the phone's setting. Rows grow and the whole screen scrolls, with the map fixed at 280 tall. Limit `bigNumber` to 1.4 times and pin labels to 1.2 times. Tags may wrap.
-- **Back swipe** from the left edge always works, so the map must not catch it. Android's back button does the same: it closes the evidence first.
+- **Back swipe** from the left edge always works, so the map leaves its first 24 points to it. Android's back button does the same: it closes the evidence first.
 - Every swipe also has a button.

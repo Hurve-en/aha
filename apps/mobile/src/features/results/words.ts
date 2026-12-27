@@ -126,7 +126,7 @@ function fairnessTitle(places: SuggestedPlace[], index: number, trips: PersonTri
   if (index === 0) {
     return trips.length === 1
       ? `Without traffic, your trip is about ${longest}`
-      : `Without traffic, every trip is about ${longest} or less`;
+      : `Without traffic, about ${longest} or less each`;
   }
 
   const extra = place.longest_trip_minutes - fairest.longest_trip_minutes;

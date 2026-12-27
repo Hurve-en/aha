@@ -79,7 +79,7 @@ function words(answer: SuggestResponse, index: number, travellers = samplePlan.t
 
 test('explains place 1, then compares the others with it', () => {
   expect(words(threePlaces, 0)).toEqual({
-    title: 'Without traffic, every trip is about 35 min or less',
+    title: 'Without traffic, about 35 min or less each',
     detail: 'Longest at the other places: 41 min and 47 min.',
     ferry: null,
   });

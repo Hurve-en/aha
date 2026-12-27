@@ -5,7 +5,9 @@ import { pointsPerDegree, regionToFit, type Spot } from './camera';
 
 const IPHONE = { width: 390, height: 425 };
 const SMALL_PHONE = { width: 360, height: 280 };
-const CREDIT_LINE = 24;
+const CREDIT_LINE = 20;
+/** From a place's spot to the top of its pin. */
+const PIN_HEIGHT = 37;
 
 const city: Spot[] = [
   { lat: 10.32, lon: 123.9 },
@@ -42,7 +44,7 @@ test.each([
     const { x, y } = onScreen(spot, region, size);
     expect(x).toBeGreaterThan(40);
     expect(x).toBeLessThan(size.width - 40);
-    expect(y).toBeGreaterThan(CREDIT_LINE + 28);
+    expect(y).toBeGreaterThan(CREDIT_LINE + PIN_HEIGHT + 5);
     expect(y).toBeLessThan(size.height - coveredBottom - 28);
   }
 });
