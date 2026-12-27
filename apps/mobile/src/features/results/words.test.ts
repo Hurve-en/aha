@@ -1,132 +1,136 @@
 import { expect, test } from '@jest/globals';
-import type { SuggestedPlace, SuggestResponse } from '@aha/api';
+import type { Outing, SuggestOutingsResponse } from '@aha/api';
 
-import { areas, ferryPlaces, ferryPlan, samplePlan, threePlaces, tiedPlaces } from '../../fixtures';
-import { ORGANIZER_ID, type Traveller } from '../../plan';
-import { fairnessWords, longestTripOwner, matchPeople, personTrips } from './words';
+import {
+  farFriendOutings,
+  farFriendPlan,
+  ferryBetweenStops,
+  fiveOutings,
+  fivePlaces,
+  oneOuting,
+  samplePlan,
+  tiedOutings,
+  twoOutings,
+} from '../../fixtures';
+import { matchPeople } from '../../outing';
+import type { PlanState } from '../../plan';
+import { choiceWords, resultsTitle, rowWords, whyFairest } from './words';
 
-const north = areas.find(({ id }) => id === 'guava');
-const south = areas.find(({ id }) => id === 'coconut');
-if (!north || !south) throw new Error('The sample areas are missing');
+const wordsOf = ({ outings, origins }: SuggestOutingsResponse, index: number, { travellers }: PlanState = samplePlan) =>
+  rowWords(outings, index, matchPeople(travellers, origins));
 
-const you: Traveller = { id: ORGANIZER_ID, name: 'You', area: south };
-const friend = (id: string, name: string, area = south): Traveller => ({ id, name, area });
+/** Outings with these longest and group times, and nothing else changed. */
+const timed = (...times: [longest: number, group: number][]): Outing[] =>
+  times.map(([longest, group]) => {
+    const [sample] = tiedOutings.outings;
+    if (!sample) throw new Error('The sample outing is missing');
+    return { ...sample, longest_total_minutes: longest, group_total_minutes: group };
+  });
 
-/** A place where each traveller's trip takes the minutes at their position. */
-function group(travellers: Traveller[], minutes: number[]) {
-  const [sample] = threePlaces.places;
-  if (!sample) throw new Error('The sample place is missing');
-  const place: SuggestedPlace = {
-    ...sample,
-    trips: minutes.map((value) => ({ minutes: value, needs_ferry: false })),
-    longest_trip_minutes: Math.max(...minutes),
-    total_trip_minutes: minutes.reduce((sum, value) => sum + value, 0),
-  };
-  const origins = travellers.map(({ area }) => ({ area_id: area?.id ?? '', name: area?.name ?? '', lat: 10, lon: 123 }));
-  return { place, people: matchPeople(travellers, origins) };
-}
-
-const at = ({ places }: SuggestResponse, index: number) => {
-  const place = places[index];
-  if (!place) throw new Error(`No sample place ${index}`);
-  return place;
-};
-
-test('gives each person the trip at their own position, longest first', () => {
-  const { place, people } = group([you, friend('a', 'Ana'), friend('b', 'Ben', north)], [12, 41, 30]);
-
-  expect(personTrips(place, people).map(({ person, minutes }) => [person.name, minutes])).toEqual([
-    ['Ana', 41],
-    ['Ben', 30],
-    ['You', 12],
-  ]);
-});
-
-test('people with the same trip time stay in the order of the plan', () => {
-  const { place, people } = group([you, friend('a', 'Ana'), friend('b', 'Ben')], [20, 20, 20]);
-
-  expect(personTrips(place, people).map(({ person }) => person.name)).toEqual(['You', 'Ana', 'Ben']);
+test.each([
+  ['5 places, 2 of them far', fivePlaces, '3 fair places, 2 much farther'],
+  ['5 outings, 2 of them far', fiveOutings, '3 fair outings, 2 much farther'],
+  ['rows moved down count as far', farFriendOutings, '1 fair place, 2 much farther'],
+  ['none far', twoOutings, '2 fair outings'],
+  ['1 outing', oneOuting, '1 outing fits'],
+  ['1 place', { ...fivePlaces, outings: fivePlaces.outings.slice(0, 1) }, '1 place fits'],
+])('the title counts what is fair: %s', (_case, { outings }, title) => {
+  expect(resultsTitle(outings)).toBe(title);
 });
 
 test.each([
-  ['the organizer', [40, 20, 10], 'Your trip'],
-  ['a friend', [10, 40, 20], "Ana's trip"],
-  ['two people', [40, 40, 10], 'You and Ana'],
-  ['everyone', [40, 40, 40], '3 people'],
-])('says whose the longest trip is: %s', (_who, minutes, words) => {
-  const { place, people } = group([you, friend('a', 'Ana'), friend('b', 'Ben')], minutes);
-
-  expect(longestTripOwner(personTrips(place, people))).toBe(words);
+  ['1 stop', fivePlaces.outings, 'Fairest means the longest trip is the shortest.'],
+  ['several stops', fiveOutings.outings, 'Fairest means the longest travel is the shortest.'],
+  [
+    'a lower row has a shorter longest trip',
+    farFriendOutings.outings,
+    'Fairest means the longest trip is the shortest, unless the group travels far more in total.',
+  ],
+  ['a tie, decided by the total', tiedOutings.outings, '1 and 2 tie on longest trip. 1 is less in total.'],
+  ['a full tie', timed([40, 90], [40, 90]), '1 and 2 are equally fair.'],
+  ['1 place', fivePlaces.outings.slice(0, 1), "Only 1 place fits, so there's nothing to compare."],
+  ['1 outing', oneOuting.outings, "Only 1 outing fits, so there's nothing to compare."],
+])('says why number 1 is first: %s', (_case, outings, why) => {
+  expect(whyFairest(outings)).toBe(why);
 });
 
-test('tells two people with the same name apart by area, however the name is typed', () => {
-  const { place, people } = group([you, friend('a', 'Ana'), friend('b', ' ana ', north)], [10, 20, 40]);
+test('says why number 1 is first when only the organizer goes', () => {
+  const alone = fivePlaces.outings.map((outing) => ({ ...outing, trips: outing.trips.slice(0, 1) }));
 
-  expect(people.map(({ sharesName }) => sharesName)).toEqual([false, true, true]);
-  expect(longestTripOwner(personTrips(place, people))).toBe("ana's trip from Guava");
+  expect(whyFairest(alone)).toBe('Fairest means your shortest trip.');
 });
 
-test('never names two people the same way when they tie', () => {
-  const { place, people } = group([you, friend('a', 'Ana'), friend('b', 'Ana', north)], [10, 40, 40]);
-
-  expect(longestTripOwner(personTrips(place, people))).toBe('2 people');
+test.each([
+  [{ stops: ['restaurant'], pricePesos: null }, 'Restaurants'],
+  [{ stops: ['games'], pricePesos: 300 }, 'Games and activities, up to ₱300'],
+  [{ stops: ['mall'], pricePesos: 0 }, 'Malls, free only'],
+  [{ stops: ['cafe', 'games'], pricePesos: 700 }, 'Cafes, then Games, up to ₱700 each'],
+  [{ stops: ['mall', 'cafe', 'games'], pricePesos: 1200 }, '3 stops, up to ₱1,200 each'],
+] as const)('sums up what was picked: %j', ({ stops, pricePesos }, words) => {
+  expect(choiceWords([...stops], pricePesos)).toBe(words);
 });
 
-function words(answer: SuggestResponse, index: number, travellers = samplePlan.travellers) {
-  const people = matchPeople(travellers, answer.origins);
-  return fairnessWords(answer.places, index, personTrips(at(answer, index), people));
-}
-
-test('explains place 1, then compares the others with it', () => {
-  expect(words(threePlaces, 0)).toEqual({
-    title: 'Without traffic, every trip is about 35 min or less',
-    detail: 'Longest at the other places: 41 min and 47 min.',
-    ferry: null,
-  });
-  expect(words(threePlaces, 1)).toEqual({
-    title: 'About 6 min longer than the fairest place',
-    detail: "Ana's trip is the longest, 41 min.",
-    ferry: null,
-  });
+test.each([
+  ['the first', fivePlaces, 0, null, null],
+  ['6 minutes longer', fivePlaces, 1, '+6 min', null],
+  ['much farther', fivePlaces, 3, '+20 min', 'Much farther'],
+  ['about the same', twoOutings, 1, 'About the same', null],
+])('compares a row with number 1: %s', (_case, answer, index, difference, farTag) => {
+  expect(wordsOf(answer, index)).toMatchObject({ difference, farTag });
 });
 
-test('says what decided a tie', () => {
-  expect(words(tiedPlaces, 1).title).toBe('Same longest trip as place 1, more travel in total');
-});
-
-test("doesn't claim more travel when the total is also the same", () => {
-  const first = at(tiedPlaces, 0);
-  const fullTie = { ...tiedPlaces, places: [first, { ...first, id: 'z-same-times' }] };
-
-  expect(words(fullTie, 1).title).toBe('Same longest trip and total travel as place 1');
-});
-
-test('with one place, says whose trip is longest instead of comparing', () => {
-  const alone = { ...threePlaces, places: threePlaces.places.slice(0, 1) };
-
-  expect(words(alone, 0).detail).toBe("Ben's trip is the longest, 35 min.");
-});
-
-test('with one person, speaks only about their trip', () => {
-  const { place, people } = group([you], [14]);
-
-  expect(fairnessWords([place], 0, personTrips(place, people))).toEqual({
-    title: 'Without traffic, your trip is about 14 min',
-    detail: null,
-    ferry: null,
+test('a row that was moved down says the extra travel, and never a minus or "same"', () => {
+  expect(wordsOf(farFriendOutings, 1, farFriendPlan)).toMatchObject({
+    difference: 'avg +2h 01m',
+    farTag: 'More in total, ferry',
   });
 });
 
-test('names a shared name by area in the ferry warning too', () => {
-  const { place, people } = group([you, friend('a', 'Ana'), friend('b', 'Ana', north)], [10, 20, 40]);
-  const trips = personTrips(place, people).map((trip) => ({ ...trip, needs_ferry: trip.minutes === 40 }));
+test('a row that was moved down for little extra travel shows only the tag', () => {
+  const [first, second] = timed([40, 100], [38, 140]);
+  if (!first || !second) throw new Error('The sample outings are missing');
+  const answer = { ...tiedOutings, outings: [first, { ...second, moved_down: true }] };
 
-  expect(fairnessWords([place], 0, trips).ferry).toBe("Ferry waiting makes Ana's time from Guava less exact.");
+  expect(wordsOf(answer, 1)).toMatchObject({ difference: null, farTag: 'More in total' });
 });
 
-test('says whose time ferry waiting makes less exact', () => {
-  const { travellers } = ferryPlan;
+test.each([
+  [
+    'the fairest place',
+    fivePlaces,
+    0,
+    '1, fairest. Sample Grill. Longest trip, without traffic, about 35 minutes, Ben. Up to 112 pesos each. Sample City.',
+  ],
+  [
+    'a longer trip',
+    fivePlaces,
+    2,
+    '3. Test Noodles. Longest trip, without traffic, about 47 minutes, Ana. 12 minutes longer than place 1. Up to 636 pesos each. Guava.',
+  ],
+  [
+    'much farther, with an unknown price',
+    fivePlaces,
+    4,
+    '5. Hill View. Longest trip, without traffic, about 1 hour 22 minutes, Ana. Much farther, 47 minutes longer than place 1. Price unknown. Guava.',
+  ],
+  [
+    'several stops',
+    twoOutings,
+    1,
+    '2. Stop 1, Test Mall. Stop 2, Test Coffee. Longest travel, without traffic, about 45 minutes, Ana. About the same as place 1. Up to 300 pesos each in total.',
+  ],
+  [
+    'the only result, with a ferry between its stops',
+    ferryBetweenStops,
+    0,
+    '1. Stop 1, Port Coffee. Stop 2, Island Bay. Longest travel, without traffic, about 3 hours 37 minutes, Ana. Needs a ferry. Up to 1,350 pesos each, plus the ferry fare.',
+  ],
+])('VoiceOver reads a row as one sentence: %s', (_case, answer, index, spoken) => {
+  expect(wordsOf(answer, index)?.spoken).toBe(spoken);
+});
 
-  expect(words(ferryPlaces, 0, travellers).ferry).toBe("Ferry waiting makes Ben's time less exact.");
-  expect(words(ferryPlaces, 2, travellers).ferry).toBe("Ferry waiting makes 2 people's times less exact.");
+test('VoiceOver hears first why a row was moved down', () => {
+  expect(wordsOf(farFriendOutings, 1, farFriendPlan)?.spoken).toBe(
+    '2. Other Island Beach. More travel for the group: about 2 hours 1 minute more per person than place 1, on average. Longest trip, without traffic, about 3 hours 27 minutes, Cai. Needs a ferry. Up to 160 pesos each, plus the ferry fare. Banana.',
+  );
 });
