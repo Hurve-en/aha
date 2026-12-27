@@ -1,0 +1,522 @@
+[
+  {
+    "id": "ngohiong-express-hipodromo",
+    "name": "Ngohiong Express (Hipodromo)",
+    "category": "restaurant",
+    "tags": [
+      "street-food",
+      "filipino",
+      "late-night"
+    ],
+    "lat": 10.313,
+    "lon": 123.9094,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Ngohiong ₱15 each; a filling meal about ₱112.",
+    "price_checked_on": "2026-10-29",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/ngohiong-express-menu-prices/",
+        "supports": "Seen open and prices read at the branch on 2026-10-29; coordinates"
+      }
+    ]
+  },
+  {
+    "id": "house-of-lechon",
+    "name": "House of Lechon (Acacia Street)",
+    "category": "restaurant",
+    "tags": [
+      "lechon",
+      "filipino",
+      "groups"
+    ],
+    "lat": 10.3175816,
+    "lon": 123.9016036,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "1/8 kg lechon ₱390; sharing 3/4 kg and rice among four is about ₱335 each, before service charge. Menu is from November 2024.",
+    "price_checked_on": "2024-11-21",
+    "osm_id": "way/1457059666",
+    "sources": [
+      {
+        "url": "https://suroy.ph/house-of-lechon-cebu/",
+        "supports": "Listing, hours and phone checked 2026-10-28; menu prices from November 2024"
+      },
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/house-of-lechon",
+        "supports": "Current guide listing with address and daily hours"
+      }
+    ]
+  },
+  {
+    "id": "kalipay-astra",
+    "name": "Kalipay! (Astra Lifestyle Centre)",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "groups",
+      "mall"
+    ],
+    "lat": 10.3419,
+    "lon": 123.9185,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": 3,
+    "price_note": "Most mains ₱395-₱525 and rice ₱75 a cup, plus 6% service charge.",
+    "price_checked_on": "2026-11-16",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/kalipay-cebu/",
+        "supports": "Visited 2026-11-16; menu prices, address and coordinates"
+      }
+    ]
+  },
+  {
+    "id": "acacia-steakhouse-capitol",
+    "name": "Acacia Steakhouse (Capitol)",
+    "category": "restaurant",
+    "tags": [
+      "steak",
+      "outdoor-seating",
+      "special-occasion"
+    ],
+    "lat": 10.323382,
+    "lon": 123.8918651,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 4,
+    "price_note": "Beef steaks from ₱980, sets from ₱1,980, plus 5% service charge.",
+    "price_checked_on": "2026-09-30",
+    "osm_id": "node/5140135864",
+    "sources": [
+      {
+        "url": "https://suroy.ph/acacia-steakhouse-cebu/",
+        "supports": "Menu photographed 2026-09-30; branch and hours rechecked 2026-11-01"
+      }
+    ]
+  },
+  {
+    "id": "lantaw-compostela",
+    "name": "Lantaw (Compostela)",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "seafood",
+      "sea-view",
+      "outdoor-seating"
+    ],
+    "lat": 10.4491195,
+    "lon": 124.0110187,
+    "municipality": "Compostela",
+    "island": null,
+    "price_level": null,
+    "price_note": "No peso prices found for this branch.",
+    "price_checked_on": null,
+    "osm_id": "node/11404350569",
+    "sources": [
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/lantaw-compostela",
+        "supports": "Current guide listing with address and daily hours"
+      },
+      {
+        "url": "https://www.sunstar.com.ph/cebu/the-many-flavors-of-cebu-in-the-michelin-guide-2027",
+        "supports": "Named in the 2027 Michelin selection, reported 2026-10-30"
+      }
+    ]
+  },
+  {
+    "id": "talisay-litson-food-park",
+    "name": "Talisay Litson Food Park",
+    "category": "restaurant",
+    "tags": [
+      "lechon",
+      "food-park",
+      "seaside"
+    ],
+    "lat": 10.242,
+    "lon": 123.8487,
+    "municipality": "Talisay City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Lechon ₱500 a kilo, so about ₱125 for a quarter kilo each. December prices can be higher.",
+    "price_checked_on": "2026-09-07",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/talisay-lechon/",
+        "supports": "Visited September 2026; price per kilo and coordinates"
+      }
+    ]
+  },
+  {
+    "id": "commonly-uncommon-crossroads",
+    "name": "Commonly Uncommon (Crossroads)",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "specialty-coffee"
+    ],
+    "lat": 10.3282271,
+    "lon": 123.9097452,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "Filter coffee ₱180-₱300.",
+    "price_checked_on": "2026-08-17",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/commonly-uncommon-coffee-cebu/",
+        "supports": "Visited August 2026; menu prices and address, rechecked 2026-10-29"
+      }
+    ]
+  },
+  {
+    "id": "punched-coffee",
+    "name": "Punched Coffee",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "brunch"
+    ],
+    "lat": 10.3126467,
+    "lon": 123.9045979,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 3,
+    "price_note": "Coffee ₱150-₱220 and brunch ₱350-₱720, plus 10% service charge on food. Menu is from April 2025.",
+    "price_checked_on": "2025-04-10",
+    "osm_id": "node/13358477202",
+    "sources": [
+      {
+        "url": "https://suroy.ph/punched-coffee/",
+        "supports": "Listed as open on 2026-10-24; menu prices from April 2025"
+      }
+    ]
+  },
+  {
+    "id": "timezone-ayala-center-cebu",
+    "name": "Timezone Ayala Center Cebu",
+    "category": "games",
+    "tags": [
+      "arcade",
+      "bowling",
+      "billiards",
+      "bumper-cars",
+      "karaoke",
+      "indoor",
+      "mall"
+    ],
+    "lat": 10.3181002,
+    "lon": 123.9051635,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": null,
+    "price_note": "Pay per game with a loaded card; no peso prices found.",
+    "price_checked_on": null,
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://www.timezonegames.com/en-ph/locations/timezone-ayala-center-cebu",
+        "supports": "Official branch page with address, hours and activities"
+      }
+    ]
+  },
+  {
+    "id": "sm-bowling-sm-city-cebu",
+    "name": "SM Bowling (SM City Cebu)",
+    "category": "games",
+    "tags": [
+      "bowling",
+      "indoor",
+      "mall"
+    ],
+    "lat": 10.31179,
+    "lon": 123.91867,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "₱160 a game at the regular rate, plus ₱50 shoe rental last published in March 2024.",
+    "price_checked_on": "2026-12-27",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://www.smsupermalls.com/whats-new/news/discover-dine-and-play-cebu-s-growing-collection-of-destination-attractions-captivates-travelers",
+        "supports": "SM lists the bowling center at SM City Cebu, August 2026"
+      },
+      {
+        "url": "https://stardeals.ph/deals/sm-bowling",
+        "supports": "Voucher offer running into February 2027: regular value ₱160 a game, with SM City Cebu hours"
+      },
+      {
+        "url": "https://www.smsupermalls.com/whats-new/begginers-guide-how-to-play-bowling/",
+        "supports": "₱50 shoe rental, March 2024"
+      }
+    ]
+  },
+  {
+    "id": "kartzone-cebu",
+    "name": "Kartzone Cebu",
+    "category": "karting",
+    "tags": [
+      "go-kart",
+      "outdoor",
+      "active"
+    ],
+    "lat": 10.324238,
+    "lon": 123.9189771,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 3,
+    "price_note": "Eight laps: ₱600 single-seater, ₱650 twin-seater, ₱850 SODI RX8.",
+    "price_checked_on": "2025-04-15",
+    "osm_id": "way/918675823",
+    "sources": [
+      {
+        "url": "https://www.hondaph.com/corporate/news/honda-winner-x-powers-thrilling-battles-in-regional-underbone-grand-prix-round-1",
+        "supports": "The track hosted a race on 2026-05-03"
+      },
+      {
+        "url": "https://cebuinsights.com/?p=48944",
+        "supports": "Kart rental rates, hours and address, April 2025"
+      }
+    ]
+  },
+  {
+    "id": "music-one-ktv-it-park",
+    "name": "Music One Family KTV (The Walk)",
+    "category": "karaoke",
+    "tags": [
+      "karaoke",
+      "indoor",
+      "late-night",
+      "groups"
+    ],
+    "lat": 10.328584,
+    "lon": 123.9060444,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": null,
+    "price_note": "No recent price. In April 2019 a room for 6-8 people was ₱298 an hour.",
+    "price_checked_on": null,
+    "osm_id": "node/7137532085",
+    "sources": [
+      {
+        "url": "https://wanderlog.com/place/details/1459340",
+        "supports": "Address, and visitor reports dated up to August 2026"
+      },
+      {
+        "url": "https://sugbo.ph/?p=18123",
+        "supports": "Room rates in April 2019, too old to set a price level"
+      }
+    ]
+  },
+  {
+    "id": "basdaku-white-beach",
+    "name": "Basdaku White Beach",
+    "category": "beach",
+    "tags": [
+      "white-sand",
+      "swimming",
+      "sunset"
+    ],
+    "lat": 9.9854203,
+    "lon": 123.3689135,
+    "municipality": "Moalboal",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Entrance ₱10-₱20 plus a ₱25 environmental fee, from visitor reports up to May 2025.",
+    "price_checked_on": "2025-05-01",
+    "osm_id": "relation/5324259",
+    "sources": [
+      {
+        "url": "https://suroy.ph/moalboal-basdaku-and-basdiot-the-face-of-paradise/",
+        "supports": "Fees, with no later change found on 2026-10-28"
+      },
+      {
+        "url": "https://suroy.ph/best-beaches-in-cebu/",
+        "supports": "Recommended as a current day trip, updated 2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "kota-beach-bantayan",
+    "name": "Kota Beach",
+    "category": "beach",
+    "tags": [
+      "white-sand",
+      "sandbar",
+      "swimming",
+      "sunset"
+    ],
+    "lat": 11.1527284,
+    "lon": 123.8080468,
+    "municipality": "Santa Fe",
+    "island": "Bantayan",
+    "price_level": 1,
+    "price_note": "Free public beach; ₱30 arrival fee at Santa Fe. Ferry not included.",
+    "price_checked_on": "2026-10-30",
+    "osm_id": "way/46873795",
+    "sources": [
+      {
+        "url": "https://suroy.ph/bantayan-island/",
+        "supports": "Public access and arrival fee, checked 2026-10-30"
+      },
+      {
+        "url": "https://suroy.ph/bantayan-island-budget-breakdown/",
+        "supports": "Ferries and resorts running, updated 2026-12-06"
+      }
+    ]
+  },
+  {
+    "id": "santiago-bay-camotes",
+    "name": "Santiago Bay",
+    "category": "beach",
+    "tags": [
+      "white-sand",
+      "sandbar",
+      "swimming"
+    ],
+    "lat": 10.58967,
+    "lon": 124.30592,
+    "municipality": "San Francisco",
+    "island": "Pacijan (Camotes)",
+    "price_level": 1,
+    "price_note": "Free beach access. Ferry not included.",
+    "price_checked_on": "2026-09-01",
+    "osm_id": "node/4472547376",
+    "sources": [
+      {
+        "url": "https://suroy.ph/camotes-islands-guide/",
+        "supports": "Free access, checked September 2026; ferries checked 2026-12-25"
+      }
+    ]
+  },
+  {
+    "id": "mactan-newtown-beach",
+    "name": "Mactan Newtown Beach",
+    "category": "beach",
+    "tags": [
+      "day-pass",
+      "swimming",
+      "resort"
+    ],
+    "lat": 10.303438,
+    "lon": 124.01929,
+    "municipality": "Lapu-Lapu City",
+    "island": "Mactan",
+    "price_level": 4,
+    "price_note": "Walk-in day pass advertised at ₱1,088 in May 2026; a visitor paid ₱1,300 in June.",
+    "price_checked_on": "2026-06-01",
+    "osm_id": "node/4634503189",
+    "sources": [
+      {
+        "url": "https://suroy.ph/mactan-newtown-beach-guide/",
+        "supports": "Fees and hours, checked 2026-10-28"
+      }
+    ]
+  },
+  {
+    "id": "cebu-ocean-park",
+    "name": "Cebu Ocean Park",
+    "category": "attraction",
+    "tags": [
+      "aquarium",
+      "animals",
+      "family",
+      "rainy-day"
+    ],
+    "lat": 10.2811536,
+    "lon": 123.8782249,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 3,
+    "price_note": "Online ₱750 weekdays and ₱900 weekends; regular ₱800 and ₱1,000.",
+    "price_checked_on": "2026-10-31",
+    "osm_id": "way/1545703283",
+    "sources": [
+      {
+        "url": "https://suroy.ph/cebu-ocean-park/",
+        "supports": "Official rates and daily hours, checked 2026-10-31"
+      }
+    ]
+  },
+  {
+    "id": "temple-of-leah",
+    "name": "Temple of Leah",
+    "category": "attraction",
+    "tags": [
+      "viewpoint",
+      "architecture",
+      "photos"
+    ],
+    "lat": 10.3688795,
+    "lon": 123.8733158,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Reported entrance ₱120 weekdays and ₱150 weekends.",
+    "price_checked_on": "2026-08-01",
+    "osm_id": "way/614656886",
+    "sources": [
+      {
+        "url": "https://suroy.ph/temple-of-leah/",
+        "supports": "Entrance fees as reported in August 2026; no official price list"
+      }
+    ]
+  },
+  {
+    "id": "cebu-safari",
+    "name": "Cebu Safari and Adventure Park",
+    "category": "attraction",
+    "tags": [
+      "zoo",
+      "animals",
+      "outdoor",
+      "full-day"
+    ],
+    "lat": 10.58871,
+    "lon": 123.96131,
+    "municipality": "Carmen",
+    "island": null,
+    "price_level": 4,
+    "price_note": "Tickets from ₱1,200; rides cost extra.",
+    "price_checked_on": "2026-10-27",
+    "osm_id": "way/614142037",
+    "sources": [
+      {
+        "url": "https://suroy.ph/cebu-safari-adventure-park-guide/",
+        "supports": "Ticket price, opening days and hours, checked 2026-10-27"
+      }
+    ]
+  },
+  {
+    "id": "anjo-world",
+    "name": "Anjo World Theme Park",
+    "category": "attraction",
+    "tags": [
+      "theme-park",
+      "rides",
+      "outdoor",
+      "family"
+    ],
+    "lat": 10.2496028,
+    "lon": 123.8002258,
+    "municipality": "Minglanilla",
+    "island": null,
+    "price_level": 3,
+    "price_note": "Five rides ₱500; unlimited rides ₱650 Thursday-Friday or ₱800 weekends. Open Thursday to Sunday.",
+    "price_checked_on": "2026-10-24",
+    "osm_id": "relation/18737947",
+    "sources": [
+      {
+        "url": "https://suroy.ph/anjo-world-cebu-guide/",
+        "supports": "Official online ticket prices checked 2026-10-24; schedule checked 2026-09-01"
+      }
+    ]
+  }
+]
