@@ -1,7 +1,7 @@
 import { expect, test } from '@jest/globals';
 import type { SuggestedPlace, SuggestResponse } from '@aha/api';
 
-import { areas, ferryPlaces, samplePlan, threePlaces, tiedPlaces } from '../../fixtures';
+import { areas, ferryPlaces, ferryPlan, samplePlan, threePlaces, tiedPlaces } from '../../fixtures';
 import { ORGANIZER_ID, type Traveller } from '../../plan';
 import { fairnessWords, longestTripOwner, matchPeople, personTrips } from './words';
 
@@ -79,7 +79,7 @@ function words(answer: SuggestResponse, index: number, travellers = samplePlan.t
 
 test('explains place 1, then compares the others with it', () => {
   expect(words(threePlaces, 0)).toEqual({
-    title: 'Every trip is about 35 min or less',
+    title: 'Without traffic, every trip is about 35 min or less',
     detail: 'Longest at the other places: 41 min and 47 min.',
     ferry: null,
   });
@@ -111,7 +111,7 @@ test('with one person, speaks only about their trip', () => {
   const { place, people } = group([you], [14]);
 
   expect(fairnessWords([place], 0, personTrips(place, people))).toEqual({
-    title: 'Your trip is about 14 min',
+    title: 'Without traffic, your trip is about 14 min',
     detail: null,
     ferry: null,
   });
@@ -125,7 +125,7 @@ test('names a shared name by area in the ferry warning too', () => {
 });
 
 test('says whose time ferry waiting makes less exact', () => {
-  const travellers = samplePlan.travellers.slice(0, 3);
+  const { travellers } = ferryPlan;
 
   expect(words(ferryPlaces, 0, travellers).ferry).toBe("Ferry waiting makes Ben's time less exact.");
   expect(words(ferryPlaces, 2, travellers).ferry).toBe("Ferry waiting makes 2 people's times less exact.");

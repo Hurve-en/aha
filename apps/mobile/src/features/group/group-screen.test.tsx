@@ -56,6 +56,7 @@ test('starts with the organizer, counted as a traveller, who still needs an area
   expect(screen.getByRole('header', { name: "Who's coming?" })).toBeOnTheScreen();
   expect(screen.getByText('You')).toBeOnTheScreen();
   expect(screen.getByText('1 of 10')).toBeOnTheScreen();
+  expect(screen.getByText('Pick an area, not an address. Friends never see where others start.')).toBeOnTheScreen();
   expect(continueButton()).toBeDisabled();
   expect(screen.getByText('You still need an area')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();

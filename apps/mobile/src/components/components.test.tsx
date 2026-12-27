@@ -1,6 +1,6 @@
 import { afterEach, expect, jest, test } from '@jest/globals';
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { Linking, StyleSheet } from 'react-native';
+import { Alert, Linking, StyleSheet } from 'react-native';
 
 import { TestProviders } from '../fixtures/TestProviders';
 import { size } from '../theme';
@@ -95,6 +95,16 @@ test('the credit opens the OpenStreetMap copyright page', async () => {
   await userEvent.press(screen.getByRole('link', { name: 'Shown by area · © OpenStreetMap contributors' }));
 
   expect(openURL).toHaveBeenCalledWith('https://www.openstreetmap.org/copyright');
+});
+
+test('says where the credit leads when the page cannot open', async () => {
+  jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No browser'));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  await render(<Credit />);
+
+  await userEvent.press(screen.getByRole('link'));
+
+  expect(alert).toHaveBeenCalledWith("Couldn't open the page", 'You can find it at openstreetmap.org/copyright.');
 });
 
 test('text grows with the phone setting, and big numbers stop at 1.4 times', async () => {

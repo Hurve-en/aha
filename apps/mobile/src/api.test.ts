@@ -95,6 +95,7 @@ test('reports a web page sent instead of data, such as a Wi-Fi login page', asyn
 
 test.each([
   ['fewer starting points than people', { ...threePlaces, origins: threePlaces.origins.slice(1) }],
+  ['starting points in another order', { ...threePlaces, origins: [...threePlaces.origins].reverse() }],
   ['a place with a missing trip', { ...threePlaces, places: threePlaces.places.map((place) => ({ ...place, trips: place.trips.slice(1) })) }],
   ['no places field', { origins: threePlaces.origins }],
 ])('refuses %s, so a trip is never shown for the wrong person', async (_name, body) => {
