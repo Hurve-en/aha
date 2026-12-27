@@ -87,6 +87,26 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 - B3: starts with the places already in `dev`. When P7 is merged, run B3's and B4's tools again as a small new task.
 - Only one worktree at a time can run the local Supabase, because they share its ports. B1 has it in wave 2, B4 in wave 4, T1 in wave 5.
 
+## Change 1B: typed price and several stops
+Asked for by Hurveen on 2026-12-27. It changes the finished slice 1, so slice 1 stays as it is on `dev` until 1B passes.
+
+**What he asked for:** type any price instead of choosing a limit, and choose several things to do, because a group may go to a mall and then a cafe.
+
+**Starting rules** (the Manager settles the details)
+- A plan has 1 to 3 stops, each a different category, in the order they were picked. Malls become a category.
+- The answer is up to 3 outings. Each has one place per stop, and no two start at the same place.
+- Fair keeps its meaning: the shortest longest travel. For each person that is the trip to the first stop plus the travel between stops. The trip home isn't counted, and the app says so.
+- With one stop, the order is exactly the same as in slice 1.
+- The price is optional, in whole pesos, per person, for the whole outing. It needs a real price number for each place, because price levels can't answer "₱350".
+- A place with no known price is still left out when a price is typed, and counted.
+
+| ID | Task | Agent | Branch | State | Tries |
+|---|---|---|---|---|---|
+| C1 | Rules, checks and the task split | Manager | `docs/1b-plan` | doing | 1 |
+| C2 | Database, API and travel between places | Architect | `docs/1b-architecture` | doing | 1 |
+| C3 | Choose and results screens | UI/UX designer | `design/1b` | doing | 1 |
+| C4 | Malls, and a price number for each place | Place data | `data/1b-malls-prices` | doing | 1 |
+
 **Before the backend goes online** (from the slice 1 review)
 - The public key can read `places` and `travel_times` nested inside each other, so one short request can return many megabytes. Make `suggest_places` and `list_categories` `security definer`, then stop public reading of those two tables.
 - Add the OpenStreetMap licence line to `seed.sql`, through `make-seed.ts`.
@@ -134,7 +154,7 @@ Nothing in slice 1 waits for these.
 | 2026-12-27 | Until Hurveen chooses, slice 4 plans on Apple Maps, with the map hidden while the trending filter is on | It costs nothing, and Google bans its ratings beside another map | The map disappears when he filters by trending |
 
 ## How we work
-- Branch from `dev` for every task. Checked work merges into `dev`. Only Hurveen approves `dev` into `main`.
+- Branch from `dev` for every task. Checked work merges into `dev`. Pull requests into `main` no longer wait for Hurveen (his decision, 2026-12-27), but only checked and tested work goes there.
 - Nobody approves their own work, and two builders never edit the same file.
 - The repo is public: no keys, personal details or real friends' data.
 - Ask Hurveen before spending money, publishing, deleting data or changing an online database.
