@@ -86,6 +86,7 @@ function Results({ answer: { places, origins, left_out_unknown_price: leftOut } 
       places={places}
       chosenPlaceId={chosenPlaceId}
       coveredBottom={chosenPlaceId && !isLargeText ? evidenceHeight : 0}
+      height={isLargeText ? MAP_HEIGHT_IN_PAGE : undefined}
     />
   );
   const title = hasAll ? `${places.length} fair places` : `Only ${count(places.length, 'place fits', 'places fit')}`;
@@ -130,12 +131,11 @@ function LargeTextPage({ rows, evidence, map }: LargeTextPageProps) {
     >
       {rows}
       <View onLayout={showEvidence}>{evidence}</View>
-      <View style={styles.mapInPage}>{map}</View>
+      {map}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   mapSpace: { flex: 1, overflow: 'hidden' },
-  mapInPage: { height: MAP_HEIGHT_IN_PAGE },
 });

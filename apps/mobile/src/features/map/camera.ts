@@ -4,7 +4,7 @@ export type Spot = { lat: number; lon: number };
 export type MapSize = { width: number; height: number };
 
 /** Space around the outermost spots, so their pins stay whole, below the credit line and above Apple's logo. */
-const EDGE = { top: 60, bottom: 36, side: 56 };
+const EDGE = { top: 66, bottom: 36, side: 56 };
 /** Kept even when the evidence covers nearly all of the map. */
 const MIN_FIT = 40;
 /** About 4 km across an iPhone. Closer in, an area would look like an address. */
