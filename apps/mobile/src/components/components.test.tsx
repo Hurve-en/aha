@@ -4,7 +4,7 @@ import { Alert, Linking, StyleSheet } from 'react-native';
 
 import { TestProviders } from '../fixtures/TestProviders';
 import { size } from '../theme';
-import { Button, Credit, Header, Message, pesos, Screen, Text, tripTime, tripTimeParts } from './index';
+import { Button, Credit, Header, Message, pesos, Screen, Text, tripTime, tripTimeParts, spokenTime, STOP_CATEGORIES } from './index';
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -138,4 +138,25 @@ test('gives a time in parts, so numbers and units can differ in size', () => {
 test('writes pesos with a comma', () => {
   expect(pesos(200)).toBe('₱200');
   expect(pesos(1000)).toBe('₱1,000');
+});
+
+test('lists what a stop can be, malls first', () => {
+  expect(Object.values(STOP_CATEGORIES).map(({ label }) => label)).toEqual([
+    'Malls',
+    'Restaurants',
+    'Cafes',
+    'Games and activities',
+    'Beaches',
+    'Attractions',
+  ]);
+});
+
+test.each([
+  [0, '0 minutes'],
+  [1, '1 minute'],
+  [49, '49 minutes'],
+  [60, '1 hour'],
+  [207, '3 hours 27 minutes'],
+])('%i minutes is spoken as "%s"', (minutes, words) => {
+  expect(spokenTime(minutes)).toBe(words);
 });
