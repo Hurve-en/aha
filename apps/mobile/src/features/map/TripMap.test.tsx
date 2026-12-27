@@ -1,6 +1,6 @@
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 import type { MapViewProps } from 'react-native-maps';
 
 import { people, tenPeople, threePlaces } from '../../fixtures';
@@ -144,4 +144,42 @@ test('works for one person', async () => {
   await open({ people: group.slice(0, 1), places: [grill!], chosenPlaceId: grill!.id });
 
   expect(pins().map(({ says }) => says)).toEqual(['You 15 min', '1']);
+});
+
+/** What each pin says, with its layer. */
+const layers = (): Record<string, number> => {
+  const words = pins();
+  return Object.fromEntries(screen.getAllByTestId('pin', HIDDEN).map(({ props }, index) => [words[index]?.says, props.zIndex]));
+};
+
+test('place 1 lies above 2 above 3, and the chosen place above all', async () => {
+  const { update } = await open();
+  const before = layers();
+  expect(before['1']).toBeGreaterThan(before['2'] ?? NaN);
+  expect(before['2']).toBeGreaterThan(before['3'] ?? NaN);
+
+  await update({ chosenPlaceId: noodles!.id });
+  const { 3: chosen, ...others } = layers();
+  expect(chosen).toBeGreaterThan(Math.max(...Object.values(others)));
+});
+
+test('leaves the left edge to the back swipe', async () => {
+  await open();
+
+  const [map, edge] = [screen.getByTestId('map', HIDDEN), screen.getByTestId('back-swipe-edge')];
+  const siblings = screen.getByTestId('map-space').children;
+  expect(siblings.indexOf(edge)).toBeGreaterThan(siblings.indexOf(map));
+  expect(StyleSheet.flatten(edge.props.style)).toMatchObject({ left: 0, top: 0, bottom: 0, width: 24 });
+  expect(edge.props.pointerEvents).not.toBe('none');
+});
+
+test('the credit lies over the map, or above it in a page with large text', async () => {
+  const { update } = await open();
+  const credit = () => within(screen.getByTestId('map-space')).queryByRole('link');
+  expect(credit()).toBeOnTheScreen();
+
+  await update({ height: 280 });
+  expect(credit()).toBeNull();
+  expect(screen.getByRole('link', { name: /© OpenStreetMap contributors/ })).toBeOnTheScreen();
+  expect(StyleSheet.flatten(screen.getByTestId('map-space').props.style).height).toBe(280);
 });
