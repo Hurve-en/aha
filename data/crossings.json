@@ -92,7 +92,7 @@
     }
   },
   {
-    "id": "pilar-tudela",
+    "id": "pilar-jagutapay",
     "ports": [
       {
         "name": "Pilar",
@@ -101,17 +101,17 @@
         "lon": 124.57134
       },
       {
-        "name": "Tudela",
+        "name": "Jagutapay, Tudela",
         "island": "Poro (Camotes)",
-        "lat": 10.63474,
-        "lon": 124.47042
+        "lat": 10.68547,
+        "lon": 124.4982
       }
     ],
-    "minutes": 92,
-    "is_estimate": true,
+    "minutes": 60,
+    "is_estimate": false,
     "source": {
-      "url": "https://www.openstreetmap.org/way/63067940",
-      "note": "Our estimate: the 24.5 km route in OpenStreetMap at 16 km/h. No published time found for this route."
+      "url": "https://pamasahe.com/routes/jagutapay-pilar-jomalia-shipping-schedule-fares",
+      "note": "Listing for Jomalia Shipping, updated December 2026: estimated travel time 1 hour. Port position from https://www.openstreetmap.org/node/776465421."
     }
   }
 ]
