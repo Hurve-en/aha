@@ -26,7 +26,12 @@ What counts as one visit:
 
 ## Where the data comes from
 
-- **Coordinates and `osm_id`:** © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). The app and website must show this credit.
+- **OpenStreetMap data:** © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). The app and website must show this credit. We treat all of these as covered by that licence:
+  - place names, positions and `osm_id` in `places.json`
+  - area names and points in `areas.json`
+  - port positions in `crossings.json`
+  - all of `travel-times.csv`, because the times are calculated on OpenStreetMap roads
+- **Ferry and boat times:** each crossing in `crossings.json` names its `source`. Hagnaya to Santa Fe and Angasil to Santa Rosa come from OpenStreetMap. Danao to Consuelo and Pilar to Jagutapay come from Pamasahe.com listings. Maya to Malapascua and Bancogon to Sumilon are our pick inside the range a Suroy.ph guide gives. Waiting time is not included.
 - **Places without an `osm_id`:** Commonly Uncommon, Atelier Matcha, the three Timezone branches, SM Bowling, SM Skating and The Cebu Lighthouse use the OpenStreetMap position of their building or mall. Ngohiong Express, Kalipay!, Talisay Litson Food Park, Kokeek's, Esmen and Sugbo Mercado use the position given in their Suroy.ph source. Cyria's Kandingan and Kumedor use the position on their Michelin Guide page.
 - **Prices and proof of operation:** the pages in each place's `sources`.
 - Nothing is copied from Google Maps, and Google ratings are never stored.
@@ -60,7 +65,7 @@ What counts as one visit:
 - **Smooth Cafe:** its official site and visitor reports are current, but no prices were found.
 - **SM Skating:** reopened in April 2026. The only price found is from June 2024.
 - **Parola Seaview, Naga:** proof is one travel page that cites delivery reviews up to October 2026.
-- **Sumilon Sandbar:** sanctuary fees are changing and the sandbar closes on some Wednesdays. Ask before going.
+- **Sumilon Sandbar:** sanctuary fees are changing and the sandbar closes on some Wednesdays. The boat takes 15 to 30 minutes, and we use 20. Ask before going.
 - **Fort San Pedro:** sources give ₱30 and ₱50. Both are level 1.
 - **Osmeña Peak:** the entrance is in Dalaguete, but one report puts the summit in Badian.
 - **Danao City Boardwalk:** open to the public, but no source states whether entry is free.
