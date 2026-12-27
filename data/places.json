@@ -72,6 +72,10 @@
       {
         "url": "https://suroy.ph/kalipay-cebu/",
         "supports": "Visited 2026-11-16; menu prices, address and coordinates"
+      },
+      {
+        "url": "https://www.rmanews.net/?p=26142",
+        "supports": "Listed among the Astra Lifestyle Centre restaurants, 2025-11-20"
       }
     ]
   },
@@ -96,6 +100,10 @@
       {
         "url": "https://suroy.ph/acacia-steakhouse-cebu/",
         "supports": "Menu photographed 2026-09-30; branch and hours rechecked 2026-11-01"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/880396/acacia-steakhouse",
+        "supports": "Capitol address, and visitor reports up to September 2026; some are about another branch"
       }
     ]
   },
@@ -142,13 +150,17 @@
     "municipality": "Talisay City",
     "island": null,
     "price_level": 1,
-    "price_note": "Lechon ₱500 a kilo, so about ₱125 for a quarter kilo each. December prices can be higher.",
+    "price_note": "Lechon ₱500 a kilo in September, so about ₱125 for a quarter kilo each. It was about ₱900 a kilo in July, and December can be higher.",
     "price_checked_on": "2026-09-07",
     "osm_id": null,
     "sources": [
       {
         "url": "https://suroy.ph/talisay-lechon/",
         "supports": "Visited September 2026; price per kilo and coordinates"
+      },
+      {
+        "url": "https://www.gmanetwork.com/regionaltv/news/114882/price-of-whole-lechon-in-talisay-cebu-go-up-due-to-asf/story/",
+        "supports": "Names the food park as trading, with about ₱900 a kilo, 2026-07-21"
       }
     ]
   },
@@ -172,6 +184,10 @@
       {
         "url": "https://suroy.ph/commonly-uncommon-coffee-cebu/",
         "supports": "Visited August 2026; menu prices and address, rechecked 2026-10-29"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/2280741/commonly-uncommon-coffee",
+        "supports": "Crossroads address, and visitor reports up to October 2026"
       }
     ]
   },
@@ -195,6 +211,10 @@
       {
         "url": "https://suroy.ph/punched-coffee/",
         "supports": "Listed as open on 2026-10-24; menu prices from April 2025"
+      },
+      {
+        "url": "https://www.tatlerasia.com/dining/drinks/punched-coffee-where-brunch-meets-innovation",
+        "supports": "Feature on the cafe, 2025-10-17"
       }
     ]
   },
@@ -340,6 +360,10 @@
       {
         "url": "https://suroy.ph/best-beaches-in-cebu/",
         "supports": "Recommended as a current day trip, updated 2026-12-25"
+      },
+      {
+        "url": "https://cebuinsights.com/?p=47556",
+        "supports": "Public beach with the same fees, updated 2025-05-21"
       }
     ]
   },
@@ -393,6 +417,10 @@
       {
         "url": "https://suroy.ph/camotes-islands-guide/",
         "supports": "Free access, checked September 2026; ferries checked 2026-12-25"
+      },
+      {
+        "url": "https://proudbisayabai.ph/destination/2026/06/23/camotes-santiago-beach-all-you-need-to-sea.html",
+        "supports": "Public beach kept by the town of San Francisco, 2026-06-23"
       }
     ]
   },
@@ -442,6 +470,10 @@
       {
         "url": "https://suroy.ph/cebu-ocean-park/",
         "supports": "Official rates and daily hours, checked 2026-10-31"
+      },
+      {
+        "url": "https://www.smsupermalls.com/whats-new/news/discover-dine-and-play-cebu-s-growing-collection-of-destination-attractions-captivates-travelers",
+        "supports": "SM lists it at the SM Seaside complex, August 2026"
       }
     ]
   },
@@ -466,6 +498,10 @@
       {
         "url": "https://suroy.ph/temple-of-leah/",
         "supports": "Entrance fees as reported in August 2026; no official price list"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/118074/temple-of-leah",
+        "supports": "Visitor reports up to November 2026"
       }
     ]
   },
@@ -491,6 +527,10 @@
       {
         "url": "https://suroy.ph/cebu-safari-adventure-park-guide/",
         "supports": "Ticket price, opening days and hours, checked 2026-10-27"
+      },
+      {
+        "url": "https://www.cebusafari.ph/visitor-information/",
+        "supports": "Official visitor page with opening hours and last admission, seen 2026-12-27"
       }
     ]
   },
