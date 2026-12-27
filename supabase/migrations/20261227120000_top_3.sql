@@ -61,7 +61,7 @@ begin
 end $$;
 
 create function private.check_request_input(p_area_ids text[], p_category text, p_budget_pesos int) returns void
-language plpgsql stable set search_path = '' as $$
+language plpgsql set search_path = '' as $$
 begin
   if coalesce(cardinality(p_area_ids), 0) not between 1 and 10 then
     perform private.fail('invalid_group_size', 400);

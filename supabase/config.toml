@@ -11,10 +11,8 @@ port = 55322
 shadow_port = 55320
 major_version = 17
 
-# Not needed in slice 1. Turning them off saves memory.
-[auth]
-enabled = false
-
+# Not needed in slice 1. Turning them off saves memory. Login stays on, because without it
+# `supabase status` doesn't show the publishable key.
 [realtime]
 enabled = false
 

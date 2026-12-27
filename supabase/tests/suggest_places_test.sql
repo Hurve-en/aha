@@ -15,8 +15,8 @@ insert into public.places (id, name, kind, lat, lon, municipality, price_level, 
   ('place-c', 'Place C', 'restaurant', 10, 123, 'Testville', 1, true),
   ('closed', 'Closed', 'restaurant', 10, 123, 'Testville', 1, false),
   ('south-only', 'South Only', 'restaurant', 10, 123, 'Testville', 1, true),
-  ('tiea', 'Tie A', 'restaurant', 10, 123, 'Testville', 1, true),
-  ('tie-z', 'Tie Z', 'restaurant', 10, 123, 'Testville', 1, true),
+  ('tie-a', 'Tie A', 'restaurant', 10, 123, 'Testville', 1, true),
+  ('tie-B', 'Tie B', 'restaurant', 10, 123, 'Testville', 1, true),
   ('four-1', 'Four 1', 'restaurant', 10, 123, 'Testville', 1, true),
   ('four-2', 'Four 2', 'restaurant', 10, 123, 'Testville', 1, true),
   ('four-3', 'Four 3', 'restaurant', 10, 123, 'Testville', 1, true),
@@ -46,7 +46,7 @@ insert into public.travel_times (area_id, place_id, minutes, needs_ferry) values
   ('north', 'place-c', 10, false), ('south', 'place-c', 40, false),
   ('north', 'closed', 1, false), ('south', 'closed', 1, false),
   ('south', 'south-only', 5, false),
-  ('tie', 'tiea', 30, false), ('tie', 'tie-z', 30, false),
+  ('tie', 'tie-a', 30, false), ('tie', 'tie-B', 30, false),
   ('four', 'four-4', 40, false), ('four', 'four-3', 30, false), ('four', 'four-2', 20, false), ('four', 'four-1', 10, false),
   ('one', 'only-one', 10, false),
   ('market', 'level-4', 5, false), ('market', 'level-1', 10, false), ('market', 'no-price', 15, false),
@@ -66,7 +66,7 @@ set local role anon;
 
 -- S1.1
 select is(pg_temp.suggested('{north,south}'), 'place-c place-b place-a', 'S1.1 shortest longest trip first, then lower total');
-select is(pg_temp.suggested('{tie}'), 'tie-z tiea', 'a full tie is decided by id, byte by byte');
+select is(pg_temp.suggested('{tie}'), 'tie-B tie-a', 'a full tie is decided by id, byte by byte, so capitals come first');
 select is(pg_temp.suggested('{south}'), 'south-only place-b place-c', 'a place is suggested where it has a time');
 select is(pg_temp.suggested('{north,north,south}'), 'place-c place-b place-a', 'a place without a time for every person is left out');
 
