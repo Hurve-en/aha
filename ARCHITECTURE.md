@@ -124,6 +124,7 @@ So OSRM only calculates roads, with `exclude=ferry`, and we keep a short list of
 | Maya – Malapascua | 11.27451, 124.06411 | 11.32969, 124.11280 | 35 | [Ferry guide](https://suroy.ph/northern-cebu-ferry-guide-hagnaya-maya-malapascua/) says 30 to 45 |
 | Angasil (Mactan) – Santa Rosa (Olango) | 10.30173, 124.01901 | 10.27472, 124.04093 | 20 | OpenStreetMap |
 | Pilar – Jagutapay, Tudela (Camotes) | 10.80570, 124.57134 | 10.68547, 124.49820 | 60 | [Operator listing](https://pamasahe.com/routes/jagutapay-pilar-jomalia-shipping-schedule-fares) |
+| Bancogon, Oslob – Sumilon | 9.45653, 123.37791 | 9.43494, 123.39011 | 20 | [Guide](https://suroy.ph/sumilon-island-and-sandbar-in-cebu/) says 15 to 30 |
 
 Times are sailing only. Waiting is not included, so the app marks the trip "needs a ferry" and says that waiting makes its time less exact.
 
@@ -170,7 +171,7 @@ Why not every barangay? OpenStreetMap has usable boundaries for only 14 of the 5
 
 ### When a place is added
 
-Add it to `places.json`, start OSRM, run both tools, and commit the CSV and `seed.sql`. It takes seconds. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Refresh the map extract about twice a year.
+Add it to `places.json`, start OSRM, run both tools, and commit the CSV and `seed.sql`. It takes seconds. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`. Refresh the map extract about twice a year.
 
 ## The top 3
 

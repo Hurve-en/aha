@@ -1,10 +1,25 @@
 import { expect, test } from '@jest/globals';
-import { render, screen } from '@testing-library/react-native';
+import { screen, userEvent } from '@testing-library/react-native';
+import { renderRouter } from 'expo-router/testing-library';
 
 import HomeScreen from '../app/index';
+import { Text } from '../components';
+import { TestProviders } from '../fixtures/TestProviders';
 
-test('shows the app name as the heading', async () => {
-  await render(<HomeScreen />);
+const openHome = () =>
+  renderRouter({ index: HomeScreen, group: () => <Text>Group screen</Text> }, { wrapper: TestProviders });
 
-  expect(screen.getByRole('header', { name: 'AHA' })).toBeOnTheScreen();
+test('says what the app does', async () => {
+  await openHome();
+
+  expect(screen.getByRole('header', { name: 'Meet somewhere fair for everyone' })).toBeOnTheScreen();
+  expect(screen.getByText(/AHA finds three places in Cebu/)).toBeOnTheScreen();
+});
+
+test('starts a plan', async () => {
+  await openHome();
+
+  await userEvent.press(screen.getByRole('button', { name: 'Start a plan' }));
+
+  expect(screen).toHavePathname('/group');
 });

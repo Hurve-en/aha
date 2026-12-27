@@ -4,8 +4,8 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 
 ## Now
 - **Current phase:** building slice 1
-- **Last thing that ran:** F1, B1, B2, B3 and M1 merged into `dev`. 3,700 travel times saved, none missing
-- **Next action:** finish M2, M3, M4, B4 and P7. Then M5
+- **Last thing that ran:** 47 places and 8,695 travel times merged (B5). Before that, 128 searches over HTTP matched a separate calculation with the first 20 places
+- **Next action:** finish M4, M5 and F2. Then T1
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -19,7 +19,7 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | P4 | Design plan, then references | UI/UX designer | `design/references` | done | 1 |
 | P6 | Design system and slice 1 screens | UI/UX designer | `design/system` | done | 1 |
 | P5 | Check all planning results against each other | Manager | `docs/planning` | done | 1 |
-| P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | doing | 1 |
+| P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | done | 1 |
 | F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | done | 1 |
 | S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | doing | 0 |
 | S2 | Slice 2: accounts and saved plans | Backend, Mobile | - | todo | 0 |
@@ -37,12 +37,13 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 2 | B2 | 185 starting areas and the 5 ferry crossings | Backend | `build/s1-areas` | F1 | S1.3 | done | 1 |
 | 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | done | 1 |
 | 3 | B3 | Travel times tool, its tests, and the saved times | Backend | `build/s1-travel-times` | B2 | S1.3 | done | 1 |
-| 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | doing | 1 |
-| 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | doing | 1 |
+| 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | done | 1 |
+| 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | done | 1 |
 | 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | doing | 1 |
-| 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | doing | 1 |
-| 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | todo | 0 |
-| 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | todo | 0 |
+| 4 | B5 | Finish the 47 places: add a sourced Sumilon boat crossing, run the travel times again, and extend the OpenStreetMap licence note to names and travel times | Backend | `data/more-places` | P7, B3 | S1.3 | done | 1 |
+| 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | done | 1 |
+| 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | doing | 1 |
+| 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | doing | 1 |
 | 5 | T1 | Try every check in the iPhone simulator with the real backend. Failures become new tasks | Checker, not a builder | - | B4, M2, M3, M4, M5 | S1.1 to S1.9 | todo | 0 |
 
 If a place is free early, start M5 or the next task whose dependencies are merged.
@@ -56,6 +57,7 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 | B1 | `supabase/config.toml`, `supabase/migrations/`, `supabase/tests/` |
 | B2 | `data/areas.json`, `data/crossings.json`, `tools/areas.test.ts` |
 | B3 | `tools/travel-times.ts`, `tools/travel-times.test.ts`, `data/travel-times.csv` |
+| B5 | On P7's branch: `data/`, and `tools/areas.test.ts` for the new crossing only |
 | B4 | `tools/make-seed.ts`, `tools/make-seed.test.ts`, `supabase/seed.sql` |
 | M1 | In `apps/mobile/src/`: `app/_layout.tsx`, `theme.ts`, `api.ts`, `plan.tsx`, `components/`, `fixtures/`. It also makes the empty `features/map/TripMap.tsx` with its final props, which then passes to M5 |
 | M2 | In `apps/mobile/src/`: `app/index.tsx`, `app/group.tsx`, `features/group/`, and F1's sample test of the home screen |
@@ -72,11 +74,14 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 - B2: the prototype used names as ids. Make the real ids described in `ARCHITECTURE.md`. The test checks that ids and names are unique, every point is inside Cebu, and all 53 cities and towns are covered.
 - Adding or removing a place or area fails `npm test` until `node tools/travel-times.ts` is run again. This is on purpose. P7's branch needs it before merging.
 - M2: show the city or town beside each area, and search the name, municipality and island. Otherwise "Olango" finds nothing.
-- B4: a stopped local database keeps its data, so `supabase start` won't load a new `seed.sql`. That needs `supabase db reset`.
+- B4: a stopped local database keeps its data, so `supabase start` won't load a new `seed.sql`. Run `supabase db query --local --file supabase/seed.sql`.
+- Going online: with CLI 2.117.0, `supabase db push --include-seed` doesn't reload a seed that changed (read in its source, not run). Use `db query --file`.
+- F2: `npm test` already fails when `seed.sql` is out of date. F2 only needs the database tests, and loading the seed twice.
 - Screens use the icon `wifi-off` for offline and unreachable, and `alert-circle-outline` for other failures.
 - Map pins aren't tappable in slice 1. A place is chosen from its row.
 - M4: the strip about left-out places uses a text link with a 44-point touch area, not `Button compact`.
 - `fixtures/` is for tests only and never ships.
+- Two friends may have the same name in slice 1. Slice 2's backend refuses it, so the app must block it by then.
 - B3: starts with the places already in `dev`. When P7 is merged, run B3's and B4's tools again as a small new task.
 - Only one worktree at a time can run the local Supabase, because they share its ports. B1 has it in wave 2, B4 in wave 4, T1 in wave 5.
 
