@@ -4,8 +4,8 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 
 ## Now
 - **Current phase:** building slice 1
-- **Last thing that ran:** F1, B1, B2 and B3 merged into `dev`. 3,700 travel times saved, none missing
-- **Next action:** finish M1, B4 and P7. Then M2, M3, M4 and M5 start after M1
+- **Last thing that ran:** F1, B1, B2, B3 and M1 merged into `dev`. 3,700 travel times saved, none missing
+- **Next action:** finish M2, M3, M4, B4 and P7. Then M5
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -35,11 +35,11 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 1 | F1, P7 | F1 is done. See the board above | | | - | - | doing | 1 |
 | 2 | B1 | Database: tables, read-only access, `list_categories`, `suggest_places`, input errors, and tests with made-up data | Backend | `build/s1-database` | F1 | S1.1, S1.2, S1.3, S1.4, S1.5, S1.8, S1.9 | done | 1 |
 | 2 | B2 | 185 starting areas and the 5 ferry crossings | Backend | `build/s1-areas` | F1 | S1.3 | done | 1 |
-| 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | doing | 1 |
+| 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | done | 1 |
 | 3 | B3 | Travel times tool, its tests, and the saved times | Backend | `build/s1-travel-times` | B2 | S1.3 | done | 1 |
-| 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | todo | 0 |
-| 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | todo | 0 |
-| 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | todo | 0 |
+| 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | doing | 1 |
+| 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | doing | 1 |
+| 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | doing | 1 |
 | 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | doing | 1 |
 | 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | todo | 0 |
 | 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | todo | 0 |
@@ -73,6 +73,10 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 - Adding or removing a place or area fails `npm test` until `node tools/travel-times.ts` is run again. This is on purpose. P7's branch needs it before merging.
 - M2: show the city or town beside each area, and search the name, municipality and island. Otherwise "Olango" finds nothing.
 - B4: a stopped local database keeps its data, so `supabase start` won't load a new `seed.sql`. That needs `supabase db reset`.
+- Screens use the icon `wifi-off` for offline and unreachable, and `alert-circle-outline` for other failures.
+- Map pins aren't tappable in slice 1. A place is chosen from its row.
+- M4: the strip about left-out places uses a text link with a 44-point touch area, not `Button compact`.
+- `fixtures/` is for tests only and never ships.
 - B3: starts with the places already in `dev`. When P7 is merged, run B3's and B4's tools again as a small new task.
 - Only one worktree at a time can run the local Supabase, because they share its ports. B1 has it in wave 2, B4 in wave 4, T1 in wave 5.
 

@@ -373,6 +373,8 @@ export type ApiError = { code: string; message: string };
 
 Functions raise these with `sqlstate 'PGRST'`, a JSON `message` holding `code` and `message`, and a JSON `detail` holding `status` and `headers`. The app shows its own text for each code, and one general message for any other.
 
+In the app, `api.ts` gives up after 10 seconds, never retries by itself, and reports one of five failures: `offline`, `unreachable`, `timeout`, `server` or `invalid_input`. Telling `offline` from `unreachable` relies on the English text of an iOS error, so on a phone in another language, being offline shows "Can't reach AHA".
+
 ## Organizer view and friend view
 
 | | Organizer | Friend link |
