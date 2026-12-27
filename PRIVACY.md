@@ -1,0 +1,92 @@
+# AHA privacy notice
+
+> **DRAFT. Not legal advice and not in force.** AHA is not built yet. A lawyer who knows Philippine privacy law must review this before any real person uses AHA. Items marked **[not decided]** must be filled in first.
+
+## If a friend added you to a plan
+
+You don't have an account, but AHA may still hold a little information about you. The person planning the hangout, the **organizer**, gave it to us.
+
+**What we hold about you**
+- The name or nickname the organizer typed
+- The general area you are coming from, chosen from a list. Never your exact address or GPS location
+- Your answer, if you give one, such as "I can't come"
+
+**Why:** to suggest places that are fair for the whole group to travel to, and to show the organizer who answered. We don't sell it or use it for ads.
+
+**Who can see it**
+- The organizer sees your name, area and answer.
+- Anyone with the plan's link can see the names in the plan and can respond. **Areas and travel times are never shown there.**
+- Companies that run AHA for us handle it on our behalf: Supabase (database) and Cloudflare (website). They may also process technical details such as your IP address. The country where data is stored is **[not decided]**.
+- We don't send your name or area to Google or YouTube when we look up a place.
+
+**You choose whether to answer.** If you don't, the organizer sees "no response".
+
+## If you are an organizer
+
+We also hold your login details and saved plans. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
+
+## How long we keep it
+
+This is our proposal, **[not decided]**:
+
+| Information | Deleted |
+|---|---|
+| Friends' names, areas and answers | 30 days after the hangout starts |
+| The same, in a plan with no start time | 30 days after the plan was last changed |
+| Plans that the organizer deletes | Right away |
+| Organizer's account | When the organizer deletes it, together with its plans |
+
+Thirty days leaves time to fix a problem or answer a request after the hangout. Copies in backups may last longer; how long is **[not decided]**.
+
+## How to have your information deleted
+
+You don't need an account or a reason.
+
+1. **While the link works:** open it, choose your name and tap **"Delete my data"**. Your name, area and answers are removed from the plan, and the places are recalculated without you.
+2. **After the link expires:** write to **[contact email: not decided]** with the name used in the plan and the organizer's name. Don't send an ID. We aim to finish within 15 days **[not decided]**.
+
+"I can't come" is different: it takes you out of the calculation, but the organizer can still see your name and answer.
+
+## Your other rights
+
+You can ask what we hold about you, ask us to correct it, or object to our using it. Before telling anyone about an area, we need to check that the request comes from the right person; how is **[not decided]**. You can also complain to the National Privacy Commission of the Philippines.
+
+## If something goes wrong
+
+If a data breach is likely to put you at real risk of serious harm, we will tell the Commission and the people affected, as the law requires. We don't collect friends' contact details, so we may need to reach you through the organizer or a public notice.
+
+## Who is responsible
+
+- Responsible person or company: **[not decided]**
+- Privacy contact (data protection officer): **[not decided]**
+
+---
+
+## Notes for the legal reviewer (not part of the notice)
+
+### What the draft is based on
+
+| Rule | Where | Used for |
+|---|---|---|
+| Information that can identify a person is personal information | Act, Sec. 3(g) | Treating a name with an area as personal information |
+| Tell people before their data enters the system, or at the next practical opportunity. Say what, why, who receives it, how long, who is responsible and what their rights are | Act, Sec. 16(b); Rules, Sec. 34 | The friend section, and the notice link on the response page |
+| Keep data only as long as needed | Act, Sec. 11(e) and (f); Rules, Sec. 19 | Automatic deletion |
+| People can object, and can have data removed on listed grounds, such as when it is no longer needed | Act, Sec. 16(e); Rules, Sec. 34 | "Delete my data". We offer it without asking for proof |
+| We stay responsible for data that other companies process for us, and must name a person accountable for compliance | Act, Sec. 21; Rules, Sec. 26 | Supabase, Cloudflare and the privacy contact |
+| Report certain breaches within 72 hours | Rules, Sec. 38 | The breach section |
+
+**Copies opened on 2026-12-27:**
+- The Act: [Republic Act No. 10173, Lawphil](https://lawphil.net/statutes/repacts/ra2012/ra_10173_2012.html)
+- The Rules: [ChanRobles copy](https://chanrobles.com/laws/republicacts/102_republicacts.php?id=10712) and [Lawyerly copy](https://lawyerly.ph/laws/view/l1144f)
+
+**These are not the official copies.** The National Privacy Commission's site (privacy.gov.ph) refused our automated requests, so its text was not read. A search also listed an amended version of the Rules and a September 2026 draft circular on data subjects' rights there. Check this draft against both.
+
+The 30-day and 15-day periods are our proposals. We did not find them in the law.
+
+### Questions to answer
+
+1. **What legal ground covers friends who never signed up?** Not decided. Recommended: ask whether legitimate interests (Act, Sec. 12(f)) fits, because friends can't agree before the organizer adds them.
+2. **Is a notice on the response page early enough?** Not decided. Recommended: show it there, and also ask organizers to tell friends first. A friend who never opens the link never sees the notice.
+3. **Must AHA register with the Commission?** Not decided. Rules, Sec. 47 has an exception for fewer than 250 employees, but not when processing isn't occasional, among other cases. Recommended: assume it may apply and ask.
+4. **What about people under 18?** Not decided. Recommended: make organizer accounts 18 and over at first, and get advice on minors added as friends.
+5. **Where is data stored, and do the agreements with Supabase and Cloudflare meet Sec. 21?** Not decided. Recommended: choose the region, then review both agreements before launch.
