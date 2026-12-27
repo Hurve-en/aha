@@ -10,6 +10,8 @@ import { color, size, space } from '../../theme';
 import { ChoiceList } from './ChoiceList';
 import { PriceLimit } from './PriceLimit';
 
+const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[];
+
 export function ChooseScreen() {
   const [load, setLoad] = useState(() => () => listCategories());
   const request = useRequest(load);
@@ -28,8 +30,8 @@ export function ChooseScreen() {
 
   if (request.status === 'loading') return <Choices offered={null} />;
 
-  // A newer backend can offer a category that this version has no name or icon for.
-  const offered = request.data.map(({ category }) => category).filter((category) => Object.hasOwn(CATEGORIES, category));
+  // In the design's order. Skips a category from a newer backend that this version has no name or icon for.
+  const offered = CATEGORY_IDS.filter((id) => request.data.some(({ category }) => category === id));
   if (offered.length > 0) return <Choices offered={offered} />;
 
   return (

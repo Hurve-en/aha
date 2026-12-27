@@ -81,6 +81,15 @@ test('offers only the categories the backend returns, each with a description', 
   expect(screen.queryByRole('radio', { name: /Cafes/ })).toBeNull();
 });
 
+test('lists Restaurants first, although the backend answers alphabetically', async () => {
+  answer(['attraction', 'beach', 'cafe', 'games', 'restaurant'].map((category) => ({ category, place_count: 3 })));
+  await openFromGroup();
+  await screen.findByRole('radio', { name: /Restaurants/ });
+
+  const labels = screen.getAllByRole('radio').map((choice) => String(choice.props.accessibilityLabel).split(',')[0]);
+  expect(labels.slice(0, 5)).toEqual(['Restaurants', 'Cafes', 'Games and activities', 'Beaches', 'Attractions']);
+});
+
 test('cafes appear once the backend offers them', async () => {
   answer([{ category: 'cafe', place_count: 3 }]);
   await openFromGroup();
