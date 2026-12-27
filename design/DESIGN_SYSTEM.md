@@ -233,7 +233,7 @@ It never depends on the map.
 ### Map and pins
 
 - **Place pin:** a square with its number, standing above a dot on the exact spot. With several stops, it marks where the outing starts, so there are at most 5 pins.
-- **Person pin:** a rounded label just below a soft circle. The circle says "around here", not an address. Labels go below and place pins go above, so they cover each other less.
+- **Person pin:** a rounded label just below a soft circle. The circle says "around here", not an address. Labels go below and place pins go above, so they cover each other less. A label that would be covered moves to the nearest free space around its circle.
 - **Nothing chosen:** names only. Fit every friend and result.
 - **1 stop chosen:** only its pin stays, in `green`. **2 or 3 stops chosen:** its stops are round `green` numbers. The other results leave the map in both cases.
 - **Trip times on people:** in the small map, only the longest. In the bigger map, everyone's. The evidence lists them all.
