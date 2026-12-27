@@ -1,6 +1,6 @@
 # AHA design system
 
-Light theme only. iPhone first, Android later from the same Expo code. `tokens.json` holds the values, and [screens.html](screens.html) is built from them. If they ever differ, `tokens.json` wins.
+Light theme only. iPhone first, Android later from the same Expo code. `tokens.json` holds the values, and [screens.html](screens.html) and [screens-1b.html](screens-1b.html) are built from them. If they ever differ, `tokens.json` wins. For choosing and results, follow `screens-1b.html`. `screens.html` still shows slice 1's three results.
 
 **The idea:** a departure board for a night out. One row per place, one big number, everything else quiet. The map is the proof.
 
@@ -9,7 +9,7 @@ Light theme only. iPhone first, Android later from the same Expo code. `tokens.j
 | Colour | Means | Never used for |
 |---|---|---|
 | Green | Fairest, chosen, or the main button | Decoration |
-| Clay (`person`) | A person, and whoever has the longest trip | Places or errors |
+| Clay (`person`) | A person, whoever has the longest trip, and "Much farther" or "More in total" with its icon | Other place details, or errors |
 | Ink | Places and text | |
 
 Blue is only for ferries. Red is only for "I can't come" and errors. A word or icon always says the same thing as the colour.
@@ -73,7 +73,10 @@ Big numbers stay `ink` when a row is chosen. Green on `greenTint` is 6.79, under
 | `support` | 13 / 18 | 500 (700 on answer buttons, chips and links) | Price and area, helper text |
 | `label` | 12 / 16 | 700 (500 under a screen title and on map notes) | Column titles, tags, pins. Nothing is smaller |
 
-**Times:** under 60 minutes, "35 min". From 60, "1h 15m". The column title is always "Longest trip, without traffic". The word "about" sits in the evidence sentence. Never promise a real arrival time: these are times on empty roads.
+**Times:** under 60 minutes, "35 min". From 60, "1h 15m". The column title is "Longest trip, without traffic", or "Longest travel, without traffic" with 2 or 3 stops. The word "about" sits in the evidence sentence. These are times on empty roads, so never promise an arrival time.
+
+- **Say how far off they can be.** In Metro Cebu, daytime trips often take about twice as long, and rush hour longer. This is an estimate from several sources, not a measurement, so keep "often" and "about".
+- Don't write "or less", "at most" or "nobody travels over" about a time. Put "empty roads" or "without traffic" right beside a time in a sentence.
 
 ## Space, shape and size
 
@@ -95,10 +98,13 @@ Material Community Icons from `@expo/vector-icons`, 24 in controls and 16 beside
 | Use | Name | Use | Name |
 |---|---|---|---|
 | Restaurants | `silverware-fork-knife` | Back | `chevron-left` |
+| Malls | `shopping-outline` | Price too low, no match | `cash-off` |
 | Games and activities | `bowling` | Filters | `tune-variant` |
+| Bigger map | `arrow-expand` | Smaller map | `arrow-collapse` |
+| Row can open, is open | `chevron-down`, `chevron-up` | Much farther | `alert-circle-outline` |
 | Beaches | `beach` | Close | `close` |
 | Attractions | `binoculars` | Chosen, saved | `check` |
-| Cafes, when there are 3 places | `coffee-outline` | Needs a ferry | `ferry` |
+| Cafes | `coffee-outline` | Needs a ferry | `ferry` |
 | Works for me | `party-popper` | Not this place | `thumb-down-outline` |
 | I can't come | `calendar-remove-outline` | Map failed (later) | `map-marker-off-outline` |
 
@@ -110,79 +116,220 @@ All movement uses the curve `easeOut` (0.2, 0, 0, 1). A tap always works during 
 |---|---|---|
 | `press` | 100 | A button darkens or a row tints |
 | `fade` | 150 | Text changes, map appears |
-| `evidenceIn` / `evidenceOut` | 240 / 180 | The evidence slides up or down |
+| `evidenceIn` / `evidenceOut` | 240 / 180 | The evidence opens or closes under its row |
 | `mapCamera` | 300 | The map moves to fit friends and the chosen place |
 | `reorder` | 300 | Rows slide to a new order after a change |
 | `pulse` | 1200 | Loading shapes, 100% to 55% opacity and back |
 
 With Reduce Motion on, use a `fade` for everything, jump the map camera, and stop the pulse.
 
-## Top 3 screen
+## Results screen, up to 5
 
-From top to bottom: screen bar, column titles, three rows, then the map in all remaining space.
+From top to bottom: screen bar, why place 1 is first, column titles, a list that scrolls, then the map. **The map never scrolls away**, so choosing any row shows it on the map at once.
 
-| Screen | Rows | Map, nothing chosen | Map still visible, place chosen |
-|---|---|---|---|
-| 390 x 844 | 3 x 96 | 425 | 267 (209 with 6 to 10 people) |
-| 360 x 640 | 3 x 88 | 280 | 156 |
+| Fixed heights | 390 x 844 | 360 x 640 |
+|---|---|---|
+| Why line | 44 (62 with the longer sentence) | the same |
+| Row, 1 or 2 stops | 96 | 88 |
+| Row, 3 stops | 108 | 108 |
+| Map, at least | 248 | 200 |
+| Rows in view, 1 stop / 3 stops | 4.4 / 3.9 | 3.4 / 2.8 |
 
-- **Rows never move or resize when one is chosen.** The evidence slides over the bottom of the map.
-- **Rows don't wait for the map.** Draw them as soon as the places arrive.
-- The screen doesn't scroll at normal text size, so the map can be dragged freely.
+- The map's height includes the space under the home indicator. With few results it grows to fill what the rows don't need.
+- These heights cut the last row on purpose, so people see there is more. Don't round them to whole rows.
+- E1 adds `outingRow: 108`, `resultsMap: 248` and `resultsMapCompact: 200` to `tokens.json` and `theme.ts` in one commit, because a test compares them.
+- **Rows don't wait for the map.** Draw them as soon as the results arrive.
+- **Bigger map:** a 44-point button in the map's top right corner. The map then fills the list's space, with only the chosen row above it, if there is one. The same button, or the system back action, returns to the list where it was.
 
-### Place row
+### Title and why line
+
+Call a row **far** when it is labelled "Much farther" or "More in total" (see "Difference label").
+
+| Case | Title |
+|---|---|
+| No far rows | "5 fair places", "3 fair outings" |
+| Some far rows | "3 fair places, 2 much farther", "1 fair place, 4 much farther" |
+| One result | "1 place fits" |
+
+| Case | Why line, in bold |
+|---|---|
+| Normal | "Fairest means the longest trip is the shortest." With 2 or 3 stops, "travel" replaces "trip" |
+| A shown row has a shorter longest trip than a row above it | "Fairest means the longest trip is the shortest, unless the group travels far more in total." Takes 2 lines |
+| 1 and 2 have the same longest trip | "1 and 2 tie on longest trip. 1 is less in total." If the totals tie too: "1 and 2 are equally fair." |
+| Only the organizer is going | "Fairest means your shortest trip." |
+| One result | "Only 1 place fits, so there's nothing to compare." |
+
+Under it, in `inkMuted`, always: "Daytime in the city often takes about twice as long." The full line is in the evidence.
+
+**Column titles:** "Tap to see all times" on the left, and "Longest trip, without traffic" on the right.
+
+### Row
 
 | Part | Rule |
 |---|---|
-| Number | Same shape, number and colour as its map pin |
-| Tags | "Fairest" on row 1 only. "Needs a ferry" when anyone needs one to reach it |
-| Name | 2 lines at most, then "..." |
-| Support line | Category icon, price, area. Price is never cut, area can be. "Price unknown" when missing. In Games and activities, the kind comes first: "Karting · ₱500–₱999" |
-| Price | From `price_level`: "Under ₱200", "₱200–₱499", "₱500–₱999" or "₱1,000+". The friends' page adds "each". Never an exact price: `price_note` is a sentence for people, not a number |
-| Time | Longest trip, then whose it is: "Ben's trip" or "Your trip" |
+| Number | Same shape, number and colour as its map pin. A chevron under it shows the row opens |
+| Tags | "Fairest" on row 1, unless it is the only result. "Needs a ferry" when anyone needs one. On a far row, one tag says both: "Much farther, ferry" |
+| Name, 1 stop | 2 lines at most, then "..." |
+| Names, 2 or 3 stops | One line each, in order: category icon, then the name in `support` bold. Cut at the end if needed. The evidence has the full name |
+| Price | See "Prices". With 1 stop: category icon, price, area. The area can be cut, the price can't. In Games and activities, the kind comes first |
+| Time | The longest trip, still the biggest thing, then "Ben's trip", "Ben's travel" or "Your trip" |
+| Difference label | The third line under the time, on every row except 1 |
 
-| State | Look |
-|---|---|
-| Normal | White, `ink` pin |
-| Pressed | `greenTint` |
-| Chosen | `greenTint`, 2-point `green` outline, `green` pin, evidence open. Tap again to close |
-| Loading | Number, plus grey shapes in the final positions |
+A pressed row is `greenTint`. A chosen row is `greenTint` with a 2-point `green` outline and a `green` number.
 
-### Map and pins
+### Difference label
 
-- **Person pin:** a rounded label over a soft circle. The circle says "around here", not an address. **Place pin:** a numbered square with a dot on the exact spot.
-- **Nothing chosen:** names only. Fit every friend and place.
-- **Place chosen:** its pin turns green, the others shrink and turn grey. Each friend's label adds their trip time, and the longest turns solid clay. Fit the friends and the chosen place inside the part the evidence doesn't cover.
-- **Never draw a line between a person and a place.** It would look like a route we don't have. The only lines are short stems from a moved label to its own spot.
-- **Crowding, in this order:**
-  1. Same area: one label, "Gia + Migs".
-  2. Areas closer than 22 points (26 when a place is chosen): "3 people", or "3 people up to 1h 45m". Never merge the longest trip.
-  3. From 7 areas: initials only, two letters if they clash. Only the longest trip keeps its time.
-  4. Labels still touching: move them apart with a 3-point gap and draw the stem.
-  5. Under 700 tall with a place chosen: use initials and hide the other places.
-- **Slice 1 builds rules 1, 2 and 3 only.** Rules 4 and 5 come later, if real use shows overlaps. The evidence already lists everyone.
-- Labels stay below the top 24 points, where one `label` line sits: "Shown by area · © OpenStreetMap contributors". It opens openstreetmap.org/copyright. The screens still show the older "Friends shown by area". When there is no map, the line sits under the rows. Keep Apple's own map logo and legal link visible too: the evidence must never cover them.
-- The "Stand-in map" note in `screens.html` is not part of the app.
+Compare the row's longest trip with row 1's. Check from the top and use the first match.
+
+| Case | Under the time | Tag |
+|---|---|---|
+| Moved down by the API, and someone's trip is shorter than at 1, or the longest trip is at most 15 min longer | "avg +2h 01m": the extra minutes per person, on average. Leave it out at 15 or less | "More in total" |
+| Over 15 min longer | "+20 min" | "Much farther" |
+| 6 to 15 min longer | "+12 min" | None |
+| 0 to 5 min longer | "About the same" | None |
+
+Keep the 5-minute limit: in the travel time check, 18 of 20 test groups had place 2 within 5 minutes of place 1.
+
+- The tags have an icon and words, in `person` on `personTint`, so they don't rely on colour. The label under the time turns `person` too.
+- **Never show a minus, or "Same", on a row that was moved down.** Its longest trip can be shorter than row 1's.
+- The average is (this row's total minus row 1's total) divided by the number of people, rounded.
+- Don't add a range such as "Everyone: 5–15 min" to the row. It would be a sixth thing to read, and the evidence shows each person.
 
 ### Evidence
 
-- **First line** answers "is it fair?" Place 1: "Without traffic, every trip is about 35 min or less", or "Without traffic, your trip is about 15 min" for one person. Others: "About 6 min longer than the fairest place". If the longest trips tie: "Same longest trip as place 1, more travel in total".
-- **Second line** gives the other places' longest trips, whose trip is longest, or "Ferry waiting makes Ely's time less exact". Leave it out under 700 tall, except for the ferry line, which replaces the first.
-- **People:** one tile each, longest trip first, with a bar compared to the longest. 5 per line, 2 lines for 6 to 10 people. Under 700 tall, one line that scrolls sideways, with part of the next tile showing.
-- It never depends on the map.
+It opens **under its own row**, inside the list. Rows keep their size, and the ones below move down. Only one is open at a time. The list then scrolls just enough to show the row and all its evidence. If both don't fit, show all of the evidence and let the top of the row be cut.
+
+1. **Title**
+
+| Row | Words |
+|---|---|
+| 1, with 1 stop | "Longest trip: about 35 min on empty roads". One person: "Your trip: about 15 min on empty roads" |
+| 1, with 2 or 3 stops | "Longest travel: about 49 min, empty roads". One person: "Your travel: about 49 min, empty roads" |
+| Others | "About 6 min longer than place 1" |
+| Same longest trip as 1, not moved down | "Same longest trip as place 1, more travel in total" |
+| "More in total", and everyone else is over 15 min longer | "Shorter for Ben, but much longer for everyone else" |
+| "More in total", other cases where someone gains | "Shorter for Ben, but much more travel for the group" |
+| "More in total", nobody gains | "Much more travel for the group than place 1" |
+
+Name one or two people who gain, then use "3 people".
+
+2. **Second line**
+
+| Row | Words |
+|---|---|
+| 1, with 1 stop | "Longest at the others: 41 min to 1h 22m." One time if they are all the same. Never join them with "and" |
+| 1, when a lower row has a shorter longest trip | "Some lower places have a shorter longest trip, but add much more travel for the group." |
+| "More in total" | "About 2h 01m more per person, on average." |
+| Others, with 1 stop | "Ben's trip is the longest, 41 min." |
+| All rows with 2 or 3 stops | "The trip home isn't counted." On a "More in total" row, add the average line under it |
+
+3. **With a ferry**, in `ferry`: "Ben's time leaves out ferry boarding and waiting, which can add a lot. Ferry fares aren't in the price." For several people: "3 people's times leave out". When the ferry is between stops: "These times leave out".
+4. **With 2 or 3 stops:** numbered stops with full names. Stop 1 says "each person's own trip". The others say "+ 5 min". A ferry is marked on its own part, never on one person.
+5. **People:** one tile each, longest first. With several stops, add a sum such as "35 + 14": their own trip is the dark part of the bar, and the travel everyone shares is the lighter part. The sum may take 2 lines, and all tiles stay the same height. With no shared travel, hide the sum. With over 5 people, one line scrolls sideways. With 1 stop on a tall phone, use 2 lines instead.
+6. **Last line**, in `inkMuted`, on every row: "Empty-road times. In Metro Cebu, daytime trips often take about twice as long, and rush hour longer."
+
+It never depends on the map.
+
+### Map and pins
+
+- **Place pin:** a square with its number, standing above a dot on the exact spot. With several stops, it marks where the outing starts, so there are at most 5 pins.
+- **Person pin:** a rounded label just below a soft circle. The circle says "around here", not an address. Labels go below and place pins go above, so they cover each other less.
+- **Nothing chosen:** names only. Fit every friend and result.
+- **1 stop chosen:** only its pin stays, in `green`. **2 or 3 stops chosen:** its stops are round `green` numbers. The other results leave the map in both cases.
+- **Trip times on people:** in the small map, only the longest. In the bigger map, everyone's. The evidence lists them all.
+- **Round numbers are stops, square numbers are results.** Never mix them.
+- **Never draw a line** between stops, or between a person and a place. It would look like a route we don't have.
+
+**When pins are close:**
+1. Results closer than 22 points share one pin with every number: "1, 3", or "1–3" for three or more in a row. It stands on the lowest number's spot. Stops of a chosen outing do the same under 26 points.
+2. Pins that only overlap are not moved. Stack them so the lowest number is on top: 1, then 2, down to 5. All of them sit above people. The longest trip's label sits above the other labels.
+3. People in the same area share a label, "Gia + Migs". Areas closer than 22 points (26 when chosen) say "3 people". Never merge the longest trip.
+4. From 7 areas, use initials, two letters if they clash.
+5. Work these out again after zooming. Merged pins separate in the bigger map or when zooming in.
+
+In central Cebu, "1–4" on one pin is normal in the small map. The list tells them apart.
+
+- The top of the map has one `label` line: "Shown by area · © OpenStreetMap contributors". It opens openstreetmap.org/copyright. Keep it clear of the bigger map button. With large text it sits above the map, never over it. Also keep Apple's own logo and legal link visible above the home indicator.
+- The hand-drawn map in the screens is not part of the app.
 
 ### States
 
 | State | What changes |
 |---|---|
-| Loading | Row shapes in place, "Checking how far everyone travels" in the map space |
+| Loading | Row shapes with one grey line per stop, no numbers and no count. "Checking how far everyone travels" takes the why line's place |
 | Map slow | Plain `mapSea` background, then the map fades in |
-| Map failed (not in slice 1: the map library reports no tile error, so pins may sit on a plain background) | "The map didn't load" and "Try the map again". Rows and evidence still work |
+| Map failed (not built: the map library reports no tile error) | Rows and evidence still work |
 | Offline during a search | The search failed layout, with "You're offline". Results already on screen stay usable |
-| Only 1 or 2 matches | Real rows only, and a strip: "2 more were left out because we don't know their price" with "Change filters" |
-| 3 matches, some left out | The same strip, one line, 44 tall, under the rows |
-| No match | Names the filter that blocked it. The main button removes the price limit and searches again. The second goes back to the categories |
-| Search failed | Uses the no match layout: "We couldn't check the places", "Try again". Everything entered is kept |
+| 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every outing that fits. Each one starts somewhere different." With 1 stop: "That's every place that fits." No warning colour or icon |
+| Some left out | Last in the list: "6 places left out, price unknown", with "Change filters". It counts places, not combinations |
+| Price too low | "No outing for ₱300 or less each", then "The cheapest one we know with these stops is up to ₱360 each in total." Buttons: "Allow up to ₱360 each", "Remove the price", "Change stops" |
+| A stop has no known prices | "No known prices for Games and activities". Buttons: "Remove the price", "Change stops" |
+| A stop has no places | "No places for Beaches". Button: "Change stops" |
+| Search failed | "We couldn't check the places", "Try again". Everything entered is kept |
+
+Never drop a stop to make something fit.
+
+## Outings: 1 to 3 stops and a typed price
+
+Drawn in [screens-1b.html](screens-1b.html), which replaces the category screen in `screens.html`.
+
+### Choose screen
+
+- **Order:** Malls, Restaurants, Cafes, Games and activities, Beaches, Attractions. The list never moves, so a second tap can't hit the wrong row.
+- **Picking:** each tap gives the next number, shown in a round green badge with "1st stop" under the name. Tap again to remove, and the rest renumber.
+- **Reordering:** the 2nd and 3rd stops have "Make 1st" and "Make 2nd", which swap a stop with the one before it. The button is separate from the row, at least 44 tall, with 8 between them.
+- **At 3:** other rows turn `surfaceMuted` and can't be picked. The top line says "That's 3, the most. Tap one to remove it."
+- **Above the main button:** "Malls, then Cafes". The button says "Find fair places" for one stop and "Find fair outings" for more. Never promise a number.
+- Rows are 64 at least and grow when a name wraps.
+
+**Price field:** "Most per person, in total", optional, 52 tall, with ₱ in front. Empty shows "Any price".
+
+| Case | What happens |
+|---|---|
+| Empty | "The most each person pays for the whole outing, not each stop. Fares, ferries and shopping aren't included." |
+| Any amount from ₱100 | "For the whole outing, not each stop. Fares, ferries and shopping aren't included. Unknown prices are left out." |
+| 1500, "1,500" or "₱1,500" | Shows 1,500 |
+| "350.50" | 350. Cut at the first "." before removing anything else, or it becomes 35050 |
+| Letters | Ignored |
+| 0 | "₱0 shows only free outings." |
+| 1 to 99 | "₱50 for the whole outing is low, so few or none may fit." Searching still works |
+| Over 99,999 | Keeps the last valid number: "₱99,999 is the most you can type." in `danger` |
+| X | Clears the price and keeps the keyboard open |
+
+Use the number keyboard. It has no close key on iPhone, so show "Done" beside the label while typing. The page scrolls to keep the field and its hint in view, and the main button sits above the keys.
+
+### Prices
+
+`price_pesos` is usually the top of a place's range, so a price is a "most", never an "about".
+
+| Case | Words |
+|---|---|
+| All prices known, 2 or 3 stops | "Up to ₱360 each in total" |
+| One stop | "Up to ₱460" |
+| Some unknown | "Up to ₱300 + 1 unknown", adding the known stops only |
+| Nothing known, or the known ones are all free | "1 price unknown" with several stops, "Price unknown" with one |
+| Everything ₱0 | "Free", or "Free to enter" if a stop is a mall |
+| Needs a ferry | "Up to ₱1,350 each + ferry fare". With one stop: "Up to ₱160 + ferry" |
+
+An unknown price is never ₱0 and never "Free".
+
+### Results with VoiceOver and large text
+
+| Part | Read as |
+|---|---|
+| Choice row | "Malls, stop 1 of 3", a checked checkbox. "Make it 1st" is also a VoiceOver action. After a change, announce the new order |
+| Full, not picked | "Beaches, dimmed. 3 is the most." |
+| Price field | "Most per person for the whole outing, in pesos, optional" |
+| Outing row | "1, fairest. Stop 1, Ayala Center Cebu. Stop 2, Coffee Bear. Stop 3, SM Bowling, SM City Cebu. Longest travel, without traffic, about 49 minutes, Dea. Up to 360 pesos each in total." |
+| Other rows | Add the difference after the time: "12 minutes longer than place 1", or "Much farther, 20 minutes longer than place 1" |
+| Moved-down row | "2. Bounty Beach. More travel for the group: about 2 hours 1 minute more per person than place 1, on average. Longest trip, without traffic, about 3 hours 27 minutes, Cai." |
+| Open or closed row | Button, expanded or collapsed. Opening it moves focus to the evidence title |
+| Bigger map button | "Show a bigger map" and "Back to the list" |
+| Unknown price | "Up to 300 pesos each, plus 1 price unknown." |
+| Ferry part | "Stop 2, Santiago Bay. 2 hours 45 minutes from stop 1, by ferry, without boarding or waiting." |
+| Person tile | "Dea, 49 minutes in total, longest. 35 minutes to stop 1, then 14 minutes between stops." |
+
+From 1.4 times text size, the time moves under the names, names are never cut, and "Make 1st" moves under the words. The small map gives way to a "Show the map" button at the bottom, which opens the bigger map.
 
 ## Other components
 
@@ -193,12 +340,12 @@ From top to bottom: screen bar, column titles, three rows, then the map in all r
 | Danger button | Outlined `danger` to start "I can't come". Solid `danger` only to confirm. Pressed outline: `dangerTint` |
 | Person row | Area chosen, area missing (`person` outline, "Choose area"), swipe left to remove, which is also offered inside the area sheet. "You" can't be removed |
 | Area sheet | Search box, matches, areas already in this plan. No match: "No area called ..., try the town name" |
-| Category choice | One at a time. Chosen: `greenTint`, `green` outline and a check |
-| Price chip | One at a time: Any, ₱200, ₱500, ₱1,000. These match the price levels. Each chip means every price in the range fits the limit |
+| Category choice | Up to 3, numbered. See "Choose screen" |
+| Price field | Empty, typing, filled, low, over the most. See "Choose screen" |
 | Answer button | Normal, chosen (solid with a check), saving, failed ("Not saved. Try again") |
 
 ## Not in slice 1
-The place details screen (no photo source or extra facts yet), and the map failed state.
+The place details screen (no photo source or extra facts yet), and the map failed state. The friends' answer page has no design yet for plans with several stops.
 
 ## Friends' answer page (web)
 
@@ -219,7 +366,7 @@ Works on any phone. It never shows areas, trip times, ferry marks, place numbers
 
 ## Accessibility
 
-- **VoiceOver** reads a row as one button: "1, fairest. Ngohiong Express, Hipodromo. Longest trip about 35 minutes, Ben. Under 200 pesos each. Cebu City." Opening the evidence moves focus to its first line. Map pins are hidden from VoiceOver, because the evidence says the same.
-- **Dynamic Type:** text grows with the phone's setting. Rows grow and the whole screen scrolls, with the map fixed at 280 tall. Limit `bigNumber` to 1.4 times and pin labels to 1.2 times. Tags may wrap.
-- **Back swipe** from the left edge always works, so the map must not catch it. Android's back button does the same: it closes the evidence first.
+- **VoiceOver** reads a row as one button: "1, fairest. Ngohiong Express, Hipodromo. Longest trip, without traffic, about 35 minutes, Ben. Up to 112 pesos each. Cebu City." Map pins are hidden from VoiceOver, because the evidence says the same.
+- **Dynamic Type:** text grows with the phone's setting. Rows grow, and the list scrolls. Limit `bigNumber` to 1.4 times and pin labels to 1.2 times. Tags may wrap.
+- **Back swipe** from the left edge always works, so the map leaves its first 24 points to it. Android's back button does the same: it closes the evidence first.
 - Every swipe also has a button.

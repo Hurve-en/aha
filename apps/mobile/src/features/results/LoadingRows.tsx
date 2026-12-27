@@ -1,17 +1,20 @@
 import { useEffect } from 'react';
 import { Animated, Easing, StyleSheet, useAnimatedValue, View, type ViewStyle } from 'react-native';
 
-import { Icon, Text } from '../../components';
-import { color, motion, radius, space } from '../../theme';
-import { ColumnTitles } from './ColumnTitles';
-import { PlaceNumber, RowShape } from './RowShape';
+import { color, motion, radius, size, space } from '../../theme';
+import { ListTop } from './ListTop';
+import { RowShape } from './RowShape';
+import { useMapHeight } from './useMapHeight';
 import { useReduceMotion } from './useReduceMotion';
 
 const FAINTEST = 0.55;
+const ROWS = [1, 2, 3, 4, 5];
 
-export function LoadingRows() {
+/** The shapes of the rows and the map, without numbers, because nobody knows yet how many will fit. */
+export function LoadingRows({ stopCount }: { stopCount: number }) {
   const opacity = useAnimatedValue(1);
   const reduceMotion = useReduceMotion();
+  const mapHeight = useMapHeight();
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -30,16 +33,19 @@ export function LoadingRows() {
     };
   }, [opacity, reduceMotion]);
 
-  const shape = (style: ViewStyle) => <Animated.View style={[styles.shape, style, { opacity }]} />;
+  const shape = (style: ViewStyle, key?: number) => (
+    <Animated.View key={key} style={[styles.shape, style, { opacity }]} />
+  );
 
   return (
-    <View style={styles.screen}>
-      <ColumnTitles />
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {[1, 2, 3].map((number) => (
+    <>
+      <ListTop why="Checking how far everyone travels" stopCount={stopCount} />
+      <View style={styles.rows} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {ROWS.map((row) => (
           <RowShape
-            key={number}
-            number={<PlaceNumber number={number} />}
+            key={row}
+            stopCount={stopCount}
+            number={shape(styles.number)}
             time={
               <View style={styles.time}>
                 {shape(styles.bigNumber)}
@@ -47,35 +53,24 @@ export function LoadingRows() {
               </View>
             }
           >
-            {shape(styles.name)}
-            {shape(styles.support)}
+            {ROWS.slice(0, stopCount).map((stop) => shape(styles.name, stop))}
+            {shape(styles.price)}
           </RowShape>
         ))}
       </View>
-      <View style={styles.mapSpace}>
-        <Icon name="map-outline" color="inkMuted" />
-        <Text color="inkMuted" accessibilityLiveRegion="polite">
-          Checking how far everyone travels
-        </Text>
-      </View>
-    </View>
+      {mapHeight ? <View style={[styles.map, { height: mapHeight }]} /> : null}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flexGrow: 1 },
+  rows: { flex: 1, overflow: 'hidden' },
   shape: { backgroundColor: color.line, borderRadius: radius.tag },
-  name: { width: '85%', height: 16 },
-  support: { width: '60%', height: 12, marginTop: space.xs },
+  number: { width: size.placePin, height: size.placePin },
+  name: { width: '85%', height: 14, marginTop: space.xs },
+  price: { width: '60%', height: 12, marginTop: space.xs },
   time: { alignItems: 'flex-end', gap: space.sm },
   bigNumber: { width: 72, height: 28 },
   owner: { width: 56, height: 12 },
-  mapSpace: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-    padding: space.xl,
-    backgroundColor: color.surfaceMuted,
-  },
+  map: { backgroundColor: color.mapSea },
 });

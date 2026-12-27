@@ -1,47 +1,75 @@
-import type { CategoryId } from '@aha/api';
+import type { SuggestOutingsResponse } from '@aha/api';
 
-import { failureText, type ApiFailure } from '../../api';
-import { Button, CATEGORIES, Message, pesos, Screen, type ButtonProps, type IconName } from '../../components';
+import { failureText, type OutingFailure } from '../../api';
+import { Button, Message, pesos, Screen, STOP_CATEGORIES, type ButtonProps, type IconName } from '../../components';
 import { usePlan } from '../../plan';
 import { groupProblemText } from '../group/names';
 import { ResultsHeader } from './ResultsHeader';
 import { useWaysBack } from './useWaysBack';
-import { count } from './words';
+import { resultNoun } from './words';
 
-const PICK_ANOTHER = 'Pick something else to do';
-
-export function NoMatch({ category, leftOut }: { category: CategoryId; leftOut: number }) {
-  const { budget, setBudget } = usePlan();
+/** An empty answer names either the cheapest price or the stops that made it impossible. */
+export function NothingFits({ answer }: { answer: SuggestOutingsResponse }) {
+  const { stops, pricePesos, setPrice } = usePlan();
   const { toChoose } = useWaysBack();
-  const { label, icon } = CATEGORIES[category];
-  const why = count(
-    leftOut,
-    "place was left out because we don't know its price. ",
-    "places were left out because we don't know their price. ",
-  );
-  return (
+  const { cheapest_pesos: cheapest, blocked_stops: blocked } = answer;
+  const isOneStop = stops.length === 1;
+  const noun = resultNoun(stops.length);
+  const header = `No ${noun} fits`;
+  const removePrice = { label: 'Remove the price', onPress: () => setPrice('') };
+  const changeStops = { label: 'Change stops', onPress: toChoose };
+
+  if (cheapest !== null) {
+    const each = isOneStop ? '' : ' each';
+    return (
+      <MessageScreen
+        header={header}
+        icon="cash-off"
+        title={pricePesos ? `No ${noun} for ${pesos(pricePesos)} or less${each}` : `No free ${noun}`}
+        body={`The cheapest one we know${isOneStop ? '' : ' with these stops'} is up to ${pesos(cheapest)}${isOneStop ? '' : ' each in total'}. Everything you picked is kept.`}
+        buttons={[
+          { label: `Allow up to ${pesos(cheapest)}${each}`, onPress: () => setPrice(String(cheapest)) },
+          removePrice,
+          changeStops,
+        ]}
+      />
+    );
+  }
+
+  const withoutPlaces = blocked.filter(({ reason }) => reason === 'no_match');
+  const names = (withoutPlaces.length > 0 ? withoutPlaces : blocked)
+    .map(({ category }) => STOP_CATEGORIES[category].label)
+    .join(' or ');
+  return withoutPlaces.length > 0 ? (
     <MessageScreen
-      header="No place fits"
-      icon={icon}
-      title={budget ? `Nothing for ${pesos(budget)} or less` : `Nothing in ${label}`}
-      body={`${leftOut > 0 ? why : ''}Your friends and areas are kept.`}
-      buttons={[
-        ...(budget ? [{ label: 'Remove the price limit', onPress: () => setBudget(null) }] : []),
-        { label: PICK_ANOTHER, onPress: toChoose },
-      ]}
+      header={header}
+      icon="map-marker-question-outline"
+      title={`No places for ${names}`}
+      body="Pick something else to do. Everything else is kept."
+      buttons={[changeStops]}
+    />
+  ) : (
+    <MessageScreen
+      header={header}
+      icon="cash-off"
+      title={`No known prices for ${names}`}
+      body={`With a price typed, we leave out every place whose price we don't know. Remove it to see ${noun}s with this stop.`}
+      buttons={[removePrice, changeStops]}
     />
   );
 }
 
-export function SearchFailed({ error, onRetry }: { error: ApiFailure; onRetry: () => void }) {
+export function SearchFailed({ error, onRetry }: { error: OutingFailure; onRetry: () => void }) {
   const { toChoose, toGroup } = useWaysBack();
   const tryAgain = { label: 'Try again', onPress: onRetry };
   const changeFilters = { label: 'Change filters', onPress: toChoose };
+  const changeStops = { label: 'Change stops', onPress: toChoose };
   const changeGroup = { label: "Change who's coming", onPress: toGroup };
   const fixes = {
     invalid_group_size: changeGroup,
     unknown_area: changeGroup,
-    unknown_category: { label: PICK_ANOTHER, onPress: toChoose },
+    unknown_category: changeStops,
+    invalid_stops: changeStops,
     invalid_budget: changeFilters,
   };
   const isConnection = error.kind === 'offline' || error.kind === 'unreachable';

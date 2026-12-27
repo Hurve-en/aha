@@ -3,20 +3,23 @@ import { Marker } from 'react-native-maps';
 
 import { Text } from '../../components';
 import { color, size, space } from '../../theme';
-import type { PersonLabel } from './labels';
-import { MAX_PIN_TEXT_SCALE, PIN_LAYER } from './pins';
+import { MAX_PIN_TEXT_SCALE, pinLayer } from './pins';
+import { LABEL_REACH, type SpreadLabel } from './spread';
 
 const HALO = 56;
 const BOX_WIDTH = 200;
+/** Room for the label when it sits below or above its spot, with its larger text. */
+const BOX_HEIGHT = 2 * LABEL_REACH + 8;
 
 /** A label over a soft circle, which says "around here" rather than an address. */
-export function PersonPin({ label: { lat, lon, who, time, isLongest } }: { label: PersonLabel }) {
+export function PersonPin({ label, index }: { label: SpreadLabel; index: number }) {
+  const { lat, lon, who, time, isLongest, shift } = label;
   const textColor = isLongest ? 'onGreen' : 'person';
   return (
-    <Marker coordinate={{ latitude: lat, longitude: lon }} zIndex={isLongest ? PIN_LAYER.longest : PIN_LAYER.person}>
+    <Marker coordinate={{ latitude: lat, longitude: lon }} zIndex={pinLayer(isLongest ? 'longest' : 'person', index)}>
       <View collapsable={false} style={styles.box}>
         <View style={styles.halo} />
-        <View style={[styles.label, isLongest && styles.longest]}>
+        <View style={[styles.label, isLongest && styles.longest, { transform: [{ translateY: shift }] }]}>
           <Text variant="label" color={textColor} numberOfLines={1} maxFontSizeMultiplier={MAX_PIN_TEXT_SCALE} style={styles.who}>
             {who}
           </Text>
@@ -33,9 +36,10 @@ export function PersonPin({ label: { lat, lon, who, time, isLongest } }: { label
 
 const styles = StyleSheet.create({
   // The library only ever makes a pin's view bigger, so a box that changed size would leave the pin off its spot.
-  box: { width: BOX_WIDTH, height: HALO, alignItems: 'center', justifyContent: 'center' },
+  box: { width: BOX_WIDTH, height: BOX_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   halo: {
     position: 'absolute',
+    top: (BOX_HEIGHT - HALO) / 2,
     left: (BOX_WIDTH - HALO) / 2,
     width: HALO,
     height: HALO,

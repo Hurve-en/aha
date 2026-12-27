@@ -1,8 +1,8 @@
 # AHA
 
-AHA helps a group quickly agree on where to go by suggesting 3 places in Cebu that fit everyone's distance, budget and interests.
+AHA helps a group quickly agree on where to go by suggesting up to 5 outings in Cebu that fit everyone's distance, budget and interests.
 
-> **Status:** starting slice 1. Nothing works yet.
+> **Status:** in development, not released. Suggestions, the travel time evidence and the map work on an iPhone, running from our Mac. Accounts, saved plans and the friends' response page are not built yet.
 
 ## The problem
 
@@ -20,15 +20,19 @@ Any group that wants to spend time together: friends, couples or family.
 
 1. The group talks about what they need, as they already do in their group chat.
 2. One person, the **organizer**, opens the app and adds each friend's name and the area they are coming from.
-3. The organizer picks a category, such as restaurants, beaches, or games and activities (which includes kart racing), and any filters, such as affordable or trending.
-4. AHA suggests the **top 3** places that match and are fair for the group. A map shows the friends' areas and the places, with everyone's travel time.
+3. The organizer picks 1 to 3 categories in the order the group will visit them, such as games and then a restaurant, and can type the most each person wants to spend on the whole outing. A filter for trending places comes later.
+4. AHA suggests **up to 5** outings that match and are fair for the group. A map shows the friends' areas and the places, with everyone's travel time.
 5. The organizer signs in to save the plan.
 6. The organizer shares a link in the group chat. Friends can respond without an account.
 7. The organizer picks the final place, or declines the options to see more, if there are any.
 
 ## What "fair" means
 
-The place whose **longest trip is the shortest** comes first. If two places tie, the one with the lower total travel time wins. Times are estimates **without traffic**.
+The outing whose **longest trip is the shortest** comes first. If two tie, the one with the lower total travel time wins. A person's trip is the way to the first stop plus the travel between stops. The way home isn't counted.
+
+**When one friend lives very far away,** an outing moves below the others if it makes the group travel more than twice as long in total as the best choice, and at least 30 minutes more per person. It is never hidden.
+
+Times are estimates **without traffic**. Daytime in the city often takes about twice as long.
 
 ## Rules
 

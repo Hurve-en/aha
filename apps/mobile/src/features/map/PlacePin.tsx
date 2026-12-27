@@ -4,25 +4,24 @@ import { Marker } from 'react-native-maps';
 
 import { Text } from '../../components';
 import { color, radius, size } from '../../theme';
-import { MAX_PIN_TEXT_SCALE, PIN_LAYER } from './pins';
+import { MAX_PIN_TEXT_SCALE, PLACE_PIN, pinLayer } from './pins';
 
 type PlacePinProps = {
   place: SuggestedPlace;
-  number: number;
+  /** Its position in the list, from 0. */
+  index: number;
   /** `other` means another place is chosen. */
   look: 'normal' | 'chosen' | 'other';
 };
 
-const RING = 2;
-const DOT = 10;
-const SQUARE = size.placePin + 2 * RING;
+const { ring: RING, dot: DOT, square: SQUARE } = PLACE_PIN;
 
 /** A numbered square standing on a dot, which marks the exact spot. */
-export function PlacePin({ place, number, look }: PlacePinProps) {
+export function PlacePin({ place, index, look }: PlacePinProps) {
   const fill = { backgroundColor: FILL[look] };
   const isSmall = look === 'other';
   return (
-    <Marker coordinate={{ latitude: place.lat, longitude: place.lon }} zIndex={PIN_LAYER[look]}>
+    <Marker coordinate={{ latitude: place.lat, longitude: place.lon }} zIndex={pinLayer(look, index)}>
       <View collapsable={false} style={styles.box}>
         <View style={styles.aboveDot}>
           <View style={[styles.square, isSmall && styles.small, fill]}>
@@ -31,7 +30,7 @@ export function PlacePin({ place, number, look }: PlacePinProps) {
               color="onGreen"
               maxFontSizeMultiplier={MAX_PIN_TEXT_SCALE}
             >
-              {number}
+              {index + 1}
             </Text>
           </View>
         </View>
