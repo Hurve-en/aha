@@ -1,40 +1,15 @@
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
-import type { ReactNode, Ref } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import type { MapViewProps, Region } from 'react-native-maps';
+import type { MapViewProps } from 'react-native-maps';
 
 import { people, tenPeople, threePlaces } from '../../fixtures';
 import { TestProviders } from '../../fixtures/TestProviders';
+import { animateToRegion } from './__mocks__/react-native-maps';
 import { TripMap, type TripMapProps } from './TripMap';
 
-const mockMoveTo = jest.fn<(region: Region, duration: number) => void>();
-type MockMapProps = MapViewProps & { ref: Ref<unknown>; children: ReactNode };
-let mockMap: MapViewProps;
-
-jest.mock('react-native-maps', () => {
-  const { useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
-  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
-  return {
-    __esModule: true,
-    default: function MockMap({ ref, children, ...props }: MockMapProps) {
-      mockMap = props;
-      useImperativeHandle(ref, () => ({ animateToRegion: mockMoveTo }));
-      return (
-        <View testID="map" accessibilityElementsHidden={props.accessibilityElementsHidden}>
-          {children}
-        </View>
-      );
-    },
-    Marker: ({ children, ...props }: { children: ReactNode }) => (
-      <View testID="pin" {...props}>
-        {children}
-      </View>
-    ),
-  };
-});
-
 const HIDDEN = { includeHiddenElements: true };
+const mapProps = () => screen.getByTestId('map', HIDDEN).props as MapViewProps;
 const group = people(threePlaces);
 const [grill, , noodles] = threePlaces.places;
 
@@ -47,12 +22,12 @@ const mapWith = (props: Partial<TripMapProps> = {}) => (
 async function open(props: Partial<TripMapProps> = {}) {
   const view = await render(mapWith(props));
   await fireEvent(screen.getByTestId('map-space'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 425 } } });
-  await act(async () => mockMap.onMapReady?.());
+  await act(async () => mapProps().onMapReady?.());
   return { update: (next: Partial<TripMapProps>) => view.rerender(mapWith({ ...props, ...next })) };
 }
 
 const zoomTo = (longitudeDelta: number) =>
-  act(async () => mockMap.onRegionChangeComplete?.({ latitude: 10.3, longitude: 123.9, latitudeDelta: longitudeDelta, longitudeDelta }, {}));
+  act(async () => mapProps().onRegionChangeComplete?.({ latitude: 10.3, longitude: 123.9, latitudeDelta: longitudeDelta, longitudeDelta }, {}));
 
 /** What each pin says, and the spot it is on. */
 const pins = () =>
@@ -66,7 +41,7 @@ const pins = () =>
   }));
 
 beforeEach(() => {
-  mockMoveTo.mockClear();
+  animateToRegion.mockClear();
   jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
 });
 
@@ -113,19 +88,19 @@ test('merges and separates pins as the zoom changes, without moving the map itse
 
   await zoomTo(0.2);
   expect(pins()[0]?.says).toBe('You');
-  expect(mockMoveTo).not.toHaveBeenCalled();
+  expect(animateToRegion).not.toHaveBeenCalled();
 });
 
 test('starts with everything in view, then moves for a choice and for the evidence', async () => {
   const { update } = await open();
-  expect(mockMap.initialRegion).toBeDefined();
-  expect(mockMoveTo).not.toHaveBeenCalled();
+  expect(mapProps().initialRegion).toBeDefined();
+  expect(animateToRegion).not.toHaveBeenCalled();
 
   await update({ chosenPlaceId: grill!.id });
   await update({ chosenPlaceId: grill!.id, coveredBottom: 158 });
 
-  expect(mockMoveTo).toHaveBeenCalledTimes(2);
-  const [chosen, aboveEvidence] = mockMoveTo.mock.calls.map(([region]) => region);
+  expect(animateToRegion).toHaveBeenCalledTimes(2);
+  const [chosen, aboveEvidence] = animateToRegion.mock.calls.map(([region]) => region);
   expect(aboveEvidence!.latitude).toBeLessThan(chosen!.latitude);
   expect(aboveEvidence!.longitudeDelta).toBeGreaterThan(chosen!.longitudeDelta);
 });
@@ -134,35 +109,35 @@ test('leaves the map where the user moved it, until another place is chosen', as
   const { update } = await open({ chosenPlaceId: grill!.id });
   await zoomTo(0.05);
   await update({ people: [...group], places: [...threePlaces.places] });
-  expect(mockMoveTo).not.toHaveBeenCalled();
+  expect(animateToRegion).not.toHaveBeenCalled();
 
   await update({ chosenPlaceId: noodles!.id });
-  expect(mockMoveTo).toHaveBeenCalledTimes(1);
+  expect(animateToRegion).toHaveBeenCalledTimes(1);
 });
 
 test('jumps instead of gliding with Reduce Motion on', async () => {
   const { update } = await open();
   await update({ chosenPlaceId: noodles!.id });
-  expect(mockMoveTo.mock.lastCall?.[1]).toBeGreaterThan(0);
+  expect(animateToRegion.mock.lastCall?.[1]).toBeGreaterThan(0);
 
   jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(true);
   await update({ chosenPlaceId: grill!.id });
-  expect(mockMoveTo.mock.lastCall?.[1]).toBe(0);
+  expect(animateToRegion.mock.lastCall?.[1]).toBe(0);
 });
 
 test("keeps Apple's logo and legal link above the evidence", async () => {
   await open({ chosenPlaceId: grill!.id, coveredBottom: 158 });
 
-  expect(mockMap.appleLogoInsets?.bottom).toBeGreaterThanOrEqual(158);
-  expect(mockMap.legalLabelInsets?.bottom).toBeGreaterThanOrEqual(158);
+  expect(mapProps().appleLogoInsets?.bottom).toBeGreaterThanOrEqual(158);
+  expect(mapProps().legalLabelInsets?.bottom).toBeGreaterThanOrEqual(158);
 });
 
 test('hides the pins from VoiceOver, and never asks where the user is', async () => {
   await open();
 
   expect(screen.queryByText('Ana')).toBeNull();
-  expect(mockMap.showsUserLocation).toBeFalsy();
-  expect(mockMap.provider).toBeUndefined();
+  expect(mapProps().showsUserLocation).toBeFalsy();
+  expect(mapProps().provider).toBeUndefined();
 });
 
 test('works for one person', async () => {
