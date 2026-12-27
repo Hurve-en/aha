@@ -140,19 +140,3 @@ end $$;
 grant usage on schema private to anon, authenticated;
 grant execute on function private.fail, private.check_request_input, private.rank_places, private.suggested_place to anon, authenticated;
 grant execute on function public.list_categories, public.suggest_places to anon, authenticated;
-
--- TEMPORARY: proves that GitHub Actions fails. Removed in the next commit.
-create function private.broken_on_purpose() returns trigger
-language plpgsql set search_path = '' as $$
-declare v_unused int;
-begin
-  new.name := new.name || '!';
-  return new;
-end $$;
-create trigger broken_on_purpose before update on public.areas for each row execute function private.broken_on_purpose();
-create function private.lint_me() returns int
-language plpgsql set search_path = '' as $$
-declare v_unused int;
-begin
-  return 1;
-end $$;

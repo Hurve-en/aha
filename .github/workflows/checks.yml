@@ -41,10 +41,8 @@ jobs:
       - name: Start the database with the migrations and seed
         run: supabase db start
       - run: supabase test db --local
-      - if: ${{ !cancelled() }}
-        run: supabase db lint --local --level warning --fail-on warning
+      - run: supabase db lint --local --level warning --fail-on warning
       - name: Load the seed again and check that nothing changed
-        if: ${{ !cancelled() }}
         run: |
           # Sorted, because an update moves a row. pg_dump puts a new random key in its restrict lines.
           rows() {
