@@ -170,7 +170,7 @@ Why not every barangay? OpenStreetMap has usable boundaries for only 14 of the 5
 
 ### When a place is added
 
-Add it to `places.json`, start OSRM, run both tools, and commit the CSV and `seed.sql`. It takes seconds. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Refresh the map extract about twice a year.
+Add it to `places.json`, start OSRM, run both tools, and commit the CSV and `seed.sql`. It takes seconds. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`. Refresh the map extract about twice a year.
 
 ## The top 3
 
