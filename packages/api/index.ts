@@ -51,8 +51,10 @@ export type OutingTrip = {
 export type Outing = {
   stops: OutingStop[];           // in the order they were picked. stops[0].id is different in every outing, so use it as the key
   trips: OutingTrip[];           // trips[i] belongs to origins[i], so to p_area_ids[i]
-  longest_total_minutes: number; // the biggest total_minutes. This is what makes an outing fair
-  group_total_minutes: number;   // everyone's total_minutes added up. Breaks ties
+  longest_total_minutes: number; // the biggest total_minutes. The lowest comes first, except for moved_down
+  group_total_minutes: number;   // everyone's total_minutes added up. Breaks ties, and decides moved_down
+  moved_down: boolean;           // true: put below others because it is much more travel for the group as a whole.
+                                 // Its longest_total_minutes can then be lower than that of outings above it
   needs_ferry: boolean;          // someone's trip, or any leg between stops
   price_pesos: number | null;    // the stops' prices added up. null if any of them is unknown
 };
@@ -61,12 +63,18 @@ export type Outing = {
 export type SuggestOutingsRequest = {
   p_area_ids: string[];           // 1 to 10
   p_categories: StopCategory[];   // 1 to 3 different ones, in visiting order
-  p_budget_pesos?: number | null; // per person for the whole outing. Whole number, 0 or more. null is any price
+  p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
+};
+export type BlockedStop = {
+  category: StopCategory;
+  reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
 };
 export type SuggestOutingsResponse = {
-  outings: Outing[];              // 0 to 3, best first
+  outings: Outing[];              // 0 to 5, best first. Fewer than 5 is common. Keep this order, never sort again
   origins: Origin[];              // one per p_area_ids item, same order
   left_out_unknown_price: number; // places in the chosen categories without a price. 0 when there is no budget
+  cheapest_pesos: number | null;  // only when the budget is too low for any outing: what the cheapest one costs
+  blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
 };
 
 // create_plan returns PlanView
