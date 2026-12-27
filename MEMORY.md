@@ -45,7 +45,8 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | done | 1 |
 | 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | done | 1 |
 | 5 | T1 | Try every check in the iPhone simulator with the real backend. Failures become new tasks | Checker, not a builder | - | B4, M2, M3, M4, M5 | S1.1 to S1.9 | doing | 1 |
-| 5 | R1 | Independent review of all slice 1 code, security and privacy | Reviewer, not a builder | - | B1 to M5 | - | doing | 1 |
+| 5 | R1 | Independent review of all slice 1 code, security and privacy | Reviewer, not a builder | - | B1 to M5 | - | done | 1 |
+| 5 | R2 | Fix the review's app findings: "without traffic" in the evidence, check that areas come back in order, honest privacy line, failed link | Mobile | `build/s1-review-fixes` | R1 | S1.7 | doing | 1 |
 
 If a place is free early, start M5 or the next task whose dependencies are merged.
 
@@ -85,6 +86,11 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 - Two friends may have the same name in slice 1. Slice 2's backend refuses it, so the app must block it by then.
 - B3: starts with the places already in `dev`. When P7 is merged, run B3's and B4's tools again as a small new task.
 - Only one worktree at a time can run the local Supabase, because they share its ports. B1 has it in wave 2, B4 in wave 4, T1 in wave 5.
+
+**Before the backend goes online** (from the slice 1 review)
+- The public key can read `places` and `travel_times` nested inside each other, so one short request can return many megabytes. Make `suggest_places` and `list_categories` `security definer`, then stop public reading of those two tables.
+- Add the OpenStreetMap licence line to `seed.sql`, through `make-seed.ts`.
+- On the Mac, Docker opens the API (55321) and the database (55322) to everyone on the same Wi-Fi. Only run it on a trusted home network, and stop it afterwards.
 
 ## Waiting for Hurveen
 Nothing in slice 1 waits for these.
