@@ -15,10 +15,11 @@ One-line summary: a mobile app that gives a group up to 3 fair places to hang ou
 
 ## Commands
 Add only commands that have been run and work.
-- **Install:** not set up yet
-- **Run:** not set up yet
-- **Test:** not set up yet
-- **Types and lint:** not set up yet
+- **Install:** `npm ci`
+- **Run:** `npm start -w mobile`
+- **Test:** `npm test`
+- **Types and lint:** `npm run typecheck`, `npm run lint`
+- **Build the iPhone bundle:** from `apps/mobile`, `npx expo export --platform ios --output-dir <folder outside the repo>`
 
 ## Project rules
 
