@@ -1,9 +1,11 @@
 export type Area = { id: string; name: string; municipality: string; island: string | null; lat: number; lon: number };
-export type Category = { category: string; place_count: number };
+export type CategoryId = "restaurant" | "cafe" | "games" | "beach" | "attraction";
+export type Category = { category: CategoryId; place_count: number };
 
 /** Safe to show anyone. */
 export type PublicPlace = {
-  id: string; name: string; category: string; tags: string[];
+  id: string; name: string; category: CategoryId; tags: string[];
+  kind: CategoryId | "karting" | "karaoke";
   lat: number; lon: number; municipality: string; island: string | null;
   price_level: 1 | 2 | 3 | 4 | null; price_note: string | null; price_checked_on: string | null; // YYYY-MM-DD
 };
@@ -17,11 +19,10 @@ export type SuggestedPlace = PublicPlace & {
 export type Origin = { area_id: string; name: string; lat: number; lon: number }; // the area's point, never an address
 
 // suggest_places
-export type SuggestRequest = { p_area_ids: string[]; p_category: string; p_budget_pesos?: number | null };
+export type SuggestRequest = { p_area_ids: string[]; p_category: CategoryId; p_budget_pesos?: number | null };
 export type SuggestResponse = {
   places: SuggestedPlace[];        // 0 to 3, best first
   origins: Origin[];               // one per p_area_ids item, same order
-  more_count: number;              // matches after the first 3
   left_out_unknown_price: number;  // 0 when there is no budget
 };
 
@@ -30,17 +31,18 @@ export type SuggestResponse = {
 // create_plan returns PlanView
 export type CreatePlanRequest = {
   p_id: string; // UUID made by the app, reused when retrying
-  p_title: string; p_category: string;
-  p_travellers: { name: string; area_id: string; is_organizer?: boolean }[]; // 2 to 10, exactly one organizer
+  p_title: string; p_category: CategoryId;
+  p_travellers: { name: string; area_id: string; is_organizer?: boolean }[]; // 2 to 10, exactly one organizer, with their real name instead of "You"
   p_budget_pesos?: number | null; p_starts_at?: string | null; // ISO 8601 with time zone
 };
 export type Answer = "coming" | "cannot_come";
+export type PlaceAnswer = { place_id: string; works_for_me: boolean }; // false means "Not this place"
 export type PlanView = {
-  id: string; title: string; category: string; budget_pesos: number | null;
+  id: string; title: string; category: CategoryId; budget_pesos: number | null;
   starts_at: string | null; final_place_id: string | null;
   travellers: {
     id: string; name: string; is_organizer: boolean; area: Origin;
-    answer: Answer | null; answer_changed: boolean; disliked_place_ids: string[]; // null means "no response"
+    answer: Answer | null; answer_changed: boolean; place_answers: PlaceAnswer[]; // answer null means "no response"
   }[];
   trip_traveller_ids: string[]; // who is counted, in the same order as trips
   places: SuggestedPlace[];     // the shown places, best first
@@ -57,14 +59,14 @@ export type ShareLinkResponse = { token: string; expires_at: string };
 
 /** PUBLIC. Everything a friend's browser ever receives. */
 export type SharedPlan = {
-  title: string; starts_at: string; is_open: boolean; final_place_id: string | null;
+  title: string; organizer_name: string; category: CategoryId; starts_at: string; is_open: boolean; final_place_id: string | null;
   friends: { id: string; name: string }[]; // not the organizer
-  places: PublicPlace[];                   // by id, not by fairness. Only the final place once final
+  places: PublicPlace[];                   // A to Z by name, then id. Never in fair order. Only the final place once final
 };
 export type GetSharedPlanRequest = { p_token: string };                             // returns SharedPlan
 export type RespondRequest = {
-  p_token: string; p_friend_id: string; p_answer: Answer; p_disliked_place_ids?: string[];
-}; // returns SharedPlan. "I don't like this place" is "coming" plus the place id
+  p_token: string; p_friend_id: string; p_answer: Answer; p_place_answers?: PlaceAnswer[]; // the full list every time; it replaces the old one
+}; // returns SharedPlan. Any place answer goes with "coming". "cannot_come" clears the place answers
 export type DeleteFriendDataRequest = { p_token: string; p_friend_id: string };     // returns nothing, status 204
 
 export type ApiError = { code: string; message: string };

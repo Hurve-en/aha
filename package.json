@@ -1,7 +1,7 @@
 {
   "name": "aha",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": ["apps/*", "packages/*", "tools"],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces",
     "lint": "npm run lint --workspaces",
