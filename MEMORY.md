@@ -4,8 +4,8 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 
 ## Now
 - **Current phase:** building slice 1
-- **Last thing that ran:** F1, B1, B2, B3 and M1 merged into `dev`. 3,700 travel times saved, none missing
-- **Next action:** finish M2, M3, M4 and B4. Then B5 and M5. After B5, run `make-seed` again
+- **Last thing that ran:** the real places load into the local database (B4 merged). 128 searches over HTTP matched a separate calculation
+- **Next action:** finish M2, M3, M4 and B5. Then M5, and T1
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -40,8 +40,8 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | doing | 1 |
 | 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | doing | 1 |
 | 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | doing | 1 |
-| 4 | B5 | Finish the 47 places: add a sourced Sumilon boat crossing, run the travel times again, and extend the OpenStreetMap licence note to names and travel times | Backend | `data/more-places` | P7, B3 | S1.3 | todo | 0 |
-| 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | doing | 1 |
+| 4 | B5 | Finish the 47 places: add a sourced Sumilon boat crossing, run the travel times again, and extend the OpenStreetMap licence note to names and travel times | Backend | `data/more-places` | P7, B3 | S1.3 | doing | 1 |
+| 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | done | 1 |
 | 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | todo | 0 |
 | 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | todo | 0 |
 | 5 | T1 | Try every check in the iPhone simulator with the real backend. Failures become new tasks | Checker, not a builder | - | B4, M2, M3, M4, M5 | S1.1 to S1.9 | todo | 0 |
@@ -74,7 +74,9 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 - B2: the prototype used names as ids. Make the real ids described in `ARCHITECTURE.md`. The test checks that ids and names are unique, every point is inside Cebu, and all 53 cities and towns are covered.
 - Adding or removing a place or area fails `npm test` until `node tools/travel-times.ts` is run again. This is on purpose. P7's branch needs it before merging.
 - M2: show the city or town beside each area, and search the name, municipality and island. Otherwise "Olango" finds nothing.
-- B4: a stopped local database keeps its data, so `supabase start` won't load a new `seed.sql`. That needs `supabase db reset`.
+- B4: a stopped local database keeps its data, so `supabase start` won't load a new `seed.sql`. Run `supabase db query --local --file supabase/seed.sql`.
+- Going online: with CLI 2.117.0, `supabase db push --include-seed` doesn't reload a seed that changed (read in its source, not run). Use `db query --file`.
+- F2: `npm test` already fails when `seed.sql` is out of date. F2 only needs the database tests, and loading the seed twice.
 - Screens use the icon `wifi-off` for offline and unreachable, and `alert-circle-outline` for other failures.
 - Map pins aren't tappable in slice 1. A place is chosen from its row.
 - M4: the strip about left-out places uses a text link with a 44-point touch area, not `Button compact`.
