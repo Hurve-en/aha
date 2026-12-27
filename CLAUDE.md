@@ -10,6 +10,7 @@ One-line summary: a mobile app that gives a group up to 3 fair places to hang ou
 | Starting a session | `MEMORY.md` |
 | Unsure what to build | `PRD.md` |
 | Changing parts, data or permissions | `ARCHITECTURE.md` |
+| Building a screen | `design/DESIGN_SYSTEM.md`, `design/tokens.json` |
 | Choosing the next task | `ROADMAP.md` |
 | Adding or changing a place | `data/README.md` |
 
@@ -26,7 +27,9 @@ Add only commands that have been run and work.
 **Working together**
 - Branch from `dev`. Never commit to `dev` or `main` directly.
 - Nobody approves their own work.
-- Only the Orchestrator edits `MEMORY.md`.
+- Only the Orchestrator edits `MEMORY.md`. The Manager may when asked.
+- Edit only the files your task owns on the board. For any other file, ask the Orchestrator.
+- Tests use made-up places, areas and times, because `data/` keeps changing.
 - Stop containers you started when you finish. Leave all others alone.
 
 **API**
@@ -43,10 +46,11 @@ Add only commands that have been run and work.
 **Data**
 - A missing travel time is never 0. Leave the place out.
 - Never work out "needs a ferry" from `island`. Mactan has bridges.
-- Call times "without traffic".
+- Call times "without traffic", and never promise an arrival time.
 - Never change the `id` of a place or area.
 - Never store Google ratings, or copy anything from Google Maps.
-- Never use YouTube numbers to filter or rank.
+- Never use numbers from the YouTube API to filter or rank.
+- Categories are grouped only in the database. Never repeat the grouping in the app.
 - Never copy a price from OpenStreetMap.
 - Show "© OpenStreetMap contributors" wherever places are listed.
 
@@ -54,7 +58,7 @@ Add only commands that have been run and work.
 - Slices 1 to 4 must run in Expo Go on an iPhone, without a paid Apple account. Use only packages marked "Included in Expo Go".
 - Keep the Expo SDK on the version the App Store's Expo Go supports.
 - The list must work without the map. Don't draw lines that look like routes.
-- On iPhone, never show Google ratings on a screen with a map.
+- Never show Google ratings on a screen with a map that isn't Google's.
 
 ## Ask first
 Deleting data, database migrations on an online project, deploying, force-pushing, creating an online account or project, or spending money.

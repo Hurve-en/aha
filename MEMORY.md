@@ -3,27 +3,88 @@
 The shared task board. The Orchestrator updates it at every handoff. After a crash or restart, read this first, then run `git worktree list`.
 
 ## Now
-- **Current phase:** planning
-- **Last thing that ran:** PRD and design references finished. Hurveen chose the design
-- **Next action:** finish P2, P3 and P6, then the Manager checks everything (P5)
-- **Blocked by:** Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
+- **Current phase:** building slice 1
+- **Last thing that ran:** all planning documents checked against each other, and the design merged with them
+- **Next action:** finish F1. Then start B1, B2 and M1 together, beside P7
+- **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
 States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 
 | ID | Task | Agent | Branch | State | Tries |
 |---|---|---|---|---|---|
-| P1 | PRD, roadmap and privacy notice | Product | `docs/product` | checking | 1 |
-| P2 | Architecture, API, database design, travel times, project rules | Architect | `docs/architecture` | doing | 1 |
-| P3 | First 20 Cebu places, one on an island | Place data | `data/first-places` | checking | 1 |
-| P4 | Design plan, then references | UI/UX designer | `design/references` | checking | 1 |
-| P6 | Design system and slice 1 screens | UI/UX designer | `design/system` | doing | 1 |
-| P5 | Check all planning results against each other | Manager | - | todo | 0 |
-| S1 | Slice 1: top 3 | Backend, Mobile | - | todo | 0 |
+| P1 | PRD, roadmap and privacy notice | Product | `docs/product` | done | 1 |
+| P2 | Architecture, API, database design, travel times, project rules | Architect | `docs/architecture` | done | 1 |
+| P3 | First 20 Cebu places, one on an island | Place data | `data/first-places` | done | 1 |
+| P4 | Design plan, then references | UI/UX designer | `design/references` | done | 1 |
+| P6 | Design system and slice 1 screens | UI/UX designer | `design/system` | done | 1 |
+| P5 | Check all planning results against each other | Manager | `docs/planning` | checking | 1 |
+| P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | doing | 1 |
+| F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | doing | 1 |
+| S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | doing | 0 |
 | S2 | Slice 2: accounts and saved plans | Backend, Mobile | - | todo | 0 |
 | S3 | Slice 3: friend link and response page | Backend, Web | - | todo | 0 |
 | S4 | Slice 4: ratings and trending | Backend, Mobile | - | todo | 0 |
 | S5 | Slice 5: website | Web | - | todo | 0 |
+
+### Slice 1 tasks
+At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run in parallel. A task starts when everything it depends on is merged into `dev`.
+
+| Wave | ID | Task | Agent | Branch | Depends on | PRD checks | State | Tries |
+|---|---|---|---|---|---|---|---|---|
+| 1 | F1, P7 | See the board above | | | - | - | doing | 1 |
+| 2 | B1 | Database: tables, read-only access, `list_categories`, `suggest_places`, input errors, and tests with made-up data | Backend | `build/s1-database` | F1 | S1.1, S1.2, S1.3, S1.4, S1.5, S1.8, S1.9 | todo | 0 |
+| 2 | B2 | About 190 starting areas and the 5 ferry crossings | Backend | `build/s1-areas` | F1 | S1.3 | todo | 0 |
+| 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | todo | 0 |
+| 3 | B3 | Travel times tool, its tests, and the saved times | Backend | `build/s1-travel-times` | B2 | S1.3 | todo | 0 |
+| 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | todo | 0 |
+| 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | todo | 0 |
+| 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | todo | 0 |
+| 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | todo | 0 |
+| 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | todo | 0 |
+| 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | todo | 0 |
+| 5 | T1 | Try every check in the iPhone simulator with the real backend. Failures become new tasks | Checker, not a builder | - | B4, M2, M3, M4, M5 | S1.1 to S1.9 | todo | 0 |
+
+If a place is free early, start M5 or the next task whose dependencies are merged.
+
+**Files each task owns.** Nobody else edits them. After a task is merged, only a new task on this board can change its files.
+
+| ID | Owns |
+|---|---|
+| F1 | Everything in the root except the documents, `.github/`, `packages/api/`, `apps/mobile/` config files, `tools/package.json`, `tools/tsconfig.json`. The first `src/app/index.tsx` passes to M2 |
+| P7 | `data/places.json`, `data/README.md` |
+| B1 | `supabase/config.toml`, `supabase/migrations/`, `supabase/tests/` |
+| B2 | `data/areas.json`, `data/crossings.json`, `tools/areas.test.ts` |
+| B3 | `tools/travel-times.ts`, `tools/travel-times.test.ts`, `data/travel-times.csv` |
+| B4 | `tools/make-seed.ts`, `tools/make-seed.test.ts`, `supabase/seed.sql` |
+| M1 | In `apps/mobile/src/`: `app/_layout.tsx`, `theme.ts`, `api.ts`, `plan.tsx`, `components/`, `fixtures/`. It also makes the empty `features/map/TripMap.tsx` with its final props, which then passes to M5 |
+| M2 | In `apps/mobile/src/`: `app/index.tsx`, `app/group.tsx`, `features/group/`, and F1's sample test of the home screen |
+| M3 | In `apps/mobile/src/`: `app/choose.tsx`, `features/choose/` |
+| M4 | In `apps/mobile/src/`: `app/results.tsx`, `features/results/` |
+| M5 | In `apps/mobile/src/`: `features/map/` |
+| F2 | `.github/workflows/` |
+
+**Notes for the builders**
+- `packages/api/index.ts` is fixed once F1 lands. To change it, ask the Manager, who changes `ARCHITECTURE.md` first.
+- F1 installs every package. A builder who needs another one asks the Orchestrator.
+- Mobile builds against `fixtures/` and never waits for Backend. Put screen tests in the task's own feature folder.
+- B1: start from the tested prototype SQL, slice 1 parts only, with the category change in `ARCHITECTURE.md`. Leave out `more_count`, rate limits and all plan tables. Made-up test data must include: S1.1's three places, a full tie decided by id, a missing travel time, an inactive place, a category with 2 places, unknown prices, a ferry trip beside a road trip, and 0, 1, 2, 3 and 4 matches.
+- B2: the prototype used names as ids. Make the real ids described in `ARCHITECTURE.md`. The test checks that ids and names are unique, every point is inside Cebu, and all 53 cities and towns are covered.
+- B3: starts with the places already in `dev`. When P7 is merged, run B3's and B4's tools again as a small new task.
+- Only one worktree at a time can run the local Supabase, because they share its ports. B1 has it in wave 2, B4 in wave 4, T1 in wave 5.
+
+## Waiting for Hurveen
+Nothing in slice 1 waits for these.
+
+| Needed before | Question | Recommendation |
+|---|---|---|
+| Trying slice 1 on his iPhone | Sign in to a free Expo account on the Mac and in Expo Go | Do it when he is back. The simulator is enough until then |
+| Slice 3 with real friends | A lawyer reviews `PRIVACY.md`, and a paid Supabase plan at $25 a month | Yes to both. Building doesn't wait |
+| Slice 4 | A Google billing account, with a hard limit on lookups | Yes, if he still wants ratings |
+| Slice 4 | Keep the map while trending is on: Google Maps (needs the billing account), or hide Apple's map | Google Maps |
+| Slice 4 | "Recent with many views": a person checks videos by hand, or videos are only shown | Check by hand, because he asked for it |
+| Putting the backend online | Create the online database and run its migrations | Yes, after slice 2 passes on the Mac |
+| Release | Apple's $99 a year, publishing, and each `dev` into `main` | Yes, after slice 5 |
 
 ## Decisions
 | Date | Decision | Why | What we gave up |
@@ -44,14 +105,25 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | 2026-12-27 | Sign in only when saving or sharing a plan | People see a top 3 before being asked for anything | Unsaved plans are lost when the app closes |
 | 2026-12-27 | Karting, games and karaoke form one category, "Games and activities" | Only one kart track was confirmed, and a category needs 3 places | Less specific choice |
 
+| 2026-12-27 | Games, karting and karaoke are grouped in the database, in one generated column. The data file keeps the precise kind, and the app shows it on each row | Karting stays easy to see, and can become its own choice later | No kart-only filter yet |
+| 2026-12-27 | Cafes are their own category, hidden until there are 3. "Food" is now "Restaurants" | Someone who wants a meal shouldn't get a coffee shop | Cafes may stay hidden for a while |
+| 2026-12-27 | Price limits are Any, ₱200, ₱500 and ₱1,000. Rows show a price range | They match the price levels, so the limit is a safe promise. We have no exact price as a number | Less exact than "₱112 each" |
+| 2026-12-27 | The top 3 screen always says "Longest trip, without traffic", and never "nobody travels more than" | Times are for empty roads, and real trips can take twice as long | The screen sounds less certain |
+| 2026-12-27 | Friends answer "Works for me" or "Not this place" per place, and "I can't come" for the plan. All are saved. Their page lists places A to Z and names the organizer | It is the design Hurveen chose, and the fair order would hint at where people live | Friends don't see which place is fairest |
+| 2026-12-27 | Moved out of slice 1: rate limits, place details, "map failed" screen, and moving map labels apart | None is needed to show a fair top 3 on the Mac, and the map library can't report failed tiles | Map labels may overlap in crowded areas |
+| 2026-12-27 | Slice 1 is done when it passes in the iPhone simulator. Trying it on Hurveen's iPhone and comparing 10 real trips come after | Work continues while he is away | A problem only seen on a real iPhone is found later |
+| 2026-12-27 | Tests use made-up places and times | The real list keeps changing, and can't show ties or missing times | A little more test data to write |
+| 2026-12-27 | Until Hurveen chooses, slice 4 plans on Apple Maps, with the map hidden while the trending filter is on | It costs nothing, and Google bans its ratings beside another map | The map disappears when he filters by trending |
+
 ## How we work
 - Branch from `dev` for every task. Checked work merges into `dev`. Only Hurveen approves `dev` into `main`.
-- Nobody approves their own work.
+- Nobody approves their own work, and two builders never edit the same file.
 - The repo is public: no keys, personal details or real friends' data.
 - Ask Hurveen before spending money, publishing, deleting data or changing an online database.
 
 ## Things to know
 - OpenStreetMap returned 1,123 named entries for Cebu on 2026-12-27, but no kart tracks, prices or ratings.
 - The local Android emulator stalls while starting (tried 3 times on 2026-12-27). GitHub Actions can run Android emulators, and standard runners are free for public repos.
-- 14 of the first 20 places rely only on Suroy.ph. They need a second source before launch.
+- 14 of the first 20 places rely only on Suroy.ph. They need a second source before launch (P7).
+- A guard hook asks for approval before new packages, `supabase db reset` and `supabase migration up`, even for the local database. The first `supabase start` applies the migrations and seed without asking.
 - The Android SDK is in `~/Library/Android/sdk`. `adb` and `emulator` are not on the PATH.
