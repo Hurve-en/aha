@@ -120,8 +120,8 @@ Asked for by Hurveen on 2026-12-27. It changes the finished slice 1, so `dev` ke
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | D1 | Database: price and mall columns, travel between places, ranking outings, input errors, and tests with made-up data. Also close public reading of `places` and `travel_times` | Backend | `build/1b-database` | C2 | S1B.1 to S1B.7, S1B.9 to S1B.11 | yes | todo | 0 |
 | 1 | D2 | Data tools: travel between places, and a seed with malls, prices and those times | Data tools | `build/1b-data` | C2, C4 | S1B.7, S1B.11 | yes | todo | 0 |
-| 1 | E1 | App base: stops and typed price in the plan, the new API call, price words, malls, made-up answers, and empty `OutingEvidence` and `OutingMap` with their final props | Mobile 1 | `build/1b-app-base` | C2, C3 | S1B.3, S1B.4, S1B.6, S1B.13 | no | todo | 0 |
-| 2 | E2 | Choose screen: numbered stops and the price field | Mobile 2 | `build/1b-choose` | E1 | S1B.3 to S1B.6, S1.8 | no | todo | 0 |
+| 1 | E1 | App base: stops and typed price in the plan, the new API call, price words, malls, made-up answers, and empty `OutingEvidence` and `OutingMap` with their final props | Mobile 1 | `build/1b-app-base` | C2, C3 | S1B.3, S1B.4, S1B.6, S1B.13 | no | done | 1 |
+| 2 | E2 | Choose screen: numbered stops and the price field | Mobile 2 | `build/1b-choose` | E1 | S1B.3 to S1B.6, S1.8 | no | done | 1 |
 | 2 | E3 | Results: outing rows, prices, and the loading, few, none, left out and failed states | Mobile 1 | `build/1b-results` | E1 | S1B.2, S1B.7 to S1B.10, S1B.13, S1.4, S1.5, S1.7, S1.9 | no | todo | 0 |
 | 2 | E4 | Evidence for the chosen outing | Mobile 3 | `build/1b-evidence` | E1 | S1B.11, S1B.12, S1.3 | no | todo | 0 |
 | 2 | E5 | Map with several numbered stops | Mobile 4 | `build/1b-map` | E1 | S1B.12, S1.6 | no | todo | 0 |
@@ -155,6 +155,7 @@ D1 and D2 take turns: D1 first, while D2 writes code. Wave 2 only needs E1, so E
 - D1: picking the nearest second stop and then checking the price is wrong. A farther, cheaper cafe may be the one that fits. The table in `PRD.md` tests this.
 - D1: people's trips and the travel between stops are separate in the answer. Never return the travel between stops as someone's own trip.
 - D2: every place needs a time to every place in another category, in both directions. Stop with an error if one is missing.
+- K1, from the review of E1 and E2: show the "is low" price line only after typing stops, clear "₱99,999 is the most" when typing ends, delete the second `matchPeople` in `features/results/words.ts`, and fold `ApiFailure` into `OutingFailure`.
 - E1: read the price as text, then turn it into a number once, in `plan.tsx`. "350.50" must never become 35050.
 - E2 to E5 build against `fixtures/` and don't wait for the database.
 - More prices are the most useful extra work: 13 of the first 47 places have none, and 5 of them are games.

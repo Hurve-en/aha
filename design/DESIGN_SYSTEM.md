@@ -224,7 +224,7 @@ Name one or two people who gain, then use "3 people".
 | All rows with 2 or 3 stops | "The trip home isn't counted." On a "More in total" row, add the average line under it |
 
 3. **With a ferry**, in `ferry`: "Ben's time leaves out ferry boarding and waiting, which can add a lot. Ferry fares aren't in the price." For several people: "3 people's times leave out". When the ferry is between stops: "These times leave out".
-4. **With 2 or 3 stops:** numbered stops with full names. Stop 1 says "each person's own trip". The others say "+ 5 min", or "same spot" instead of 0. A ferry is marked on its own part, never on one person.
+4. **With 2 or 3 stops:** numbered stops with full names. Stop 1 says "each person's own trip". The others say "+ 5 min". A ferry is marked on its own part, never on one person.
 5. **People:** one tile each, longest first. With several stops, add a sum such as "35 + 14": their own trip is the dark part of the bar, and the travel everyone shares is the lighter part. The sum may take 2 lines, and all tiles stay the same height. With no shared travel, hide the sum. With over 5 people, one line scrolls sideways. With 1 stop on a tall phone, use 2 lines instead.
 6. **Last line**, in `inkMuted`, on every row: "Empty-road times. In Metro Cebu, daytime trips often take about twice as long, and rush hour longer."
 

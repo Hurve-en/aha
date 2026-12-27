@@ -1,6 +1,6 @@
 # AHA privacy notice
 
-> **DRAFT. Not legal advice and not in force.** AHA is not built yet. A lawyer who knows Philippine privacy law must review this before any real person uses AHA. Items marked **[not decided]** must be filled in first.
+> **DRAFT. Not legal advice and not in force.** AHA is still being built and nobody outside the project uses it yet. This describes the finished app. A lawyer who knows Philippine privacy law must review this before any real person uses AHA. Items marked **[not decided]** must be filled in first.
 
 ## If a friend added you to a plan
 
