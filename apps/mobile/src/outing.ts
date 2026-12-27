@@ -61,7 +61,8 @@ function owned({ name, isOrganizer, sharesName, origin }: Person, thing?: string
 }
 
 const ABOUT_THE_SAME_MINUTES = 5;
-const MUCH_FARTHER_MINUTES = 15;
+/** More extra minutes than this is "much farther" for the group, or "much longer" for someone. */
+export const MUCH_FARTHER_MINUTES = 15;
 
 /** The design's "Difference label". `extraMinutes` compares longest travel, `extraPerPerson` the average. */
 export type Comparison =

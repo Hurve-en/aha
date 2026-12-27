@@ -16,7 +16,7 @@ jest.mock('../../api', () => ({
   listAreas: jest.fn(),
 }));
 
-const emptyPlan: PlanState = { travellers: [{ id: 'you', name: 'You', area: null }], category: null, budget: null };
+const emptyPlan: PlanState = { travellers: [{ id: 'you', name: 'You', area: null }] };
 const fullPlan: PlanState = {
   ...emptyPlan,
   travellers: Array.from({ length: MAX_PEOPLE }, (_, index) => ({

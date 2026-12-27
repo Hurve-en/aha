@@ -1,19 +1,15 @@
-import type { CategoryId, StopCategory } from '@aha/api';
+import type { CategoryId } from '@aha/api';
 
 import type { IconName } from './Icon';
 
+/** What a stop can be, in the order of the choose screen. */
 export const CATEGORIES: Record<CategoryId, { label: string; icon: IconName }> = {
+  mall: { label: 'Malls', icon: 'shopping-outline' },
   restaurant: { label: 'Restaurants', icon: 'silverware-fork-knife' },
   cafe: { label: 'Cafes', icon: 'coffee-outline' },
   games: { label: 'Games and activities', icon: 'bowling' },
   beach: { label: 'Beaches', icon: 'beach' },
   attraction: { label: 'Attractions', icon: 'binoculars' },
-};
-
-/** What a stop can be, in the order of the choose screen. */
-export const STOP_CATEGORIES: Record<StopCategory, { label: string; icon: IconName }> = {
-  mall: { label: 'Malls', icon: 'shopping-outline' },
-  ...CATEGORIES,
 };
 
 /** For numbers and units in different sizes: 62 gives 1 "h" and 02 "m". */

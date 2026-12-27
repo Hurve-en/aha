@@ -1,4 +1,4 @@
-import type { Area, CategoryId, StopCategory, SuggestOutingsRequest, SuggestRequest } from '@aha/api';
+import type { Area, CategoryId, SuggestOutingsRequest } from '@aha/api';
 import { createContext, use, useMemo, useReducer, type ReactNode } from 'react';
 
 import { groupDigits } from './components/format';
@@ -7,19 +7,14 @@ export const MAX_PEOPLE = 10;
 export const MAX_STOPS = 3;
 export const MAX_PRICE_PESOS = 99_999;
 export const ORGANIZER_ID = 'you';
-/** The most each person pays, in pesos. `null` means any price. */
-export const BUDGETS = [null, 200, 500, 1000] as const;
 
-export type Budget = (typeof BUDGETS)[number];
 /** The organizer or a friend. */
 export type Traveller = { id: string; name: string; area: Area | null };
 /** `travellers` always starts with the organizer. */
 export type PlanState = {
   travellers: Traveller[];
-  category: CategoryId | null;
-  budget: Budget;
   /** 1 to 3 different ones, in visiting order. Empty when left out. */
-  stops?: StopCategory[];
+  stops?: CategoryId[];
   /** The price field as it is shown, such as "1,500". Empty means any price. */
   priceText?: string;
 };
@@ -30,27 +25,23 @@ export type Plan = Required<PlanState> & {
   rename: (id: string, name: string) => void;
   setArea: (id: string, area: Area) => void;
   removeFriend: (id: string) => void;
-  setCategory: (category: CategoryId) => void;
-  setBudget: (budget: Budget) => void;
   /** Adds a stop at the end, or removes it. At 3 stops, adding does nothing. */
-  toggleStop: (stop: StopCategory) => void;
+  toggleStop: (stop: CategoryId) => void;
   /** Swaps a stop with the one before it: "Make 1st" on the 2nd stop, "Make 2nd" on the 3rd. */
-  moveStopEarlier: (stop: StopCategory) => void;
+  moveStopEarlier: (stop: CategoryId) => void;
   /** Takes whatever is typed or pasted. */
   setPrice: (text: string) => void;
   /** Call when typing ends. Drops centavos, which are kept until then so that "350.50" can't become 35050. */
   finishPrice: () => void;
   /** The most each person pays for the whole outing. `null` is any price, 0 is free only. */
   pricePesos: number | null;
-  /** The last change was over 99,999 and was ignored. */
+  /** The last change was over 99,999 and was ignored. False again when typing ends. */
   isPriceOverMost: boolean;
   /** True at 10 people. `addFriend` then does nothing. */
   isFull: boolean;
   /** The first thing still missing from the group, or null. */
   groupProblem: GroupProblem | null;
-  /** Null until the group and category are complete. Its areas, and so the trips, are in the order of `travellers`. */
-  suggestRequest: SuggestRequest | null;
-  /** The same for outings: null until the group and at least one stop are complete. */
+  /** Null until the group is complete and has a stop. Its areas, and so the trips, are in the order of `travellers`. */
   outingsRequest: SuggestOutingsRequest | null;
 };
 
@@ -58,17 +49,14 @@ type Action =
   | { do: 'addFriend'; name: string }
   | { do: 'updateTraveller'; id: string; change: Partial<Omit<Traveller, 'id'>> }
   | { do: 'removeFriend'; id: string }
-  | { do: 'toggleStop' | 'moveStopEarlier'; stop: StopCategory }
+  | { do: 'toggleStop' | 'moveStopEarlier'; stop: CategoryId }
   | { do: 'setPrice'; text: string }
-  | { do: 'finishPrice' }
-  | { do: 'choose'; change: Partial<Pick<PlanState, 'category' | 'budget'>> };
+  | { do: 'finishPrice' };
 
 type State = Required<PlanState> & { friendsAdded: number; isPriceOverMost: boolean };
 
 const EMPTY_PLAN: PlanState = {
   travellers: [{ id: ORGANIZER_ID, name: 'You', area: null }],
-  category: null,
-  budget: null,
 };
 
 const PlanContext = createContext<Plan | null>(null);
@@ -82,29 +70,20 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
     friendsAdded: 0,
     isPriceOverMost: false,
   });
-  const { travellers, category, budget, stops, priceText, isPriceOverMost } = state;
+  const { travellers, stops, priceText, isPriceOverMost } = state;
   const { pesos: pricePesos } = readPrice(priceText);
 
   const outingsRequest = useMemo<SuggestOutingsRequest | null>(
     () =>
       findGroupProblem(travellers) || stops.length === 0
         ? null
-        : { p_area_ids: areaIdsOf(travellers), p_categories: stops, p_budget_pesos: pricePesos },
+        : { p_area_ids: travellers.flatMap(({ area }) => area?.id ?? []), p_categories: stops, p_budget_pesos: pricePesos },
     [travellers, stops, pricePesos],
-  );
-  const suggestRequest = useMemo<SuggestRequest | null>(
-    () =>
-      findGroupProblem(travellers) || !category
-        ? null
-        : { p_area_ids: areaIdsOf(travellers), p_category: category, p_budget_pesos: budget },
-    [travellers, category, budget],
   );
 
   const plan = useMemo<Plan>(
     () => ({
       travellers,
-      category,
-      budget,
       stops,
       priceText,
       pricePesos,
@@ -113,18 +92,15 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
       rename: (id, name) => dispatch({ do: 'updateTraveller', id, change: { name } }),
       setArea: (id, area) => dispatch({ do: 'updateTraveller', id, change: { area } }),
       removeFriend: (id) => dispatch({ do: 'removeFriend', id }),
-      setCategory: (newCategory) => dispatch({ do: 'choose', change: { category: newCategory } }),
-      setBudget: (newBudget) => dispatch({ do: 'choose', change: { budget: newBudget } }),
       toggleStop: (stop) => dispatch({ do: 'toggleStop', stop }),
       moveStopEarlier: (stop) => dispatch({ do: 'moveStopEarlier', stop }),
       setPrice: (text) => dispatch({ do: 'setPrice', text }),
       finishPrice: () => dispatch({ do: 'finishPrice' }),
       isFull: travellers.length >= MAX_PEOPLE,
       groupProblem: findGroupProblem(travellers),
-      suggestRequest,
       outingsRequest,
     }),
-    [travellers, category, budget, stops, priceText, pricePesos, isPriceOverMost, suggestRequest, outingsRequest],
+    [travellers, stops, priceText, pricePesos, isPriceOverMost, outingsRequest],
   );
 
   return <PlanContext value={plan}>{children}</PlanContext>;
@@ -171,9 +147,7 @@ function reduce(state: State, action: Action): State {
       return { ...state, priceText: showPesos(pesos) + centavos, isPriceOverMost: false };
     }
     case 'finishPrice':
-      return { ...state, priceText: showPesos(readPrice(state.priceText).pesos) };
-    case 'choose':
-      return { ...state, ...action.change };
+      return { ...state, priceText: showPesos(readPrice(state.priceText).pesos), isPriceOverMost: false };
   }
 }
 
@@ -189,8 +163,6 @@ function readPrice(text: string): { pesos: number | null; centavos: string } {
 
 const onlyDigits = (text: string) => text.replace(/\D/g, '');
 const showPesos = (pesos: number | null) => (pesos === null ? '' : groupDigits(pesos));
-
-const areaIdsOf = (travellers: Traveller[]) => travellers.flatMap(({ area }) => area?.id ?? []);
 
 function findGroupProblem(travellers: Traveller[]): GroupProblem | null {
   for (const { id, name, area } of travellers) {

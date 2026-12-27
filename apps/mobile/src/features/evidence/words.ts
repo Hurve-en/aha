@@ -1,10 +1,7 @@
 import type { Outing } from '@aha/api';
 
 import { spokenTime, tripTime } from '../../components';
-import { compareWithFirst, longestOwner, personTravels, type Person, type PersonTravel } from '../../outing';
-
-/** From this many extra minutes, a trip is "much longer" for someone. The same limit as "Much farther" on a row. */
-const MUCH_LONGER_MINUTES = 15;
+import { compareWithFirst, longestOwner, MUCH_FARTHER_MINUTES, personTravels, type Person, type PersonTravel } from '../../outing';
 
 type Compared = {
   outings: Outing[];
@@ -58,7 +55,7 @@ function groupTravelTitle({ outings, people, travels, noun }: Compared): string 
 
   const everyoneElse = travels.filter((travel) => !gaining.includes(travel));
   const names = gaining.length > 2 ? `${gaining.length} people` : gaining.map(nameOf).join(' and ');
-  return everyoneElse.every((travel) => extraFor(travel) > MUCH_LONGER_MINUTES)
+  return everyoneElse.every((travel) => extraFor(travel) > MUCH_FARTHER_MINUTES)
     ? `Shorter for ${names}, but much longer for everyone else`
     : `Shorter for ${names}, but much more travel for the group`;
 }

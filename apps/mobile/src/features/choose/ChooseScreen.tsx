@@ -1,11 +1,11 @@
-import type { StopCategory } from '@aha/api';
+import type { CategoryId } from '@aha/api';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { failureText, listStopCategories, useRequest } from '../../api';
-import { Button, Header, Message, Screen, STOP_CATEGORIES, Text } from '../../components';
+import { failureText, listCategories, useRequest } from '../../api';
+import { Button, CATEGORIES, Header, Message, Screen, Text } from '../../components';
 import { usePlan } from '../../plan';
 import { color, size, space } from '../../theme';
 import { PriceField } from './PriceField';
@@ -14,7 +14,7 @@ import { StopList } from './StopList';
 type ScrollViewRef = ComponentRef<typeof ScrollView>;
 
 export function ChooseScreen() {
-  const [load, setLoad] = useState(() => () => listStopCategories());
+  const [load, setLoad] = useState(() => () => listCategories());
   const request = useRequest(load);
 
   if (request.status === 'failed') {
@@ -32,11 +32,11 @@ export function ChooseScreen() {
   if (request.status === 'loading') return <Choices offered={null} />;
 
   // Skips a category from a newer backend that this version has no name or icon for.
-  const offered = request.data.map(({ category }) => category).filter((id) => Object.hasOwn(STOP_CATEGORIES, id));
+  const offered = request.data.map(({ category }) => category).filter((id) => Object.hasOwn(CATEGORIES, id));
   if (offered.length > 0) return <Choices offered={offered} />;
 
   return (
-    <Frame footer={<Button label="Check again" onPress={() => setLoad(() => () => listStopCategories())} />}>
+    <Frame footer={<Button label="Check again" onPress={() => setLoad(() => () => listCategories())} />}>
       <Message
         icon="alert-circle-outline"
         title="Nothing to choose from yet"
@@ -47,7 +47,7 @@ export function ChooseScreen() {
 }
 
 /** `offered` is null while it loads. The price can be typed meanwhile. */
-function Choices({ offered }: { offered: StopCategory[] | null }) {
+function Choices({ offered }: { offered: CategoryId[] | null }) {
   const router = useRouter();
   const { stops, groupProblem, outingsRequest } = usePlan();
   const scroll = useRef<ScrollViewRef>(null);
@@ -76,7 +76,7 @@ function Choices({ offered }: { offered: StopCategory[] | null }) {
           <>
             {blockedReason ? null : (
               <Text variant="support" weight="bold" style={styles.centred}>
-                {stops.map((stop) => STOP_CATEGORIES[stop].label).join(', then ')}
+                {stops.map((stop) => CATEGORIES[stop].label).join(', then ')}
               </Text>
             )}
             <Button
@@ -131,11 +131,11 @@ function Frame({ children, footer, scrollRef }: FrameProps) {
   );
 }
 
-function findBlockedReason(offered: StopCategory[] | null, stops: StopCategory[]): string | null {
+function findBlockedReason(offered: CategoryId[] | null, stops: CategoryId[]): string | null {
   if (!offered) return 'Loading the choices';
   const gone = stops.find((stop) => !offered.includes(stop));
   if (!gone) return null;
-  const { label } = STOP_CATEGORIES[gone];
+  const { label } = CATEGORIES[gone];
   return `${label} aren't available anymore. Tap ${label} to remove it`;
 }
 

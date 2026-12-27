@@ -4,7 +4,7 @@ import { Alert, Linking, StyleSheet } from 'react-native';
 
 import { TestProviders } from '../fixtures/TestProviders';
 import { size } from '../theme';
-import { Button, Credit, Header, Message, pesos, Screen, Text, tripTime, tripTimeParts, spokenTime, STOP_CATEGORIES } from './index';
+import { Button, CATEGORIES, Credit, Header, Message, pesos, Screen, spokenTime, Text, tripTime, tripTimeParts } from './index';
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -141,7 +141,7 @@ test('writes pesos with a comma', () => {
 });
 
 test('lists what a stop can be, malls first', () => {
-  expect(Object.values(STOP_CATEGORIES).map(({ label }) => label)).toEqual([
+  expect(Object.values(CATEGORIES).map(({ label }) => label)).toEqual([
     'Malls',
     'Restaurants',
     'Cafes',

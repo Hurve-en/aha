@@ -1,6 +1,6 @@
 -- What someone who is not signed in can and can't do. Every place and area here is made up.
 begin;
-select plan(72);
+select plan(61);
 
 truncate public.place_travel_times, public.travel_times, public.places, public.areas;
 insert into public.areas (id, name, municipality, lat, lon, is_active) values
@@ -44,6 +44,8 @@ from unnest(array['anon', 'authenticated']) as role;
 select is_empty(format($$select proname from pg_proc
   where pronamespace = 'private'::regnamespace and has_function_privilege(%L, oid, 'execute')$$, role), role || ' cannot run any private function')
 from unnest(array['anon', 'authenticated']) as role;
+select set_eq($$select proname from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute')$$,
+  array['list_categories', 'suggest_outings']::name[], 'anon can run only these functions');
 
 set local role anon;
 
@@ -64,22 +66,6 @@ from unnest(array[
   'truncate public.travel_times',
   $$select private.rank_outings('{open}', '{restaurant}', null, 5)$$
 ]) as query;
-
-select is(pg_temp.api_error(format('select public.suggest_places(%s)', args)), expected, description)
-from (values
-  ($$'{}', 'restaurant'$$, '400 invalid_group_size', 'no areas'),
-  ($$null, 'restaurant'$$, '400 invalid_group_size', 'null instead of areas'),
-  ($$array_fill('open'::text, array[11]), 'restaurant'$$, '400 invalid_group_size', '11 areas'),
-  ($$array_fill('open'::text, array[10]), 'restaurant'$$, 'no error', '10 areas are fine'),
-  ($$'{open,elsewhere}', 'restaurant'$$, '400 unknown_area', 'an unknown area'),
-  ($$'{open,retired}', 'restaurant'$$, '400 unknown_area', 'a retired area'),
-  ($$'{open,null}', 'restaurant'$$, '400 unknown_area', 'null as an area'),
-  ($$'{open}', 'museum'$$, '400 unknown_category', 'an unknown category'),
-  ($$'{open}', null$$, '400 unknown_category', 'null as the category'),
-  ($$'{open}', 'restaurant', -1$$, '400 invalid_budget', 'a negative budget'),
-  ($$'{open}', 'restaurant', 199$$, '400 invalid_budget', 'a budget under 200'),
-  ($$'{open}', 'restaurant', null$$, 'no error', 'a null budget means any price')
-) as bad_input(args, expected, description);
 
 select is(pg_temp.api_error(format('select public.suggest_outings(%s)', args)), expected, 'outings: ' || description)
 from (values

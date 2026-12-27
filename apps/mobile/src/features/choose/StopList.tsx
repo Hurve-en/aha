@@ -1,11 +1,11 @@
-import type { StopCategory } from '@aha/api';
+import type { CategoryId } from '@aha/api';
 import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { Icon, STOP_CATEGORIES, Text } from '../../components';
+import { CATEGORIES, Icon, Text } from '../../components';
 import { MAX_STOPS, usePlan } from '../../plan';
 import { color, radius, size, space } from '../../theme';
 
-const DESCRIPTIONS: Record<StopCategory, string> = {
+const DESCRIPTIONS: Record<CategoryId, string> = {
   mall: 'Shops and food in one building',
   restaurant: 'From street food to steak',
   cafe: 'Coffee and something sweet',
@@ -18,10 +18,10 @@ const ORDINALS = ['1st', '2nd', '3rd'];
 /** From this text size, "Make 1st" moves under the words, where it has room. */
 const LARGE_TEXT = 1.3;
 
-export function StopList({ offered }: { offered: StopCategory[] }) {
+export function StopList({ offered }: { offered: CategoryId[] }) {
   const { stops } = usePlan();
   // A picked stop stays in the list when it is no longer offered, so that only the person removes it.
-  const listed = (Object.keys(STOP_CATEGORIES) as StopCategory[]).filter(
+  const listed = (Object.keys(CATEGORIES) as CategoryId[]).filter(
     (category) => offered.includes(category) || stops.includes(category),
   );
 
@@ -39,10 +39,10 @@ export function StopList({ offered }: { offered: StopCategory[] }) {
   );
 }
 
-function StopRow({ category, isOffered }: { category: StopCategory; isOffered: boolean }) {
+function StopRow({ category, isOffered }: { category: CategoryId; isOffered: boolean }) {
   const { stops, toggleStop, moveStopEarlier } = usePlan();
   const { fontScale } = useWindowDimensions();
-  const { label, icon } = STOP_CATEGORIES[category];
+  const { label, icon } = CATEGORIES[category];
   const position = stops.indexOf(category);
   const isPicked = position >= 0;
   const isOff = !isPicked && stops.length >= MAX_STOPS;

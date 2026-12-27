@@ -1,7 +1,7 @@
 import type { Outing } from '@aha/api';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon, STOP_CATEGORIES, Text, type IconName } from '../../components';
+import { CATEGORIES, Icon, Text, type IconName } from '../../components';
 import type { Person } from '../../outing';
 import { color, radius, size, space, type Color } from '../../theme';
 import { RowNumber, RowShape } from './RowShape';
@@ -92,7 +92,7 @@ function Stops({ stops, price, isCut }: { stops: Outing['stops']; price: string;
           {first.name}
         </Text>
         <View style={styles.line}>
-          <Icon name={STOP_CATEGORIES[first.category].icon} color="inkMuted" small />
+          <Icon name={CATEGORIES[first.category].icon} color="inkMuted" small />
           <View style={[styles.priceAndArea, !isCut && styles.wraps]}>
             <Text variant="support" color="inkMuted" style={styles.price}>
               {price}
@@ -109,7 +109,7 @@ function Stops({ stops, price, isCut }: { stops: Outing['stops']; price: string;
     <>
       {stops.map(({ id, name, category }) => (
         <View key={id} style={styles.line}>
-          <Icon name={STOP_CATEGORIES[category].icon} color="inkMuted" small />
+          <Icon name={CATEGORIES[category].icon} color="inkMuted" small />
           <Text variant="support" weight="bold" numberOfLines={isCut ? 1 : undefined} style={styles.shrinks}>
             {name}
           </Text>

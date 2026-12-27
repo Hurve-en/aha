@@ -1,23 +1,21 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import type { SuggestOutingsRequest, SuggestRequest } from '@aha/api';
+import type { SuggestOutingsRequest } from '@aha/api';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import {
   failureText,
   listAreas,
   listCategories,
-  listStopCategories,
   suggestOutings,
-  suggestPlaces,
   useRequest,
   type ApiResult,
 } from './api';
-import { areas, categories, fiveOutings, outingFailures, priceTooLow, stopCategories, threePlaces } from './fixtures';
+import { areas, categories, failures, fiveOutings, priceTooLow } from './fixtures';
 
-const request: SuggestRequest = {
-  p_area_ids: threePlaces.origins.map((origin) => origin.area_id),
-  p_category: 'restaurant',
-  p_budget_pesos: 500,
+const request: SuggestOutingsRequest = {
+  p_area_ids: fiveOutings.origins.map((origin) => origin.area_id),
+  p_categories: ['mall', 'cafe', 'games'],
+  p_budget_pesos: null,
 };
 
 let fetchMock: jest.SpiedFunction<typeof fetch>;
@@ -54,7 +52,7 @@ test('lists areas by name, with the key', async () => {
   expect(sent.headers.get('apikey')).toBe('test-key');
 });
 
-test('lists categories', async () => {
+test('lists what a stop can be, malls included', async () => {
   answer(categories);
 
   expect(await listCategories()).toEqual({ ok: true, data: categories });
@@ -67,21 +65,12 @@ test('an empty list is an answer, not an error', async () => {
   expect(await listCategories()).toEqual({ ok: true, data: [] });
 });
 
-test('asks for places with only the area ids, category and budget', async () => {
-  answer(threePlaces);
-
-  expect(await suggestPlaces(request)).toEqual({ ok: true, data: threePlaces });
-  const sent = sentRequest();
-  expect(sent.url).toBe('http://backend.test/rest/v1/rpc/suggest_places');
-  expect(JSON.parse(String(sent.body))).toEqual(request);
-});
-
-test.each(['invalid_group_size', 'unknown_area', 'unknown_category', 'invalid_budget'])(
+test.each(['invalid_group_size', 'unknown_area', 'unknown_category', 'invalid_budget', 'invalid_stops'])(
   'reports %s as invalid input',
   async (code) => {
     answer({ code, message: 'Not shown to people' }, 400);
 
-    expect(await suggestPlaces(request)).toEqual({ ok: false, error: { kind: 'invalid_input', code } });
+    expect(await suggestOutings(request)).toEqual({ ok: false, error: { kind: 'invalid_input', code } });
   },
 );
 
@@ -102,17 +91,6 @@ test('reports a web page sent instead of data, such as a Wi-Fi login page', asyn
   expect(await listAreas()).toEqual({ ok: false, error: { kind: 'server' } });
 });
 
-test.each([
-  ['fewer starting points than people', { ...threePlaces, origins: threePlaces.origins.slice(1) }],
-  ['starting points in another order', { ...threePlaces, origins: [...threePlaces.origins].reverse() }],
-  ['a place with a missing trip', { ...threePlaces, places: threePlaces.places.map((place) => ({ ...place, trips: place.trips.slice(1) })) }],
-  ['no places field', { origins: threePlaces.origins }],
-])('refuses %s, so a trip is never shown for the wrong person', async (_name, body) => {
-  answer(body);
-
-  expect(await suggestPlaces(request)).toEqual({ ok: false, error: { kind: 'server' } });
-});
-
 test('tells offline apart from a backend it cannot reach', async () => {
   fetchMock.mockRejectedValueOnce(new Error('fetch failed: The Internet connection appears to be offline.'));
   expect(await listAreas()).toEqual({ ok: false, error: { kind: 'offline' } });
@@ -130,7 +108,7 @@ test('gives up after 10 seconds', async () => {
       }),
   );
   let result: ApiResult<unknown> | undefined;
-  suggestPlaces(request).then((value) => (result = value));
+  suggestOutings(request).then((value) => (result = value));
 
   await jest.advanceTimersByTimeAsync(9_999);
   expect(result).toBeUndefined();
@@ -146,7 +124,7 @@ test.each(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_KEY'])('names %s wh
 });
 
 test('every failure has a title and a next step', () => {
-  for (const failure of outingFailures) {
+  for (const failure of failures) {
     const { title, body } = failureText(failure, "We couldn't check the places");
     expect(title).not.toBe('');
     expect(body).not.toBe('');
@@ -185,41 +163,19 @@ test('useRequest ignores an old answer that arrives after a newer request', asyn
   expect(result.current).toEqual({ status: 'done', data: 'new' });
 });
 
-const outingsRequest: SuggestOutingsRequest = {
-  p_area_ids: fiveOutings.origins.map((origin) => origin.area_id),
-  p_categories: ['mall', 'cafe', 'games'],
-  p_budget_pesos: null,
-};
-
-test('lists what a stop can be, malls included', async () => {
-  answer(stopCategories);
-
-  expect(await listStopCategories()).toEqual({ ok: true, data: stopCategories });
-  expect(sentRequest().url).toBe('http://backend.test/rest/v1/rpc/list_categories');
-});
-
 test('asks for outings with only the area ids, stops in order and price', async () => {
   answer(fiveOutings);
 
-  expect(await suggestOutings(outingsRequest)).toEqual({ ok: true, data: fiveOutings });
+  expect(await suggestOutings(request)).toEqual({ ok: true, data: fiveOutings });
   const sent = sentRequest();
   expect(sent.url).toBe('http://backend.test/rest/v1/rpc/suggest_outings');
-  expect(JSON.parse(String(sent.body))).toEqual(outingsRequest);
+  expect(JSON.parse(String(sent.body))).toEqual(request);
 });
 
 test('no outing is an answer, not an error', async () => {
   answer(priceTooLow);
 
-  expect(await suggestOutings(outingsRequest)).toEqual({ ok: true, data: priceTooLow });
-});
-
-test('reports refused stops as invalid input', async () => {
-  answer({ code: 'invalid_stops', message: '' }, 400);
-
-  expect(await suggestOutings(outingsRequest)).toEqual({
-    ok: false,
-    error: { kind: 'invalid_input', code: 'invalid_stops' },
-  });
+  expect(await suggestOutings(request)).toEqual({ ok: true, data: priceTooLow });
 });
 
 const changeOutings = (change: (outing: (typeof fiveOutings.outings)[number]) => object) => ({
@@ -228,14 +184,15 @@ const changeOutings = (change: (outing: (typeof fiveOutings.outings)[number]) =>
 });
 
 test.each([
+  ['fewer starting points than people', { ...fiveOutings, origins: fiveOutings.origins.slice(1) }],
   ['people in another order', { ...fiveOutings, origins: [...fiveOutings.origins].reverse() }],
   ['an outing with a missing trip', changeOutings(({ trips }) => ({ trips: trips.slice(1) }))],
   ['an outing with a missing stop', changeOutings(({ stops }) => ({ stops: stops.slice(1) }))],
   ['stops in another order', changeOutings(({ stops }) => ({ stops: [...stops].reverse() }))],
   ['no outings field', { origins: fiveOutings.origins, blocked_stops: [] }],
   ['no reason field', { ...fiveOutings, blocked_stops: undefined }],
-])('refuses %s', async (_name, body) => {
+])('refuses %s, so a trip is never shown for the wrong person', async (_name, body) => {
   answer(body);
 
-  expect(await suggestOutings(outingsRequest)).toEqual({ ok: false, error: { kind: 'server' } });
+  expect(await suggestOutings(request)).toEqual({ ok: false, error: { kind: 'server' } });
 });

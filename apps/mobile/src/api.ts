@@ -1,12 +1,8 @@
 import type {
   Area,
   Category,
-  Origin,
-  StopCategoryCount,
   SuggestOutingsRequest,
   SuggestOutingsResponse,
-  SuggestRequest,
-  SuggestResponse,
 } from '@aha/api';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
@@ -23,42 +19,28 @@ const INVALID_INPUT_TEXT = {
 
 type InvalidInputCode = keyof typeof INVALID_INPUT_TEXT;
 
-/** How `suggestOutings` can fail. */
-export type OutingFailure =
+export type ApiFailure =
   | { kind: 'offline' | 'unreachable' | 'timeout' | 'server' }
   | { kind: 'invalid_input'; code: InvalidInputCode };
 
-/** The slice 1 calls send no stops, so they are never refused for them. */
-export type ApiFailure = Exclude<OutingFailure, { code: string }> | { kind: 'invalid_input'; code: Exclude<InvalidInputCode, 'invalid_stops'> };
-
-export type ApiResult<T, Failure = ApiFailure> = { ok: true; data: T } | { ok: false; error: Failure };
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiFailure };
 
 export function listAreas(): Promise<ApiResult<Area[]>> {
   const query = getClient().from('areas').select('id,name,municipality,island,lat,lon').order('name');
   return send(query, (data) => Array.isArray(data));
 }
 
+/** What a stop can be. */
 export function listCategories(): Promise<ApiResult<Category[]>> {
   return send(getClient().rpc('list_categories'), (data) => Array.isArray(data));
 }
 
-export function suggestPlaces(request: SuggestRequest): Promise<ApiResult<SuggestResponse>> {
-  return send(getClient().rpc('suggest_places', request), (data) => matchesPeople(data, request.p_area_ids));
-}
-
-/** What a stop can be, malls included. */
-export function listStopCategories(): Promise<ApiResult<StopCategoryCount[]>> {
-  return send(getClient().rpc('list_categories'), (data) => Array.isArray(data));
-}
-
-export function suggestOutings(
-  request: SuggestOutingsRequest,
-): Promise<ApiResult<SuggestOutingsResponse, OutingFailure>> {
-  return send(getClient().rpc('suggest_outings', request), (data) => matchesOutingRequest(data, request));
+export function suggestOutings(request: SuggestOutingsRequest): Promise<ApiResult<SuggestOutingsResponse>> {
+  return send(getClient().rpc('suggest_outings', request), (data) => matchesRequest(data, request));
 }
 
 /** Text to show for a failure. `whatFailed` is the title when the connection isn't the cause. */
-export function failureText(failure: OutingFailure, whatFailed: string): { title: string; body: string } {
+export function failureText(failure: ApiFailure, whatFailed: string): { title: string; body: string } {
   switch (failure.kind) {
     case 'offline':
       return { title: "You're offline", body: 'Connect to the internet, then try again. Everything you entered is kept.' };
@@ -73,20 +55,18 @@ export function failureText(failure: OutingFailure, whatFailed: string): { title
   }
 }
 
-export type RequestState<T, Failure = ApiFailure> =
+export type RequestState<T> =
   | { status: 'loading' }
   | { status: 'done'; data: T }
-  | { status: 'failed'; error: Failure; retry: () => void };
+  | { status: 'failed'; error: ApiFailure; retry: () => void };
 
 /** Loads when the screen opens and whenever `load` changes, so wrap an inline `load` in `useCallback`. */
-export function useRequest<T, Failure = ApiFailure>(
-  load: () => Promise<ApiResult<T, Failure>>,
-): RequestState<T, Failure> {
+export function useRequest<T>(load: () => Promise<ApiResult<T>>): RequestState<T> {
   const [attempt, setAttempt] = useState(0);
   const [answer, setAnswer] = useState<{
     load: typeof load;
     attempt: number;
-    result: ApiResult<T, Failure>;
+    result: ApiResult<T>;
   } | null>(null);
 
   useEffect(() => {
@@ -125,10 +105,7 @@ type Query = {
 };
 type Answer = { data: unknown; error: { code?: string; message: string } | null; status: number };
 
-async function send<T, Failure extends OutingFailure>(
-  query: Query,
-  isValid: (data: unknown) => boolean,
-): Promise<ApiResult<T, Failure>> {
+async function send<T>(query: Query, isValid: (data: unknown) => boolean): Promise<ApiResult<T>> {
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
   // The library's own retries would keep people waiting 7 seconds before hearing that they are offline.
@@ -136,11 +113,10 @@ async function send<T, Failure extends OutingFailure>(
   clearTimeout(timer);
 
   if (!answer.error && isValid(answer.data)) return { ok: true, data: answer.data as T };
-  const error: OutingFailure = timeout.signal.aborted ? { kind: 'timeout' } : toFailure(answer);
-  return { ok: false, error: error as Failure };
+  return { ok: false, error: timeout.signal.aborted ? { kind: 'timeout' } : toFailure(answer) };
 }
 
-function toFailure({ error, status }: Answer): OutingFailure {
+function toFailure({ error, status }: Answer): ApiFailure {
   // Status 0 means no answer came back. iOS explains why only in this message, in the phone's language.
   if (status === 0) return { kind: /appears to be offline/i.test(error?.message ?? '') ? 'offline' : 'unreachable' };
   const code = error?.code;
@@ -152,21 +128,13 @@ function isInvalidInputCode(code: string | undefined): code is InvalidInputCode 
 }
 
 /** Trips are matched to people by position, so a missing or moved item would show someone else's time or area. */
-function matchesPeople(data: unknown, areaIds: string[]): boolean {
-  const { places, origins } = (data ?? {}) as Partial<SuggestResponse>;
-  return (
-    Array.isArray(places) &&
-    areInOrder(origins, areaIds) &&
-    places.every((place) => place.trips?.length === areaIds.length)
-  );
-}
-
-function matchesOutingRequest(data: unknown, { p_area_ids: areaIds, p_categories: categories }: SuggestOutingsRequest) {
+function matchesRequest(data: unknown, { p_area_ids: areaIds, p_categories: categories }: SuggestOutingsRequest) {
   const { outings, origins, blocked_stops: blockedStops } = (data ?? {}) as Partial<SuggestOutingsResponse>;
   return (
     Array.isArray(outings) &&
     Array.isArray(blockedStops) &&
-    areInOrder(origins, areaIds) &&
+    origins?.length === areaIds.length &&
+    areaIds.every((id, index) => origins[index]?.area_id === id) &&
     outings.every(
       ({ trips, stops }) =>
         trips?.length === areaIds.length &&
@@ -175,6 +143,3 @@ function matchesOutingRequest(data: unknown, { p_area_ids: areaIds, p_categories
     )
   );
 }
-
-const areInOrder = (origins: Origin[] | undefined, areaIds: string[]) =>
-  origins?.length === areaIds.length && areaIds.every((id, index) => origins[index]?.area_id === id);

@@ -14,12 +14,15 @@ from (values
   ('mall-a', 'mall', 0), ('mall-b', 'mall', 0), ('mall-c', 'mall', 0), ('cafe-x', 'cafe', 300), ('cafe-y', 'cafe', 120),
   ('sight-known', 'attraction', 100), ('sight-unknown', 'attraction', null), ('sight-leg', 'attraction', 100),
   ('eat-known', 'restaurant', 100), ('eat-unknown', 'restaurant', null), ('eat-a', 'restaurant', 100), ('eat-B', 'restaurant', 100),
-  ('play-known', 'karting', 100), ('play-unknown', 'karaoke', null)
+  ('play-known', 'karting', 100), ('play-unknown', 'karaoke', null), ('play-no-route', 'games', 100)
 ) as made_up(id, kind, pesos)
 union all
 select id, initcap(id), 'beach', 10, 123, 'Testville', null
 from unnest('{newtown,bounty,d-near,d-fair,o-near,o-fair,u-near,u-fair,t-near,t-fair,solo-near,solo-far,tie-a,tie-B,
   six-1,six-2,six-3,six-4,six-5,six-6}'::text[]) as id;
+
+update public.places set tags = '{groups}', island = 'Test Island', price_level = 2, price_note = '₱300 set', price_checked_on = '2026-10-29',
+  osm_id = 'way/1', sources = '[{"url": "https://example.com"}]' where id = 'cafe-x';
 
 -- Each check uses its own areas, so it only meets the places that have times from them.
 insert into public.travel_times (place_id, area_id, minutes, needs_ferry)
@@ -67,7 +70,12 @@ grant execute on function pg_temp.summary, pg_temp.outings, pg_temp.reasons to a
 -- Everything until "reset role" runs as someone who is not signed in.
 set local role anon;
 
-select is(pg_temp.outings('{ana,ben}', '{mall}'), 'mall-b 30, mall-a 40, mall-c 45', 'S1B.1 one stop is ranked as in slice 1');
+select is(pg_temp.outings('{ana,ben}', '{mall}'), 'mall-b 30, mall-a 40, mall-c 45', 'S1B.1 one stop: shortest longest trip first');
+select is(
+  (select array[outing ->> 'longest_total_minutes', outing ->> 'group_total_minutes', jsonb_array_length(outing -> 'trips')::text]
+   from (select public.suggest_outings('{ana,ana,ben}', '{mall}') #> '{outings,0}' as outing) as first_outing),
+  '{30,80,3}', 'S1.2 people from the same area each count in the total and get their own trip');
+select is(pg_temp.outings('{trio,leg}', '{attraction}'), 'none', 'a place without a time for every person is left out');
 select is(pg_temp.outings('{ana,ben}', '{mall,cafe}'), 'mall-a+cafe-x 45, mall-c+cafe-y 46, mall-b+cafe-x 50',
   'S1B.2 fair for the whole outing, and each first stop once');
 select is(pg_temp.outings('{ana,ben}', '{cafe,mall}'), 'cafe-x+mall-c 23, cafe-y+mall-c 37', 'S1B.3 cafe then mall is another search');
@@ -88,8 +96,8 @@ select is(public.suggest_outings('{ben,ana}', '{mall,cafe}', 300) #- '{outings,0
     "stops": [
       {"id": "mall-b", "name": "Mall-B", "category": "mall", "kind": "mall", "tags": [], "lat": 10, "lon": 123, "municipality": "Testville",
        "island": null, "price_level": null, "price_pesos": 0, "price_note": null, "price_checked_on": null, "from_previous_stop": null},
-      {"id": "cafe-x", "name": "Cafe-X", "category": "cafe", "kind": "cafe", "tags": [], "lat": 10, "lon": 123, "municipality": "Testville",
-       "island": null, "price_level": null, "price_pesos": 300, "price_note": null, "price_checked_on": null,
+      {"id": "cafe-x", "name": "Cafe-X", "category": "cafe", "kind": "cafe", "tags": ["groups"], "lat": 10, "lon": 123, "municipality": "Testville",
+       "island": "Test Island", "price_level": 2, "price_pesos": 300, "price_note": "₱300 set", "price_checked_on": "2026-10-29",
        "from_previous_stop": {"minutes": 20, "needs_ferry": true}}
     ],
     "trips": [
@@ -123,6 +131,8 @@ select is(pg_temp.outings('{leg}', '{attraction,restaurant}'), 'sight-leg+eat-B 
 -- S1B.7. With a price, an unknown price in any position would give a shorter outing than the expected one.
 select is(pg_temp.outings('{trio}', '{attraction,restaurant,games}'),
   'sight-unknown+eat-unknown+play-unknown 15, sight-known+eat-unknown+play-unknown 20', 'S1B.7 without a price, unknown prices can appear');
+select is(jsonb_path_query_array(public.suggest_outings('{trio}', '{attraction,restaurant,games}'), '$.outings[0].stops[2].*') @> '["games", "karaoke"]',
+  true, 'S1.8 a kind of games has the games category and says its kind');
 select is(public.suggest_outings('{trio}', '{attraction,restaurant,games}') #> '{outings,1,price_pesos}', 'null'::jsonb,
   'S1B.7 one unknown price makes the total unknown');
 select is(pg_temp.reasons('{trio}', '{attraction,restaurant,games}'), '{"left_out_unknown_price": 0, "cheapest_pesos": null, "blocked_stops": []}'::jsonb,
@@ -138,6 +148,9 @@ reset role;
 update public.places set is_active = false where kind = 'cafe' or id = 'mall-a';
 set local role anon;
 select is(pg_temp.outings('{ana,ben}', '{mall}'), 'mall-b 30, mall-c 45', 'a closed place is not suggested');
+select results_eq('select category, place_count from public.list_categories()',
+  $$values ('attraction', 3), ('beach', 20), ('games', 3), ('restaurant', 4)$$,
+  'S1.8 kinds of games count together, and categories under 3 active places are hidden');
 select is(pg_temp.reasons('{ana,ben}', '{mall,cafe}'), '{"left_out_unknown_price": 0, "cheapest_pesos": null, "blocked_stops": [{"category": "cafe", "reason": "no_match"}]}'::jsonb,
   'a stop with only closed places is named');
 select is(pg_temp.reasons('{ana,ben}', '{cafe,mall,beach}', 500) -> 'blocked_stops',
@@ -164,6 +177,7 @@ select is(private.explain_outings('{games}', 100, null), '{"left_out_unknown_pri
 
 select throws_ok(query, '23514', null, 'refused: ' || query)
 from unnest(array[
+  $$update public.places set kind = 'museum' where id = 'mall-a'$$,
   $$update public.places set price_pesos = -1 where id = 'mall-a'$$,
   $$update public.places set price_pesos = 100000 where id = 'mall-a'$$,
   'update public.place_travel_times set minutes = 0',
