@@ -1,9 +1,18 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import type { SuggestRequest } from '@aha/api';
+import type { SuggestOutingsRequest, SuggestRequest } from '@aha/api';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
-import { failureText, listAreas, listCategories, suggestPlaces, useRequest, type ApiResult } from './api';
-import { areas, categories, failures, threePlaces } from './fixtures';
+import {
+  failureText,
+  listAreas,
+  listCategories,
+  listStopCategories,
+  suggestOutings,
+  suggestPlaces,
+  useRequest,
+  type ApiResult,
+} from './api';
+import { areas, categories, fiveOutings, outingFailures, priceTooLow, stopCategories, threePlaces } from './fixtures';
 
 const request: SuggestRequest = {
   p_area_ids: threePlaces.origins.map((origin) => origin.area_id),
@@ -137,7 +146,7 @@ test.each(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_KEY'])('names %s wh
 });
 
 test('every failure has a title and a next step', () => {
-  for (const failure of failures) {
+  for (const failure of outingFailures) {
     const { title, body } = failureText(failure, "We couldn't check the places");
     expect(title).not.toBe('');
     expect(body).not.toBe('');
@@ -174,4 +183,59 @@ test('useRequest ignores an old answer that arrives after a newer request', asyn
   await act(async () => finishOld({ ok: true, data: 'old' }));
 
   expect(result.current).toEqual({ status: 'done', data: 'new' });
+});
+
+const outingsRequest: SuggestOutingsRequest = {
+  p_area_ids: fiveOutings.origins.map((origin) => origin.area_id),
+  p_categories: ['mall', 'cafe', 'games'],
+  p_budget_pesos: null,
+};
+
+test('lists what a stop can be, malls included', async () => {
+  answer(stopCategories);
+
+  expect(await listStopCategories()).toEqual({ ok: true, data: stopCategories });
+  expect(sentRequest().url).toBe('http://backend.test/rest/v1/rpc/list_categories');
+});
+
+test('asks for outings with only the area ids, stops in order and price', async () => {
+  answer(fiveOutings);
+
+  expect(await suggestOutings(outingsRequest)).toEqual({ ok: true, data: fiveOutings });
+  const sent = sentRequest();
+  expect(sent.url).toBe('http://backend.test/rest/v1/rpc/suggest_outings');
+  expect(JSON.parse(String(sent.body))).toEqual(outingsRequest);
+});
+
+test('no outing is an answer, not an error', async () => {
+  answer(priceTooLow);
+
+  expect(await suggestOutings(outingsRequest)).toEqual({ ok: true, data: priceTooLow });
+});
+
+test('reports refused stops as invalid input', async () => {
+  answer({ code: 'invalid_stops', message: '' }, 400);
+
+  expect(await suggestOutings(outingsRequest)).toEqual({
+    ok: false,
+    error: { kind: 'invalid_input', code: 'invalid_stops' },
+  });
+});
+
+const changeOutings = (change: (outing: (typeof fiveOutings.outings)[number]) => object) => ({
+  ...fiveOutings,
+  outings: fiveOutings.outings.map((outing) => ({ ...outing, ...change(outing) })),
+});
+
+test.each([
+  ['people in another order', { ...fiveOutings, origins: [...fiveOutings.origins].reverse() }],
+  ['an outing with a missing trip', changeOutings(({ trips }) => ({ trips: trips.slice(1) }))],
+  ['an outing with a missing stop', changeOutings(({ stops }) => ({ stops: stops.slice(1) }))],
+  ['stops in another order', changeOutings(({ stops }) => ({ stops: [...stops].reverse() }))],
+  ['no outings field', { origins: fiveOutings.origins, blocked_stops: [] }],
+  ['no reason field', { ...fiveOutings, blocked_stops: undefined }],
+])('refuses %s', async (_name, body) => {
+  answer(body);
+
+  expect(await suggestOutings(outingsRequest)).toEqual({ ok: false, error: { kind: 'server' } });
 });

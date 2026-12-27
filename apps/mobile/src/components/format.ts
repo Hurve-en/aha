@@ -1,4 +1,4 @@
-import type { CategoryId } from '@aha/api';
+import type { CategoryId, StopCategory } from '@aha/api';
 
 import type { IconName } from './Icon';
 
@@ -8,6 +8,12 @@ export const CATEGORIES: Record<CategoryId, { label: string; icon: IconName }> =
   games: { label: 'Games and activities', icon: 'bowling' },
   beach: { label: 'Beaches', icon: 'beach' },
   attraction: { label: 'Attractions', icon: 'binoculars' },
+};
+
+/** What a stop can be, in the order of the choose screen. */
+export const STOP_CATEGORIES: Record<StopCategory, { label: string; icon: IconName }> = {
+  mall: { label: 'Malls', icon: 'shopping-outline' },
+  ...CATEGORIES,
 };
 
 /** For numbers and units in different sizes: 62 gives 1 "h" and 02 "m". */
@@ -26,7 +32,21 @@ export function tripTime(minutes: number): string {
     .join(' ');
 }
 
+/** "3 hours 27 minutes", for VoiceOver. */
+export function spokenTime(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const parts = [
+    hours > 0 && `${hours} ${hours === 1 ? 'hour' : 'hours'}`,
+    (rest > 0 || hours === 0) && `${rest} ${rest === 1 ? 'minute' : 'minutes'}`,
+  ];
+  return parts.filter(Boolean).join(' ');
+}
+
+/** "1,000". */
+export const groupDigits = (amount: number) => amount.toLocaleString('en-US');
+
 /** "₱1,000". */
 export function pesos(amount: number): string {
-  return `₱${amount.toLocaleString('en-US')}`;
+  return `₱${groupDigits(amount)}`;
 }
