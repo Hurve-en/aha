@@ -32,7 +32,7 @@ test.each([
   ['5 outings, 2 of them far', fiveOutings, '3 fair outings, 2 much farther'],
   ['rows moved down count as far', farFriendOutings, '1 fair place, 2 much farther'],
   ['none far', twoOutings, '2 fair outings'],
-  ['1 outing', oneOuting, '1 outing fits'],
+  ['1 outing', oneOuting, '1 outing found'],
   ['1 place', { ...fivePlaces, outings: fivePlaces.outings.slice(0, 1) }, '1 place fits'],
 ])('the title counts what is fair: %s', (_case, { outings }, title) => {
   expect(resultsTitle(outings)).toBe(title);
@@ -49,7 +49,7 @@ test.each([
   ['a tie, decided by the total', tiedOutings.outings, '1 and 2 tie on longest trip. 1 is less in total.'],
   ['a full tie', timed([40, 90], [40, 90]), '1 and 2 are equally fair.'],
   ['1 place', fivePlaces.outings.slice(0, 1), "Only 1 place fits, so there's nothing to compare."],
-  ['1 outing', oneOuting.outings, "Only 1 outing fits, so there's nothing to compare."],
+  ['1 outing', oneOuting.outings, 'Only 1 starting place fits, so we show its quickest outing.'],
 ])('says why number 1 is first: %s', (_case, outings, why) => {
   expect(whyFairest(outings)).toBe(why);
 });

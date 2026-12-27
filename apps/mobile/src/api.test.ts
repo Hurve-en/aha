@@ -148,6 +148,19 @@ test('useRequest goes from loading to failed, and retry loads again', async () =
   expect(fetchMock).toHaveBeenCalledTimes(2);
 });
 
+test('useRequest is loading again while the answer to a changed request is pending', async () => {
+  const answered = async (): Promise<ApiResult<string>> => ({ ok: true, data: 'old' });
+  const pending = () => new Promise<ApiResult<string>>(() => {});
+  const { result, rerender } = await renderHook(({ load }: { load: typeof pending }) => useRequest(load), {
+    initialProps: { load: answered },
+  });
+  await waitFor(() => expect(result.current).toEqual({ status: 'done', data: 'old' }));
+
+  await rerender({ load: pending });
+
+  expect(result.current).toEqual({ status: 'loading' });
+});
+
 test('useRequest ignores an old answer that arrives after a newer request', async () => {
   let finishOld: (result: ApiResult<string>) => void = () => {};
   const old = () => new Promise<ApiResult<string>>((resolve) => (finishOld = resolve));
@@ -190,8 +203,9 @@ test.each([
   ['an outing with a missing stop', changeOutings(({ stops }) => ({ stops: stops.slice(1) }))],
   ['stops in another order', changeOutings(({ stops }) => ({ stops: [...stops].reverse() }))],
   ['no outings field', { origins: fiveOutings.origins, blocked_stops: [] }],
+  ['no outings and no reason', { ...fiveOutings, outings: [] }],
   ['no reason field', { ...fiveOutings, blocked_stops: undefined }],
-])('refuses %s, so a trip is never shown for the wrong person', async (_name, body) => {
+])('refuses %s, so nothing wrong is shown', async (_name, body) => {
   answer(body);
 
   expect(await suggestOutings(request)).toEqual({ ok: false, error: { kind: 'server' } });

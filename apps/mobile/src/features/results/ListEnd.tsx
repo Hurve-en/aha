@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Credit, Text } from '../../components';
 import { size, space } from '../../theme';
-import { count, resultNoun } from './words';
+import { count } from './words';
 
 const MAX_RESULTS = 5;
 
@@ -18,13 +18,13 @@ type ListEndProps = {
 /** Under the last row: why there are no more results, and what the price and times leave out. */
 export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeFilters }: ListEndProps) {
   const isOneStop = stopCount === 1;
-  const startsDiffer = !isOneStop && resultCount > 1 ? ' Each one starts somewhere different.' : '';
+  const eachQuickest = resultCount > 1 ? ', each with its quickest outing' : '';
 
   return (
     <View style={styles.end}>
       {resultCount < MAX_RESULTS ? (
         <Text variant="support" color="inkMuted">
-          {`That's every ${resultNoun(stopCount)} that fits.${startsDiffer}`}
+          {isOneStop ? "That's every place that fits." : `That's every starting place that fits${eachQuickest}.`}
         </Text>
       ) : null}
       {leftOut > 0 ? (

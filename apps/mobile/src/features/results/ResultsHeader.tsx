@@ -3,7 +3,14 @@ import { usePlan } from '../../plan';
 import { useWaysBack } from './useWaysBack';
 import { choiceWords, count } from './words';
 
-export function ResultsHeader({ title, hasFilters = false }: { title: string; hasFilters?: boolean }) {
+type ResultsHeaderProps = {
+  title: string;
+  hasFilters?: boolean;
+  /** Instead of leaving the results. */
+  onBack?: () => void;
+};
+
+export function ResultsHeader({ title, hasFilters = false, onBack }: ResultsHeaderProps) {
   const { travellers, stops, pricePesos, groupProblem } = usePlan();
   const { toChoose, toGroup } = useWaysBack();
   const people = count(travellers.length, 'person', 'people');
@@ -11,7 +18,7 @@ export function ResultsHeader({ title, hasFilters = false }: { title: string; ha
     <Header
       title={title}
       subtitle={stops.length > 0 ? `${choiceWords(stops, pricePesos)} · ${people}` : undefined}
-      onBack={groupProblem ? toGroup : toChoose}
+      onBack={onBack ?? (groupProblem ? toGroup : toChoose)}
       action={hasFilters ? { icon: 'tune-variant', label: 'Change filters', onPress: toChoose } : undefined}
     />
   );

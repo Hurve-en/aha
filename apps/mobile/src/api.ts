@@ -129,10 +129,11 @@ function isInvalidInputCode(code: string | undefined): code is InvalidInputCode 
 
 /** Trips are matched to people by position, so a missing or moved item would show someone else's time or area. */
 function matchesRequest(data: unknown, { p_area_ids: areaIds, p_categories: categories }: SuggestOutingsRequest) {
-  const { outings, origins, blocked_stops: blockedStops } = (data ?? {}) as Partial<SuggestOutingsResponse>;
+  const { outings, origins, cheapest_pesos: cheapest, blocked_stops: blockedStops } = (data ?? {}) as Partial<SuggestOutingsResponse>;
   return (
     Array.isArray(outings) &&
     Array.isArray(blockedStops) &&
+    (outings.length > 0 || typeof cheapest === 'number' || blockedStops.length > 0) &&
     origins?.length === areaIds.length &&
     areaIds.every((id, index) => origins[index]?.area_id === id) &&
     outings.every(

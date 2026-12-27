@@ -29,7 +29,7 @@ export type Plan = Required<PlanState> & {
   toggleStop: (stop: CategoryId) => void;
   /** Swaps a stop with the one before it: "Make 1st" on the 2nd stop, "Make 2nd" on the 3rd. */
   moveStopEarlier: (stop: CategoryId) => void;
-  /** Takes whatever is typed or pasted. */
+  /** Takes whatever is typed or pasted, except a range or a price below 0, such as "50-99" and "-50". */
   setPrice: (text: string) => void;
   /** Call when typing ends. Drops centavos, which are kept until then so that "350.50" can't become 35050. */
   finishPrice: () => void;
@@ -142,6 +142,7 @@ function reduce(state: State, action: Action): State {
       return { ...state, stops: [...stops.slice(0, index - 1), action.stop, before, ...stops.slice(index + 1)] };
     }
     case 'setPrice': {
+      if (A_DASH.test(action.text)) return state;
       const { pesos, centavos } = readPrice(action.text);
       if (pesos !== null && pesos > MAX_PRICE_PESOS) return { ...state, isPriceOverMost: true };
       return { ...state, priceText: showPesos(pesos) + centavos, isPriceOverMost: false };
@@ -161,6 +162,8 @@ function readPrice(text: string): { pesos: number | null; centavos: string } {
   };
 }
 
+/** Any kind: "300-500", "300–500". */
+const A_DASH = /[-\u2010-\u2015\u2212]/;
 const onlyDigits = (text: string) => text.replace(/\D/g, '');
 const showPesos = (pesos: number | null) => (pesos === null ? '' : groupDigits(pesos));
 
