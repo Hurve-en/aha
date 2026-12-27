@@ -1,0 +1,32 @@
+# Other ports than the defaults, because another Supabase project may run on the same Mac.
+# Anything left out uses the Supabase CLI's default.
+project_id = "aha"
+
+[api]
+port = 55321
+schemas = ["public"]
+
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+
+# Not needed in slice 1. Turning them off saves memory. Login stays on, because without it
+# `supabase status` doesn't show the publishable key.
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+[local_smtp]
+enabled = false
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
