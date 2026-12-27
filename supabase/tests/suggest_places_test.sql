@@ -2,7 +2,7 @@
 begin;
 select plan(27);
 
-truncate public.travel_times, public.places, public.areas;
+truncate public.place_travel_times, public.travel_times, public.places, public.areas;
 
 -- Each check uses its own areas, so it only meets the places that have times from them.
 insert into public.areas (id, name, municipality, island, lat, lon)
