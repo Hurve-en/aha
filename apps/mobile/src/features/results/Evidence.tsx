@@ -115,11 +115,15 @@ function Tiles({ trips, longest }: { trips: PersonTrip[]; longest: number }) {
     : scrolls
       ? SCROLLING_TILE
       : Math.floor((lineWidth - (PER_LINE - 1) * space.xs) / PER_LINE);
-  // Every tile gets the extra line, so the bars stay level.
-  const showsAreas = trips.some(({ person }) => person.sharesName);
+  const perLine = isLargeText ? 1 : scrolls ? trips.length : PER_LINE;
+  // A whole line of tiles gets the extra text line, so its bars stay level.
+  const hasAreaLine = (index: number) => {
+    const start = index - (index % perLine);
+    return trips.slice(start, start + perLine).some(({ person }) => person.sharesName);
+  };
 
   const tiles = trips.map((trip, index) => (
-    <PersonTile key={index} trip={trip} longest={longest} width={tileWidth} hasAreaLine={showsAreas} />
+    <PersonTile key={index} trip={trip} longest={longest} width={tileWidth} hasAreaLine={hasAreaLine(index)} />
   ));
   return scrolls ? (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles}>

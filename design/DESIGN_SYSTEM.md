@@ -249,7 +249,7 @@ It never depends on the map.
 
 In central Cebu, "1–4" on one pin is normal in the small map. The list tells them apart.
 
-- The top of the map has one `label` line: "Shown by area · © OpenStreetMap contributors". It opens openstreetmap.org/copyright. Keep it clear of the bigger map button, and keep Apple's own logo and legal link visible above the home indicator.
+- The top of the map has one `label` line: "Shown by area · © OpenStreetMap contributors". It opens openstreetmap.org/copyright. Keep it clear of the bigger map button. With large text it sits above the map, never over it. Also keep Apple's own logo and legal link visible above the home indicator.
 - The hand-drawn map in the screens is not part of the app.
 
 ### States
@@ -368,5 +368,5 @@ Works on any phone. It never shows areas, trip times, ferry marks, place numbers
 
 - **VoiceOver** reads a row as one button: "1, fairest. Ngohiong Express, Hipodromo. Longest trip, without traffic, about 35 minutes, Ben. Up to 112 pesos each. Cebu City." Map pins are hidden from VoiceOver, because the evidence says the same.
 - **Dynamic Type:** text grows with the phone's setting. Rows grow, and the list scrolls. Limit `bigNumber` to 1.4 times and pin labels to 1.2 times. Tags may wrap.
-- **Back swipe** from the left edge always works, so the map must not catch it. Android's back button does the same: it closes the evidence first.
+- **Back swipe** from the left edge always works, so the map leaves its first 24 points to it. Android's back button does the same: it closes the evidence first.
 - Every swipe also has a button.

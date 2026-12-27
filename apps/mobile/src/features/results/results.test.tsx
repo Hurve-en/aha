@@ -271,6 +271,21 @@ test('two people from the same area, and two with the same name, keep their own 
   expect(within(screen.getByLabelText(/^Ben/)).queryByText('Coconut')).toBeNull();
 });
 
+test('only the line of tiles with a shared name gets taller, which leaves more map', async () => {
+  answerWith(tenPeople);
+  const names = ['Ana', 'Ben', 'Carlo', 'Dea', 'Cristina', 'Josh', 'Ben', 'Migs', 'Fritz'];
+  const areaOf = (index: number) => areas.find(({ id }) => id === tenPeople.origins[index]?.area_id) ?? null;
+  await openResults({
+    ...samplePlan,
+    travellers: ['You', ...names].map((name, index) => ({ id: index ? `f${index}` : ORGANIZER_ID, name, area: areaOf(index) })),
+  });
+  await tapRow(1); // Ben and Ben have 40 and 33 minutes there, so both are in the second line
+
+  const linesIn = (tile: RegExp) => screen.getByLabelText(tile).children.length;
+  expect(linesIn(/^Ben, from Guava/)).toBe(linesIn(/^Migs/));
+  expect(linesIn(/^Migs/)).toBe(linesIn(/^Josh/) + 1);
+});
+
 test('ferry trips are marked, and the evidence says waiting makes the time less exact', async () => {
   answerWith(ferryPlaces);
   await openResults(ferryPlan);
@@ -346,7 +361,7 @@ test('on a small phone only one sentence shows, and the ferry comes first', asyn
   await tapRow(0);
 
   expect(screen.getByText("Ferry waiting makes Ben's time less exact.")).toBeOnTheScreen();
-  expect(screen.queryByText(/^Every trip/)).toBeNull();
+  expect(screen.queryByText(/^Without traffic/)).toBeNull();
 });
 
 test('opening the evidence moves VoiceOver to its first line, and closing takes it off the screen', async () => {
@@ -362,7 +377,7 @@ test('opening the evidence moves VoiceOver to its first line, and closing takes 
 
   await tapRow(0);
   await act(async () => jest.advanceTimersByTime(motion.evidenceOut + 100));
-  expect(screen.queryByText(/^Every trip/, { includeHiddenElements: true })).toBeNull();
+  expect(screen.queryByText(/^Without traffic/, { includeHiddenElements: true })).toBeNull();
 });
 
 // Fewer matches
