@@ -28,6 +28,47 @@ export type SuggestResponse = {
 
 // list_categories takes {} and returns Category[]
 
+// ---- Change 1B: a typed price, and 1 to 3 stops ----
+// The names above stay until the app has moved to these. Then CategoryId gains "mall", PublicPlace gains
+// price_pesos, and SuggestedPlace, SuggestRequest and SuggestResponse go, together with suggest_places.
+export type StopCategory = CategoryId | "mall";
+export type StopCategoryCount = { category: StopCategory; place_count: number }; // what list_categories returns from 1B on
+
+/** Safe to show anyone. */
+export type StopPlace = Omit<PublicPlace, "category" | "kind"> & {
+  category: StopCategory; kind: PublicPlace["kind"] | "mall";
+  price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
+};
+
+/** ORGANIZER ONLY from here to SuggestOutingsResponse. */
+export type OutingStop = StopPlace & {
+  from_previous_stop: Trip | null; // the same for everyone. null for the first stop
+};
+export type OutingTrip = {
+  to_first_stop: Trip;
+  total_minutes: number; // to_first_stop plus the travel between stops. The trip home isn't counted
+};
+export type Outing = {
+  stops: OutingStop[];           // in the order they were picked. stops[0].id is different in every outing, so use it as the key
+  trips: OutingTrip[];           // trips[i] belongs to origins[i], so to p_area_ids[i]
+  longest_total_minutes: number; // the biggest total_minutes. This is what makes an outing fair
+  group_total_minutes: number;   // everyone's total_minutes added up. Breaks ties
+  needs_ferry: boolean;          // someone's trip, or any leg between stops
+  price_pesos: number | null;    // the stops' prices added up. null if any of them is unknown
+};
+
+// suggest_outings
+export type SuggestOutingsRequest = {
+  p_area_ids: string[];           // 1 to 10
+  p_categories: StopCategory[];   // 1 to 3 different ones, in visiting order
+  p_budget_pesos?: number | null; // per person for the whole outing. Whole number, 0 or more. null is any price
+};
+export type SuggestOutingsResponse = {
+  outings: Outing[];              // 0 to 3, best first
+  origins: Origin[];              // one per p_area_ids item, same order
+  left_out_unknown_price: number; // places in the chosen categories without a price. 0 when there is no budget
+};
+
 // create_plan returns PlanView
 export type CreatePlanRequest = {
   p_id: string; // UUID made by the app, reused when retrying
