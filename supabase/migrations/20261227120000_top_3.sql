@@ -150,3 +150,9 @@ begin
   return new;
 end $$;
 create trigger broken_on_purpose before update on public.areas for each row execute function private.broken_on_purpose();
+create function private.lint_me() returns int
+language plpgsql set search_path = '' as $$
+declare v_unused int;
+begin
+  return 1;
+end $$;
