@@ -5,7 +5,7 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 ## Now
 - **Current phase:** building slice 1
 - **Last thing that ran:** F1, B1, B2, B3 and M1 merged into `dev`. 3,700 travel times saved, none missing
-- **Next action:** finish M2, M3, M4, B4 and P7. Then M5
+- **Next action:** finish M2, M3, M4 and B4. Then B5 and M5. After B5, run `make-seed` again
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -19,7 +19,7 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | P4 | Design plan, then references | UI/UX designer | `design/references` | done | 1 |
 | P6 | Design system and slice 1 screens | UI/UX designer | `design/system` | done | 1 |
 | P5 | Check all planning results against each other | Manager | `docs/planning` | done | 1 |
-| P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | doing | 1 |
+| P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | done | 1 |
 | F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | done | 1 |
 | S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | doing | 0 |
 | S2 | Slice 2: accounts and saved plans | Backend, Mobile | - | todo | 0 |
@@ -40,6 +40,7 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | doing | 1 |
 | 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | doing | 1 |
 | 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | doing | 1 |
+| 4 | B5 | Finish the 47 places: add a sourced Sumilon boat crossing, run the travel times again, and extend the OpenStreetMap licence note to names and travel times | Backend | `data/more-places` | P7, B3 | S1.3 | todo | 0 |
 | 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | doing | 1 |
 | 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | todo | 0 |
 | 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | todo | 0 |
@@ -56,6 +57,7 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 | B1 | `supabase/config.toml`, `supabase/migrations/`, `supabase/tests/` |
 | B2 | `data/areas.json`, `data/crossings.json`, `tools/areas.test.ts` |
 | B3 | `tools/travel-times.ts`, `tools/travel-times.test.ts`, `data/travel-times.csv` |
+| B5 | On P7's branch: `data/`, and `tools/areas.test.ts` for the new crossing only |
 | B4 | `tools/make-seed.ts`, `tools/make-seed.test.ts`, `supabase/seed.sql` |
 | M1 | In `apps/mobile/src/`: `app/_layout.tsx`, `theme.ts`, `api.ts`, `plan.tsx`, `components/`, `fixtures/`. It also makes the empty `features/map/TripMap.tsx` with its final props, which then passes to M5 |
 | M2 | In `apps/mobile/src/`: `app/index.tsx`, `app/group.tsx`, `features/group/`, and F1's sample test of the home screen |
