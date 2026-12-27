@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals';
-import type { Outing, StopCategory, SuggestOutingsResponse } from '@aha/api';
+import type { Outing, CategoryId, SuggestOutingsResponse } from '@aha/api';
 
 import {
   farFriendOutings,
@@ -120,7 +120,7 @@ test('a moved-down outing that helps nobody and is much longer is just much fart
   expect(compareWithFirst([first, later(15)], 1)).toEqual({ kind: 'more_in_total', extraPerPerson: 15 });
 });
 
-function priced(prices: (number | null)[], { needs_ferry = false, category = 'cafe' as StopCategory } = {}) {
+function priced(prices: (number | null)[], { needs_ferry = false, category = 'cafe' as CategoryId } = {}) {
   const stop = fiveOutings.outings[0]?.stops[1];
   if (!stop) throw new Error('No stop');
   return priceWords({ needs_ferry, stops: prices.map((price_pesos) => ({ ...stop, category, price_pesos })) });

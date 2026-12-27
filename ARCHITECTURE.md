@@ -179,54 +179,18 @@ Why not every barangay? OpenStreetMap has usable boundaries for only 14 of the 5
 
 Add it to `places.json`, start OSRM, run both tools, and commit the CSV and `seed.sql`. It takes seconds. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`. Refresh the map extract about twice a year.
 
-## The top 3
-
-Input: 1 to 10 areas (the organizer's is included; a saved plan needs at least 2), one category, and an optional budget.
-
-1. **Check the input.** Unknown area or category, wrong group size, or a budget under ₱200 is an error.
-2. **Filter.** Keep active places in the category that aren't already shown or declined in this plan.
-3. **Budget.** It is the most each person wants to spend. The level's **top** price must fit, so the promise is safe. The app offers four choices:
-
-   | Budget | Levels allowed |
-   |---|---|
-   | ₱200 | 1 |
-   | ₱500 | 1, 2 |
-   | ₱1,000 | 1, 2, 3 |
-   | Any | All, including unknown prices |
-
-   Level 4 has no top price, so it only appears with "Any". The app sends only these amounts; any other amount rounds down. Unknown prices are left out and counted.
-4. **No route.** A place needs a time for **every** traveller, or it is left out. A missing time never counts as 0.
-5. **Rank** by longest trip, then total of all trips, then place `id`. Times are already whole minutes.
-6. **Return the first 3,** or fewer if fewer match. Never fill up with places that don't match.
-
-Two friends from the same area count twice in the total. The ferry flag never changes the order.
-
-This is the tested query. For travellers at 20/50, 40/40 and 10/40 minutes it returns C, B, A, as PRD check S1.1 asks **[Tested]**.
-
-```sql
-select p.id, max(t.minutes)::int, sum(t.minutes)::int, bool_or(t.needs_ferry), p.price_level is null as unknown_price
-from public.places p
-cross join unnest(p_area_ids) as a(area_id)
-left join public.travel_times t on t.place_id = p.id and t.area_id = a.area_id
-where p.is_active and p.category = p_category and p.id <> all (p_exclude)
-  and (p_budget_pesos is null or p.price_level is null or p.price_level <=
-       case when p_budget_pesos >= 1000 then 3 when p_budget_pesos >= 500 then 2 else 1 end)
-group by p.id
-having count(t.minutes) = cardinality(p_area_ids)
-order by 2, 3, p.id collate "C";
-```
-
-### Categories
+## Categories
 
 `data/places.json` has a precise `category` for each place, such as `karting`. The database stores it as `kind` and works out the choice shown in the app, in one generated column:
 
 ```sql
-kind text not null check (kind in ('restaurant', 'cafe', 'games', 'karting', 'karaoke', 'beach', 'attraction')),
+kind text not null check (kind in ('restaurant', 'cafe', 'games', 'karting', 'karaoke', 'beach', 'attraction', 'mall')),
 category text not null generated always as (case when kind in ('karting', 'karaoke') then 'games' else kind end) stored
 ```
 
 | `category` | App label | Kinds |
 |---|---|---|
+| `mall` | Malls | `mall` |
 | `restaurant` | Restaurants | `restaurant` |
 | `cafe` | Cafes | `cafe` |
 | `games` | Games and activities | `games`, `karting`, `karaoke` |
@@ -238,15 +202,9 @@ category text not null generated always as (case when kind in ('karting', 'karao
 - **Karting stays visible:** the app shows the kind on each row in Games and activities. If one kind reaches 3 places, it can become its own choice by changing this one expression.
 - The data file doesn't change. **[Changed since the prototype]**
 
-With a budget, rows where `unknown_price` is true are counted, not shown.
-
-**Show more (slice 2).** Each declined place is swapped for the next best and never returns to that plan. If there is no replacement, the place stays and its id comes back in `kept_place_ids`, so the app can say there are no more.
-
-**A friend can't come.** Drop them, forget the shown places, and rank again without the declined ones. If they change their answer, or the organizer undoes it, do the same. If every friend drops out, rank for the organizer alone.
-
 ## Change 1B: a typed price, and 1 to 3 stops
 
-"The top 3" above describes slice 1. It stays as it is until the app has moved over.
+This replaced slice 1's search for one category and a price level. `suggest_places` and its types are gone.
 
 ### The price number
 
@@ -260,61 +218,10 @@ With a budget, rows where `unknown_price` is true are counted, not shown.
 
 An outing fits a typed price when its stops' prices, added up, are at most that price. The number is usually the top of a range, so the app says "Up to ₱360 each in total".
 
-### Types
+### The function
 
-```ts
-export type StopCategory = CategoryId | "mall";
-export type StopCategoryCount = { category: StopCategory; place_count: number }; // what list_categories returns from 1B on
+`suggest_outings` takes the areas, the stops and the price. Its types are in "Request and response types".
 
-/** Safe to show anyone. */
-export type StopPlace = Omit<PublicPlace, "category" | "kind"> & {
-  category: StopCategory; kind: PublicPlace["kind"] | "mall";
-  price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
-};
-
-/** ORGANIZER ONLY from here to SuggestOutingsResponse. */
-export type OutingStop = StopPlace & {
-  from_previous_stop: Trip | null; // the same for everyone. null for the first stop
-};
-export type OutingTrip = {
-  to_first_stop: Trip;
-  total_minutes: number; // to_first_stop plus the travel between stops. The trip home isn't counted
-};
-export type Outing = {
-  stops: OutingStop[];           // in the order they were picked. stops[0].id is different in every outing, so use it as the key
-  trips: OutingTrip[];           // trips[i] belongs to origins[i], so to p_area_ids[i]
-  longest_total_minutes: number; // the biggest total_minutes. The lowest comes first, except for moved_down
-  group_total_minutes: number;   // everyone's total_minutes added up. Breaks ties, and decides moved_down
-  moved_down: boolean;           // true: put below others because it is much more travel for the group as a whole.
-                                 // Its longest_total_minutes can then be lower than that of outings above it
-  needs_ferry: boolean;          // someone's trip, or any leg between stops
-  price_pesos: number | null;    // the stops' prices added up. null if any of them is unknown
-};
-
-// suggest_outings
-export type SuggestOutingsRequest = {
-  p_area_ids: string[];           // 1 to 10
-  p_categories: StopCategory[];   // 1 to 3 different ones, in visiting order
-  p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
-};
-export type BlockedStop = {
-  category: StopCategory;
-  reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
-};
-export type SuggestOutingsResponse = {
-  outings: Outing[];              // 0 to 5, best first. Fewer than 5 is common. Keep this order, never sort again
-  origins: Origin[];              // one per p_area_ids item, same order
-  left_out_unknown_price: number; // places in the chosen categories without a price. 0 when there is no budget
-  cheapest_pesos: number | null;  // only when the budget is too low for any outing: what the cheapest one costs
-  blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
-};
-```
-
-### One new function
-
-`suggest_outings` is added beside `suggest_places`, which stays exactly as it is. So an old app, or a `dev` with only half of 1B merged, keeps working. The cleanup (K1) removes `suggest_places` and its types.
-
-- **`list_categories` returns `mall`** once the data has 3 malls. The old choose screen has no label for it, so the mall data stays in `build/1b` until the new choose screen is merged there.
 - **Errors, all 400:** `invalid_group_size` (not 1 to 10 areas), `unknown_area`, `invalid_stops` (0, more than 3, or repeated categories), `unknown_category`, `invalid_budget` (under 0 or over 99,999). They are checked in this order, before any other work.
 - **`left_out_unknown_price` counts places,** not outings.
 - **An outing with an unknown price** has `price_pesos: null`. The app adds up the known part from `stops`.
@@ -339,16 +246,22 @@ A person's travel is their trip to the first stop plus the travel between stops.
 3. **Each first stop appears once,** with its quickest way on that fits the price. If two ways on take equally long, the place ids decide.
 4. **Up to 5 outings.** A category is offered from 3 places, so **fewer than 5 is common**, and the app must say so instead of looking broken.
 5. **The price filters whole outings.** The stops' prices added up must be at most the typed price. Picking the nearest second stop first and checking the price afterwards is wrong, because a farther, cheaper one may fit.
-6. **One stop without a price starts with slice 1's 3 places,** in the same order, then up to 2 more, unless rule 2 moves one down. With a price it can differ, because slice 1 compares price levels and 1B compares pesos.
+6. **No route.** The first stop needs a time from **every** person's area, or it is left out. A missing time never counts as 0.
+
+Two friends from the same area count twice in the total. The ferry flag never changes the order.
 
 **An example of rule 2 [Tested].** Three friends in Cebu City (Lahug, Banilad, Labangon) and one in Bantayan choose Beaches:
 
 | Order | Beach | Minutes | Total | `moved_down` |
 |---|---|---|---|---|
-| 1 | Mactan Newtown | 29, 24, 34, 229 | 316 | false |
-| 4 | Bounty Beach | 202, 197, 207, 193 | 799 | true |
+| 1 | Hermit's Cove | 77, 81, 68, 205 | 431 | false |
+| 2 | Mactan Newtown | 29, 24, 34, 229 | 316 | false |
+| 3 | Vaño Beach | 28, 24, 30, 230 | 312 | false |
+| 4 | Hadsan Beach | 28, 24, 32, 230 | 314 | false |
+| 5 | Basdaku White Beach | 100, 104, 91, 245 | 540 | false |
+| 7, not shown | Bounty Beach | 202, 197, 207, 193 | 799 | true |
 
-Without the rule, Bounty Beach is first: it saves one friend 36 minutes and costs the other three almost 3 hours each.
+Without the rule, Bounty Beach is 2nd, above Mactan Newtown: it saves one friend 36 minutes and costs the other three almost 3 hours each.
 
 - **The lowest total covers every outing still possible,** with the same stops and price, not only the 5 shown. In slice 2, declined places don't count. So declining one can move another outing back up.
 - **`moved_down` is true only if the rule really put another outing above this one.** An outing that is far for most but would be last anyway is not marked, so the app never explains a move that didn't happen.
@@ -551,7 +464,7 @@ create table public.place_travel_times (
 
 This goes in the same migration, because the review asked for it and these functions change anyway. The public key could read `places` and `travel_times` nested inside each other, so one short request could return megabytes.
 
-- `suggest_places`, `suggest_outings` and `list_categories` become `security definer`.
+- `suggest_outings` and `list_categories` become `security definer`.
 - Drop the policies "Anyone can read places" and "Anyone can read travel times", and revoke `select` on both tables. `place_travel_times` has Row Level Security on and no policy or grant.
 - Revoke the `private` schema and its functions from `anon` and `authenticated`. Nothing needs them any more.
 - `areas` stays readable, because the app lists it directly.
@@ -569,6 +482,10 @@ Change these types when each slice starts, not now.
 | 3 | `PlaceAnswer` stays: one answer per place, even if it is in two outings |
 | 3 | `SharedPlan` gets outings of public stops, A to Z by first place. **Never** the travel between stops or its ferry marks. Add `moved_down`, `from_previous_stop`, `to_first_stop`, `total_minutes`, `longest_total_minutes` and `group_total_minutes` to the forbidden names in the privacy test |
 | 4 | Every stop must be trending, and there are 5 outings to fill instead of 3, so one search uses more of the free lookups. 5 outings of 3 stops can need 15 lookups, more than today's stop after 10. Decide the new limit then |
+
+**Show more (slice 2).** Each declined place is swapped for the next best and never returns to that plan. If there is no replacement, the place stays and its id comes back in `kept_place_ids`, so the app can say there are no more.
+
+**A friend can't come.** Drop them, forget the shown places, and rank again without the declined ones. If they change their answer, or the organizer undoes it, do the same. If every friend drops out, rank for the organizer alone.
 
 ### What was tested for 1B
 
@@ -612,7 +529,6 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 |---|---|---|---|
 | `GET /rest/v1/areas?select=id,name,municipality,island,lat,lon&order=name` | Lists areas | Anyone | 1 |
 | `list_categories` | Categories with at least 3 active places | Anyone | 1 |
-| `suggest_places` | The top 3. Saves nothing. Removed at the end of 1B | Anyone | 1 |
 | `suggest_outings` | Up to 5 outings of 1 to 3 stops. Saves nothing | Anyone | 1B |
 | `create_plan` | Saves a plan. Sending the same `p_id` twice gives one plan | Signed in | 2 |
 | `GET /rest/v1/plans?select=id,title,starts_at,final_place_id&order=created_at.desc` | Lists my plans | Owner | 2 |
@@ -633,8 +549,8 @@ These go in `packages/api/index.ts`.
 
 ```ts
 export type Area = { id: string; name: string; municipality: string; island: string | null; lat: number; lon: number };
-export type CategoryId = "restaurant" | "cafe" | "games" | "beach" | "attraction";
-export type Category = { category: CategoryId; place_count: number };
+export type CategoryId = "mall" | "restaurant" | "cafe" | "games" | "beach" | "attraction";
+export type Category = { category: CategoryId; place_count: number }; // what list_categories returns
 
 /** Safe to show anyone. */
 export type PublicPlace = {
@@ -642,6 +558,7 @@ export type PublicPlace = {
   kind: CategoryId | "karting" | "karaoke";
   lat: number; lon: number; municipality: string; island: string | null;
   price_level: 1 | 2 | 3 | 4 | null; price_note: string | null; price_checked_on: string | null; // YYYY-MM-DD
+  price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
 };
 
 /** ORGANIZER ONLY from here to PlanView. */
@@ -652,15 +569,43 @@ export type SuggestedPlace = PublicPlace & {
 };
 export type Origin = { area_id: string; name: string; lat: number; lon: number }; // the area's point, never an address
 
-// suggest_places
-export type SuggestRequest = { p_area_ids: string[]; p_category: CategoryId; p_budget_pesos?: number | null };
-export type SuggestResponse = {
-  places: SuggestedPlace[];        // 0 to 3, best first
-  origins: Origin[];               // one per p_area_ids item, same order
-  left_out_unknown_price: number;  // 0 when there is no budget
+// list_categories takes {} and returns Category[]
+
+export type OutingStop = PublicPlace & {
+  from_previous_stop: Trip | null; // the same for everyone. null for the first stop
+};
+export type OutingTrip = {
+  to_first_stop: Trip;
+  total_minutes: number; // to_first_stop plus the travel between stops. The trip home isn't counted
+};
+export type Outing = {
+  stops: OutingStop[];           // in the order they were picked. stops[0].id is different in every outing, so use it as the key
+  trips: OutingTrip[];           // trips[i] belongs to origins[i], so to p_area_ids[i]
+  longest_total_minutes: number; // the biggest total_minutes. The lowest comes first, except for moved_down
+  group_total_minutes: number;   // everyone's total_minutes added up. Breaks ties, and decides moved_down
+  moved_down: boolean;           // true: put below others because it is much more travel for the group as a whole.
+                                 // Its longest_total_minutes can then be lower than that of outings above it
+  needs_ferry: boolean;          // someone's trip, or any leg between stops
+  price_pesos: number | null;    // the stops' prices added up. null if any of them is unknown
 };
 
-// list_categories takes {} and returns Category[]
+// suggest_outings
+export type SuggestOutingsRequest = {
+  p_area_ids: string[];           // 1 to 10
+  p_categories: CategoryId[];     // 1 to 3 different ones, in visiting order
+  p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
+};
+export type BlockedStop = {
+  category: CategoryId;
+  reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
+};
+export type SuggestOutingsResponse = {
+  outings: Outing[];              // 0 to 5, best first. Fewer than 5 is common. Keep this order, never sort again
+  origins: Origin[];              // one per p_area_ids item, same order
+  left_out_unknown_price: number; // places in the chosen categories without a price. 0 when there is no budget
+  cheapest_pesos: number | null;  // only when the budget is too low for any outing: what the cheapest one costs
+  blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
+};
 
 // create_plan returns PlanView
 export type CreatePlanRequest = {
@@ -763,7 +708,7 @@ The results screen shows a pin for each starting area and each place. Selecting 
 
 ## Slice 1 before accounts exist
 
-`suggest_places` is anonymous and saves nothing. **Names never leave the phone;** only area ids are sent. The app matches `trips[i]` to its own list of names by position. Slice 2 sends the same list to `create_plan`.
+`suggest_outings` is anonymous and saves nothing. **Names never leave the phone;** only area ids are sent. The app matches `trips[i]` to its own list of names by position. Slice 2 sends the same list to `create_plan`.
 
 ### Running it on the owner's iPhone
 
@@ -807,7 +752,7 @@ Enabled on every table. "Own" means `plans.organizer_id = (select auth.uid())`.
 | `private.rate_limits` | Nothing | Nothing |
 
 - Nobody writes to the plan tables directly, except for the update and delete above. All other changes go through functions.
-- `suggest_places`, `suggest_outings` and `list_categories` are `security definer` from 1B, because the tables they read are closed. They return only public facts.
+- `suggest_outings` and `list_categories` are `security definer` from 1B, because the tables they read are closed. They return only public facts.
 - `create_plan`, `decline_places`, `finalize_plan`, `set_attendance`, `create_share_link`, `get_shared_plan`, `respond` and `delete_friend_data` are `security definer`. They skip Row Level Security, so each one checks the owner or token itself.
 - `get_plan` was planned without it, but it can no longer read `places` that way. In slice 2, make it `security definer` and check the owner inside it.
 - Every function sets `search_path = ''`. Revoke the default execute right, then [grant each function only to the roles that need it](https://supabase.com/docs/guides/database/functions).
@@ -920,7 +865,7 @@ This is our reading, not legal advice.
 | **Scheduled deletion stops** during a pause, so data is kept past 30 days | Nothing | Run `delete_old_data()` right after resuming. While testing, call `list_categories` a few times a day from a scheduled job. **Before real friends use AHA, move to the paid plan** |
 | No internet during a search | "You're offline", with a retry button. What they typed is kept | Retry. `create_plan` is safe to repeat |
 | The iPhone can't reach the Mac | "Can't reach AHA" | Same Wi-Fi, current address, local network permission |
-| Nothing matches | "No places match", and an offer to change the filters | Change the category or budget |
+| Nothing matches | What the cheapest outing costs, or which stop has no places or known prices | Change the stops or the price |
 | A travel time is missing | That place is left out | The import stops before this can happen |
 | A friend answers as the wrong person | The organizer sees "answer changed" | The organizer undoes it, or the friend answers again |
 | Plan becomes final while a friend's page is open | "Responses are closed" | The page reloads |

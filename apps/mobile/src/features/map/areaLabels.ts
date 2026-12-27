@@ -35,24 +35,8 @@ const FRAME = { top: 56, side: 4 };
 
 /** Everyone's total travel at their area when an outing is chosen. The small map has room for the longest only. */
 export function areaLabels(people: Person[], chosen: Outing | null, isBig: boolean, pointsPerDegree: number): PersonLabel[] {
-  const labels = personLabels(people, chosen && asPlace(chosen), pointsPerDegree);
+  const labels = personLabels(people, chosen, pointsPerDegree);
   return isBig ? labels : labels.map((label) => (label.isLongest ? label : { ...label, time: null }));
-}
-
-/** The first stop, with each person's whole travel as their trip, which is what `personLabels` reads. */
-function asPlace({ stops, trips, longest_total_minutes, group_total_minutes, needs_ferry }: Outing) {
-  const [first] = stops;
-  if (!first) return null;
-  return {
-    ...first,
-    // Not read. Slice 1's type, which `personLabels` still uses, has no malls.
-    category: 'restaurant' as const,
-    kind: 'restaurant' as const,
-    trips: trips.map(({ to_first_stop, total_minutes }) => ({ ...to_first_stop, minutes: total_minutes })),
-    longest_trip_minutes: longest_total_minutes,
-    total_trip_minutes: group_total_minutes,
-    needs_ferry,
-  };
 }
 
 /** The part of a view where labels are clear of the buttons and the screen's edges. */

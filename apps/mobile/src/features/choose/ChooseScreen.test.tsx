@@ -7,13 +7,12 @@ import { AccessibilityInfo, Dimensions, Keyboard } from 'react-native';
 
 import ChooseRoute from '../../app/choose';
 import { Text, type IconName } from '../../components';
-import { samplePlan, stopCategories } from '../../fixtures';
+import { samplePlan, categories } from '../../fixtures';
 import { TestProviders } from '../../fixtures/TestProviders';
 import { usePlan, type PlanState } from '../../plan';
 
-const nothingChosen: PlanState = { ...samplePlan, category: null, budget: null };
-const mallThenCafe: PlanState = { ...nothingChosen, stops: ['mall', 'cafe'], priceText: '1,500' };
-const newPlan: PlanState = { ...nothingChosen, travellers: [{ id: 'you', name: 'You', area: null }] };
+const mallThenCafe: PlanState = { ...samplePlan, stops: ['mall', 'cafe'], priceText: '1,500' };
+const newPlan: PlanState = { ...samplePlan, travellers: [{ id: 'you', name: 'You', area: null }] };
 const areaIds = samplePlan.travellers.map(({ area }) => area?.id);
 
 const FIND_PLACES = 'Find fair places';
@@ -56,7 +55,7 @@ const openAt = (initialUrl: string, initialPlan: PlanState) =>
     { initialUrl },
   );
 
-async function openFromGroup(initialPlan = nothingChosen) {
+async function openFromGroup(initialPlan = samplePlan) {
   const app = await openAt('/group', initialPlan);
   await testRouter.push('/choose');
   return app;
@@ -74,7 +73,7 @@ beforeEach(() => {
   process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://backend.test';
   process.env.EXPO_PUBLIC_SUPABASE_KEY = 'test-key';
   fetchMock = jest.spyOn(globalThis, 'fetch');
-  answer(stopCategories);
+  answer(categories);
 });
 
 afterEach(() => {
@@ -83,7 +82,7 @@ afterEach(() => {
 });
 
 test('offers the categories the backend returns, malls first, each with a description', async () => {
-  answer([...stopCategories].reverse());
+  answer([...categories].reverse());
   await openFromGroup();
 
   const labels = (await choicesLoaded()).map((choice) => choice.props.accessibilityLabel);
@@ -98,7 +97,7 @@ test('offers the categories the backend returns, malls first, each with a descri
 });
 
 test('leaves out a category the backend does not offer, and one this version does not know', async () => {
-  answer([{ category: 'surprise', place_count: 9 }, ...stopCategories.filter(({ category }) => category !== 'cafe')]);
+  answer([{ category: 'surprise', place_count: 9 }, ...categories.filter(({ category }) => category !== 'cafe')]);
   await openFromGroup();
 
   expect(await choicesLoaded()).toHaveLength(5);
@@ -143,7 +142,7 @@ test('numbers the stops in the order they are picked, and sends that order', asy
 });
 
 test('removing a stop renumbers the rest', async () => {
-  await openFromGroup({ ...nothingChosen, stops: ['mall', 'cafe', 'games'] });
+  await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
   await choicesLoaded();
 
   await pick(/Malls/);
@@ -154,7 +153,7 @@ test('removing a stop renumbers the rest', async () => {
 });
 
 test('at 3 stops the others are off and it says 3 is the most, until one is removed', async () => {
-  await openFromGroup({ ...nothingChosen, stops: ['mall', 'cafe', 'games'] });
+  await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
   await choicesLoaded();
   expect(screen.getByText("That's 3, the most. Tap one to remove it.")).toBeOnTheScreen();
   expect(stop(/Beaches/)).toBeDisabled();
@@ -168,7 +167,7 @@ test('at 3 stops the others are off and it says 3 is the most, until one is remo
 
 test('a later stop can be made earlier, and VoiceOver hears where it went', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
-  await openFromGroup({ ...nothingChosen, stops: ['mall', 'cafe', 'games'] });
+  await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
   await choicesLoaded();
   expect(screen.queryByRole('button', { name: /Make .*, Malls/ })).toBeNull();
 
@@ -216,7 +215,7 @@ test.each([
   ['99,999', '99,999', 99_999, PRICE_HINT],
   ['abc', '', null, ANY_PRICE_HINT],
 ])('pasting "%s" shows "%s" and sends it', async (text, shown, pesos, hint) => {
-  await openFromGroup({ ...nothingChosen, stops: ['cafe'] });
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
   await choicesLoaded();
 
   await fireEvent.changeText(priceField(), text);
@@ -229,7 +228,7 @@ test.each([
 
 test('keeps the last price when a higher one than the most is typed, and says so', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
-  await openFromGroup({ ...nothingChosen, stops: ['cafe'] });
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
   await choicesLoaded();
 
   await fireEvent.changeText(priceField(), '99999');
@@ -243,9 +242,38 @@ test('keeps the last price when a higher one than the most is typed, and says so
   expect(screen.getByText(ANY_PRICE_HINT)).toBeOnTheScreen();
 });
 
+test('says a price is low only after typing stops, so the start of 500 is not called low', async () => {
+  const low = (price: string) => `₱${price} for the whole outing is low, so few or none may fit.`;
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
+  await choicesLoaded();
+
+  await fireEvent(priceField(), 'focus');
+  await fireEvent.changeText(priceField(), '50');
+  expect(screen.queryByText(low('50'))).toBeNull();
+  expect(screen.getByText(PRICE_HINT)).toBeOnTheScreen();
+
+  await fireEvent(priceField(), 'blur');
+  expect(screen.getByText(low('50'))).toBeOnTheScreen();
+});
+
+test('stops saying what the most is when typing ends', async () => {
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
+  await choicesLoaded();
+  await fireEvent(priceField(), 'focus');
+  await fireEvent.changeText(priceField(), '99999');
+  await fireEvent.changeText(priceField(), '99,9999');
+  expect(screen.getByText('₱99,999 is the most you can type.')).toBeOnTheScreen();
+
+  await fireEvent(priceField(), 'blur');
+
+  expect(screen.queryByText('₱99,999 is the most you can type.')).toBeNull();
+  expect(screen.getByText(PRICE_HINT)).toBeOnTheScreen();
+  expect(priceField()).toHaveDisplayValue('99,999');
+});
+
 test('"Done" shows only while typing, closes the keyboard and drops centavos', async () => {
   const dismiss = jest.spyOn(Keyboard, 'dismiss');
-  await openFromGroup({ ...nothingChosen, stops: ['cafe'] });
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
   await choicesLoaded();
   expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
 
@@ -261,7 +289,7 @@ test('"Done" shows only while typing, closes the keyboard and drops centavos', a
 });
 
 test('leaving the field drops centavos too, and never sends 35050', async () => {
-  await openFromGroup({ ...nothingChosen, stops: ['cafe'] });
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
   await choicesLoaded();
 
   await fireEvent(priceField(), 'focus');
@@ -335,7 +363,7 @@ test.each(failedLoads)('%s: says so, and trying again shows the choices already 
   expect(screen.getByText(glyph(icon), { includeHiddenElements: true })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: FIND_OUTINGS })).toBeNull();
 
-  answer(stopCategories);
+  answer(categories);
   await press('Try again');
   await choicesLoaded();
 
@@ -350,14 +378,14 @@ test('explains an empty list, and can check again', async () => {
   expect(await screen.findByRole('header', { name: 'Nothing to choose from yet' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: FIND_PLACES })).toBeNull();
 
-  answer(stopCategories);
+  answer(categories);
   await press('Check again');
 
   expect(await choicesLoaded()).toHaveLength(6);
 });
 
 test('a picked stop that is no longer offered stays, blocks the search, and is removed only by a tap', async () => {
-  answer(stopCategories.filter(({ category }) => category !== 'mall'));
+  answer(categories.filter(({ category }) => category !== 'mall'));
   await openFromGroup(mallThenCafe);
   await choicesLoaded();
 
@@ -397,7 +425,7 @@ test('finishing the group returns to the open group screen instead of adding ano
 });
 
 test('Back works even when a link opened this screen first', async () => {
-  const app = await openAt('/choose', nothingChosen);
+  const app = await openAt('/choose', samplePlan);
 
   await press('Back');
 

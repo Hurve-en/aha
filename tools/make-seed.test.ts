@@ -105,6 +105,11 @@ test('the seed is one statement, so it loads completely or not at all', () => {
   assert.match(sql, /^do \$seed\$\nbegin\n[^$]*\nend \$seed\$;\n$/);
 });
 
+test('a price can be 99,999, the most the database takes', () => {
+  const sql = makeSeed(madeUpFolder(withPlaces(place('diner', { price_pesos: 99_999, price_level: 4 }), place('grill'))));
+  assert.match(sql, /"price_pesos":99999\b/);
+});
+
 test('nothing is ever deleted', () => {
   assert.doesNotMatch(makeSeed(madeUpFolder()), /\b(delete|truncate|drop)\b/i);
 });
@@ -117,6 +122,7 @@ const BAD_DATA: Record<string, [Partial<typeof GOOD>, RegExp]> = {
   'a price level is text': [withPlaces(place('diner', { price_level: '1' }), place('grill')), /price_level.*"1"/],
   'a price level is missing': [withPlaces(place('diner', { price_level: undefined }), place('grill')), /price_level.*missing/],
   'a price is negative': [withPlaces(place('diner', { price_pesos: -1 }), place('grill')), /diner.*price_pesos.*-1/],
+  'a price is over 99,999': [withPlaces(place('diner', { price_pesos: 100_000, price_level: 4 }), place('grill')), /diner.*price_pesos.*100000/],
   'a price is not whole': [withPlaces(place('diner', { price_pesos: 99.5 }), place('grill')), /diner.*price_pesos.*99\.5/],
   'a price is text': [withPlaces(place('diner', { price_pesos: '100' }), place('grill')), /diner.*price_pesos.*"100"/],
   'a price is missing': [withPlaces(place('diner', { price_pesos: undefined }), place('grill')), /price_pesos.*missing/],

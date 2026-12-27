@@ -5,7 +5,7 @@ import { Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
 import { Dimensions, ScrollView, StyleSheet } from 'react-native';
 
-import { suggestOutings, type ApiResult, type OutingFailure } from '../../api';
+import { suggestOutings, type ApiResult, type ApiFailure } from '../../api';
 import ResultsRoute from '../../app/results';
 import { Text } from '../../components';
 import {
@@ -17,7 +17,7 @@ import {
   noKnownPrice,
   noMatch,
   oneOuting,
-  outingFailures,
+  failures,
   priceTooLow,
   samplePlan,
   tenPeopleOutings,
@@ -49,7 +49,7 @@ const answerWith = (data: SuggestOutingsResponse) =>
     for (const { stops } of data.outings) expect(stops.map(({ category }) => category)).toEqual(p_categories);
     return { ok: true, data };
   });
-const failWith = (error: OutingFailure) => search.mockResolvedValueOnce({ ok: false, error });
+const failWith = (error: ApiFailure) => search.mockResolvedValueOnce({ ok: false, error });
 const resize = (change: Partial<typeof IPHONE>) =>
   act(async () => Dimensions.set({ window: { ...IPHONE, ...change }, screen: { ...IPHONE, ...change } }));
 
@@ -477,7 +477,7 @@ test.each([
   ['places', placePlan, fivePlaces],
   ['outings', threeStopPlan, fiveOutings],
 ])('while loading %s, says what it is doing, with no number or count', async (what, plan, answer) => {
-  let finish: (result: ApiResult<SuggestOutingsResponse, OutingFailure>) => void = () => {};
+  let finish: (result: ApiResult<SuggestOutingsResponse>) => void = () => {};
   search.mockReturnValue(new Promise((resolve) => (finish = resolve)));
   await openResults(plan);
 
@@ -490,7 +490,7 @@ test.each([
   await waitFor(() => expect(rows()).toHaveLength(5));
 });
 
-test.each(outingFailures)('after a failure ($kind $code), trying again finds outings with the same plan', async (error) => {
+test.each(failures)('after a failure ($kind $code), trying again finds outings with the same plan', async (error) => {
   failWith(error);
   await openResults(twoStopPlan);
   expect(rows()).toHaveLength(0);

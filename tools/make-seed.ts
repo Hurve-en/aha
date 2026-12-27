@@ -15,7 +15,8 @@ const isText: Check = (value) => typeof value === 'string' && value.trim() !== '
 const isId: Check = (value) => typeof value === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value);
 const isBetween = (min: number, max: number): Check => (value) =>
   typeof value === 'number' && value >= min && value <= max;
-const isPrice: Check = (value) => Number.isInteger(value) && (value as number) >= 0;
+/** The same limits as the database. */
+const isPrice: Check = (value) => Number.isInteger(value) && isBetween(0, 99_999)(value);
 // The lowest price of levels 2, 3 and 4.
 const LEVEL_STARTS = [200, 500, 1000];
 const followsFromPrice: Check = (level, row) => {

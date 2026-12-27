@@ -61,7 +61,6 @@ export const size = {
   choiceRow: 64,
   personTile: 54,
   placePin: 28,
-  placePinSmall: 22,
   personPin: 24,
   outingRow: 108,
   resultsMap: 248,

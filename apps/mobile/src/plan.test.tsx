@@ -18,19 +18,19 @@ test('starts with only the organizer, who still needs an area', async () => {
   const { plan } = await openPlan();
 
   expect(plan().travellers).toEqual([{ id: 'you', name: 'You', area: null }]);
-  expect(plan()).toMatchObject({ category: null, budget: null, suggestRequest: null });
+  expect(plan()).toMatchObject({ stops: [], pricePesos: null, outingsRequest: null });
   expect(plan().groupProblem).toEqual({ travellerId: 'you', missing: 'area' });
 });
 
-test('one person with an area and a category is enough to search', async () => {
+test('one person with an area and a stop is enough to search', async () => {
   const { plan, change } = await openPlan();
 
   await change(() => plan().setArea('you', north));
   expect(plan().groupProblem).toBeNull();
-  expect(plan().suggestRequest).toBeNull();
-  await change(() => plan().setCategory('beach'));
+  expect(plan().outingsRequest).toBeNull();
+  await change(() => plan().toggleStop('beach'));
 
-  expect(plan().suggestRequest).toEqual({ p_area_ids: [north.id], p_category: 'beach', p_budget_pesos: null });
+  expect(plan().outingsRequest).toEqual({ p_area_ids: [north.id], p_categories: ['beach'], p_budget_pesos: null });
 });
 
 test('sends areas in the order of the travellers, and never a name', async () => {
@@ -38,29 +38,29 @@ test('sends areas in the order of the travellers, and never a name', async () =>
   await change(() => {
     plan().addFriend('Ana');
     plan().setArea('you', south);
-    plan().setCategory('games');
-    plan().setBudget(500);
+    plan().toggleStop('games');
+    plan().setPrice('500');
   });
   const ana = plan().travellers[1];
 
   await change(() => plan().setArea(ana?.id ?? '', north));
 
-  expect(plan().suggestRequest).toEqual({ p_area_ids: [south.id, north.id], p_category: 'games', p_budget_pesos: 500 });
+  expect(plan().outingsRequest).toEqual({ p_area_ids: [south.id, north.id], p_categories: ['games'], p_budget_pesos: 500 });
 });
 
 test('blocks the search for a blank name or a missing area', async () => {
-  const { plan, change } = await openPlan(samplePlan);
-  expect(plan().suggestRequest).not.toBeNull();
+  const { plan, change } = await openPlan({ ...samplePlan, stops: ['beach'] });
+  expect(plan().outingsRequest).not.toBeNull();
   const friend = plan().travellers[1]?.id ?? '';
 
   await change(() => plan().rename(friend, '   '));
   expect(plan().groupProblem).toEqual({ travellerId: friend, missing: 'name' });
-  expect(plan().suggestRequest).toBeNull();
+  expect(plan().outingsRequest).toBeNull();
 
   await change(() => plan().rename(friend, 'Ana'));
   await change(() => plan().addFriend('Zed'));
   expect(plan().groupProblem).toMatchObject({ missing: 'area' });
-  expect(plan().suggestRequest).toBeNull();
+  expect(plan().outingsRequest).toBeNull();
 });
 
 test('stops at 10 people, even when tapped many times at once', async () => {
@@ -94,15 +94,6 @@ test('a friend added after a removal gets a new id', async () => {
 
   expect(plan().travellers.at(-1)).toMatchObject({ name: 'New', area: null });
   expect(plan().travellers.at(-1)?.id).not.toBe(last);
-});
-
-test('the search request stays the same object until the plan changes', async () => {
-  const { plan, change } = await openPlan(samplePlan);
-  const before = plan().suggestRequest;
-
-  await change(() => plan().setBudget(plan().budget));
-
-  expect(plan().suggestRequest).toBe(before);
 });
 
 test('explains a missing provider', async () => {
@@ -197,6 +188,16 @@ test('a price over the most keeps the last one, until the next change', async ()
   expect(plan()).toMatchObject({ priceText: '9,999', pricePesos: 9999, isPriceOverMost: false });
 });
 
+test('the end of typing clears the warning about the most', async () => {
+  const { plan, change } = await openPlan({ ...samplePlan, priceText: '500' });
+  await change(() => plan().setPrice('500000'));
+  expect(plan().isPriceOverMost).toBe(true);
+
+  await change(() => plan().finishPrice());
+
+  expect(plan()).toMatchObject({ priceText: '500', isPriceOverMost: false });
+});
+
 test('searches for outings with the stops in order, the areas and the price', async () => {
   const { plan, change } = await openPlan(samplePlan);
   expect(plan().outingsRequest).toBeNull();
@@ -221,14 +222,6 @@ test('no price means any price, and 0 means free', async () => {
   await change(() => plan().setPrice('0'));
 
   expect(plan().outingsRequest?.p_budget_pesos).toBe(0);
-});
-
-test('an unfinished group blocks the outing search too', async () => {
-  const { plan, change } = await openPlan({ ...samplePlan, stops: ['beach'] });
-
-  await change(() => plan().addFriend('Zed'));
-
-  expect(plan().outingsRequest).toBeNull();
 });
 
 test('the outing request stays the same object when only the look of the price changes', async () => {

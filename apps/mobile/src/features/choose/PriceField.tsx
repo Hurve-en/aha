@@ -70,18 +70,19 @@ export function PriceField({ onHintResize }: { onHintResize: () => void }) {
         onLayout={isTyping ? onHintResize : undefined}
         style={styles.hint}
       >
-        {isPriceOverMost ? OVER_MOST : hintFor(pricePesos)}
+        {isPriceOverMost ? OVER_MOST : hintFor(pricePesos, isTyping)}
       </Text>
     </View>
   );
 }
 
-function hintFor(price: number | null): string {
+function hintFor(price: number | null, isTyping: boolean): string {
   if (price === null) {
     return "The most each person pays for the whole outing, not each stop. Fares, ferries and shopping aren't included.";
   }
   if (price === 0) return '₱0 shows only free outings.';
-  if (price < LOW_PRICE_BELOW) return `${pesos(price)} for the whole outing is low, so few or none may fit.`;
+  // Every price starts low: 500 is 5, then 50.
+  if (price < LOW_PRICE_BELOW && !isTyping) return `${pesos(price)} for the whole outing is low, so few or none may fit.`;
   return "For the whole outing, not each stop. Fares, ferries and shopping aren't included. Unknown prices are left out.";
 }
 

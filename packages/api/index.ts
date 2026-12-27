@@ -1,6 +1,6 @@
 export type Area = { id: string; name: string; municipality: string; island: string | null; lat: number; lon: number };
-export type CategoryId = "restaurant" | "cafe" | "games" | "beach" | "attraction";
-export type Category = { category: CategoryId; place_count: number };
+export type CategoryId = "mall" | "restaurant" | "cafe" | "games" | "beach" | "attraction";
+export type Category = { category: CategoryId; place_count: number }; // what list_categories returns
 
 /** Safe to show anyone. */
 export type PublicPlace = {
@@ -8,6 +8,7 @@ export type PublicPlace = {
   kind: CategoryId | "karting" | "karaoke";
   lat: number; lon: number; municipality: string; island: string | null;
   price_level: 1 | 2 | 3 | 4 | null; price_note: string | null; price_checked_on: string | null; // YYYY-MM-DD
+  price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
 };
 
 /** ORGANIZER ONLY from here to PlanView. */
@@ -18,30 +19,9 @@ export type SuggestedPlace = PublicPlace & {
 };
 export type Origin = { area_id: string; name: string; lat: number; lon: number }; // the area's point, never an address
 
-// suggest_places
-export type SuggestRequest = { p_area_ids: string[]; p_category: CategoryId; p_budget_pesos?: number | null };
-export type SuggestResponse = {
-  places: SuggestedPlace[];        // 0 to 3, best first
-  origins: Origin[];               // one per p_area_ids item, same order
-  left_out_unknown_price: number;  // 0 when there is no budget
-};
-
 // list_categories takes {} and returns Category[]
 
-// ---- Change 1B: a typed price, and 1 to 3 stops ----
-// The names above stay until the app has moved to these. Then CategoryId gains "mall", PublicPlace gains
-// price_pesos, and SuggestedPlace, SuggestRequest and SuggestResponse go, together with suggest_places.
-export type StopCategory = CategoryId | "mall";
-export type StopCategoryCount = { category: StopCategory; place_count: number }; // what list_categories returns from 1B on
-
-/** Safe to show anyone. */
-export type StopPlace = Omit<PublicPlace, "category" | "kind"> & {
-  category: StopCategory; kind: PublicPlace["kind"] | "mall";
-  price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
-};
-
-/** ORGANIZER ONLY from here to SuggestOutingsResponse. */
-export type OutingStop = StopPlace & {
+export type OutingStop = PublicPlace & {
   from_previous_stop: Trip | null; // the same for everyone. null for the first stop
 };
 export type OutingTrip = {
@@ -62,11 +42,11 @@ export type Outing = {
 // suggest_outings
 export type SuggestOutingsRequest = {
   p_area_ids: string[];           // 1 to 10
-  p_categories: StopCategory[];   // 1 to 3 different ones, in visiting order
+  p_categories: CategoryId[];     // 1 to 3 different ones, in visiting order
   p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
 };
 export type BlockedStop = {
-  category: StopCategory;
+  category: CategoryId;
   reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
 };
 export type SuggestOutingsResponse = {

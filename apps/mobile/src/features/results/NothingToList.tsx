@@ -1,7 +1,7 @@
 import type { SuggestOutingsResponse } from '@aha/api';
 
-import { failureText, type OutingFailure } from '../../api';
-import { Button, Message, pesos, Screen, STOP_CATEGORIES, type ButtonProps, type IconName } from '../../components';
+import { failureText, type ApiFailure } from '../../api';
+import { Button, CATEGORIES, Message, pesos, Screen, type ButtonProps, type IconName } from '../../components';
 import { usePlan } from '../../plan';
 import { groupProblemText } from '../group/names';
 import { ResultsHeader } from './ResultsHeader';
@@ -38,7 +38,7 @@ export function NothingFits({ answer }: { answer: SuggestOutingsResponse }) {
 
   const withoutPlaces = blocked.filter(({ reason }) => reason === 'no_match');
   const names = (withoutPlaces.length > 0 ? withoutPlaces : blocked)
-    .map(({ category }) => STOP_CATEGORIES[category].label)
+    .map(({ category }) => CATEGORIES[category].label)
     .join(' or ');
   return withoutPlaces.length > 0 ? (
     <MessageScreen
@@ -59,7 +59,7 @@ export function NothingFits({ answer }: { answer: SuggestOutingsResponse }) {
   );
 }
 
-export function SearchFailed({ error, onRetry }: { error: OutingFailure; onRetry: () => void }) {
+export function SearchFailed({ error, onRetry }: { error: ApiFailure; onRetry: () => void }) {
   const { toChoose, toGroup } = useWaysBack();
   const tryAgain = { label: 'Try again', onPress: onRetry };
   const changeFilters = { label: 'Change filters', onPress: toChoose };

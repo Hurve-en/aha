@@ -1,6 +1,6 @@
-import type { Outing, StopCategory } from '@aha/api';
+import type { Outing, CategoryId } from '@aha/api';
 
-import { pesos, spokenTime, STOP_CATEGORIES, tripTime } from '../../components';
+import { CATEGORIES, pesos, spokenTime, tripTime } from '../../components';
 import { compareWithFirst, isFar, longestOwner, personTravels, priceWords, type Comparison, type Person } from '../../outing';
 
 export const count = (amount: number, one: string, many: string) => `${amount} ${amount === 1 ? one : many}`;
@@ -43,9 +43,9 @@ export function whyFairest(outings: Outing[]): string {
 }
 
 /** What was picked, for under the title: "Cafes, then Games, up to ₱700 each". */
-export function choiceWords(stops: StopCategory[], pricePesos: number | null): string {
+export function choiceWords(stops: CategoryId[], pricePesos: number | null): string {
   const isOneStop = stops.length === 1;
-  const names = stops.map((stop) => (stop === 'games' && !isOneStop ? 'Games' : STOP_CATEGORIES[stop].label));
+  const names = stops.map((stop) => (stop === 'games' && !isOneStop ? 'Games' : CATEGORIES[stop].label));
   const what = stops.length > 2 ? `${stops.length} stops` : names.join(', then ');
   if (pricePesos === null) return what;
   if (pricePesos === 0) return `${what}, free only`;
