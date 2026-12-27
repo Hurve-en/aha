@@ -5,7 +5,7 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 ## Now
 - **Current phase:** building slice 1
 - **Last thing that ran:** all planning documents checked against each other, and the design merged with them
-- **Next action:** finish F1. Then start B1, B2 and M1 together, beside P7
+- **Next action:** finish F1, B1, B2 and P7. M1 starts when F1 is merged. B1 and B2 started early because they don't touch F1's files
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -18,7 +18,7 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | P3 | First 20 Cebu places, one on an island | Place data | `data/first-places` | done | 1 |
 | P4 | Design plan, then references | UI/UX designer | `design/references` | done | 1 |
 | P6 | Design system and slice 1 screens | UI/UX designer | `design/system` | done | 1 |
-| P5 | Check all planning results against each other | Manager | `docs/planning` | checking | 1 |
+| P5 | Check all planning results against each other | Manager | `docs/planning` | done | 1 |
 | P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | doing | 1 |
 | F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | doing | 1 |
 | S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | doing | 0 |
@@ -33,8 +33,8 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | Wave | ID | Task | Agent | Branch | Depends on | PRD checks | State | Tries |
 |---|---|---|---|---|---|---|---|---|
 | 1 | F1, P7 | See the board above | | | - | - | doing | 1 |
-| 2 | B1 | Database: tables, read-only access, `list_categories`, `suggest_places`, input errors, and tests with made-up data | Backend | `build/s1-database` | F1 | S1.1, S1.2, S1.3, S1.4, S1.5, S1.8, S1.9 | todo | 0 |
-| 2 | B2 | About 190 starting areas and the 5 ferry crossings | Backend | `build/s1-areas` | F1 | S1.3 | todo | 0 |
+| 2 | B1 | Database: tables, read-only access, `list_categories`, `suggest_places`, input errors, and tests with made-up data | Backend | `build/s1-database` | F1 | S1.1, S1.2, S1.3, S1.4, S1.5, S1.8, S1.9 | doing | 1 |
+| 2 | B2 | About 190 starting areas and the 5 ferry crossings | Backend | `build/s1-areas` | F1 | S1.3 | doing | 1 |
 | 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | todo | 0 |
 | 3 | B3 | Travel times tool, its tests, and the saved times | Backend | `build/s1-travel-times` | B2 | S1.3 | todo | 0 |
 | 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | todo | 0 |
@@ -104,7 +104,6 @@ Nothing in slice 1 waits for these.
 | 2026-12-27 | Hurveen tries slices in Expo Go on his iPhone | Free, with no paid Apple account | Only libraries that Expo Go includes can be used until we make our own build |
 | 2026-12-27 | Sign in only when saving or sharing a plan | People see a top 3 before being asked for anything | Unsaved plans are lost when the app closes |
 | 2026-12-27 | Karting, games and karaoke form one category, "Games and activities" | Only one kart track was confirmed, and a category needs 3 places | Less specific choice |
-
 | 2026-12-27 | Games, karting and karaoke are grouped in the database, in one generated column. The data file keeps the precise kind, and the app shows it on each row | Karting stays easy to see, and can become its own choice later | No kart-only filter yet |
 | 2026-12-27 | Cafes are their own category, hidden until there are 3. "Food" is now "Restaurants" | Someone who wants a meal shouldn't get a coffee shop | Cafes may stay hidden for a while |
 | 2026-12-27 | Price limits are Any, ₱200, ₱500 and ₱1,000. Rows show a price range | They match the price levels, so the limit is a safe promise. We have no exact price as a number | Less exact than "₱112 each" |
