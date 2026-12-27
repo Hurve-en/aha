@@ -238,6 +238,64 @@ With a budget, rows where `unknown_price` is true are counted, not shown.
 
 **A friend can't come.** Drop them, forget the shown places, and rank again without the declined ones. If they change their answer, or the organizer undoes it, do the same. If every friend drops out, rank for the organizer alone.
 
+## Change 1B: a typed price, and 1 to 3 stops
+
+Slice 1 above stays as it is until the app has moved over.
+
+### The price number
+
+`data/places.json` gets one more field, **`price_pesos`**, right after `price_level`. The database column has the same name.
+
+- A whole number: the typical spend for **one person, one visit**, using the "one visit" rules in `data/README.md`. If the source gives a range, use the top of it.
+- `0` means free. `null` means unknown. Never write 0 for unknown.
+- It is `null` exactly when `price_level` is `null`, and otherwise falls inside that level: 0–199, 200–499, 500–999, or 1,000 and up. `make-seed.ts` checks this.
+- It covers what is paid at the place. Ferry fares and other transport are not included.
+- **Malls** use a new `category` in the data file, `mall`. Going into a mall is free, so a mall is level 1 and `0`, unless a source shows an entrance fee.
+
+An outing fits a typed price when its stops' prices, added up, are at most that price. The numbers are typical, so say "about ₱350", never a promise.
+
+### Types
+
+```ts
+export type StopCategory = CategoryId | "mall";
+export type StopCategoryCount = { category: StopCategory; place_count: number }; // what list_categories returns from 1B on
+
+/** Safe to show anyone. */
+export type StopPlace = Omit<PublicPlace, "category" | "kind"> & {
+  category: StopCategory; kind: PublicPlace["kind"] | "mall";
+  price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
+};
+
+/** ORGANIZER ONLY from here to SuggestOutingsResponse. */
+export type OutingStop = StopPlace & {
+  from_previous_stop: Trip | null; // the same for everyone. null for the first stop
+};
+export type OutingTrip = {
+  to_first_stop: Trip;
+  total_minutes: number; // to_first_stop plus the travel between stops. The trip home isn't counted
+};
+export type Outing = {
+  stops: OutingStop[];           // in the order they were picked. stops[0].id is different in every outing, so use it as the key
+  trips: OutingTrip[];           // trips[i] belongs to origins[i], so to p_area_ids[i]
+  longest_total_minutes: number; // the biggest total_minutes. This is what makes an outing fair
+  group_total_minutes: number;   // everyone's total_minutes added up. Breaks ties
+  needs_ferry: boolean;          // someone's trip, or any leg between stops
+  price_pesos: number | null;    // the stops' prices added up. null if any of them is unknown
+};
+
+// suggest_outings
+export type SuggestOutingsRequest = {
+  p_area_ids: string[];           // 1 to 10
+  p_categories: StopCategory[];   // 1 to 3 different ones, in visiting order
+  p_budget_pesos?: number | null; // per person for the whole outing. Whole number, 0 or more. null is any price
+};
+export type SuggestOutingsResponse = {
+  outings: Outing[];              // 0 to 3, best first
+  origins: Origin[];              // one per p_area_ids item, same order
+  left_out_unknown_price: number; // places in the chosen categories without a price. 0 when there is no budget
+};
+```
+
 ## Data model
 
 `places` holds the fields of `data/places.json`, except that its `category` is stored as `kind` (see "Categories"). `is_active` exists only in the database.
