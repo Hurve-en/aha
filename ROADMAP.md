@@ -59,7 +59,7 @@ Build one thin slice at a time, Android first. Start a slice only when the one b
 - **Needs first:** the answer to Q4, a check of Google's and YouTube's current display rules, and the owner's approval if a lookup could cost money.
 - **Steps:**
   - [ ] Look up ratings for the short list only
-  - [ ] Trending label
+  - [ ] Trending filter
   - [ ] Videos beside a place
 - **Test plan:**
   - Failures: slow, failed, over the limit, no match, and a place with no reviews.
