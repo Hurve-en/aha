@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+
+import { makeSeed, saveSeed } from './make-seed.ts';
+
+const area = (id: string, changes = {}) => ({
+  id, name: `Area ${id}`, municipality: 'Testville', island: null, lat: 10.3, lon: 123.9, ...changes,
+});
+const place = (id: string, changes = {}) => ({
+  id, name: `Place ${id}`, category: 'restaurant', tags: ['groups'], lat: 10.3, lon: 123.9, municipality: 'Testville',
+  island: null, price_level: 1, price_note: '₱100 each', price_checked_on: '2026-10-29', osm_id: null,
+  sources: [{ url: 'https://example.com', supports: 'Open' }], ...changes,
+});
+const HEADER = 'place_id,area_id,minutes,needs_ferry';
+const GOOD = {
+  'areas.json': JSON.stringify([area('north'), area('south')]),
+  'places.json': JSON.stringify([place('diner'), place('grill')]),
+  'travel-times.csv': [
+    HEADER, 'diner,north,10,false', 'diner,south,20,true', 'grill,north,30,false', 'grill,south,40,false', '',
+  ].join('\n'),
+};
+
+/** A folder with made-up data files. */
+const madeUpFolder = (changes: Partial<typeof GOOD> = {}) => {
+  const path = mkdtempSync(join(tmpdir(), 'aha-seed-'));
+  for (const [file, text] of Object.entries({ ...GOOD, ...changes })) writeFileSync(join(path, file), text);
+  return pathToFileURL(`${path}/`);
+};
+const withPlaces = (...places: unknown[]) => ({ 'places.json': JSON.stringify(places) });
+const withAreas = (...areas: unknown[]) => ({ 'areas.json': JSON.stringify(areas) });
+const withTimes = (from: string, to: string) => ({
+  'travel-times.csv': GOOD['travel-times.csv'].replace(from, to),
+});
+
+test('the seed holds every place, area and travel time', () => {
+  const sql = makeSeed(madeUpFolder());
+  for (const id of ['north', 'south', 'diner', 'grill']) assert.match(sql, new RegExp(`^\\{"id":"${id}",`, 'm'));
+  assert.match(sql, /^\('diner','south',20,true\)/m);
+  assert.equal(sql.match(/^\('/gm)?.length, 4);
+});
+
+test("a place's category is stored as its kind", () => {
+  const sql = makeSeed(madeUpFolder(withPlaces(place('diner', { category: 'karting' }), place('grill'))));
+  assert.match(sql, /"kind":"karting"/);
+  assert.doesNotMatch(sql, /category/);
+});
+
+test('the order of the data does not change the seed', () => {
+  const [header, ...lines] = GOOD['travel-times.csv'].trimEnd().split('\n');
+  const shuffled = madeUpFolder({
+    ...withAreas(area('south'), area('north')),
+    ...withPlaces(place('grill'), place('diner')),
+    'travel-times.csv': `${[header, ...lines.reverse()].join('\n')}\n`,
+  });
+  assert.equal(makeSeed(shuffled), makeSeed(madeUpFolder()));
+});
+
+test('names cannot end the SQL text early', () => {
+  const name = `Tita's $seed$ "Grill" \\ ₱99; --`;
+  const sql = makeSeed(madeUpFolder(withPlaces(place('diner', { name }), place('grill'))));
+  assert.equal(sql.match(/\$seed\$/g)?.length, 2, 'only the start and end of the block');
+  const line = sql.split('\n').find((text) => text.startsWith('{"id":"diner"')) ?? '';
+  assert.doesNotMatch(line.replaceAll("''", ''), /'/);
+  assert.equal(JSON.parse(line.replaceAll("''", "'").replace(/,$/, '')).name, name);
+});
+
+test('the seed is one statement, so it loads completely or not at all', () => {
+  const sql = makeSeed(madeUpFolder()).replace(/^--.*\n/gm, '');
+  assert.match(sql, /^do \$seed\$\nbegin\n[^$]*\nend \$seed\$;\n$/);
+});
+
+test('nothing is ever deleted', () => {
+  assert.doesNotMatch(makeSeed(madeUpFolder()), /\b(delete|truncate|drop)\b/i);
+});
+
+const BAD_DATA: Record<string, [Partial<typeof GOOD>, RegExp]> = {
+  'a kind is unknown': [withPlaces(place('diner', { category: 'museum' }), place('grill')), /diner.*category.*"museum"/],
+  'a price level is 0': [withPlaces(place('diner', { price_level: 0 }), place('grill')), /diner.*price_level.*0/],
+  'a price level is 5': [withPlaces(place('diner', { price_level: 5 }), place('grill')), /diner.*price_level.*5/],
+  'a price level is not whole': [withPlaces(place('diner', { price_level: 1.5 }), place('grill')), /price_level.*1\.5/],
+  'a price level is text': [withPlaces(place('diner', { price_level: '1' }), place('grill')), /price_level.*"1"/],
+  'a price level is missing': [withPlaces(place('diner', { price_level: undefined }), place('grill')), /price_level.*missing/],
+  'a date does not exist': [withPlaces(place('diner', { price_checked_on: '2026-02-30' }), place('grill')), /2026-02-30/],
+  'a name is blank': [withPlaces(place('diner', { name: ' ' }), place('grill')), /diner.*name/],
+  'an id has a capital': [withPlaces(place('Diner'), place('grill')), /id.*"Diner"/],
+  'latitude and longitude are swapped': [withAreas(area('north', { lat: 123.9, lon: 10.3 }), area('south')), /north.*lat/],
+  'tags are not a list': [withPlaces(place('diner', { tags: 'groups' }), place('grill')), /diner.*tags/],
+  'a place has no source': [withPlaces(place('diner', { sources: [] }), place('grill')), /diner.*sources/],
+  'a place is not an object': [withPlaces(null, place('grill')), /places\.json/],
+  'a place is repeated': [withPlaces(place('diner'), place('diner'), place('grill')), /places\.json.*diner.*repeated/],
+  'an area is repeated': [withAreas(area('north'), area('north'), area('south')), /areas\.json.*north.*repeated/],
+  'there are no places': [withPlaces(), /places\.json/],
+  'a file is not JSON': [{ 'areas.json': '[' }, /areas\.json/],
+  'a file is not a list': [{ 'areas.json': '{}' }, /areas\.json/],
+  'a time is for an unknown place': [withTimes('diner,north', 'nowhere,north'), /unknown place.*nowhere/],
+  'a time is for an unknown area': [withTimes('diner,north', 'diner,nowhere'), /unknown area.*nowhere/],
+  'a pair is missing': [withTimes('diner,south,20,true\n', ''), /no time.*diner,south/],
+  'a pair is repeated': [withTimes('grill,north', 'diner,north,11,false\ngrill,north'), /diner,north.*repeated/],
+  'a time is 0': [withTimes('diner,north,10', 'diner,north,0'), /diner,north,0/],
+  'a time is not whole': [withTimes('diner,north,10', 'diner,north,1.5'), /diner,north,1\.5/],
+  'a ferry flag is wrong': [withTimes('20,true', '20,yes'), /diner,south,20,yes/],
+  'the columns changed': [withTimes(HEADER, 'area_id,place_id,minutes,needs_ferry'), /first line/],
+};
+for (const [name, [changes, message]] of Object.entries(BAD_DATA)) {
+  test(`nothing is written when ${name}`, () => {
+    const folder = madeUpFolder(changes);
+    const seed = new URL('seed.sql', folder);
+    assert.throws(() => saveSeed(folder, seed), message);
+    assert.equal(existsSync(seed), false);
+  });
+}
+
+test('several problems are reported together', () => {
+  const bad = withPlaces(place('diner', { price_level: 9 }), place('grill', { category: 'bar' }));
+  assert.throws(() => makeSeed(madeUpFolder(bad)), /diner.*\n.*grill/);
+});
+
+test('good data is saved', () => {
+  const folder = madeUpFolder();
+  const seed = new URL('seed.sql', folder);
+  saveSeed(folder, seed);
+  assert.equal(readFileSync(seed, 'utf8'), makeSeed(folder));
+});
+
+// The real files. GitHub Actions runs this too, so an old seed can't be merged.
+test('supabase/seed.sql matches data/', () => {
+  const saved = readFileSync(new URL('../supabase/seed.sql', import.meta.url), 'utf8');
+  const isCurrent = saved === makeSeed(new URL('../data/', import.meta.url));
+  assert.ok(isCurrent, 'seed.sql is out of date. Run: node tools/make-seed.ts');
+});

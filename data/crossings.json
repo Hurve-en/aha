@@ -1,0 +1,140 @@
+[
+  {
+    "id": "hagnaya-santa-fe",
+    "ports": [
+      {
+        "name": "Hagnaya, San Remigio",
+        "island": null,
+        "lat": 11.09355,
+        "lon": 123.94537
+      },
+      {
+        "name": "Santa Fe",
+        "island": "Bantayan",
+        "lat": 11.16612,
+        "lon": 123.808
+      }
+    ],
+    "minutes": 90,
+    "is_estimate": false,
+    "source": {
+      "url": "https://www.openstreetmap.org/way/36103119",
+      "note": "Duration 01:30 on the ferry route in OpenStreetMap, extract of 2026-12-26. The Suroy.ph ferry guide, updated 2026-12-20, also says 1 hour 30 minutes."
+    }
+  },
+  {
+    "id": "danao-consuelo",
+    "ports": [
+      {
+        "name": "Danao City",
+        "island": null,
+        "lat": 10.5202,
+        "lon": 124.03065
+      },
+      {
+        "name": "Consuelo, San Francisco",
+        "island": "Pacijan (Camotes)",
+        "lat": 10.63735,
+        "lon": 124.29708
+      }
+    ],
+    "minutes": 120,
+    "is_estimate": false,
+    "source": {
+      "url": "https://pamasahe.com/routes/danao-consuelo-jomalia-shipping-schedule-fares",
+      "note": "Listing for Jomalia Shipping, updated December 2026: estimated travel time 2 hours."
+    }
+  },
+  {
+    "id": "maya-malapascua",
+    "ports": [
+      {
+        "name": "Maya, Daanbantayan",
+        "island": null,
+        "lat": 11.27451,
+        "lon": 124.06411
+      },
+      {
+        "name": "Malapascua Island",
+        "island": "Malapascua",
+        "lat": 11.32969,
+        "lon": 124.1128
+      }
+    ],
+    "minutes": 35,
+    "is_estimate": false,
+    "source": {
+      "url": "https://suroy.ph/northern-cebu-ferry-guide-hagnaya-maya-malapascua/",
+      "note": "Guide updated 2026-12-20: roughly 30 to 45 minutes, not a timetable. We picked 35 inside that range."
+    }
+  },
+  {
+    "id": "angasil-santa-rosa",
+    "ports": [
+      {
+        "name": "Angasil, Lapu-Lapu City",
+        "island": "Mactan",
+        "lat": 10.30173,
+        "lon": 124.01901
+      },
+      {
+        "name": "Santa Rosa, Lapu-Lapu City",
+        "island": "Olango",
+        "lat": 10.27472,
+        "lon": 124.04093
+      }
+    ],
+    "minutes": 20,
+    "is_estimate": false,
+    "source": {
+      "url": "https://www.openstreetmap.org/way/662366354",
+      "note": "Duration 00:20 on the ferry route in OpenStreetMap, extract of 2026-12-26."
+    }
+  },
+  {
+    "id": "pilar-jagutapay",
+    "ports": [
+      {
+        "name": "Pilar",
+        "island": "Ponson (Camotes)",
+        "lat": 10.8057,
+        "lon": 124.57134
+      },
+      {
+        "name": "Jagutapay, Tudela",
+        "island": "Poro (Camotes)",
+        "lat": 10.68547,
+        "lon": 124.4982
+      }
+    ],
+    "minutes": 60,
+    "is_estimate": false,
+    "source": {
+      "url": "https://pamasahe.com/routes/jagutapay-pilar-jomalia-shipping-schedule-fares",
+      "note": "Listing for Jomalia Shipping, updated December 2026: estimated travel time 1 hour. Port position from https://www.openstreetmap.org/node/776465421."
+    }
+  },
+  {
+    "id": "bancogon-sumilon",
+    "ports": [
+      {
+        "name": "Bancogon, Oslob",
+        "island": null,
+        "lat": 9.45653,
+        "lon": 123.37791
+      },
+      {
+        "name": "Sumilon Island",
+        "island": "Sumilon",
+        "lat": 9.43494,
+        "lon": 123.39011
+      }
+    ],
+    "minutes": 20,
+    "is_estimate": false,
+    "source": {
+      "url": "https://suroy.ph/sumilon-island-and-sandbar-in-cebu/",
+      "note": "Guide updated 2026-12-20: 15 to 30 minutes, not a timetable. We picked 20 inside that range, the time in https://www.jonnymelon.com/sumilon-island-cebu/ (February 2026). Both piers are the ends of https://www.openstreetmap.org/way/1493525461."
+    }
+  }
+]

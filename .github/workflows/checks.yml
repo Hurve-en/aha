@@ -1,0 +1,55 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.117.0
+      - name: Start the database with the migrations and seed
+        run: supabase db start
+      - run: supabase test db --local
+      - run: supabase db lint --local --level warning --fail-on warning
+      - name: Load the seed again and check that nothing changed
+        run: |
+          # Sorted, because an update moves a row. pg_dump puts a new random key in its restrict lines.
+          rows() {
+            docker exec supabase_db_aha pg_dump -U postgres --data-only --schema=public postgres | grep -vE '^\\(un)?restrict ' | sort
+          }
+          rows > "$RUNNER_TEMP/before.txt"
+          supabase db query --local --file supabase/seed.sql
+          rows > "$RUNNER_TEMP/after.txt"
+          diff "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"
+          echo "Same $(wc -l < "$RUNNER_TEMP/after.txt") lines"
