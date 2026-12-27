@@ -4,8 +4,8 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 
 ## Now
 - **Current phase:** building slice 1
-- **Last thing that ran:** the real places load into the local database (B4 merged). 128 searches over HTTP matched a separate calculation
-- **Next action:** finish M4, M5 and B5. Then T1 and F2
+- **Last thing that ran:** 47 places and 8,695 travel times merged (B5). Before that, 128 searches over HTTP matched a separate calculation with the first 20 places
+- **Next action:** finish M4, M5 and F2. Then T1
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -40,10 +40,10 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | done | 1 |
 | 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | done | 1 |
 | 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | doing | 1 |
-| 4 | B5 | Finish the 47 places: add a sourced Sumilon boat crossing, run the travel times again, and extend the OpenStreetMap licence note to names and travel times | Backend | `data/more-places` | P7, B3 | S1.3 | doing | 1 |
+| 4 | B5 | Finish the 47 places: add a sourced Sumilon boat crossing, run the travel times again, and extend the OpenStreetMap licence note to names and travel times | Backend | `data/more-places` | P7, B3 | S1.3 | done | 1 |
 | 4 | B4 | Seed from the real data | Backend | `build/s1-seed` | B1, B3 | S1.3, S1.8 | done | 1 |
 | 4 | M5 | The map: area pins, place pins, chosen place | Mobile | `build/s1-map` | M1 | S1.6 | doing | 1 |
-| 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | todo | 0 |
+| 5 | F2 | GitHub Actions also runs the database tests, and fails if `seed.sql` is out of date | DevOps | `build/s1-ci-database` | B1, B4 | - | doing | 1 |
 | 5 | T1 | Try every check in the iPhone simulator with the real backend. Failures become new tasks | Checker, not a builder | - | B4, M2, M3, M4, M5 | S1.1 to S1.9 | todo | 0 |
 
 If a place is free early, start M5 or the next task whose dependencies are merged.

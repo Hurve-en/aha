@@ -124,6 +124,7 @@ So OSRM only calculates roads, with `exclude=ferry`, and we keep a short list of
 | Maya – Malapascua | 11.27451, 124.06411 | 11.32969, 124.11280 | 35 | [Ferry guide](https://suroy.ph/northern-cebu-ferry-guide-hagnaya-maya-malapascua/) says 30 to 45 |
 | Angasil (Mactan) – Santa Rosa (Olango) | 10.30173, 124.01901 | 10.27472, 124.04093 | 20 | OpenStreetMap |
 | Pilar – Jagutapay, Tudela (Camotes) | 10.80570, 124.57134 | 10.68547, 124.49820 | 60 | [Operator listing](https://pamasahe.com/routes/jagutapay-pilar-jomalia-shipping-schedule-fares) |
+| Bancogon, Oslob – Sumilon | 9.45653, 123.37791 | 9.43494, 123.39011 | 20 | [Guide](https://suroy.ph/sumilon-island-and-sandbar-in-cebu/) says 15 to 30 |
 
 Times are sailing only. Waiting is not included, so the app marks the trip "needs a ferry" and says that waiting makes its time less exact.
 
