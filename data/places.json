@@ -72,6 +72,10 @@
       {
         "url": "https://suroy.ph/kalipay-cebu/",
         "supports": "Visited 2026-11-16; menu prices, address and coordinates"
+      },
+      {
+        "url": "https://www.rmanews.net/?p=26142",
+        "supports": "Listed among the Astra Lifestyle Centre restaurants, 2025-11-20"
       }
     ]
   },
@@ -96,6 +100,10 @@
       {
         "url": "https://suroy.ph/acacia-steakhouse-cebu/",
         "supports": "Menu photographed 2026-09-30; branch and hours rechecked 2026-11-01"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/880396/acacia-steakhouse",
+        "supports": "Capitol address, and visitor reports up to September 2026; some are about another branch"
       }
     ]
   },
@@ -142,13 +150,288 @@
     "municipality": "Talisay City",
     "island": null,
     "price_level": 1,
-    "price_note": "Lechon ₱500 a kilo, so about ₱125 for a quarter kilo each. December prices can be higher.",
+    "price_note": "Lechon ₱500 a kilo in September, so about ₱125 for a quarter kilo each. It was about ₱900 a kilo in July, and December can be higher.",
     "price_checked_on": "2026-09-07",
     "osm_id": null,
     "sources": [
       {
         "url": "https://suroy.ph/talisay-lechon/",
         "supports": "Visited September 2026; price per kilo and coordinates"
+      },
+      {
+        "url": "https://www.gmanetwork.com/regionaltv/news/114882/price-of-whole-lechon-in-talisay-cebu-go-up-due-to-asf/story/",
+        "supports": "Names the food park as trading, with about ₱900 a kilo, 2026-07-21"
+      }
+    ]
+  },
+  {
+    "id": "tatangs-lechon-apas",
+    "name": "Tatang's Lechon",
+    "category": "restaurant",
+    "tags": [
+      "lechon",
+      "filipino"
+    ],
+    "lat": 10.331861,
+    "lon": 123.9002631,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Lechon value meal ₱180; a quarter kilo is ₱265.",
+    "price_checked_on": "2026-10-30",
+    "osm_id": "node/14108924801",
+    "sources": [
+      {
+        "url": "https://suroy.ph/tatangs-lechon-cebu/",
+        "supports": "Prices, address and hours, checked 2026-10-30"
+      },
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/tatang-s-lechon",
+        "supports": "Current guide listing with address and hours"
+      }
+    ]
+  },
+  {
+    "id": "kokeeks-manokan",
+    "name": "Kokeek's Manokan",
+    "category": "restaurant",
+    "tags": [
+      "grilled-chicken",
+      "filipino"
+    ],
+    "lat": 10.3347,
+    "lon": 123.9109,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "Chicken leg ₱160, garlic rice ₱50 and a soft drink ₱40, about ₱250.",
+    "price_checked_on": "2026-10-31",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/kokeeks-manokan-cebu/",
+        "supports": "Prices and coordinates, checked 2026-10-31"
+      },
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/kokeek-s-manokan",
+        "supports": "Current guide listing with address and hours"
+      }
+    ]
+  },
+  {
+    "id": "marjos-pochero",
+    "name": "Marjo's Pochero",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "soup",
+      "groups"
+    ],
+    "lat": 10.3166306,
+    "lon": 123.9005174,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "Ribchero ₱390; pochero ₱900 to share.",
+    "price_checked_on": "2026-10-30",
+    "osm_id": "node/2844212528",
+    "sources": [
+      {
+        "url": "https://suroy.ph/marjos-pochero-cebu/",
+        "supports": "Prices, address and hours, checked 2026-10-30"
+      },
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/marjo-s-pochero",
+        "supports": "Current guide listing with address and hours"
+      }
+    ]
+  },
+  {
+    "id": "esmen-pasil",
+    "name": "Esmen",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "seafood",
+      "soup",
+      "local-favorite"
+    ],
+    "lat": 10.2925,
+    "lon": 123.8944,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Linarang fish stew ₱120 a bowl in early 2026; rice is extra. Morning to early afternoon only.",
+    "price_checked_on": "2026-01-01",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/esmen-carinderia-pasil-cebu/",
+        "supports": "Visited 2026-11-05; price from early 2026 and coordinates"
+      },
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/esmen",
+        "supports": "Current guide listing with address and hours"
+      }
+    ]
+  },
+  {
+    "id": "sugbo-mercado-it-park",
+    "name": "Sugbo Mercado",
+    "category": "restaurant",
+    "tags": [
+      "food-park",
+      "night-market",
+      "groups",
+      "outdoor-seating"
+    ],
+    "lat": 10.3307,
+    "lon": 123.9084,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "About ₱200-₱500 for a meal with a drink. Opens at 4 PM.",
+    "price_checked_on": "2026-10-01",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/sugbo-mercado-cebus-ultimate-food-market-experience/",
+        "supports": "Typical spend and hours, checked October 2026"
+      },
+      {
+        "url": "https://suroy.ph/sugbo-mercado-relocation-cebu-it-park/",
+        "supports": "Trading again after the 2026 move, updated 2026-11-01; coordinates of the new site"
+      }
+    ]
+  },
+  {
+    "id": "oyster-bay-mandaue",
+    "name": "Oyster Bay",
+    "category": "restaurant",
+    "tags": [
+      "seafood",
+      "groups"
+    ],
+    "lat": 10.3353525,
+    "lon": 123.9501966,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": null,
+    "price_note": "No price found from the last few years.",
+    "price_checked_on": null,
+    "osm_id": "node/6361726485",
+    "sources": [
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/oyster-bay",
+        "supports": "Current guide listing with address and hours"
+      },
+      {
+        "url": "https://www.sunstar.com.ph/cebu/the-many-flavors-of-cebu-in-the-michelin-guide-2027",
+        "supports": "Named in the 2027 Michelin selection, reported 2026-10-30"
+      }
+    ]
+  },
+  {
+    "id": "hamakaze-ramen-as-fortuna",
+    "name": "Hamakaze Ramen",
+    "category": "restaurant",
+    "tags": [
+      "japanese",
+      "ramen"
+    ],
+    "lat": 10.3411373,
+    "lon": 123.9197335,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "Ramen bowls from ₱360.",
+    "price_checked_on": "2026-09-05",
+    "osm_id": "node/13542479687",
+    "sources": [
+      {
+        "url": "https://suroy.ph/hamakaze-ramen-as-fortuna/",
+        "supports": "Menu prices read at the branch on 2026-09-05"
+      }
+    ]
+  },
+  {
+    "id": "cyrias-kandingan",
+    "name": "Cyria's Kandingan",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "goat",
+      "local-favorite"
+    ],
+    "lat": 10.3831511,
+    "lon": 123.9726217,
+    "municipality": "Consolacion",
+    "island": null,
+    "price_level": null,
+    "price_note": "No recent price. A February 2024 blog paid ₱100 for goat kaldereta.",
+    "price_checked_on": null,
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/cyria-s-kandingan",
+        "supports": "Current guide listing with address, hours and coordinates"
+      },
+      {
+        "url": "https://www.sunstar.com.ph/cebu/the-many-flavors-of-cebu-in-the-michelin-guide-2027",
+        "supports": "Named in the 2027 Michelin selection, reported 2026-10-30"
+      }
+    ]
+  },
+  {
+    "id": "kumedor-red-coco-town",
+    "name": "Kumedor",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "grill",
+      "groups"
+    ],
+    "lat": 10.2816151,
+    "lon": 123.9926721,
+    "municipality": "Lapu-Lapu City",
+    "island": "Mactan",
+    "price_level": null,
+    "price_note": "No peso prices found.",
+    "price_checked_on": null,
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://guide.michelin.com/en/central-visayas/cebu-city_2340421/restaurant/kumedor",
+        "supports": "Current guide listing with address, hours and coordinates"
+      },
+      {
+        "url": "https://www.sunstar.com.ph/cebu/the-many-flavors-of-cebu-in-the-michelin-guide-2027",
+        "supports": "Named in the 2027 Michelin selection, reported 2026-10-30"
+      }
+    ]
+  },
+  {
+    "id": "parola-seaview-naga",
+    "name": "Parola Seaview",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "seafood",
+      "sea-view",
+      "groups"
+    ],
+    "lat": 10.2100279,
+    "lon": 123.7608645,
+    "municipality": "Naga City",
+    "island": null,
+    "price_level": null,
+    "price_note": "No recent price for this branch. Crispy pata was ₱560-₱760 in January 2024.",
+    "price_checked_on": null,
+    "osm_id": "node/11468819021",
+    "sources": [
+      {
+        "url": "https://suroy.ph/savor-the-flavor-and-views-at-parola-seaview-restaurant/",
+        "supports": "Branch trading with delivery reviews into October 2026"
       }
     ]
   },
@@ -172,6 +455,10 @@
       {
         "url": "https://suroy.ph/commonly-uncommon-coffee-cebu/",
         "supports": "Visited August 2026; menu prices and address, rechecked 2026-10-29"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/2280741/commonly-uncommon-coffee",
+        "supports": "Crossroads address, and visitor reports up to October 2026"
       }
     ]
   },
@@ -195,6 +482,143 @@
       {
         "url": "https://suroy.ph/punched-coffee/",
         "supports": "Listed as open on 2026-10-24; menu prices from April 2025"
+      },
+      {
+        "url": "https://www.tatlerasia.com/dining/drinks/punched-coffee-where-brunch-meets-innovation",
+        "supports": "Feature on the cafe, 2025-10-17"
+      }
+    ]
+  },
+  {
+    "id": "coffee-bear-it-park",
+    "name": "Coffee Bear",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget"
+    ],
+    "lat": 10.3294501,
+    "lon": 123.9066382,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Coffee ₱99-₱150.",
+    "price_checked_on": "2026-10-29",
+    "osm_id": "node/12634944480",
+    "sources": [
+      {
+        "url": "https://suroy.ph/coffee-bear-it-park-cebu/",
+        "supports": "Prices for the IT Park branch, checked 2026-10-29"
+      }
+    ]
+  },
+  {
+    "id": "atelier-matcha-central-bloc",
+    "name": "Atelier Matcha",
+    "category": "cafe",
+    "tags": [
+      "matcha",
+      "japanese",
+      "mall"
+    ],
+    "lat": 10.3306902,
+    "lon": 123.9076427,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "Matcha latte ₱270-₱480.",
+    "price_checked_on": "2026-01-13",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/atelier-matcha-cebu-it-park/",
+        "supports": "Price list photographed 2026-01-13, page updated 2026-11-05"
+      },
+      {
+        "url": "https://primer.com.ph/food/location/philippines/cebu/atelier-matcha/",
+        "supports": "Feature on the cafe, 2025-12-02"
+      }
+    ]
+  },
+  {
+    "id": "the-matcha-tokyo-oakridge",
+    "name": "The Matcha Tokyo",
+    "category": "cafe",
+    "tags": [
+      "matcha",
+      "japanese"
+    ],
+    "lat": 10.3428403,
+    "lon": 123.9188516,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": 2,
+    "price_note": "Matcha latte ₱250 hot, ₱280 iced. Menu is from December 2024.",
+    "price_checked_on": "2024-12-01",
+    "osm_id": "node/13190726409",
+    "sources": [
+      {
+        "url": "https://suroy.ph/the-matcha-tokyo-opens-cebu/",
+        "supports": "Menu prices from December 2024, page updated 2026-11-05"
+      },
+      {
+        "url": "https://suroy.ph/where-to-get-matcha-cebu/",
+        "supports": "Lists the Oakridge branch, checked September 2026"
+      },
+      {
+        "url": "https://cebuinsights.com/?p=51853",
+        "supports": "Oakridge branch and hours, 2025-07-30"
+      }
+    ]
+  },
+  {
+    "id": "kyro-cafe-moalboal",
+    "name": "KYRO Café",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "brunch"
+    ],
+    "lat": 9.9481766,
+    "lon": 123.3711533,
+    "municipality": "Moalboal",
+    "island": null,
+    "price_level": 3,
+    "price_note": "Rice meals ₱380-₱450 and coffee ₱200, so about ₱580.",
+    "price_checked_on": "2026-12-27",
+    "osm_id": "node/12656535293",
+    "sources": [
+      {
+        "url": "https://kyro.cafe/moalboal/cafe",
+        "supports": "Official branch page with prices, hours and location, seen 2026-12-27"
+      }
+    ]
+  },
+  {
+    "id": "smooth-cafe-moalboal",
+    "name": "Smooth Cafe",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "brunch",
+      "late-night"
+    ],
+    "lat": 9.9500919,
+    "lon": 123.367134,
+    "municipality": "Moalboal",
+    "island": null,
+    "price_level": null,
+    "price_note": "No peso prices found.",
+    "price_checked_on": null,
+    "osm_id": "way/1093720009",
+    "sources": [
+      {
+        "url": "https://smoothcafemoalboal.com/full-menu/",
+        "supports": "Official site with address and daily hours, updated 2026-04-03"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/866313/smooth-cafe-moalboal",
+        "supports": "Visitor reports up to November 2026"
       }
     ]
   },
@@ -255,6 +679,94 @@
       {
         "url": "https://www.smsupermalls.com/whats-new/begginers-guide-how-to-play-bowling/",
         "supports": "₱50 shoe rental, March 2024"
+      }
+    ]
+  },
+  {
+    "id": "timezone-ayala-malls-central-bloc",
+    "name": "Timezone Ayala Malls Central Bloc",
+    "category": "games",
+    "tags": [
+      "arcade",
+      "bowling",
+      "billiards",
+      "karaoke",
+      "indoor",
+      "mall"
+    ],
+    "lat": 10.3306902,
+    "lon": 123.9076427,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": null,
+    "price_note": "Pay per game with a loaded card; no peso prices found.",
+    "price_checked_on": null,
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://www.timezonegames.com/en-ph/locations/timezone-ayala-malls-central-bloc",
+        "supports": "Official branch page with address, hours and activities"
+      }
+    ]
+  },
+  {
+    "id": "timezone-ayala-malls-gatewalk",
+    "name": "Timezone Ayala Malls Gatewalk",
+    "category": "games",
+    "tags": [
+      "arcade",
+      "indoor",
+      "mall"
+    ],
+    "lat": 10.3170502,
+    "lon": 123.925548,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": null,
+    "price_note": "Pay per game with a loaded card; no peso prices found.",
+    "price_checked_on": null,
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://www.timezonegames.com/en-ph/cebu",
+        "supports": "Official branch list with address"
+      },
+      {
+        "url": "https://context.ph/2026/12/18/ayala-malls-opens-gatewalk-in-mandaue-city/",
+        "supports": "Named in the mall opening report, 2026-12-18"
+      },
+      {
+        "url": "https://suroy.ph/ayala-malls-gatewalk-mandaue-guide/",
+        "supports": "Listed as a tenant, updated 2026-12-20"
+      }
+    ]
+  },
+  {
+    "id": "sm-skating-seaside-cebu",
+    "name": "SM Skating SM Seaside City Cebu",
+    "category": "games",
+    "tags": [
+      "ice-skating",
+      "indoor",
+      "active",
+      "mall"
+    ],
+    "lat": 10.2818233,
+    "lon": 123.8824099,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": null,
+    "price_note": "No price since the 2026 reopening. A two-hour pass was ₱330-₱350 in June 2024.",
+    "price_checked_on": null,
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://tribune.net.ph/2026/04/17/grace-power-passion-on-full-display-sm-skating-seaside-cebu-sets-stage-to-inspire-next-generation-of-skaters",
+        "supports": "Rink open again, 2026-04-17"
+      },
+      {
+        "url": "https://www.smsupermalls.com/whats-new/news/discover-dine-and-play-cebu-s-growing-collection-of-destination-attractions-captivates-travelers",
+        "supports": "SM lists the rink at SM Seaside, August 2026"
       }
     ]
   },
@@ -340,6 +852,10 @@
       {
         "url": "https://suroy.ph/best-beaches-in-cebu/",
         "supports": "Recommended as a current day trip, updated 2026-12-25"
+      },
+      {
+        "url": "https://cebuinsights.com/?p=47556",
+        "supports": "Public beach with the same fees, updated 2025-05-21"
       }
     ]
   },
@@ -393,6 +909,10 @@
       {
         "url": "https://suroy.ph/camotes-islands-guide/",
         "supports": "Free access, checked September 2026; ferries checked 2026-12-25"
+      },
+      {
+        "url": "https://proudbisayabai.ph/destination/2026/06/23/camotes-santiago-beach-all-you-need-to-sea.html",
+        "supports": "Public beach kept by the town of San Francisco, 2026-06-23"
       }
     ]
   },
@@ -421,6 +941,83 @@
     ]
   },
   {
+    "id": "bounty-beach-malapascua",
+    "name": "Bounty Beach",
+    "category": "beach",
+    "tags": [
+      "white-sand",
+      "swimming",
+      "diving"
+    ],
+    "lat": 11.3309875,
+    "lon": 124.1213554,
+    "municipality": "Daanbantayan",
+    "island": "Malapascua",
+    "price_level": 1,
+    "price_note": "No beach ticket found; arrival fees are about ₱95-₱160. The boat from Maya is not included.",
+    "price_checked_on": "2026-09-01",
+    "osm_id": "way/47061488",
+    "sources": [
+      {
+        "url": "https://suroy.ph/malapascua-island-cebu/",
+        "supports": "Arrival fees and boats, checked September 2026"
+      },
+      {
+        "url": "https://www.jonnymelon.com/malapascua-cebu-travel-guide/",
+        "supports": "Travel guide to the island and beach, 2026-01-30"
+      }
+    ]
+  },
+  {
+    "id": "sumilon-sandbar",
+    "name": "Sumilon Island Sandbar",
+    "category": "beach",
+    "tags": [
+      "white-sand",
+      "sandbar",
+      "snorkeling",
+      "swimming"
+    ],
+    "lat": 9.4337191,
+    "lon": 123.386035,
+    "municipality": "Oslob",
+    "island": "Sumilon",
+    "price_level": null,
+    "price_note": "Sanctuary fee is changing and unconfirmed. The boat is about ₱1,500 for up to 10 people.",
+    "price_checked_on": null,
+    "osm_id": "relation/13880157",
+    "sources": [
+      {
+        "url": "https://suroy.ph/sumilon-island-and-sandbar-in-cebu/",
+        "supports": "Boats and access, checked 2026-10-27"
+      }
+    ]
+  },
+  {
+    "id": "tingko-beach-alcoy",
+    "name": "Tingko Beach",
+    "category": "beach",
+    "tags": [
+      "white-sand",
+      "swimming",
+      "budget"
+    ],
+    "lat": 9.6702896,
+    "lon": 123.4996462,
+    "municipality": "Alcoy",
+    "island": null,
+    "price_level": 1,
+    "price_note": "₱10 environmental fee on the public stretch; cottages cost extra.",
+    "price_checked_on": "2026-05-01",
+    "osm_id": "node/4293723890",
+    "sources": [
+      {
+        "url": "https://suroy.ph/tingko-beach-in-alcoy-cebu/",
+        "supports": "Fee from a May 2026 guide, rechecked 2026-10-29"
+      }
+    ]
+  },
+  {
     "id": "cebu-ocean-park",
     "name": "Cebu Ocean Park",
     "category": "attraction",
@@ -442,6 +1039,10 @@
       {
         "url": "https://suroy.ph/cebu-ocean-park/",
         "supports": "Official rates and daily hours, checked 2026-10-31"
+      },
+      {
+        "url": "https://www.smsupermalls.com/whats-new/news/discover-dine-and-play-cebu-s-growing-collection-of-destination-attractions-captivates-travelers",
+        "supports": "SM lists it at the SM Seaside complex, August 2026"
       }
     ]
   },
@@ -466,6 +1067,10 @@
       {
         "url": "https://suroy.ph/temple-of-leah/",
         "supports": "Entrance fees as reported in August 2026; no official price list"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/118074/temple-of-leah",
+        "supports": "Visitor reports up to November 2026"
       }
     ]
   },
@@ -491,6 +1096,10 @@
       {
         "url": "https://suroy.ph/cebu-safari-adventure-park-guide/",
         "supports": "Ticket price, opening days and hours, checked 2026-10-27"
+      },
+      {
+        "url": "https://www.cebusafari.ph/visitor-information/",
+        "supports": "Official visitor page with opening hours and last admission, seen 2026-12-27"
       }
     ]
   },
@@ -516,6 +1125,179 @@
       {
         "url": "https://suroy.ph/anjo-world-cebu-guide/",
         "supports": "Official online ticket prices checked 2026-10-24; schedule checked 2026-09-01"
+      }
+    ]
+  },
+  {
+    "id": "kawasan-falls",
+    "name": "Kawasan Falls",
+    "category": "attraction",
+    "tags": [
+      "waterfall",
+      "swimming",
+      "outdoor"
+    ],
+    "lat": 9.8020014,
+    "lon": 123.3739382,
+    "municipality": "Badian",
+    "island": null,
+    "price_level": 2,
+    "price_note": "Entrance ₱200. Canyoneering costs extra.",
+    "price_checked_on": "2026-10-01",
+    "osm_id": "node/2503547854",
+    "sources": [
+      {
+        "url": "https://suroy.ph/kawasan-falls-the-famous-waterfall-of-cebu/",
+        "supports": "Entrance fee, checked October 2026"
+      },
+      {
+        "url": "https://www.sunstar.com.ph/cebu/badian-assures-public-kawasan-falls-remains-safe-after-cobra-sightings",
+        "supports": "Town says the falls are open, 2026-07-14"
+      },
+      {
+        "url": "https://www.tunextravels.com/kawasan-falls-guide-2026-price-tips-how-to-get-there/",
+        "supports": "Same ₱200 entrance, June 2026"
+      }
+    ]
+  },
+  {
+    "id": "tops-lookout",
+    "name": "Tops Lookout",
+    "category": "attraction",
+    "tags": [
+      "viewpoint",
+      "sunset",
+      "late-night"
+    ],
+    "lat": 10.37061,
+    "lon": 123.8708771,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Entrance ₱100; parking is extra.",
+    "price_checked_on": "2026-10-30",
+    "osm_id": "way/65600726",
+    "sources": [
+      {
+        "url": "https://suroy.ph/tops-lookout-busay-cebu/",
+        "supports": "Operator price list, checked October 2026"
+      },
+      {
+        "url": "https://suroy.ph/starbucks-tops-busay/",
+        "supports": "Gate fee checked on site 2026-10-30"
+      },
+      {
+        "url": "https://primer.com.ph/travel/?p=19441",
+        "supports": "Feature on the site, 2026-05-28"
+      }
+    ]
+  },
+  {
+    "id": "fort-san-pedro",
+    "name": "Fort San Pedro",
+    "category": "attraction",
+    "tags": [
+      "history",
+      "museum",
+      "photos"
+    ],
+    "lat": 10.2927283,
+    "lon": 123.9058911,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Adult entrance ₱30 in July 2026; ₱50 in a March 2026 city report.",
+    "price_checked_on": "2026-07-01",
+    "osm_id": "way/332819231",
+    "sources": [
+      {
+        "url": "https://suroy.ph/fort-san-pedro/",
+        "supports": "Fee as of July 2026"
+      },
+      {
+        "url": "https://www.sunstar.com.ph/cebu/cebu-city-moves-to-update-fort-san-pedro-fees-after-17-years",
+        "supports": "City fee update with ₱50 regular entry, 2026-03-21"
+      }
+    ]
+  },
+  {
+    "id": "cebu-lighthouse-il-corso",
+    "name": "The Cebu Lighthouse",
+    "category": "attraction",
+    "tags": [
+      "photos",
+      "sea-view",
+      "art"
+    ],
+    "lat": 10.2664299,
+    "lon": 123.8778053,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Entrance ₱150.",
+    "price_checked_on": "2026-04-18",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://proudbisayabai.ph/destination/2026/04/18/the-cebu-lighthouse-is-now-open",
+        "supports": "Entrance fee, 2026-04-18"
+      },
+      {
+        "url": "https://www.sunstar.com.ph/cebu/il-corso-unveils-the-cebu-lighthouse-a-new-coastal-attraction-in-cebu-city",
+        "supports": "Open daily 3-10 PM, 2026-04-25"
+      }
+    ]
+  },
+  {
+    "id": "danao-city-boardwalk",
+    "name": "Danao City Boardwalk",
+    "category": "attraction",
+    "tags": [
+      "seaside",
+      "food-stalls",
+      "photos"
+    ],
+    "lat": 10.518719,
+    "lon": 124.0289828,
+    "municipality": "Danao City",
+    "island": null,
+    "price_level": null,
+    "price_note": "No entrance fee found, but no source says it is free.",
+    "price_checked_on": null,
+    "osm_id": "way/957126139",
+    "sources": [
+      {
+        "url": "https://suroy.ph/danao-christmas-tree-boardwalk-2026/",
+        "supports": "Open all day with evening food stalls, 2026-12-19"
+      }
+    ]
+  },
+  {
+    "id": "osmena-peak",
+    "name": "Osmeña Peak",
+    "category": "attraction",
+    "tags": [
+      "hiking",
+      "viewpoint",
+      "outdoor",
+      "active"
+    ],
+    "lat": 9.820143,
+    "lon": 123.4423756,
+    "municipality": "Dalaguete",
+    "island": null,
+    "price_level": 1,
+    "price_note": "Registration ₱50, or ₱150 with a guide.",
+    "price_checked_on": "2026-10-30",
+    "osm_id": "node/2394100711",
+    "sources": [
+      {
+        "url": "https://suroy.ph/osmena-peak-is-the-highest-peak-in-cebu/",
+        "supports": "Fees, checked 2026-10-30"
+      },
+      {
+        "url": "https://3d-universal.com/en/blogs/ultimate-guide-to-osmena-peak-2025-edition.html",
+        "supports": "Hiking guide with the same ₱50 fee, updated 2026-07-30"
       }
     ]
   }

@@ -16,6 +16,7 @@ type Crossing = {
 const readData = (file: string) => JSON.parse(readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8'));
 const areas: Area[] = readData('areas.json');
 const crossings: Crossing[] = readData('crossings.json');
+const places: (Point & { id: string; municipality: string })[] = readData('places.json');
 
 // 3 highly urbanized cities, 6 component cities and 44 municipalities.
 // Source: https://www.philatlas.com/visayas/r07/cebu.html, which republishes the PSA's list.
@@ -46,6 +47,7 @@ const LAND: Record<string, Box[]> = {
   Mactan: [[10.235, 10.335, 123.925, 124.045]],
   Olango: [[10.225, 10.3, 124.03, 124.08]],
   Bantayan: [[11.12, 11.31, 123.69, 123.82]],
+  Sumilon: [[9.428, 9.436, 123.385, 123.393]],
   Malapascua: [[11.32, 11.345, 124.105, 124.125]],
   'Pacijan (Camotes)': [[10.6, 10.7, 124.28, 124.395]],
   'Poro (Camotes)': [[10.61, 10.73, 124.395, 124.52]],
@@ -98,6 +100,12 @@ test('all 53 cities and towns are covered, and no others', () => {
   assert.deepEqual([...new Set(areas.map(({ municipality }) => municipality))].sort(), [...MUNICIPALITIES].sort());
 });
 
+test('every place is in a city or town that the areas use, spelled the same way', () => {
+  const municipalities = new Set(areas.map(({ municipality }) => municipality));
+  const unknown = places.filter(({ municipality }) => !municipalities.has(municipality));
+  assert.deepEqual(unknown.map(({ id, municipality }) => `${id}: ${municipality}`), []);
+});
+
 test('the three largest cities have all their barangays', () => {
   for (const [city, count] of Object.entries(BARANGAYS)) {
     assert.equal(areas.filter(({ municipality }) => municipality === city).length, count, city);
@@ -115,7 +123,7 @@ test('each crossing joins two islands, with each port on its own side', () => {
 
 test('every island without a bridge has a port', () => {
   const ports = new Set(crossings.flatMap((crossing) => crossing.ports.map(({ island }) => island)));
-  const islands = new Set(areas.map(({ island }) => island).filter((island) => island !== null && island !== 'Mactan'));
+  const islands = new Set([...areas, ...places].map(({ island }) => island).filter((island) => island !== null && island !== 'Mactan'));
   assert.deepEqual([...islands].filter((island) => !ports.has(island)), []);
 });
 

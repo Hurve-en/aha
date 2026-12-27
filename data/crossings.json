@@ -113,5 +113,28 @@
       "url": "https://pamasahe.com/routes/jagutapay-pilar-jomalia-shipping-schedule-fares",
       "note": "Listing for Jomalia Shipping, updated December 2026: estimated travel time 1 hour. Port position from https://www.openstreetmap.org/node/776465421."
     }
+  },
+  {
+    "id": "bancogon-sumilon",
+    "ports": [
+      {
+        "name": "Bancogon, Oslob",
+        "island": null,
+        "lat": 9.45653,
+        "lon": 123.37791
+      },
+      {
+        "name": "Sumilon Island",
+        "island": "Sumilon",
+        "lat": 9.43494,
+        "lon": 123.39011
+      }
+    ],
+    "minutes": 20,
+    "is_estimate": false,
+    "source": {
+      "url": "https://suroy.ph/sumilon-island-and-sandbar-in-cebu/",
+      "note": "Guide updated 2026-12-20: 15 to 30 minutes, not a timetable. We picked 20 inside that range, the time in https://www.jonnymelon.com/sumilon-island-cebu/ (February 2026). Both piers are the ends of https://www.openstreetmap.org/way/1493525461."
+    }
   }
 ]

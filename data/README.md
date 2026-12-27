@@ -1,6 +1,6 @@
 # Place data
 
-`places.json` holds the first 20 places, researched on 2026-12-27 to test the top 3.
+`places.json` holds 47 places in Cebu, researched on 2026-12-27.
 
 ## Price levels
 
@@ -26,8 +26,13 @@ What counts as one visit:
 
 ## Where the data comes from
 
-- **Coordinates and `osm_id`:** © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). The app and website must show this credit.
-- **Places without an `osm_id`:** Commonly Uncommon, Timezone and SM Bowling use the OpenStreetMap position of their building. Ngohiong Express, Kalipay! and Talisay Litson Food Park use the position given in their Suroy.ph source.
+- **OpenStreetMap data:** © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). The app and website must show this credit. We treat all of these as covered by that licence:
+  - place names, positions and `osm_id` in `places.json`
+  - area names and points in `areas.json`
+  - port positions in `crossings.json`
+  - all of `travel-times.csv`, because the times are calculated on OpenStreetMap roads
+- **Ferry and boat times:** each crossing in `crossings.json` names its `source`. Hagnaya to Santa Fe and Angasil to Santa Rosa come from OpenStreetMap. Danao to Consuelo and Pilar to Jagutapay come from Pamasahe.com listings. Maya to Malapascua and Bancogon to Sumilon are our pick inside the range a Suroy.ph guide gives. Waiting time is not included.
+- **Places without an `osm_id`:** Commonly Uncommon, Atelier Matcha, the three Timezone branches, SM Bowling, SM Skating and The Cebu Lighthouse use the OpenStreetMap position of their building or mall. Ngohiong Express, Kalipay!, Talisay Litson Food Park, Kokeek's, Esmen and Sugbo Mercado use the position given in their Suroy.ph source. Cyria's Kandingan and Kumedor use the position on their Michelin Guide page.
 - **Prices and proof of operation:** the pages in each place's `sources`.
 - Nothing is copied from Google Maps, and Google ratings are never stored.
 
@@ -48,9 +53,26 @@ What counts as one visit:
 - **Punched Coffee:** listed as open in October 2026, but its prices are from April 2025.
 - **House of Lechon:** operating, but its prices are from November 2024.
 - **Kartzone Cebu:** the track hosted a race in May 2026. The kart rental rates are from April 2025.
-- **Basdaku White Beach:** the fees are from visitor reports up to May 2025.
+- **Basdaku White Beach:** the fees are from May 2025.
+- **Talisay Litson Food Park:** ₱500 a kilo in September 2026, but about ₱900 in July. At ₱900 it would be level 2.
+- **Acacia Steakhouse:** some of the visitor reports in its second source are about another branch.
 - **Temple of Leah:** no official price list, and published hours disagree.
 - **Mactan Newtown Beach:** no official price list, and visitors report different fees.
 - **Kota Beach:** the `osm_id` is the resort beside the public beach.
+- **The Matcha Tokyo:** operating, but its prices are from December 2024.
+- **Esmen:** the price is from "early 2026" with no month, so its date is set to 2026-01-01.
+- **Sugbo Mercado:** moved in 2026. OpenStreetMap still shows the old lot, so its `osm_id` is `null`.
+- **Smooth Cafe:** its official site and visitor reports are current, but no prices were found.
+- **SM Skating:** reopened in April 2026. The only price found is from June 2024.
+- **Parola Seaview, Naga:** proof is one travel page that cites delivery reviews up to October 2026.
+- **Sumilon Sandbar:** sanctuary fees are changing and the sandbar closes on some Wednesdays. The boat takes 15 to 30 minutes, and we use 20. Ask before going.
+- **Fort San Pedro:** sources give ₱30 and ₱50. Both are level 1.
+- **Osmeña Peak:** the entrance is in Dalaguete, but one report puts the summit in Badian.
+- **Danao City Boardwalk:** open to the public, but no source states whether entry is free.
 
-15 of the 20 places use Suroy.ph, a Cebu travel site, and 14 of those have no other publisher as a source. Check those against a second source before launch.
+14 of the 47 places have only one publisher as a source. Check these before launch:
+
+- **Suroy.ph only (11):** Ngohiong Express, Sugbo Mercado, Hamakaze Ramen, Parola Seaview, Coffee Bear, Kota Beach, Mactan Newtown Beach, Sumilon Sandbar, Tingko Beach, Anjo World and Danao City Boardwalk.
+- **Official site only (3):** KYRO Café, Timezone Ayala Center Cebu and Timezone Ayala Malls Central Bloc.
+
+Lantaw, Oyster Bay, Cyria's Kandingan and Kumedor have two publishers, but both report the same Michelin selection.
