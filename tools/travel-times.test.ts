@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { calculateTravelTimes, kilometresBetween, saveTravelTimes, toCsv } from './travel-times.ts';
+import { calculateTravelTimes, kilometresBetween, saveTravelTimes } from './travel-times.ts';
 
 // A made-up map. Points are far apart, except the three on the islet, which are about 1 km from each other.
 const POINTS = {
@@ -58,7 +58,7 @@ const trip = async (
   crossings: ReturnType<typeof crossing>[],
   osrm: (address: string) => Promise<Response>,
 ) => {
-  const [row, ...others] = await calculateTravelTimes({ areas: [at(from)], places: [at(to)], crossings }, osrm);
+  const [row, ...others] = await calculateTravelTimes({ origins: [at(from)], places: [at(to)], crossings }, osrm);
   assert.deepEqual(others, []);
   return row && [row.minutes, row.needs_ferry];
 };
@@ -129,7 +129,7 @@ test('a point too far from any road, and too far to walk, stops the tool', async
 });
 
 test('a trip with no route stops the tool and says how many there are', async () => {
-  const data = { areas: [at('home'), at('bridged')], places: [at('cafe'), at('beach')], crossings: [FERRY] };
+  const data = { origins: [at('home'), at('bridged')], places: [at('cafe'), at('beach')], crossings: [FERRY] };
   await assert.rejects(
     calculateTravelTimes(data, fakeOsrm({ 'home-cafe': 9, 'bridged-cafe': 9 })),
     /^Error: 2 trips have no route.*home to beach.*bridged to beach/s,
@@ -140,7 +140,7 @@ test('OSRM is asked for roads only, 100 destinations at a time', async () => {
   const requests: URL[] = [];
   const places = Array.from({ length: 205 }, (_, index) => ({ ...at('cafe'), id: `cafe-${index}` }));
   const rows = await calculateTravelTimes(
-    { areas: [at('home')], places, crossings: [FERRY] },
+    { origins: [at('home')], places, crossings: [FERRY] },
     fakeOsrm({ 'home-cafe': 9 }, {}, requests),
   );
   assert.equal(rows.length, 205);
@@ -150,30 +150,63 @@ test('OSRM is asked for roads only, 100 destinations at a time', async () => {
   assert.ok(requests.every(({ searchParams }) => searchParams.get('exclude') === 'ferry'));
 });
 
-test('the CSV has a fixed order, whatever the order of the data', async () => {
-  const osrm = fakeOsrm({ 'home-cafe': 9, 'bridged-cafe': 8, 'home-beach': 7, 'bridged-beach': 6 });
-  const data = { areas: [at('home'), at('bridged')], places: [at('cafe'), at('beach')], crossings: [] };
-  const reversed = { areas: [...data.areas].reverse(), places: [...data.places].reverse(), crossings: [] };
-  const csv = toCsv(await calculateTravelTimes(data, osrm));
-  assert.equal(
-    csv,
-    'place_id,area_id,minutes,needs_ferry\nbeach,bridged,6,false\nbeach,home,7,false\ncafe,bridged,8,false\ncafe,home,9,false\n',
-  );
-  assert.equal(toCsv(await calculateTravelTimes(reversed, osrm)), csv);
-});
-
-const madeUpFolder = () => {
+const AREA_FILE = 'travel-times.csv';
+const PLACE_FILE = 'place-travel-times.csv';
+const madeUpFolder = (areas: Name[], places: Name[]) => {
   const folder = mkdtempSync(join(tmpdir(), 'aha-times-'));
-  writeFileSync(join(folder, 'areas.json'), JSON.stringify([at('home')]));
-  writeFileSync(join(folder, 'places.json'), JSON.stringify([at('cafe')]));
+  writeFileSync(join(folder, 'areas.json'), JSON.stringify(areas.map(at)));
+  writeFileSync(join(folder, 'places.json'), JSON.stringify(places.map(at)));
   writeFileSync(join(folder, 'crossings.json'), JSON.stringify([FERRY]));
-  return { url: pathToFileURL(`${folder}/`), csv: join(folder, 'travel-times.csv') };
+  return { url: pathToFileURL(`${folder}/`), read: (file: string) => readFileSync(join(folder, file), 'utf8'), folder };
 };
 
-test('the finished times are saved', async () => {
-  const { url, csv } = madeUpFolder();
-  await saveTravelTimes(url, fakeOsrm({ 'home-cafe': 9 }));
-  assert.equal(readFileSync(csv, 'utf8'), 'place_id,area_id,minutes,needs_ferry\ncafe,home,9,false\n');
+// Every road here takes as long both ways, except the one-way street between the cafe and the bridged place.
+const town = fakeOsrm({
+  'home-cafe': 9, 'home-bridged': 8, 'home-harbour': 30, 'pier-beach': 7, 'cafe-harbour': 20, 'bridged-harbour': 25,
+  'cafe-bridged': 3, 'bridged-cafe': 5,
+});
+
+test('the times from areas are saved', async () => {
+  const { url, read } = madeUpFolder(['home'], ['cafe', 'beach']);
+  await saveTravelTimes(url, town);
+  assert.equal(read(AREA_FILE), 'place_id,area_id,minutes,needs_ferry\nbeach,home,97,true\ncafe,home,9,false\n');
+});
+
+test('the times between places are saved in both directions, without trips from a place to itself', async () => {
+  const { url, read } = madeUpFolder(['home'], ['cafe', 'bridged', 'beach']);
+  await saveTravelTimes(url, town);
+  assert.deepEqual(read(PLACE_FILE).split('\n'), [
+    'from_place_id,to_place_id,minutes,needs_ferry',
+    'beach,bridged,92,true',
+    'beach,cafe,87,true',
+    'bridged,beach,92,true',
+    'bridged,cafe,5,false',
+    'cafe,beach,87,true',
+    'cafe,bridged,3,false',
+    '',
+  ]);
+});
+
+test('the files have a fixed order, whatever the order of the data', async () => {
+  const one = madeUpFolder(['home', 'harbour'], ['cafe', 'beach', 'bridged']);
+  const other = madeUpFolder(['harbour', 'home'], ['bridged', 'beach', 'cafe']);
+  await saveTravelTimes(one.url, town);
+  await saveTravelTimes(other.url, town);
+  for (const file of [AREA_FILE, PLACE_FILE]) assert.equal(one.read(file), other.read(file));
+});
+
+const assertNothingSaved = (folder: string) => {
+  for (const file of [AREA_FILE, PLACE_FILE]) assert.equal(existsSync(join(folder, file)), false, file);
+};
+
+test('nothing is saved when only a trip between places has no route', async () => {
+  const { url, folder } = madeUpFolder(['home'], ['cafe', 'bridged']);
+  // OSRM finds the way from the area to both places, but not between them.
+  await assert.rejects(
+    saveTravelTimes(url, fakeOsrm({ 'home-cafe': 9, 'home-bridged': 8 })),
+    /^Error: 2 trips have no route.*cafe to bridged.*bridged to cafe/s,
+  );
+  assertNothingSaved(folder);
 });
 
 // Three sources (home and both ports) and three destinations (both ports and the cafe).
@@ -196,9 +229,9 @@ const FAILURES: Record<string, [() => Promise<Response>, RegExp]> = {
 };
 for (const [name, [osrm, message]] of Object.entries(FAILURES)) {
   test(`nothing is saved when ${name}`, async () => {
-    const { url, csv } = madeUpFolder();
+    const { url, folder } = madeUpFolder(['home'], ['cafe']);
     await assert.rejects(saveTravelTimes(url, osrm), message);
-    assert.equal(existsSync(csv), false);
+    assertNothingSaved(folder);
   });
 }
 
@@ -207,40 +240,49 @@ type Located = { id: string; island: string | null; lat: number; lon: number };
 const readData = (file: string) => readFileSync(new URL(`../data/${file}`, import.meta.url), 'utf8');
 const areas: Located[] = JSON.parse(readData('areas.json'));
 const places: Located[] = JSON.parse(readData('places.json'));
-const [header, ...lines] = readData('travel-times.csv').trimEnd().split('\n');
-const saved = lines.map((line) => {
-  const [placeId, areaId, minutes, needsFerry] = line.split(',');
-  return { placeId, areaId, minutes: Number(minutes), needsFerry };
-});
+const SAVED_FILES = {
+  'travel-times.csv': { header: 'place_id,area_id,minutes,needs_ferry', others: areas },
+  'place-travel-times.csv': { header: 'from_place_id,to_place_id,minutes,needs_ferry', others: places },
+};
 
-test('the saved file has every place and area pair once, in order, and no others', () => {
-  assert.equal(header, 'place_id,area_id,minutes,needs_ferry');
-  const expected = places.flatMap((place) => areas.map((area) => `${place.id},${area.id}`)).sort();
-  const actual = saved.map(({ placeId, areaId }) => `${placeId},${areaId}`);
-  const [expectedSet, actualSet] = [new Set(expected), new Set(actual)];
-  const rerun = 'data/ changed. Run tools/travel-times.ts again';
-  assert.deepEqual(expected.filter((pair) => !actualSet.has(pair)).slice(0, 5), [], rerun);
-  assert.deepEqual(actual.filter((pair) => !expectedSet.has(pair)).slice(0, 5), [], rerun);
-  assert.deepEqual(actual, expected, 'A pair is repeated or out of order');
-});
+for (const [file, { header, others }] of Object.entries(SAVED_FILES)) {
+  const readSaved = () => {
+    const [savedHeader, ...lines] = readData(file).trimEnd().split('\n');
+    const pairs = lines.map((line) => line.split(',').slice(0, 2).join(','));
+    const trips = lines.flatMap((line) => {
+      const [placeId, otherId, minutes, needsFerry] = line.split(',');
+      const place = places.find(({ id }) => id === placeId);
+      const other = others.find(({ id }) => id === otherId);
+      return place && other ? [{ place, other, minutes: Number(minutes), needsFerry }] : [];
+    });
+    return { savedHeader, pairs, trips };
+  };
 
-const savedTrips = saved.flatMap(({ placeId, areaId, ...times }) => {
-  const place = places.find(({ id }) => id === placeId);
-  const area = areas.find(({ id }) => id === areaId);
-  return place && area ? [{ place, area, ...times }] : [];
-});
-
-test('every saved time is believable', () => {
-  const wrong = savedTrips.filter(({ place, area, minutes }) => {
-    const speed = kilometresBetween(place, area) / (minutes / 60);
-    return !Number.isInteger(minutes) || minutes < 1 || minutes > 720 || speed > 80;
+  test(`${file} has every pair once, in order, and no others`, () => {
+    const { savedHeader, pairs: actual } = readSaved();
+    assert.equal(savedHeader, header);
+    const expected = places
+      .flatMap(({ id }) => others.filter((other) => other.id !== id).map((other) => `${id},${other.id}`))
+      .sort();
+    const [expectedSet, actualSet] = [new Set(expected), new Set(actual)];
+    const rerun = 'data/ changed. Run tools/travel-times.ts again';
+    assert.deepEqual(expected.filter((pair) => !actualSet.has(pair)).slice(0, 5), [], rerun);
+    assert.deepEqual(actual.filter((pair) => !expectedSet.has(pair)).slice(0, 5), [], rerun);
+    assert.deepEqual(actual, expected, 'A pair is repeated or out of order');
   });
-  assert.deepEqual(wrong, []);
-});
 
-test('a saved trip needs a ferry exactly when no bridge or causeway joins the two sides', () => {
-  const joined: Record<string, string> = { Mactan: 'mainland', 'Poro (Camotes)': 'Pacijan (Camotes)' };
-  const side = ({ island }: Located) => joined[island ?? 'mainland'] ?? island ?? 'mainland';
-  const wrong = savedTrips.filter(({ place, area, needsFerry }) => needsFerry !== String(side(place) !== side(area)));
-  assert.deepEqual(wrong, []);
-});
+  test(`every time in ${file} is believable`, () => {
+    const wrong = readSaved().trips.filter(({ place, other, minutes }) => {
+      const speed = kilometresBetween(place, other) / (minutes / 60);
+      return !Number.isInteger(minutes) || minutes < 1 || minutes > 720 || speed > 80;
+    });
+    assert.deepEqual(wrong, []);
+  });
+
+  test(`a trip in ${file} needs a ferry exactly when no bridge or causeway joins the two sides`, () => {
+    const joined: Record<string, string> = { Mactan: 'mainland', 'Poro (Camotes)': 'Pacijan (Camotes)' };
+    const side = ({ island }: Located) => joined[island ?? 'mainland'] ?? island ?? 'mainland';
+    const wrong = readSaved().trips.filter(({ place, other, needsFerry }) => needsFerry !== String(side(place) !== side(other)));
+    assert.deepEqual(wrong, []);
+  });
+}
