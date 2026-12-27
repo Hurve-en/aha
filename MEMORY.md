@@ -5,7 +5,7 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 ## Now
 - **Current phase:** building slice 1
 - **Last thing that ran:** the real places load into the local database (B4 merged). 128 searches over HTTP matched a separate calculation
-- **Next action:** finish M2, M4, M5 and B5. Then T1 and F2
+- **Next action:** finish M4, M5 and B5. Then T1 and F2
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -37,7 +37,7 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 | 2 | B2 | 185 starting areas and the 5 ferry crossings | Backend | `build/s1-areas` | F1 | S1.3 | done | 1 |
 | 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | done | 1 |
 | 3 | B3 | Travel times tool, its tests, and the saved times | Backend | `build/s1-travel-times` | B2 | S1.3 | done | 1 |
-| 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | doing | 1 |
+| 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | done | 1 |
 | 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | done | 1 |
 | 3 | M4 | Top 3 list, everyone's times, and the loading, few, none, offline and failed states | Mobile | `build/s1-results` | M1 | S1.1 to S1.5, S1.6 (list part), S1.7, S1.8, S1.9 | doing | 1 |
 | 4 | B5 | Finish the 47 places: add a sourced Sumilon boat crossing, run the travel times again, and extend the OpenStreetMap licence note to names and travel times | Backend | `data/more-places` | P7, B3 | S1.3 | doing | 1 |
@@ -81,6 +81,7 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 - Map pins aren't tappable in slice 1. A place is chosen from its row.
 - M4: the strip about left-out places uses a text link with a 44-point touch area, not `Button compact`.
 - `fixtures/` is for tests only and never ships.
+- Two friends may have the same name in slice 1. Slice 2's backend refuses it, so the app must block it by then.
 - B3: starts with the places already in `dev`. When P7 is merged, run B3's and B4's tools again as a small new task.
 - Only one worktree at a time can run the local Supabase, because they share its ports. B1 has it in wave 2, B4 in wave 4, T1 in wave 5.
 
