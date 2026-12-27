@@ -125,10 +125,10 @@ Asked for by Hurveen on 2026-12-27. It changes the finished slice 1, so `dev` ke
 | 2 | E3 | Results: outing rows, prices, and the loading, few, none, left out and failed states | Mobile 1 | `build/1b-results` | E1 | S1B.2, S1B.7 to S1B.10, S1B.13, S1.4, S1.5, S1.7, S1.9 | no | done | 1 |
 | 2 | E4 | Evidence for the chosen outing | Mobile 3 | `build/1b-evidence` | E1 | S1B.11, S1B.12, S1.3 | no | done | 1 |
 | 2 | E5 | Map with several numbered stops | Mobile 4 | `build/1b-map` | E1 | S1B.12, S1.6 | no | done | 1 |
-| 3 | K1 | Clean up: remove the old one-category code and types, and update `README.md` and `CLAUDE.md` | Mobile | `build/1b-cleanup` | D1, D2, E2 to E5 | all tests pass | no | todo | 0 |
-| 3 | V1 | Load the real data, then compare at least 100 searches with a separate calculation, and measure the slowest search | Checker, not D1 or D2 | - | D1, D2 | S1B.1, S1B.2, S1B.5, S1B.9 | yes | todo | 0 |
+| 3 | K1 | Clean up: remove the old one-category code and types, and update `README.md` and `CLAUDE.md` | Mobile | `build/1b-cleanup` | D1, D2, E2 to E5 | all tests pass | no | done | 1 |
+| 3 | V1 | Load the real data, then compare at least 100 searches with a separate calculation, and measure the slowest search | Checker, not D1 or D2 | - | D1, D2 | S1B.1, S1B.2, S1B.5, S1B.9 | yes | done | 1 |
 | 4 | T2 | Every S1 and S1B check in the iPhone simulator, with the real backend | Checker, not a builder | - | K1, V1 | S1.1 to S1.9, S1B.1 to S1B.15 | yes | todo | 0 |
-| 4 | R3 | Independent review: code, security, privacy | Reviewer, not a builder | - | K1 | - | no | todo | 0 |
+| 4 | R3 | Independent review: code, security, privacy | Reviewer, not a builder | - | K1 | - | no | done | 1 |
 | 5 | R4 | Fix what V1, T2 and R3 find. Split it by the owned files below if there is a lot | Builders | `build/1b-fixes` | T2, R3 | the failed checks | - | todo | 0 |
 
 D1 and D2 take turns: D1 first, while D2 writes code. Wave 2 only needs E1, so E2 and E3 can start beside them. Start E4 and E5 when D1 or D2 finishes. V1 runs before T2, never beside it.
@@ -183,7 +183,6 @@ Nothing in slice 1 waits for these.
 | Slice 4 | A Google billing account, with a hard limit on lookups | Yes, if he still wants ratings |
 | Slice 4 | Keep the map while trending is on: Google Maps (needs the billing account), or hide Apple's map | Google Maps |
 | Slice 4 | "Recent with many views": a person checks videos by hand, or videos are only shown | Check by hand, because he asked for it |
-| Putting the backend online | Create the online database and run its migrations | Yes, after slice 2 passes on the Mac |
 | Release | Apple's $99 a year, publishing, and each `dev` into `main` | Yes, after slice 5 |
 
 ## Decisions
@@ -217,6 +216,7 @@ Nothing in slice 1 waits for these.
 | 2026-12-27 | Show up to 5 results instead of 3, from 1B on | Hurveen's choice, after using slice 1 on his iPhone. More to choose from | Places 4 and 5 are less fair, and the list leaves less room for the map |
 | 2026-12-27 | The typed price is per person for the whole outing, not for each stop | Hurveen's choice. People know what they can spend that day | Can't give one stop its own limit |
 | 2026-12-27 | Until Hurveen chooses, slice 4 plans on Apple Maps, with the map hidden while the trending filter is on | It costs nothing, and Google bans its ratings beside another map | The map disappears when he filters by trending |
+| 2026-12-28 | 1B's search database goes online in Hurveen's Supabase project `AHA` (Singapore, free plan) once 1B's tests pass, and the iPhone's app then uses it. The local database stays for tests. Saved plans go online later, after slice 2's security checks | Hurveen created the project and said yes. Areas, places and travel times hold no personal data | Anyone with the public key can search, with no request limit until N3. The free plan pauses after a week without use |
 
 ## How we work
 - Branch from `dev` for every task. Checked work merges into `dev`. Pull requests into `main` no longer wait for Hurveen (his decision, 2026-12-27), but only checked and tested work goes there.
