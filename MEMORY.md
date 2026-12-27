@@ -4,8 +4,8 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 
 ## Now
 - **Current phase:** building slice 1
-- **Last thing that ran:** all planning documents checked against each other, and the design merged with them
-- **Next action:** finish F1, B1, B2 and P7. M1 starts when F1 is merged. B1 and B2 started early because they don't touch F1's files
+- **Last thing that ran:** F1 merged into `dev`. Types, lint and tests pass on GitHub Actions
+- **Next action:** finish M1, B1, B2 and P7. Then M2, M3 and M4 start after M1, and B3 after B2
 - **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
 
 ## Task board
@@ -20,7 +20,7 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | P6 | Design system and slice 1 screens | UI/UX designer | `design/system` | done | 1 |
 | P5 | Check all planning results against each other | Manager | `docs/planning` | done | 1 |
 | P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | doing | 1 |
-| F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | doing | 1 |
+| F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | done | 1 |
 | S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | doing | 0 |
 | S2 | Slice 2: accounts and saved plans | Backend, Mobile | - | todo | 0 |
 | S3 | Slice 3: friend link and response page | Backend, Web | - | todo | 0 |
@@ -32,10 +32,10 @@ At most 4 agents at a time, including P7 and F1. Tasks in the same wave can run 
 
 | Wave | ID | Task | Agent | Branch | Depends on | PRD checks | State | Tries |
 |---|---|---|---|---|---|---|---|---|
-| 1 | F1, P7 | See the board above | | | - | - | doing | 1 |
+| 1 | F1, P7 | F1 is done. See the board above | | | - | - | doing | 1 |
 | 2 | B1 | Database: tables, read-only access, `list_categories`, `suggest_places`, input errors, and tests with made-up data | Backend | `build/s1-database` | F1 | S1.1, S1.2, S1.3, S1.4, S1.5, S1.8, S1.9 | doing | 1 |
 | 2 | B2 | About 190 starting areas and the 5 ferry crossings | Backend | `build/s1-areas` | F1 | S1.3 | doing | 1 |
-| 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | todo | 0 |
+| 2 | M1 | App base: theme, shared components, plan state, API calls with errors, sample answers, and an empty `TripMap` | Mobile | `build/s1-app-base` | F1 | S1.9 | doing | 1 |
 | 3 | B3 | Travel times tool, its tests, and the saved times | Backend | `build/s1-travel-times` | B2 | S1.3 | todo | 0 |
 | 3 | M2 | Home, friends and areas, area search | Mobile | `build/s1-group` | M1 | S1.2, S1.9 | todo | 0 |
 | 3 | M3 | Category and price | Mobile | `build/s1-choose` | M1 | S1.5, S1.8 | todo | 0 |
