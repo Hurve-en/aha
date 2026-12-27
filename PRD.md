@@ -49,9 +49,9 @@ Each check is answered yes or no. **(Q1)** means the check uses the recommended 
 
 - [ ] **S4.1 Live, never stored.** The suggested places show a Google rating and number of reviews. After the lookup, no rating or review count is in our database.
 - [ ] **S4.2 A failed lookup.** If the lookup fails, reaches its limit or finds nothing, the place still appears with "rating unavailable", never as 0 stars.
-- [ ] **S4.3 Fairness comes first.** The same plan gives the same places in the same order with ratings on and with ratings failing.
-- [ ] **S4.4 Trending label.** A place just meeting the rating and review limits is labelled trending. A place just below either limit, or with no rating, is not. (Q4)
-- [ ] **S4.5 Videos are only shown.** YouTube videos appear beside a place. Adding or removing one changes neither its order nor its trending label. A place with no video shows no empty box.
+- [ ] **S4.3 Fairness comes first.** With the trending filter off, the same plan gives the same places in the same order with ratings on and with ratings failing.
+- [ ] **S4.4 Trending filter.** With the filter on, only places that meet the trending limits are shown, still in fair order. A place just below a limit, or with no data, is left out. If the lookup fails, the app says trending can't be checked right now and offers results without it. (Q4)
+- [ ] **S4.5 Videos are only shown.** YouTube videos appear beside a place. Adding or removing one never changes the fair order. A place with no video shows no empty box.
 
 ### Slice 5: website
 
@@ -84,7 +84,7 @@ All of these are **not decided**. The recommendation is used until someone decid
 | Q1 | Does the organizer count as a traveller? | Yes. They add their own area like everyone else, or fairness ignores them | Slice 1 |
 | Q2 | When are two trips tied? | Round to whole minutes, then compare. If the total ties too, order by a fixed place ID so results never shuffle | Slice 1 |
 | Q3 | What does "affordable" mean, and what about unknown prices? | The organizer sets a maximum price per person in pesos. Leave out unknown prices and say how many | Slice 1 |
-| Q4 | What rating counts as trending, and is it a filter? | A label, not a filter, because ratings are only looked up for the short list. Start with 4.5 stars and 100 reviews, then adjust after looking at real places. These numbers are a starting guess | Slice 4 |
+| Q4 | What counts as trending? | It is a filter, as Hurveen asked: strong ratings and reviews, or a recent video with many views. It is checked live on the short list only. Start with 4.5 stars and 100 reviews, then adjust after looking at real places. These numbers are a starting guess, and the video limit is not decided | Slice 4 |
 | Q5 | When does the link expire? | Require a start time before sharing. Responses close at finalizing or the start time. The page then shows only the final place until 24 hours after the start, then expires | Slice 3 |
 | Q6 | How does a friend say who they are? | They pick their name from the plan's list. The organizer can undo a wrong "I can't come", since anyone with the link can respond | Slice 3 |
 | Q7 | Which answers can a friend give? | "Works for me", "I don't like this place" and "I can't come" | Slice 3 |
