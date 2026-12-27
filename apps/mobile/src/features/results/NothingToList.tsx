@@ -2,7 +2,8 @@ import type { CategoryId } from '@aha/api';
 
 import { failureText, type ApiFailure } from '../../api';
 import { Button, CATEGORIES, Message, pesos, Screen, type ButtonProps, type IconName } from '../../components';
-import { ORGANIZER_ID, usePlan, type GroupProblem, type Traveller } from '../../plan';
+import { usePlan } from '../../plan';
+import { groupProblemText } from '../group/names';
 import { ResultsHeader } from './ResultsHeader';
 import { useWaysBack } from './useWaysBack';
 import { count } from './words';
@@ -63,7 +64,7 @@ export function UnfinishedPlan() {
       header="No places yet"
       icon="map-marker-question-outline"
       title="Your plan isn't finished"
-      body={groupProblem ? missingFromGroup(groupProblem, travellers) : 'Pick what you want to do first.'}
+      body={`${groupProblemText(groupProblem, travellers) ?? 'Pick what you want to do first'}.`}
       buttons={[
         groupProblem
           ? { label: "Add who's coming", onPress: toGroup }
@@ -71,12 +72,6 @@ export function UnfinishedPlan() {
       ]}
     />
   );
-}
-
-function missingFromGroup({ travellerId, missing }: GroupProblem, travellers: Traveller[]): string {
-  if (missing === 'name') return 'Someone still needs a name.';
-  if (travellerId === ORGANIZER_ID) return 'You still need an area.';
-  return `${travellers.find(({ id }) => id === travellerId)?.name} still needs an area.`;
 }
 
 type MessageScreenProps = {

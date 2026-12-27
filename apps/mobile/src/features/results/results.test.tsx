@@ -521,7 +521,7 @@ test.each([
   [
     'a blank name',
     { ...samplePlan, travellers: samplePlan.travellers.map((person) => (person.id === ORGANIZER_ID ? person : { ...person, name: ' ' })) },
-    'Someone still needs a name.',
+    'Every friend needs a name.',
     "Add who's coming",
     /^Group:/,
   ],
