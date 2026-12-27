@@ -15,7 +15,7 @@
 | 2. Accounts and saved plans | Log in, save a plan, reopen it, see more places, pick the final place | S2 checks |
 | 3. Friend link and response page | Share a link. Friends respond in a browser without an account | S3 checks |
 | 4. Ratings and trending | See live Google ratings and YouTube videos beside the suggested places | S4 checks |
-| 5. Website | Learn what AHA does and get the Android app | S5 checks |
+| 5. Website | Learn what AHA does and get the iPhone app | S5 checks |
 
 ## Done means
 
@@ -55,9 +55,9 @@ Each check is answered yes or no. **(Q1)** means the check uses the recommended 
 
 ### Slice 5: website
 
-- [ ] **S5.1 Clear purpose.** The first screen says what AHA does, that it covers Cebu, and that the app is on Android first.
-- [ ] **S5.2 Download works.** The download button opens the AHA page on Google Play. Until that page exists, the site says "coming soon" and has no dead button.
-- [ ] **S5.3 iPhone visitors.** An iPhone visitor is told the iPhone app isn't available yet, and is not sent to Google Play as if it would work.
+- [ ] **S5.1 Clear purpose.** The first screen says what AHA does, that it covers Cebu, and that the app is on iPhone first.
+- [ ] **S5.2 Download works.** The download button opens the AHA page on the App Store. Until that page exists, the site says "coming soon" and has no dead button.
+- [ ] **S5.3 Android visitors.** An Android visitor is told the Android app isn't available yet, and is not sent to the App Store as if it would work.
 - [ ] **S5.4 Privacy notice.** The notice opens in one tap from the website and from the friend response page, without an account.
 
 ## Not included
@@ -68,11 +68,11 @@ Each check is answered yes or no. **(Q1)** means the check uses the recommended 
 - GPS or exact addresses
 - Live traffic
 - An automatic trending score from TikTok or YouTube
-- iPhone release, until Android works
+- Android release, until iPhone works
 
 ## Ideas for later
 
-- iPhone release
+- Android release
 - Better ferry times
 
 ## Open questions

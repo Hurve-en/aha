@@ -1,17 +1,17 @@
 # Development roadmap: AHA
 
-Build one thin slice at a time, Android first. Start a slice only when the one before it is done. Check numbers such as S1.1 and question numbers such as Q1 are in [PRD.md](PRD.md).
+Build one thin slice at a time, iPhone first. Start a slice only when the one before it is done. Check numbers such as S1.1 and question numbers such as Q1 are in [PRD.md](PRD.md).
 
 **Every slice is done when:** its PRD checks pass, types, lint, tests and build pass, and someone other than the builder has reviewed it.
 
 ## Slice 1: top 3
-- **Goal:** enter a group and get up to 3 fair places on an Android phone. No account; nothing is saved.
+- **Goal:** enter a group and get up to 3 fair places on an iPhone. No account; nothing is saved.
 - **Needs first:** answers to Q1, Q2, Q3, Q8 and Q11, the first checked places, and saved travel times.
 - **Steps:**
   - [ ] Types, lint, one passing test, and CI that runs them
   - [ ] Fair ranking, tested with made-up travel times
   - [ ] Category and price filters
-  - [ ] Enter the group and see the results on Android
+  - [ ] Enter the group and see the results on iPhone
 - **Test plan:**
   - Ranking: S1.1 and S1.2, plus both ties in Q2.
   - Island: one island friend, everyone on the same island, a place on the island.
@@ -19,7 +19,7 @@ Build one thin slice at a time, Android first. Start a slice only when the one b
   - Missing data: unknown price with the filter on and off. A missing travel time must never count as 0 minutes.
   - Wrong input: no people, blank name, an area not on the list.
   - Failure: with no internet, the app says so and lets the person retry.
-- **Done when:** S1.1 to S1.5 pass on an Android emulator or phone.
+- **Done when:** S1.1 to S1.5 pass in the iPhone simulator, and Hurveen has tried it on his iPhone.
 
 ## Slice 2: accounts and saved plans
 - **Goal:** the organizer logs in, saves plans and picks a final place.
@@ -69,7 +69,7 @@ Build one thin slice at a time, Android first. Start a slice only when the one b
 - **Done when:** S4.1 to S4.5 pass, including with the lookup turned off.
 
 ## Slice 5: website
-- **Goal:** explain AHA and lead Android users to the app.
+- **Goal:** explain AHA and lead iPhone users to the app.
 - **Needs first:** the chosen design and a reviewed privacy notice.
 - **Steps:**
   - [ ] Home page
@@ -82,8 +82,8 @@ Build one thin slice at a time, Android first. Start a slice only when the one b
 - **Done when:** S5.1 to S5.4 pass.
 
 ## Release
-- **Where it runs:** Android through Google Play, the website on Cloudflare, the backend on Supabase. iPhone comes later.
-- **Before release:** the owner approves the store fee and publishing, the legal review is done, and Google Play's current rules are checked, including any on deleting accounts.
+- **Where it runs:** iPhone through the App Store, the website on Cloudflare, the backend on Supabase. Android comes later.
+- **Before release:** the owner approves the store fee and publishing, the legal review is done, and Apple's current App Store rules are checked, including any on deleting accounts.
 - **Known risk:** a free Supabase project pauses after 1 week of inactivity. Friend links would stop working, and automatic deletion may not run. Decide on the paid plan before real users.
-- **How to undo a bad release:** not decided. Recommended: put the previous website version back, stop the Android rollout and send a fixed build. Practise it once before release.
+- **How to undo a bad release:** not decided. Recommended: put the previous website version back, remove the app update from sale and send a fixed build. Practise it once before release.
 - **How we'll notice errors:** not decided. Recommended: start with the error logs of the services we already use, and keep names, areas and links out of them.
