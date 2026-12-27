@@ -1,48 +1,55 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import type { SuggestResponse } from '@aha/api';
-import { userEvent } from '@testing-library/react-native';
+import type { SuggestOutingsResponse } from '@aha/api';
+import { fireEvent, userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
-import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
+import { Dimensions, ScrollView, StyleSheet } from 'react-native';
 
-import { suggestPlaces, type ApiFailure, type ApiResult } from '../../api';
+import { suggestOutings, type ApiResult, type OutingFailure } from '../../api';
 import ResultsRoute from '../../app/results';
 import { Text } from '../../components';
 import {
-  areas,
-  failures,
-  ferryPlaces,
-  ferryPlan,
-  noPlaces,
-  noPlacesWithUnknownPrices,
-  onePlace,
+  farFriendOutings,
+  farFriendPlan,
+  ferryBetweenStops,
+  fiveOutings,
+  fivePlaces,
+  noKnownPrice,
+  noMatch,
+  oneOuting,
+  outingFailures,
+  priceTooLow,
   samplePlan,
-  tenPeople,
-  threePlaces,
-  tiedPlaces,
-  twoPlaces,
-  unknownPrice,
+  tenPeopleOutings,
+  tenPeoplePlan,
+  tiedOutings,
+  twoOutings,
 } from '../../fixtures';
 import { TestProviders } from '../../fixtures/TestProviders';
 import { ORGANIZER_ID, usePlan, type PlanState } from '../../plan';
-import { motion, size } from '../../theme';
+import { size } from '../../theme';
 
 jest.mock('../../api', () => ({
   ...jest.requireActual<typeof import('../../api')>('../../api'),
-  suggestPlaces: jest.fn(),
+  suggestOutings: jest.fn(),
 }));
 
-const search = jest.mocked(suggestPlaces);
+const search = jest.mocked(suggestOutings);
 const IPHONE = { width: 390, height: 844, scale: 3, fontScale: 1 };
-const REMOVE_LIMIT = 'Remove the price limit';
 
-/** Like the real call, only accepts an answer for the areas that were asked for. */
-const answerWith = (data: SuggestResponse) =>
-  search.mockImplementation(async ({ p_area_ids }) => {
+const placePlan: PlanState = { ...samplePlan, stops: ['restaurant'] };
+const twoStopPlan: PlanState = { ...samplePlan, stops: ['mall', 'cafe'], priceText: '500' };
+const threeStopPlan: PlanState = { ...samplePlan, stops: ['mall', 'cafe', 'games'] };
+const lowPricePlan: PlanState = { ...threeStopPlan, priceText: '119' };
+
+/** Like the real call, only accepts an answer for the areas and stops that were asked for. */
+const answerWith = (data: SuggestOutingsResponse) =>
+  search.mockImplementation(async ({ p_area_ids, p_categories }) => {
     expect(data.origins.map(({ area_id }) => area_id)).toEqual(p_area_ids);
+    for (const { stops } of data.outings) expect(stops.map(({ category }) => category)).toEqual(p_categories);
     return { ok: true, data };
   });
-const failWith = (error: ApiFailure) => search.mockResolvedValueOnce({ ok: false, error });
+const failWith = (error: OutingFailure) => search.mockResolvedValueOnce({ ok: false, error });
 const resize = (change: Partial<typeof IPHONE>) =>
   act(async () => Dimensions.set({ window: { ...IPHONE, ...change }, screen: { ...IPHONE, ...change } }));
 
@@ -52,28 +59,31 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  jest.restoreAllMocks();
   jest.useRealTimers();
 });
 
 /** Stands in for the screens of other tasks, and shows what the plan still holds. */
 function PlanSummary({ title }: { title: string }) {
-  const { travellers, budget } = usePlan();
+  const { travellers, stops, priceText } = usePlan();
   return (
     <Text>
-      {title}: {travellers.map(({ name, area }) => `${name} ${area?.id}`).join(', ')}, {budget ?? 'any price'}
+      {title}: {travellers.map(({ name, area }) => `${name} ${area?.id}`).join(', ')}; {stops.join(' > ')}; {priceText || 'any price'}
     </Text>
   );
 }
 
-async function openResults(plan: PlanState | undefined = samplePlan) {
-  await renderRouter(
-    {
-      group: () => <PlanSummary title="Group" />,
-      choose: () => <PlanSummary title="Choose" />,
-      results: ResultsRoute,
-    },
-    { initialUrl: '/results', wrapper: ({ children }) => <TestProviders initialPlan={plan}>{children}</TestProviders> },
-  );
+const summaries = {
+  group: () => <PlanSummary title="Group" />,
+  choose: () => <PlanSummary title="Choose" />,
+  results: ResultsRoute,
+};
+
+async function openResults(plan: PlanState) {
+  await renderRouter(summaries, {
+    initialUrl: '/results',
+    wrapper: ({ children }) => <TestProviders initialPlan={plan}>{children}</TestProviders>,
+  });
 }
 
 const user = () => userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -89,382 +99,406 @@ const row = (index: number) => {
   return found;
 };
 const tapRow = async (index: number) => user().press(row(index));
-const tripLabels = () => screen.queryAllByLabelText(/minutes?|hours?/).flatMap(({ props }) =>
-  props.accessibilityRole === 'button' ? [] : [String(props.accessibilityLabel)],
-);
+const closeButtons = () => screen.queryAllByRole('button', { name: 'Close' });
+const title = (name: string) => screen.getByRole('header', { name });
 
 // The list
 
-test('searches with area ids only, never a name', async () => {
-  answerWith(threePlaces);
-  await openResults();
+test('searches with area ids, the stops in order and the price, never a name', async () => {
+  answerWith(twoOutings);
+  await openResults(twoStopPlan);
 
   expect(search).toHaveBeenCalledTimes(1);
   expect(search).toHaveBeenCalledWith({
     p_area_ids: ['sample-city-mango', 'coconut', 'guava', 'sample-city-papaya'],
-    p_category: 'restaurant',
-    p_budget_pesos: 1000,
+    p_categories: ['mall', 'cafe'],
+    p_budget_pesos: 500,
   });
 });
 
-test('lists 3 places in the order of the answer, and says the times are without traffic', async () => {
-  answerWith(threePlaces);
-  await openResults();
+test('lists 5 places in the order of the answer, honest about traffic without a tap', async () => {
+  answerWith(fivePlaces);
+  await openResults(placePlan);
 
-  expect(screen.getByRole('header', { name: '3 fair places' })).toBeOnTheScreen();
-  expect(screen.getByText('Restaurants, up to ₱1,000 · 4 people')).toBeOnTheScreen();
+  expect(title('3 fair places, 2 much farther')).toBeOnTheScreen();
+  expect(screen.getByText('Restaurants · 4 people')).toBeOnTheScreen();
+  expect(screen.getByText('Fairest means the longest trip is the shortest.')).toBeOnTheScreen();
+  expect(screen.getByText('Daytime in the city often takes about twice as long.')).toBeOnTheScreen();
   expect(screen.getByText('Longest trip, without traffic')).toBeOnTheScreen();
-  expect(rows()).toHaveLength(3);
+  expect(rows()).toHaveLength(5);
   expect(within(row(0)).getByText('Sample Grill')).toBeOnTheScreen();
-  expect(within(row(1)).getByText(/Very Long Sample Name/)).toBeOnTheScreen();
-  expect(within(row(2)).getByText('Test Noodles')).toBeOnTheScreen();
+  expect(within(row(4)).getByText('Hill View')).toBeOnTheScreen();
   expect(screen.getAllByText('Fairest')).toHaveLength(1);
   expect(within(row(0)).getByText('Fairest')).toBeOnTheScreen();
+  expect(screen.queryByText(/that fits\./)).toBeNull();
 });
 
 test('never sorts the answer again', async () => {
-  answerWith({ ...threePlaces, places: [...threePlaces.places].reverse() });
-  await openResults();
+  answerWith({ ...fivePlaces, outings: [...fivePlaces.outings].reverse() });
+  await openResults(placePlan);
 
-  expect(within(row(0)).getByText('Test Noodles')).toBeOnTheScreen();
-  expect(within(row(2)).getByText('Sample Grill')).toBeOnTheScreen();
+  expect(within(row(0)).getByText('Hill View')).toBeOnTheScreen();
+  expect(within(row(4)).getByText('Sample Grill')).toBeOnTheScreen();
 });
 
-test('a row shows the longest trip, whose it is, the price and the area', async () => {
-  answerWith(threePlaces);
-  await openResults();
+test('a place shows its time, whose it is, the difference, the price and the area', async () => {
+  answerWith(fivePlaces);
+  await openResults(placePlan);
 
+  const second = within(row(1));
+  expect(second.getByText('41 min')).toBeOnTheScreen();
+  expect(second.getByText("Ana's trip")).toBeOnTheScreen();
+  expect(second.getByText('+6 min')).toBeOnTheScreen();
+  expect(second.getByText('Up to ₱460')).toBeOnTheScreen();
+  expect(second.getByText(/Sample City/)).toBeOnTheScreen();
+  expect(within(row(3)).getByText('Much farther')).toBeOnTheScreen();
+  expect(within(row(4)).getByText('Price unknown')).toBeOnTheScreen();
+});
+
+test('an outing shows every stop in order, and its price for all of them', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+
+  expect(screen.getByText('3 stops · 4 people')).toBeOnTheScreen();
+  expect(screen.getByText('Longest travel, without traffic')).toBeOnTheScreen();
   const first = within(row(0));
-  expect(first.getByText('35 min')).toBeOnTheScreen();
-  expect(first.getByText("Ben's trip")).toBeOnTheScreen();
-  expect(first.getByText('Under ₱200')).toBeOnTheScreen();
-  expect(first.getByText(/Sample City/)).toBeOnTheScreen();
+  expect(first.getAllByText(/^Sample/).map(({ props }) => props.children)).toEqual([
+    'Sample Mall',
+    'Sample Cafe',
+    'Sample Bowl (Inside the Very Long Sample Mall Name)',
+  ]);
+  expect(first.getByText('49 min')).toBeOnTheScreen();
+  expect(first.getByText("Ben's travel")).toBeOnTheScreen();
+  expect(first.getByText('Up to ₱360 each in total')).toBeOnTheScreen();
+  expect(within(row(1)).getByText('Up to ₱300 + 1 unknown')).toBeOnTheScreen();
 });
 
-test('VoiceOver reads a row as one sentence', async () => {
-  answerWith(threePlaces);
-  await openResults();
+test('says what the price and the times leave out', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
 
-  expect(row(0).props.accessibilityLabel).toBe(
-    '1, fairest. Sample Grill. Longest trip, without traffic, about 35 minutes, Ben. Under 200 pesos each. Sample City.',
-  );
+  expect(screen.getByText("Fares and ferries aren't in the price. The trip home isn't counted.")).toBeOnTheScreen();
 });
 
-test('VoiceOver hears the ferry, the hours and the organizer', async () => {
-  answerWith(ferryPlaces);
-  await openResults(ferryPlan);
+test('with one stop there is no trip home to mention', async () => {
+  answerWith(fivePlaces);
+  await openResults(placePlan);
 
-  expect(row(2).props.accessibilityLabel).toBe(
-    '3. Island Lookout. Longest trip, without traffic, about 4 hours 50 minutes, Ana. Needs a ferry. 200 to 499 pesos each. Starfruit.',
-  );
+  expect(screen.getByText("Fares and ferries aren't in the price.")).toBeOnTheScreen();
 });
 
 test('Games and activities say which kind each place is', async () => {
-  answerWith(twoPlaces);
-  await openResults({ ...samplePlan, category: 'games' });
+  const karting = fiveOutings.outings[2]?.stops[2];
+  const [place] = fivePlaces.outings;
+  if (!karting || !place) throw new Error('The sample outings are missing');
+  answerWith({ ...fivePlaces, outings: [{ ...place, stops: [{ ...karting, from_previous_stop: null }] }] });
+  await openResults({ ...samplePlan, stops: ['games'] });
 
-  expect(within(row(0)).getByText('Games · ₱200–₱499')).toBeOnTheScreen();
-  expect(within(row(1)).getByText('Karting · ₱500–₱999')).toBeOnTheScreen();
-  expect(row(1).props.accessibilityLabel).toContain('Karting. 500 to 999 pesos each.');
+  expect(within(row(0)).getByText('Karting · Up to ₱950')).toBeOnTheScreen();
 });
 
-test('marks an unknown price', async () => {
-  answerWith(unknownPrice);
-  await openResults({ ...samplePlan, budget: null });
+test('a long price is never cut to a number of lines', async () => {
+  answerWith(ferryBetweenStops);
+  await openResults({ ...samplePlan, stops: ['cafe', 'beach'] });
 
-  expect(screen.getByText('Restaurants · 4 people')).toBeOnTheScreen();
-  expect(within(row(1)).getByText('Price unknown')).toBeOnTheScreen();
-  expect(row(1).props.accessibilityLabel).toContain('Price unknown.');
-  expect(screen.getAllByText('Price unknown')).toHaveLength(1);
+  expect(screen.getByText('Up to ₱1,350 each + ferry fare').props.numberOfLines).toBeUndefined();
 });
 
-test('credits OpenStreetMap beside the list', async () => {
-  answerWith(threePlaces);
-  await openResults();
+test('a row that was moved down says why it is lower', async () => {
+  answerWith(farFriendOutings);
+  await openResults(farFriendPlan);
 
-  expect(screen.getByRole('link', { name: /© OpenStreetMap contributors/ })).toBeOnTheScreen();
+  expect(title('1 fair place, 2 much farther')).toBeOnTheScreen();
+  expect(
+    screen.getByText('Fairest means the longest trip is the shortest, unless the group travels far more in total.'),
+  ).toBeOnTheScreen();
+  const second = within(row(1));
+  expect(second.getByText('More in total, ferry')).toBeOnTheScreen();
+  expect(second.getByText('avg +2h 01m')).toBeOnTheScreen();
+  expect(within(row(0)).getByText('Fairest')).toBeOnTheScreen();
+  expect(within(row(0)).getByText('Needs a ferry')).toBeOnTheScreen();
+});
+
+test('a tie says why number 1 is first', async () => {
+  answerWith(tiedOutings);
+  await openResults({ ...samplePlan, stops: ['beach'] });
+
+  expect(screen.getByText('1 and 2 tie on longest trip. 1 is less in total.')).toBeOnTheScreen();
+});
+
+test('10 people fit in one answer', async () => {
+  answerWith(tenPeopleOutings);
+  await openResults(tenPeoplePlan);
+
+  expect(screen.getByText('Restaurants · 10 people')).toBeOnTheScreen();
+  expect(within(row(0)).getByText("Josh's trip")).toBeOnTheScreen();
 });
 
 // The evidence
 
-test("choosing a place shows everyone's own trip time", async () => {
-  answerWith(threePlaces);
-  await openResults();
-  expect(tripLabels()).toEqual([]);
+test('a row opens its evidence, and only one is open at a time', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  expect(closeButtons()).toHaveLength(0);
 
-  await tapRow(1);
+  await tapRow(0);
+  await tapRow(2);
 
-  expect(row(1)).toBeExpanded();
+  expect(row(2)).toBeExpanded();
   expect(row(0)).toBeCollapsed();
-  expect(screen.getByText('About 6 min longer than the fairest place')).toBeOnTheScreen();
-  expect(tripLabels()).toEqual([
-    'Ana, from Coconut, 41 minutes, longest trip',
-    'Ben, from Guava, 30 minutes',
-    'Carlo, from Papaya, Sample City, 22 minutes',
-    'You, from Mango, Sample City, 12 minutes',
-  ]);
+  expect(closeButtons()).toHaveLength(1);
+  expect(rows()).toHaveLength(5);
 });
 
 test('tapping the row again closes it, and so does the close button', async () => {
-  answerWith(threePlaces);
-  await openResults();
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
 
-  await tapRow(0);
-  await tapRow(0);
-  expect(tripLabels()).toEqual([]);
-  expect(row(0)).toBeCollapsed();
+  await tapRow(1);
+  await tapRow(1);
+  expect(closeButtons()).toHaveLength(0);
 
-  await tapRow(0);
-  await press('Close trip times');
-  expect(tripLabels()).toEqual([]);
+  await tapRow(1);
+  await press('Close');
+  expect(closeButtons()).toHaveLength(0);
+  expect(row(1)).toBeCollapsed();
 });
 
-test('many quick taps end on the right place, and search only once', async () => {
-  answerWith(threePlaces);
-  await openResults();
+test('many quick taps end on the right row, and search only once', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
 
-  for (const index of [0, 1, 1, 2, 0, 2]) await tapRow(index);
+  for (const index of [0, 1, 1, 2, 0, 4]) await tapRow(index);
 
-  expect(row(2)).toBeExpanded();
-  expect(tripLabels()[0]).toBe('Ana, from Coconut, 47 minutes, longest trip');
-  expect(tripLabels()).toHaveLength(4);
+  expect(row(4)).toBeExpanded();
+  expect(closeButtons()).toHaveLength(1);
   expect(search).toHaveBeenCalledTimes(1);
 });
 
-test('two people from the same area, and two with the same name, keep their own times', async () => {
-  const [coconut, guava] = areas;
-  if (!coconut || !guava) throw new Error('The sample areas are missing');
-  const [place] = threePlaces.places;
-  if (!place) throw new Error('The sample place is missing');
-  const travellers = [
-    { id: ORGANIZER_ID, name: 'You', area: guava },
-    { id: 'first', name: 'Ana', area: coconut },
-    { id: 'second', name: 'Ana', area: guava },
-    { id: 'third', name: 'Ben', area: coconut },
-  ];
-  const minutes = [18, 33, 18, 33];
-  answerWith({
-    left_out_unknown_price: 0,
-    origins: travellers.map(({ area }) => ({ area_id: area.id, name: area.name, lat: area.lat, lon: area.lon })),
-    places: [
-      {
-        ...place,
-        trips: minutes.map((value) => ({ minutes: value, needs_ferry: false })),
-        longest_trip_minutes: 33,
-        total_trip_minutes: 102,
-      },
-    ],
-  });
-  await openResults({ ...samplePlan, travellers });
+test('the list scrolls just enough to show the evidence that opened', async () => {
+  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
+  const layout = (y: number, height: number) => ({ nativeEvent: { layout: { x: 0, y, width: 390, height } } });
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  await fireEvent(screen.getByTestId('results-list'), 'layout', layout(0, 400));
 
+  await tapRow(3);
+  await fireEvent(screen.getByTestId('open-row'), 'layout', layout(324, 308));
+  await fireEvent(screen.getByTestId('evidence'), 'layout', layout(108, 200));
+
+  expect(scrollTo).toHaveBeenCalledTimes(1);
+  expect(scrollTo).toHaveBeenCalledWith({ y: 232, animated: true });
+
+  // Another row must not scroll to where the last one was.
   await tapRow(0);
-
-  expect(tripLabels()).toEqual([
-    'Ana, from Coconut, 33 minutes, longest trip',
-    'Ben, from Coconut, 33 minutes, longest trip',
-    'You, from Guava, 18 minutes',
-    'Ana, from Guava, 18 minutes',
-  ]);
-  // Both Anas also show their area on screen.
-  expect(within(screen.getByLabelText(/^Ana, from Coconut/)).getByText('Coconut')).toBeOnTheScreen();
-  expect(within(screen.getByLabelText(/^Ana, from Guava/)).getByText('Guava')).toBeOnTheScreen();
-  expect(within(screen.getByLabelText(/^Ben/)).queryByText('Coconut')).toBeNull();
+  await fireEvent(screen.getByTestId('evidence'), 'layout', layout(108, 200));
+  expect(scrollTo).toHaveBeenCalledTimes(1);
 });
 
-test('only the line of tiles with a shared name gets taller, which leaves more map', async () => {
-  answerWith(tenPeople);
-  const names = ['Ana', 'Ben', 'Carlo', 'Dea', 'Cristina', 'Josh', 'Ben', 'Migs', 'Fritz'];
-  const areaOf = (index: number) => areas.find(({ id }) => id === tenPeople.origins[index]?.area_id) ?? null;
-  await openResults({
-    ...samplePlan,
-    travellers: ['You', ...names].map((name, index) => ({ id: index ? `f${index}` : ORGANIZER_ID, name, area: areaOf(index) })),
-  });
-  await tapRow(1); // Ben and Ben have 40 and 33 minutes there, so both are in the second line
+// The map
 
-  const linesIn = (tile: RegExp) => screen.getByLabelText(tile).children.length;
-  expect(linesIn(/^Ben, from Guava/)).toBe(linesIn(/^Migs/));
-  expect(linesIn(/^Migs/)).toBe(linesIn(/^Josh/) + 1);
-});
+test('the map stays under the list, at least as tall as the design says', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  const mapHeight = () => StyleSheet.flatten(screen.getByTestId('map-space').props.style).minHeight;
 
-test('ferry trips are marked, and the evidence says waiting makes the time less exact', async () => {
-  answerWith(ferryPlaces);
-  await openResults(ferryPlan);
-  expect(screen.getAllByText('Needs a ferry')).toHaveLength(3);
+  expect(screen.getByRole('link', { name: /© OpenStreetMap contributors/ })).toBeOnTheScreen();
+  expect(mapHeight()).toBe(size.resultsMap);
 
-  await tapRow(0);
-
-  expect(screen.getByText("Ferry waiting makes Ben's time less exact.")).toBeOnTheScreen();
-  expect(tripLabels()).toEqual([
-    'Ben, from Starfruit, 3 hours 20 minutes, longest trip, needs a ferry, waiting not included',
-    'Ana, from Coconut, 1 hour 45 minutes',
-    'You, from Mango, Sample City, 1 hour 20 minutes',
-  ]);
-});
-
-test('a trip without a ferry has no mark', async () => {
-  answerWith(threePlaces);
-  await openResults();
-  await tapRow(0);
-
-  expect(screen.queryByText(/ferry/i)).toBeNull();
-});
-
-test('a tie on the longest trip says why one place is first', async () => {
-  answerWith(tiedPlaces);
-  await openResults();
-  await tapRow(1);
-
-  expect(screen.getByText('Same longest trip as place 1, more travel in total')).toBeOnTheScreen();
-});
-
-test('one person sees only their own trip', async () => {
-  const [origin] = threePlaces.origins;
-  const [place] = threePlaces.places;
-  if (!origin || !place) throw new Error('The sample answer is missing');
-  answerWith({
-    ...threePlaces,
-    origins: [origin],
-    places: [{ ...place, trips: [{ minutes: 15, needs_ferry: false }], longest_trip_minutes: 15, total_trip_minutes: 15 }],
-  });
-  await openResults({ ...samplePlan, travellers: samplePlan.travellers.slice(0, 1) });
-  await tapRow(0);
-
-  expect(screen.getByText('Restaurants, up to ₱1,000 · 1 person')).toBeOnTheScreen();
-  expect(screen.getByText('Without traffic, your trip is about 15 min')).toBeOnTheScreen();
-  expect(tripLabels()).toHaveLength(1);
-});
-
-test.each([
-  ['a normal phone', {}],
-  ['a small phone', { width: 360, height: 640 }],
-  ['large text', { fontScale: 2 }],
-])('10 people all show on %s', async (_phone, change) => {
-  await resize(change);
-  answerWith(tenPeople);
-  const names = ['Ana', 'Ben', 'Carlo', 'Dea', 'Cristina', 'Josh', 'Gia', 'Migs', 'Fritz'];
-  const areaOf = (index: number) => areas.find(({ id }) => id === tenPeople.origins[index]?.area_id) ?? null;
-  await openResults({
-    ...samplePlan,
-    travellers: ['You', ...names].map((name, index) => ({ id: index ? `f${index}` : ORGANIZER_ID, name, area: areaOf(index) })),
-  });
-  await tapRow(0);
-
-  expect(tripLabels()).toHaveLength(10);
-  expect(tripLabels()[0]).toBe('Josh, from Guava, 1 hour 2 minutes, longest trip');
-  expect(tripLabels()[9]).toBe('Fritz, from Papaya, Sample City, 18 minutes');
-});
-
-test('on a small phone only one sentence shows, and the ferry comes first', async () => {
   await resize({ width: 360, height: 640 });
-  answerWith(ferryPlaces);
-  await openResults(ferryPlan);
-  await tapRow(0);
-
-  expect(screen.getByText("Ferry waiting makes Ben's time less exact.")).toBeOnTheScreen();
-  expect(screen.queryByText(/^Without traffic/)).toBeNull();
+  expect(mapHeight()).toBe(size.resultsMapCompact);
 });
 
-test('opening the evidence moves VoiceOver to its first line, and closing takes it off the screen', async () => {
-  const focus = jest.mocked(AccessibilityInfo.sendAccessibilityEvent); // jest-expo already replaces it
-  focus.mockClear();
-  answerWith(threePlaces);
-  await openResults();
+test('the bigger map covers the list, and the same button brings the list back', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
 
-  await tapRow(0);
-  await act(async () => jest.advanceTimersByTime(motion.evidenceIn + 100));
-  expect(focus).toHaveBeenCalledTimes(1);
-  expect(focus.mock.calls[0]?.[1]).toBe('focus');
+  await press('Show a bigger map');
+  expect(rows()).toHaveLength(0);
 
-  await tapRow(0);
-  await act(async () => jest.advanceTimersByTime(motion.evidenceOut + 100));
-  expect(screen.queryByText(/^Without traffic/, { includeHiddenElements: true })).toBeNull();
+  await press('Back to the list');
+  expect(rows()).toHaveLength(5);
+  expect(search).toHaveBeenCalledTimes(1);
 });
 
-// Fewer matches
+test('the bigger map keeps the chosen row on top, and tapping it shows its times again', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  await tapRow(1);
+  await press('Show a bigger map');
 
-test('with 2 matches shows exactly 2, how many were left out, and a way to the filters', async () => {
-  answerWith(twoPlaces);
-  await openResults({ ...samplePlan, category: 'games' });
+  expect(rows()).toHaveLength(1);
+  expect(within(row(0)).getByText('Test Mall')).toBeOnTheScreen();
+  expect(row(0)).toBeCollapsed();
+  expect(closeButtons()).toHaveLength(0);
 
-  expect(screen.getByRole('header', { name: 'Only 2 places fit' })).toBeOnTheScreen();
+  await tapRow(0);
+  expect(rows()).toHaveLength(5);
+  expect(row(1)).toBeExpanded();
+});
+
+test('with large text a button opens the map, names are never cut, and the credit still shows', async () => {
+  await resize({ fontScale: 1.6 });
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+
+  expect(screen.queryByRole('button', { name: 'Show a bigger map' })).toBeNull();
+  expect(screen.getAllByRole('link', { name: /© OpenStreetMap contributors/ })).toHaveLength(1);
+  expect(screen.getByText('Sample Bowl (Inside the Very Long Sample Mall Name)').props.numberOfLines).toBeUndefined();
+
+  await press('Show the map');
+  expect(rows()).toHaveLength(0);
+  expect(screen.getAllByRole('link', { name: /© OpenStreetMap contributors/ })).toHaveLength(1);
+
+  await press('Back to the list');
+  expect(rows()).toHaveLength(5);
+});
+
+// Fewer than 5
+
+test('with 2 outings shows exactly 2, why there are no more, and how many places were left out', async () => {
+  answerWith(twoOutings);
+  await openResults(twoStopPlan);
+
+  expect(title('2 fair outings')).toBeOnTheScreen();
+  expect(screen.getByText('Malls, then Cafes, up to ₱500 each · 4 people')).toBeOnTheScreen();
   expect(rows()).toHaveLength(2);
-  expect(screen.getByText("2 more were left out because we don't know their price.")).toBeOnTheScreen();
+  expect(screen.getByText("That's every outing that fits. Each one starts somewhere different.")).toBeOnTheScreen();
+  expect(screen.getByText('6 places left out, price unknown')).toBeOnTheScreen();
 
   const link = screen.getAllByRole('button', { name: 'Change filters' }).at(-1);
   expect(StyleSheet.flatten(link?.props.style).minHeight).toBeGreaterThanOrEqual(size.minTouch);
   await press('Change filters', 1);
-  expect(screen.getByText(/^Choose: You sample-city-mango, Ana coconut/)).toBeOnTheScreen();
+  expect(screen.getByText(/^Choose:.*mall > cafe; 500$/)).toBeOnTheScreen();
 });
 
-test('with 1 match and nothing left out, says so without a strip', async () => {
-  answerWith(onePlace);
-  await openResults({ ...samplePlan, category: 'games' });
+test('with 1 outing, says there is nothing to compare and calls nothing fairest', async () => {
+  answerWith(oneOuting);
+  await openResults(twoStopPlan);
 
-  expect(screen.getByRole('header', { name: 'Only 1 place fits' })).toBeOnTheScreen();
-  expect(rows()).toHaveLength(1);
+  expect(title('1 outing fits')).toBeOnTheScreen();
+  expect(screen.getByText("Only 1 outing fits, so there's nothing to compare.")).toBeOnTheScreen();
+  expect(screen.getByText("That's every outing that fits.")).toBeOnTheScreen();
+  expect(screen.queryByText('Fairest')).toBeNull();
   expect(screen.queryByText(/left out/)).toBeNull();
 });
 
-test('with 3 matches, still says that one was left out', async () => {
-  answerWith({ ...threePlaces, left_out_unknown_price: 1 });
-  await openResults();
+test('with a few places, says that is every place', async () => {
+  answerWith({ ...fivePlaces, outings: fivePlaces.outings.slice(0, 3), left_out_unknown_price: 1 });
+  await openResults(placePlan);
 
-  expect(screen.getByText('1 more left out, price unknown')).toBeOnTheScreen();
+  expect(screen.getByText("That's every place that fits.")).toBeOnTheScreen();
+  expect(screen.getByText('1 place left out, price unknown')).toBeOnTheScreen();
 });
 
-test('no match under a price limit: removing the limit searches again', async () => {
-  answerWith(noPlacesWithUnknownPrices);
-  await openResults({ ...samplePlan, budget: 200 });
+// None
 
-  expect(screen.getByRole('header', { name: 'Nothing for ₱200 or less' })).toBeOnTheScreen();
-  expect(
-    screen.getByText("2 places were left out because we don't know their price. Your friends and areas are kept."),
-  ).toBeOnTheScreen();
+test('price too low: names the cheapest, and one tap allows it', async () => {
+  answerWith(priceTooLow);
+  await openResults(lowPricePlan);
+
+  expect(title('No outing fits')).toBeOnTheScreen();
+  expect(title('No outing for ₱119 or less each')).toBeOnTheScreen();
+  expect(screen.getByText(/^The cheapest one we know with these stops is up to ₱120 each in total\./)).toBeOnTheScreen();
   expect(rows()).toHaveLength(0);
 
-  answerWith(threePlaces);
-  await press(REMOVE_LIMIT);
+  answerWith(fiveOutings);
+  await press('Allow up to ₱120 each');
 
   expect(search).toHaveBeenCalledTimes(2);
-  expect(search.mock.calls[1]?.[0]).toMatchObject({ p_budget_pesos: null });
-  expect(rows()).toHaveLength(3);
+  expect(search.mock.calls[1]?.[0]).toMatchObject({ p_categories: ['mall', 'cafe', 'games'], p_budget_pesos: 120 });
+  expect(rows()).toHaveLength(5);
 });
 
-test('no match without a price limit offers only another category', async () => {
-  answerWith(noPlaces);
-  await openResults({ ...samplePlan, category: 'beach', budget: null });
+test('price too low: the price can be removed', async () => {
+  answerWith(priceTooLow);
+  await openResults(lowPricePlan);
 
-  expect(screen.getByRole('header', { name: 'Nothing in Beaches' })).toBeOnTheScreen();
-  expect(screen.queryByRole('button', { name: REMOVE_LIMIT })).toBeNull();
-  await press('Pick something else to do');
-  expect(screen.getByText(/^Choose:/)).toBeOnTheScreen();
+  answerWith(fiveOutings);
+  await press('Remove the price');
+
+  expect(search.mock.calls[1]?.[0]).toMatchObject({ p_budget_pesos: null });
+  expect(rows()).toHaveLength(5);
+});
+
+test('price too low: changing the stops keeps them and the price', async () => {
+  answerWith(priceTooLow);
+  await openResults(lowPricePlan);
+  await press('Change stops');
+
+  expect(screen.getByText(/^Choose:.*mall > cafe > games; 119$/)).toBeOnTheScreen();
+});
+
+test('free only, with one stop, has its own words', async () => {
+  answerWith(priceTooLow);
+  await openResults({ ...placePlan, priceText: '0' });
+
+  expect(title('No free place')).toBeOnTheScreen();
+  expect(screen.getByText(/^The cheapest one we know is up to ₱120\./)).toBeOnTheScreen();
+});
+
+test('no known price: names the stop, and removing the price searches again', async () => {
+  answerWith(noKnownPrice);
+  await openResults(lowPricePlan);
+
+  expect(title('No known prices for Games and activities')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /^Allow/ })).toBeNull();
+  expect(screen.getByRole('button', { name: 'Change stops' })).toBeOnTheScreen();
+
+  answerWith(fiveOutings);
+  await press('Remove the price');
+  expect(rows()).toHaveLength(5);
+});
+
+test('no places for a stop: only the stops can change, and the stop is not dropped', async () => {
+  answerWith(noMatch);
+  await openResults({ ...samplePlan, stops: ['cafe', 'beach'], priceText: '300' });
+
+  expect(title('No places for Beaches')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Remove the price' })).toBeNull();
+  await press('Change stops');
+  expect(screen.getByText(/^Choose:.*cafe > beach; 300$/)).toBeOnTheScreen();
+});
+
+test('when one stop has no places and another no prices, only the stop without places is named', async () => {
+  answerWith({
+    ...noMatch,
+    blocked_stops: [{ category: 'games', reason: 'no_known_price' }, ...noMatch.blocked_stops],
+  });
+  await openResults({ ...samplePlan, stops: ['games', 'beach'], priceText: '300' });
+
+  expect(title('No places for Beaches')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Remove the price' })).toBeNull();
 });
 
 // Waiting and failing
 
-test('while loading, says what it is doing and shows no place', async () => {
-  let finish: (result: ApiResult<SuggestResponse>) => void = () => {};
+test.each([
+  ['places', placePlan, fivePlaces],
+  ['outings', threeStopPlan, fiveOutings],
+])('while loading %s, says what it is doing, with no number or count', async (what, plan, answer) => {
+  let finish: (result: ApiResult<SuggestOutingsResponse, OutingFailure>) => void = () => {};
   search.mockReturnValue(new Promise((resolve) => (finish = resolve)));
-  await openResults();
+  await openResults(plan);
 
-  expect(screen.getByRole('header', { name: 'Finding fair places' })).toBeOnTheScreen();
+  expect(title(`Finding fair ${what}`)).toBeOnTheScreen();
   expect(screen.getByText('Checking how far everyone travels')).toBeOnTheScreen();
   expect(rows()).toHaveLength(0);
+  expect(screen.queryByText(/^\d$/, { includeHiddenElements: true })).toBeNull();
 
-  await act(async () => finish({ ok: true, data: threePlaces }));
-  await waitFor(() => expect(rows()).toHaveLength(3));
+  await act(async () => finish({ ok: true, data: answer }));
+  await waitFor(() => expect(rows()).toHaveLength(5));
 });
 
-test.each(failures)('after a failure ($kind $code), trying again finds places with the same plan', async (error) => {
+test.each(outingFailures)('after a failure ($kind $code), trying again finds outings with the same plan', async (error) => {
   failWith(error);
-  await openResults();
-  expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+  await openResults(twoStopPlan);
   expect(rows()).toHaveLength(0);
 
-  answerWith(threePlaces);
+  answerWith(twoOutings);
   await press('Try again');
 
-  expect(rows()).toHaveLength(3);
+  expect(rows()).toHaveLength(2);
   expect(search).toHaveBeenCalledTimes(2);
   expect(search.mock.calls[1]).toEqual(search.mock.calls[0]);
 });
@@ -474,24 +508,24 @@ test.each([
   ['unreachable', "Can't reach AHA"],
   ['timeout', "We couldn't check the places"],
   ['server', "We couldn't check the places"],
-] as const)('says what went wrong: %s', async (kind, title) => {
+] as const)('says what went wrong: %s', async (kind, words) => {
   failWith({ kind });
-  await openResults();
+  await openResults(twoStopPlan);
 
-  expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+  expect(title(words)).toBeOnTheScreen();
   expect(screen.getByText(/Everything you entered is kept/)).toBeOnTheScreen();
 });
 
 test.each([
   ['unknown_area', "Change who's coming", /^Group:/],
   ['invalid_group_size', "Change who's coming", /^Group:/],
-  ['unknown_category', 'Pick something else to do', /^Choose:/],
+  ['unknown_category', 'Change stops', /^Choose:/],
+  ['invalid_stops', 'Change stops', /^Choose:/],
   ['invalid_budget', 'Change filters', /^Choose:/],
 ] as const)('a problem with the plan (%s) leads to the screen that fixes it', async (code, button, place) => {
   failWith({ kind: 'invalid_input', code });
-  await openResults();
-
-  await user().press(screen.getAllByRole('button', { name: button }).at(-1) ?? row(0));
+  await openResults(twoStopPlan);
+  await press(button);
 
   expect(screen.getByText(place)).toBeOnTheScreen();
 });
@@ -499,23 +533,23 @@ test.each([
 // Getting here and leaving
 
 test('back leads to the filters with everything kept, even when nothing is behind this screen', async () => {
-  answerWith(threePlaces);
-  await openResults();
+  answerWith(twoOutings);
+  await openResults(twoStopPlan);
   await press('Back');
 
-  expect(screen.getByText('Choose: You sample-city-mango, Ana coconut, Ben guava, Carlo sample-city-papaya, 1000')).toBeOnTheScreen();
+  expect(
+    screen.getByText('Choose: You sample-city-mango, Ana coconut, Ben guava, Carlo sample-city-papaya; mall > cafe; 500'),
+  ).toBeOnTheScreen();
 });
 
 test('back returns to the filters already open, and a second quick tap goes no further', async () => {
-  answerWith(threePlaces);
+  answerWith(twoOutings);
   await renderRouter(
+    { _layout: () => <Stack />, ...summaries },
     {
-      _layout: () => <Stack />,
-      group: () => <PlanSummary title="Group" />,
-      choose: () => <PlanSummary title="Choose" />,
-      results: ResultsRoute,
+      initialUrl: '/group',
+      wrapper: ({ children }) => <TestProviders initialPlan={twoStopPlan}>{children}</TestProviders>,
     },
-    { initialUrl: '/group', wrapper: ({ children }) => <TestProviders initialPlan={samplePlan}>{children}</TestProviders> },
   );
   await testRouter.push('/choose');
   await testRouter.push('/results');
@@ -531,22 +565,15 @@ test('back returns to the filters already open, and a second quick tap goes no f
 });
 
 test.each([
-  ['a missing area', { ...samplePlan, travellers: [{ id: ORGANIZER_ID, name: 'You', area: null }] }, 'You still need an area.', "Add who's coming", /^Group:/],
-  [
-    "a friend's missing area",
-    { ...samplePlan, travellers: [...samplePlan.travellers, { id: 'dea', name: 'Dea', area: null }] },
-    'Dea still needs an area.',
-    "Add who's coming",
-    /^Group:/,
-  ],
+  ['a missing area', { ...placePlan, travellers: [{ id: ORGANIZER_ID, name: 'You', area: null }] }, 'You still need an area.', "Add who's coming", /^Group:/],
   [
     'a blank name',
-    { ...samplePlan, travellers: samplePlan.travellers.map((person) => (person.id === ORGANIZER_ID ? person : { ...person, name: ' ' })) },
+    { ...placePlan, travellers: samplePlan.travellers.map((person) => (person.id === ORGANIZER_ID ? person : { ...person, name: ' ' })) },
     'Every friend needs a name.',
     "Add who's coming",
     /^Group:/,
   ],
-  ['no category', { ...samplePlan, category: null }, 'Pick what you want to do first.', 'Choose what to do', /^Choose:/],
+  ['no stops', { ...samplePlan, stops: [] }, 'Pick what you want to do first.', 'Choose what to do', /^Choose:/],
 ])('%s: says so without searching, and leads to the right screen', async (_what, plan, body, button, place) => {
   await openResults(plan);
 
