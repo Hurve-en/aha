@@ -5,7 +5,7 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 ## Now
 *Updated 2026-12-28.*
 
-- **Live:** the version with a typed price, 1 to 3 stops, up to 5 outings, Directions and Send to chat. It is on `main`, uses the online database, and runs on Hurveen's iPhone. There are 87 places
+- **Live:** the version with a typed price, 1 to 3 stops, up to 5 outings, Directions and Send to chat. It is on `main`, uses the online database, and runs on Hurveen's iPhone. There are 97 places
 - **Being built on `build/s2`:** slice 2 (accounts and saved plans) and the new look, "The barkada". The rules are in `design/DESIGN_SYSTEM.md` on that branch
 - **Also running:** a second batch of places that fit ₱200, on `data/cheap-places-2`
 - **Next action:** build the screens in the new look, test everything, then put slice 2 online after its security checks
