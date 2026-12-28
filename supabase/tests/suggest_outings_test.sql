@@ -2,7 +2,7 @@
 begin;
 select no_plan();
 
-truncate public.place_travel_times, public.travel_times, public.places, public.areas;
+truncate public.place_travel_times, public.travel_times, public.places, public.areas cascade;
 
 insert into public.areas (id, name, municipality, lat, lon)
 select id, initcap(id), 'Testville', 10.5, 123.5

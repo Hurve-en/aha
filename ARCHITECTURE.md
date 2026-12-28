@@ -531,7 +531,7 @@ sequenceDiagram
 3. **Functions that change an existing plan lock its row** (`for update`) until they finish. So two changes at once run one after the other.
 4. **A repeated request changes nothing** and returns the current plan.
 5. **Only a real change** moves `deletes_at`. Opening a plan doesn't.
-6. All changes return the whole `PlanView`, so the app never has to guess the new state.
+6. All changes return the whole `PlanView`, so the app never has to guess the new state. Only `keep_plan` returns the short `PlanSummary`, because nothing but the date changes.
 
 ### What each function must get right
 
@@ -540,6 +540,7 @@ sequenceDiagram
 - **`decline_places`:** takes 1 to 15 known places in the plan's categories, or answers `unknown_place`. If no outing would be left, it answers `nothing_left` and saves nothing. Places already declined are ignored, so tapping "See more" twice, or on two phones with the same list, skips only one page.
 - **`finalize_plan`:** takes every stop, so nobody can finalize something they didn't see. If that outing is no longer among the 5 shown, it answers `outing_not_suggested`.
 - **Declining or finalizing something else on a final plan** answers `plan_final`.
+- **`keep_plan`:** sets `deletes_at` to 30 days after the tap, also for a final plan. It never adds 30 days to what is left, so tapping again doesn't add up, and a plan never lasts longer than 30 days without another tap. A plan past its time can't be brought back: `not_found`.
 - **`delete_plan`** answers the same whether it deleted a plan or not.
 - **`outings` stays filled in when a plan is final,** so undoing needs no second answer shape. The app shows only `final_outing`.
 - **Outings use `private.rank_outings` with the declined places as `p_left_out`,** and `private.explain_outings` gets the same list.
@@ -620,7 +621,7 @@ sequenceDiagram
 
 - A plan is **open** until `final_place_ids` is set. There is no status column to get out of step.
 - **The suggested outings are not stored.** They are calculated from the plan each time, so they always follow the current places.
-- **`deletes_at`** is 30 days after the last change. It replaces a "last changed" column, because it is the date the app shows and every check needs. Slice 3 can set it from the start time instead.
+- **`deletes_at`** is 30 days after the last change, or after the last tap on "Keep 30 more days". It replaces a "last changed" column, because it is the date the app shows and every check needs. Slice 3 can set it from the start time instead.
 - `final_place_ids` is a list, so the database can't check it against `places`. That is safe because places are switched off, never deleted.
 
 ## API
@@ -639,6 +640,7 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 | `restore_places` | "Start again from the fairest": forgets all declined places | Owner | 2 |
 | `finalize_plan` | Picks one shown outing | Owner | 2 |
 | `undo_final` | Opens the plan again | Owner | 2 |
+| `keep_plan` | "Keep 30 more days". Takes `PlanRequest`, returns `PlanSummary` | Owner | 2 |
 | `delete_plan` | Deletes the plan and everything in it | Owner | 2 |
 | `delete_account` | Deletes the login, and every plan with it | Signed in | 2 |
 | `create_share_link` | Makes the link, or returns the same one | Owner | 3 |
@@ -758,6 +760,7 @@ export type ApiError = { code: string; message: string };
 | 400 | `invalid_group_size`, `unknown_area`, `unknown_category`, `invalid_stops` (1B), `invalid_budget`. Slice 2: `invalid_title`, `invalid_names`, `unknown_place`. Slice 3: `invalid_answer` |
 | 401 | `signed_out`, and any other 401, such as an expired login |
 | 404 | `not_found` (also for someone else's plan, and one past its deletion time). Slice 3: `link_expired` (also for a wrong token) |
+| 405 | `use_post`: a function was called with GET or HEAD. The app always uses POST |
 | 409 | Slice 2: `id_already_used`, `nothing_left`, `outing_not_suggested`, `plan_final`. Slice 3: `responses_closed`, `start_time_required` |
 | 429 | `rate_limited` |
 
@@ -873,8 +876,9 @@ Supabase's [documented check](https://supabase.com/docs/guides/api/securing-your
 
 | Data | Deleted |
 |---|---|
-| Plan, with its names, areas, answers and link | 30 days after the last change (slice 2), or after the start time (slice 3). From that moment nobody can open it. The daily job then removes it, within a day |
+| Plan, with its names, areas, answers and link | 30 days after the last change or the last tap on "Keep 30 more days" (slice 2), or after the start time (slice 3). From that moment nobody can open it. The daily job then removes it, within a day |
 | A login that never entered its code | Older than 1 day, removed by the daily job |
+| Emails in Supabase Auth's own log, `auth.audit_log_entries` | At once with the account, and otherwise older than 1 day, removed by the daily job |
 | One friend's data | At once, with "Delete my data", then the places are recalculated |
 | Everything of an organizer | At once, when they delete the plan or account |
 | IP addresses for rate limits | Within about 25 hours: older than 1 hour, removed by the daily job. In the privacy notice |
