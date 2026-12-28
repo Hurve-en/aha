@@ -25,8 +25,12 @@ create function gateway.check_request() returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_ip inet := private.request_address();
 begin
-  -- Reads run in a read-only transaction, so they can't be counted.
+  -- Reads run in a read-only transaction, so they can't be counted. Functions do the heavy work, so they need POST.
   if current_setting('request.method', true) in ('GET', 'HEAD') then
+    -- The path arrives still encoded, so /%72pc/ is /rpc/ too. No table name needs a %.
+    if current_setting('request.path', true) ~ '(^|/)rpc/|%' then
+      perform private.fail('use_post', 405);
+    end if;
     return;
   end if;
   if (select count(*) from private.rate_limits where ip = v_ip and request_at > now() - interval '5 minutes') >= 300 then
@@ -39,10 +43,14 @@ grant usage on schema gateway to anon, authenticated, service_role;
 grant execute on function gateway.check_request to anon, authenticated, service_role;
 
 -- NOT switched on here, on purpose. Online, more than one proxy handles a request, and the last address could be
--- one of theirs: everyone would then share one limit. Once a test on the online project shows the caller's own
--- address, a later migration switches it on. On a local database, run it by hand:
---   alter role authenticator set pgrst.db_pre_request = 'gateway.check_request';
---   notify pgrst, 'reload config';
+-- one of theirs: everyone would then share one limit. Check this on the online project first:
+--   1. Add a temporary function that returns only the caller's own x-forwarded-for, cf-connecting-ip and x-real-ip.
+--   2. Call it with made-up X-Forwarded-For and CF-Connecting-IP values, from Wi-Fi and from mobile data.
+--   3. Trust the entry that shows the real public address both times. If it isn't the last X-Forwarded-For address,
+--      change private.request_address().
+--   4. Drop the function, then switch the check on in a new migration. On a local database, run it by hand:
+--        alter role authenticator set pgrst.db_pre_request = 'gateway.check_request';
+--        notify pgrst, 'reload config';
 
 create function private.delete_old_data() returns void
 language sql set search_path = '' as $$

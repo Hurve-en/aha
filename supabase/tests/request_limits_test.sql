@@ -1,14 +1,14 @@
 -- Every address and account here is made up. The addresses are ranges reserved for documentation.
 begin;
-select plan(33);
+select plan(41);
 
 truncate private.rate_limits;
 
--- Plays the part of PostgREST, which sets these two settings and then runs the check before every request.
-create function pg_temp.send(forwarded_for text, method text default 'POST') returns text language plpgsql as $$
+-- Plays the part of PostgREST, which sets these settings and then runs the check before every request.
+create function pg_temp.send(forwarded_for text, method text default 'POST', path text default '/rpc/anything') returns text language plpgsql as $$
 declare v_detail text;
 begin
-  perform set_config('request.method', method, true),
+  perform set_config('request.method', method, true), set_config('request.path', path, true),
     set_config('request.headers', json_strip_nulls(json_build_object('x-forwarded-for', forwarded_for))::text, true);
   perform gateway.check_request();
   return 'ok';
@@ -39,7 +39,10 @@ select is(pg_temp.send_many(299, '192.0.2.1'), 'ok', '299 changes are fine');
 select is(pg_temp.send('192.0.2.1'), 'ok', 'the 300th is fine');
 select is(pg_temp.send('192.0.2.1'), '429 rate_limited', 'the 301st is refused');
 select is(pg_temp.send('192.0.2.1', method), '429 rate_limited', method || ' counts as a change') from unnest(array['PATCH', 'PUT', 'DELETE']) as method;
-select is(pg_temp.send('192.0.2.1', method), 'ok', method || ' still works at the limit') from unnest(array['GET', 'HEAD']) as method;
+select is(pg_temp.send('192.0.2.1', method, '/areas'), 'ok', method || ' on a table still works at the limit') from unnest(array['GET', 'HEAD']) as method;
+select is(pg_temp.send('192.0.2.3', method, path), '405 use_post', method || ' is refused for ' || path)
+from unnest(array['GET', 'HEAD']) as method, unnest(array['/rpc/suggest_outings', '/rest/v1/rpc/suggest_outings', '/%72pc/suggest_outings']) as path;
+select is(pg_temp.send('192.0.2.3', 'GET', path), 'ok', 'GET works for ' || path) from unnest(array['/', '/rpcs']) as path;
 select is(pg_temp.send('192.0.2.2'), 'ok', 'another address still works');
 select is(pg_temp.send('192.0.2.2, 192.0.2.1'), '429 rate_limited', 'an address the caller puts in front changes nothing');
 set local role authenticated;
