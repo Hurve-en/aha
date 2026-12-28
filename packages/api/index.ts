@@ -58,8 +58,8 @@ export type SuggestOutingsResponse = {
 // create_plan returns PlanView
 export type CreatePlanRequest = SuggestOutingsRequest & {
   p_id: string;      // UUID made by the app. Same id for every retry, a new one as soon as anything in the request changes
-  p_title: string;   // 1 to 80 characters
-  p_names: string[]; // p_names[i] belongs to p_area_ids[i]. The organizer first, with their real name. 1 to 40 characters, all different
+  p_title: string;   // 1 to 80 characters, none of them invisible
+  p_names: string[]; // p_names[i] belongs to p_area_ids[i]. The organizer first, with their real name. 1 to 40 characters, none invisible, all different
 };
 
 /** The search answer for a saved plan, calculated again each time, plus the plan itself. */
@@ -89,6 +89,6 @@ export type FinalizePlanRequest = PlanRequest & { p_place_ids: string[] };  // e
 /** What the slice 2 functions add to suggest_outings' errors. ARCHITECTURE.md says what the app does with each. */
 export type PlanErrorCode =
   | "signed_out" | "not_found" | "invalid_title" | "invalid_names" | "id_already_used"
-  | "unknown_place" | "nothing_left" | "outing_not_suggested" | "plan_final" | "rate_limited";
+  | "too_many_plans" | "unknown_place" | "nothing_left" | "outing_not_suggested" | "plan_final" | "rate_limited";
 
 export type ApiError = { code: string; message: string };

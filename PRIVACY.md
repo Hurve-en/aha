@@ -36,7 +36,8 @@ This is our proposal, **[not decided]**:
 | The same, in a plan with no start time | 30 days after the plan was last changed, or after the organizer last chose to keep it |
 | Email addresses that never finished logging in | Within about 2 days |
 | IP addresses kept to block misuse | Within about a day |
-| IP address and device name of each login | When the organizer logs out on that phone, or deletes the account |
+| IP address and device name of each login | When the organizer logs out on that phone or deletes the account, or within a day after 60 days without use. Then you log in again with a new code |
+| Email addresses in the login service's own logs | Supabase, which runs our login, writes them there. How long they stay is **[not known yet, to check before release]** |
 | Plans that the organizer deletes | Right away |
 | Organizer's account | When the organizer deletes it, together with its plans |
 

@@ -535,7 +535,8 @@ sequenceDiagram
 
 ### What each function must get right
 
-- **`create_plan`:** checks the search input with `check_outing_input`, then the title and names. An empty id gets `id_already_used` before anything is written, because Postgres would log the title with its own error. If the id exists, it compares the whole request with the saved plan. The same owner and content returns that plan, also after places were declined. Anything else is `id_already_used`.
+- **`create_plan`:** checks the search input with `check_outing_input`, then the title and names. An empty id gets `id_already_used` before anything is written, because Postgres would log the title with its own error. If the id exists, it compares the whole request with the saved plan. The same owner and content returns that plan, also after places were declined. Anything else is `id_already_used`. An account holds at most 50 plans, open or final; the next one gets `too_many_plans`. Saves of one account run one after the other, so several at once can't pass the limit.
+- **Names and titles** can't hold characters that nobody can see: control characters, line breaks, odd spaces, invisible ones and text direction. The answer is `invalid_names` or `invalid_title`. Emoji keep the invisible parts they are built with. `private.is_readable` is the only rule, for the functions and the tables. Two names are the same if they look the same, for example ❤ and ❤️ (`private.name_key`).
 - **`get_plan`:** never runs `check_outing_input`. An area we later switch off would otherwise lock people out of their own plan.
 - **`decline_places`:** takes 1 to 15 known places in the plan's categories, or answers `unknown_place`. If no outing would be left, it answers `nothing_left` and saves nothing. Places already declined are ignored, so tapping "See more" twice, or on two phones with the same list, skips only one page.
 - **`restore_places`:** brings back the places in the optional list, or everything without one. An empty list, or places that weren't declined, change nothing.
@@ -555,6 +556,7 @@ sequenceDiagram
 | `id_already_used` | Makes a new id and tries once more |
 | `invalid_title`, `invalid_names` | Points at the field. The app checks first, so this is rare |
 | `unknown_area`, `unknown_category` while saving | Asks to choose it again |
+| `too_many_plans` | Says that 50 plans is the most, and offers the list to delete one. Keeps the unsaved plan |
 | `nothing_left` | "There are no more", and keeps the list |
 | `outing_not_suggested`, `plan_final`, `unknown_place` | Loads the plan again and says that it changed |
 | `rate_limited` | "Wait a few minutes" |
@@ -588,10 +590,21 @@ sequenceDiagram
 | New places have no time from a switched-off area | They don't appear in that plan. If nothing is left, the answer may have no explanation, so the app needs a general text |
 | A plan reaches 30 days while it is open on a phone | The next tap gets `not_found`. A change made just before keeps it: the daily job waits for that change, then leaves the plan alone |
 
+### No passwords
+
+AHA only uses codes sent by email. Supabase Auth also accepts a password from anyone who types an email address, before the owner of that address ever logs in, and we found no setting that turns this off. So a trigger on `auth.users` empties every password before it is saved. Signing up with a password still answers as if it worked, but the password never opens an account. **Never remove this trigger while email login is on.** The password reset email says that AHA has no passwords, and has no link.
+
 ### Going online
 
 - The search database goes online first, in the owner's project. **Saved plans go online only after the security checks N13 to N15.** `supabase db push` sends every migration in the folder, so run it only from a branch without slice 2's migrations until then.
 - Until then, **turn off new sign-ups in the online project.** Supabase Auth is there from the start, and anyone with the public key could otherwise make accounts we don't expect.
+- **Before saved plans go online,** in the online project:
+  1. Switch off the database copy of Auth's log (`auth.audit_log_entries`). It holds email addresses.
+  2. Repeat the password check: sign up with a password for an address, log in there with a code, and confirm that the password is refused. Do the same with a password set while logged in.
+  3. Check that repeated wrong codes get blocked. Locally, 40 in a row were not.
+  4. Confirm which address header can be trusted for the request limit.
+  5. Set our own texts for the two code emails and the password reset email. `config.toml` only covers the local one.
+  6. Find out how long Supabase keeps Auth's logs, and write it in `PRIVACY.md`.
 
 ### What was tried for slice 2
 
@@ -715,8 +728,8 @@ export type SuggestOutingsResponse = {
 // create_plan returns PlanView
 export type CreatePlanRequest = SuggestOutingsRequest & {
   p_id: string;      // UUID made by the app. Same id for every retry, a new one as soon as anything in the request changes
-  p_title: string;   // 1 to 80 characters
-  p_names: string[]; // p_names[i] belongs to p_area_ids[i]. The organizer first, with their real name. 1 to 40 characters, all different
+  p_title: string;   // 1 to 80 characters, none of them invisible
+  p_names: string[]; // p_names[i] belongs to p_area_ids[i]. The organizer first, with their real name. 1 to 40 characters, none invisible, all different
 };
 
 /** The search answer for a saved plan, calculated again each time, plus the plan itself. */
@@ -746,7 +759,7 @@ export type FinalizePlanRequest = PlanRequest & { p_place_ids: string[] };  // e
 /** What the slice 2 functions add to suggest_outings' errors. ARCHITECTURE.md says what the app does with each. */
 export type PlanErrorCode =
   | "signed_out" | "not_found" | "invalid_title" | "invalid_names" | "id_already_used"
-  | "unknown_place" | "nothing_left" | "outing_not_suggested" | "plan_final" | "rate_limited";
+  | "too_many_plans" | "unknown_place" | "nothing_left" | "outing_not_suggested" | "plan_final" | "rate_limited";
 
 export type ApiError = { code: string; message: string };
 ```
@@ -764,7 +777,7 @@ export type ApiError = { code: string; message: string };
 | 401 | `signed_out`, and any other 401, such as an expired login |
 | 404 | `not_found` (also for someone else's plan, and one past its deletion time). Slice 3: `link_expired` (also for a wrong token) |
 | 405 | `use_post`: a function was called with GET or HEAD. The app always uses POST |
-| 409 | Slice 2: `id_already_used`, `nothing_left`, `outing_not_suggested`, `plan_final`. Slice 3: `responses_closed`, `start_time_required` |
+| 409 | Slice 2: `id_already_used`, `too_many_plans`, `nothing_left`, `outing_not_suggested`, `plan_final`. Slice 3: `responses_closed`, `start_time_required` |
 | 429 | `rate_limited` |
 
 Functions raise these with `sqlstate 'PGRST'`, a JSON `message` holding `code` and `message`, and a JSON `detail` holding `status` and `headers`. The app shows its own text for each code, and one general message for any other.
@@ -873,7 +886,7 @@ Enabled on every table. "Own" means `plans.organizer_id` is the caller, and the 
 
 **Add this in the first migration after slice 1, before the backend goes online.** Slice 1 only runs on the Mac, so it isn't needed yet.
 
-Supabase's [documented check](https://supabase.com/docs/guides/api/securing-your-api), run before every API request: at most **300 POST, PATCH or DELETE requests per IP in 5 minutes**, then status 429 **[Tested locally]**. The limit is generous because phones on one mobile network can share an address. GET requests can't be counted this way; they only return public lists or the owner's own rows.
+Supabase's [documented check](https://supabase.com/docs/guides/api/securing-your-api), run before every API request: at most **300 POST, PATCH or DELETE requests per IP in 5 minutes**, then status 429 **[Tested locally]**. The limit is generous because phones on one mobile network can share an address. GET requests can't be counted this way; they only return public lists or the owner's own rows. **This is not flood protection:** a request that fails is undone together with its count, so failed requests don't count.
 
 ### Keeping and deleting data
 
@@ -882,6 +895,8 @@ Supabase's [documented check](https://supabase.com/docs/guides/api/securing-your
 | Plan, with its names, areas, answers and link | 30 days after the last change or the last tap on "Keep 30 more days" (slice 2), or after the start time (slice 3). From that moment nobody can open it. The daily job then removes it, within a day |
 | A login that never entered its code | Older than 1 day, removed by the daily job |
 | Emails in Supabase Auth's own log, `auth.audit_log_entries` | At once with the account, and otherwise older than 1 day, removed by the daily job |
+| Emails in the login service's own server logs | Not by us. AHA's code never logs an email, but Supabase Auth does. How long they are kept online is **not known yet** |
+| Logins | On logout, with the account, or after 60 days without use, removed by the daily job. Each holds an IP address and device name |
 | One friend's data | At once, with "Delete my data", then the places are recalculated |
 | Everything of an organizer | At once, when they delete the plan or account |
 | IP addresses for rate limits | Within about 25 hours: older than 1 hour, removed by the daily job. In the privacy notice |
