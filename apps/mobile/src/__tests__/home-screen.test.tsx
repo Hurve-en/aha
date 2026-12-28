@@ -13,7 +13,7 @@ test('says what the app does', async () => {
   await openHome();
 
   expect(screen.getByRole('header', { name: 'Meet somewhere fair for everyone' })).toBeOnTheScreen();
-  expect(screen.getByText(/AHA finds three places in Cebu/)).toBeOnTheScreen();
+  expect(screen.getByText(/AHA finds up to 5 outings in Cebu/)).toBeOnTheScreen();
 });
 
 test('starts a plan', async () => {
