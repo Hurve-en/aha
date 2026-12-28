@@ -3,23 +3,20 @@ import { Marker } from 'react-native-maps';
 
 import { Text } from '../../components';
 import { color, size, space } from '../../theme';
-import { MAX_PIN_TEXT_SCALE, pinLayer } from './pins';
-import { LABEL_REACH, type SpreadLabel } from './spread';
+import { HALO_RADIUS, MAX_LABEL_WIDTH, REACH, type AreaLabel } from './areaLabels';
+import { layerOf, MAX_PIN_TEXT_SCALE } from './numberPins';
 
-const HALO = 56;
-const BOX_WIDTH = 200;
-/** Room for the label when it sits below or above its spot, with its larger text. */
-const BOX_HEIGHT = 2 * LABEL_REACH + 8;
+const BOX = { width: MAX_LABEL_WIDTH + 2 * REACH.right, height: 2 * (REACH.down + size.personPin) };
 
-/** A label over a soft circle, which says "around here" rather than an address. */
-export function PersonPin({ label, index }: { label: SpreadLabel; index: number }) {
-  const { lat, lon, who, time, isLongest, shift } = label;
+/** A label near a soft circle, which says "around here" rather than an address. */
+export function AreaPin({ label, index }: { label: AreaLabel; index: number }) {
+  const { lat, lon, who, time, isLongest, right, down } = label;
   const textColor = isLongest ? 'onGreen' : 'person';
   return (
-    <Marker coordinate={{ latitude: lat, longitude: lon }} zIndex={pinLayer(isLongest ? 'longest' : 'person', index)}>
+    <Marker coordinate={{ latitude: lat, longitude: lon }} zIndex={layerOf(isLongest ? 'longest' : 'person', index)}>
       <View collapsable={false} style={styles.box}>
         <View style={styles.halo} />
-        <View style={[styles.label, isLongest && styles.longest, { transform: [{ translateY: shift }] }]}>
+        <View style={[styles.label, isLongest && styles.longest, { transform: [{ translateX: right }, { translateY: down }] }]}>
           <Text variant="label" color={textColor} numberOfLines={1} maxFontSizeMultiplier={MAX_PIN_TEXT_SCALE} style={styles.who}>
             {who}
           </Text>
@@ -36,19 +33,19 @@ export function PersonPin({ label, index }: { label: SpreadLabel; index: number 
 
 const styles = StyleSheet.create({
   // The library only ever makes a pin's view bigger, so a box that changed size would leave the pin off its spot.
-  box: { width: BOX_WIDTH, height: BOX_HEIGHT, alignItems: 'center', justifyContent: 'center' },
+  box: { ...BOX, alignItems: 'center', justifyContent: 'center' },
   halo: {
     position: 'absolute',
-    top: (BOX_HEIGHT - HALO) / 2,
-    left: (BOX_WIDTH - HALO) / 2,
-    width: HALO,
-    height: HALO,
-    borderRadius: HALO / 2,
+    top: BOX.height / 2 - HALO_RADIUS,
+    left: BOX.width / 2 - HALO_RADIUS,
+    width: 2 * HALO_RADIUS,
+    height: 2 * HALO_RADIUS,
+    borderRadius: HALO_RADIUS,
     backgroundColor: color.person,
     opacity: 0.14,
   },
   label: {
-    maxWidth: '100%',
+    maxWidth: MAX_LABEL_WIDTH,
     minHeight: size.personPin,
     flexDirection: 'row',
     alignItems: 'center',

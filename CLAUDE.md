@@ -2,7 +2,7 @@
 
 These rules apply only to this project.
 
-One-line summary: a mobile app that gives a group up to 3 fair places to hang out in Cebu, iPhone first.
+One-line summary: a mobile app that gives a group up to 5 fair outings of 1 to 3 stops in Cebu, iPhone first.
 
 ## Read when needed
 | When | Open |

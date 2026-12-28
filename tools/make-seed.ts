@@ -3,10 +3,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 
 type Row = Record<string, unknown>;
-type Check = (value: unknown) => boolean;
+type Check = (value: unknown, row?: Row | null) => boolean;
 
-const KINDS: unknown[] = ['restaurant', 'cafe', 'games', 'karting', 'karaoke', 'beach', 'attraction'];
-const TIMES_HEADER = 'place_id,area_id,minutes,needs_ferry';
+const KINDS: unknown[] = ['restaurant', 'cafe', 'games', 'karting', 'karaoke', 'beach', 'attraction', 'mall'];
+const AREA_TIME_COLUMNS = 'place_id,area_id,minutes,needs_ferry';
+const PLACE_TIME_COLUMNS = 'from_place_id,to_place_id,minutes,needs_ferry';
 const TIME_LINE = /^([^,]+),([^,]+),([1-9]\d{0,3}),(true|false)$/;
 const MAX_PROBLEMS_SHOWN = 10;
 
@@ -14,13 +15,21 @@ const isText: Check = (value) => typeof value === 'string' && value.trim() !== '
 const isId: Check = (value) => typeof value === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value);
 const isBetween = (min: number, max: number): Check => (value) =>
   typeof value === 'number' && value >= min && value <= max;
-const isPriceLevel: Check = (value) => Number.isInteger(value) && isBetween(1, 4)(value);
+/** The same limits as the database. */
+const isPrice: Check = (value) => Number.isInteger(value) && isBetween(0, 99_999)(value);
+// The lowest price of levels 2, 3 and 4.
+const LEVEL_STARTS = [200, 500, 1000];
+const followsFromPrice: Check = (level, row) => {
+  const price = row?.price_pesos;
+  if (!isPrice(price)) return level === null && price === null;
+  return level === 1 + LEVEL_STARTS.filter((start) => (price as number) >= start).length;
+};
 const isDate: Check = (value) => {
   const time = typeof value === 'string' ? Date.parse(value) : NaN;
   return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
 };
 const isSource: Check = (value) => /^https?:\/\//.test(String((value as Row | null)?.url));
-const isListOf = (check: Check): Check => (value) => Array.isArray(value) && value.every(check);
+const isListOf = (check: Check): Check => (value) => Array.isArray(value) && value.every((item) => check(item));
 const isSourceList: Check = (value) => isListOf(isSource)(value) && (value as unknown[]).length > 0;
 const orNull = (check: Check): Check => (value) => value === null || check(value);
 
@@ -33,7 +42,8 @@ const PLACE_FIELDS: Record<string, Check> = {
   ...AREA_FIELDS,
   category: (value) => KINDS.includes(value),
   tags: isListOf(isText),
-  price_level: orNull(isPriceLevel),
+  price_level: followsFromPrice,
+  price_pesos: orNull(isPrice),
   price_note: orNull(isText),
   price_checked_on: orNull(isDate),
   osm_id: orNull(isText),
@@ -62,7 +72,7 @@ function readRows(folder: URL, file: string, fields: Record<string, Check>): (Ro
 
   const wrongFields = rows.flatMap((row: Row | null, index) =>
     Object.entries(fields)
-      .filter(([field, isValid]) => !isValid(row?.[field]))
+      .filter(([field, isValid]) => !isValid(row?.[field], row))
       .map(([field]) => {
         const value = JSON.stringify(row?.[field]) ?? 'missing';
         return `${file}, ${row?.id ?? `item ${index + 1}`}: ${field} can't be ${value}`;
@@ -75,27 +85,25 @@ function readRows(folder: URL, file: string, fields: Record<string, Check>): (Ro
     .sort((a, b) => byText(a.id, b.id));
 }
 
-/** Reads the travel times, and checks that every place and area pair is there once. */
-function readTimes(folder: URL, placeIds: string[], areaIds: string[]) {
-  const [header, ...lines] = readFileSync(new URL('travel-times.csv', folder), 'utf8').trimEnd().split('\n');
-  if (header !== TIMES_HEADER) throw new Error(`The first line of travel-times.csv must be ${TIMES_HEADER}`);
+/** Reads a file of travel times, and checks that every expected pair of ids is there once, and no others. */
+function readTimes(folder: URL, file: string, columns: string, expectedPairs: string[]) {
+  const [header, ...lines] = readFileSync(new URL(file, folder), 'utf8').trimEnd().split('\n');
+  if (header !== columns) throw new Error(`The first line of ${file} must be ${columns}`);
 
-  const [knownPlaces, knownAreas, pairs] = [new Set(placeIds), new Set(areaIds), new Set<string>()];
+  const [expected, found] = [new Set(expectedPairs), new Set<string>()];
   const problems: string[] = [];
   const times = lines.map((line) => {
-    const [, placeId = '', areaId = '', minutes, needsFerry] = TIME_LINE.exec(line) ?? [];
-    const pair = `${placeId},${areaId}`;
-    if (!minutes) problems.push(`travel-times.csv: can't use the line ${line}`);
-    else if (!knownPlaces.has(placeId)) problems.push(`travel-times.csv: unknown place ${placeId}`);
-    else if (!knownAreas.has(areaId)) problems.push(`travel-times.csv: unknown area ${areaId}`);
-    else if (pairs.has(pair)) problems.push(`travel-times.csv: ${pair} is repeated`);
-    pairs.add(pair);
-    return `('${placeId}','${areaId}',${minutes},${needsFerry})`;
+    const [, from = '', to = '', minutes, needsFerry] = TIME_LINE.exec(line) ?? [];
+    const pair = `${from},${to}`;
+    if (!minutes) problems.push(`${file}: can't use the line ${line}`);
+    else if (!expected.has(pair)) problems.push(`${file}: unknown pair ${pair}`);
+    else if (found.has(pair)) problems.push(`${file}: ${pair} is repeated`);
+    found.add(pair);
+    return `('${from}','${to}',${minutes},${needsFerry})`;
   });
-  const missing = placeIds
-    .flatMap((placeId) => areaIds.map((areaId) => `${placeId},${areaId}`))
-    .filter((pair) => !pairs.has(pair))
-    .map((pair) => `travel-times.csv: no time for ${pair}. Run tools/travel-times.ts again`);
+  const missing = expectedPairs
+    .filter((pair) => !found.has(pair))
+    .map((pair) => `${file}: no time for ${pair}. Run tools/travel-times.ts again`);
   stopIfAny([...problems, ...missing]);
   return times.sort(byText);
 }
@@ -114,11 +122,23 @@ ${rows.map(toSqlJson).join(',\n')}
 on conflict (id) do update set ${columns.map((column) => `${column} = excluded.${column}`).join(', ')}, is_active = true;`;
 }
 
+/** Adds or updates travel times. The first two columns are the ids of the two ends. */
+function upsertTimes(table: string, columns: string, times: string[]) {
+  const [from, to] = columns.split(',');
+  return `insert into public.${table} (${columns.replaceAll(',', ', ')}) values
+${times.join(',\n')}
+on conflict (${from}, ${to}) do update set minutes = excluded.minutes, needs_ferry = excluded.needs_ferry;`;
+}
+
 export function makeSeed(folder: URL): string {
   const areas = readRows(folder, 'areas.json', AREA_FIELDS);
   const places = readRows(folder, 'places.json', PLACE_FIELDS);
-  const times = readTimes(folder, places.map(({ id }) => id), areas.map(({ id }) => id));
+  const pairsWith = (others: { id: string }[]) =>
+    places.flatMap(({ id }) => others.filter((other) => other.id !== id).map((other) => `${id},${other.id}`));
+  const areaTimes = readTimes(folder, 'travel-times.csv', AREA_TIME_COLUMNS, pairsWith(areas));
+  const placeTimes = readTimes(folder, 'place-travel-times.csv', PLACE_TIME_COLUMNS, pairsWith(places));
   return `-- Made by tools/make-seed.ts from data/. Don't edit it: change data/ and run the tool again.
+-- Names, positions and travel times: © OpenStreetMap contributors, Open Database License, https://www.openstreetmap.org/copyright
 -- One statement, so it loads completely or not at all, whichever program runs it.
 do $seed$
 begin
@@ -126,9 +146,9 @@ ${upsert('areas', areas)}
 
 ${upsert('places', places.map(({ category, ...place }) => ({ ...place, kind: category })))}
 
-insert into public.travel_times (place_id, area_id, minutes, needs_ferry) values
-${times.join(',\n')}
-on conflict (place_id, area_id) do update set minutes = excluded.minutes, needs_ferry = excluded.needs_ferry;
+${upsertTimes('travel_times', AREA_TIME_COLUMNS, areaTimes)}
+
+${upsertTimes('place_travel_times', PLACE_TIME_COLUMNS, placeTimes)}
 end $seed$;
 `;
 }

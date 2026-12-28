@@ -1,20 +1,23 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Text } from '../../components';
+import { Icon, Text } from '../../components';
 import { color, radius, size, space } from '../../theme';
 import { usePhoneLayout } from './usePhoneLayout';
 
 const MAX_PIN_SCALE = 1.2;
 const MAX_NUMBER_SCALE = 1.4;
 
-/** Where the parts of a row sit. Loading rows use it too, so nothing jumps when the places arrive. */
-export function RowShape({ number, children, time }: { number: ReactNode; children: ReactNode; time: ReactNode }) {
+type RowShapeProps = { stopCount: number; number: ReactNode; children: ReactNode; time: ReactNode };
+
+/** Where the parts of a row sit. Loading rows use it too, so nothing jumps when the results arrive. */
+export function RowShape({ stopCount, number, children, time }: RowShapeProps) {
   const { fontScale, isCompact, isStacked } = usePhoneLayout();
   const timeWidth = size.timeColumn * Math.min(Math.max(fontScale, 1), MAX_NUMBER_SCALE);
+  const shortRow = isCompact ? size.placeRowCompact : size.placeRow;
 
   return (
-    <View style={[styles.row, { minHeight: isCompact ? size.placeRowCompact : size.placeRow }]}>
+    <View style={[styles.row, { minHeight: stopCount > 2 ? size.outingRow : shortRow }]}>
       {number}
       <View style={[styles.parts, isStacked && styles.stacked]}>
         <View style={[styles.details, !isStacked && styles.fill]}>{children}</View>
@@ -24,12 +27,16 @@ export function RowShape({ number, children, time }: { number: ReactNode; childr
   );
 }
 
-export function PlaceNumber({ number, isChosen = false }: { number: number; isChosen?: boolean }) {
+/** The same number as on its map pin. The chevron shows that the row opens. */
+export function RowNumber({ number, isChosen, isOpen }: { number: number; isChosen: boolean; isOpen: boolean }) {
   return (
-    <View style={[styles.number, isChosen && styles.numberChosen]}>
-      <Text variant="pinNumber" color="onGreen" maxFontSizeMultiplier={MAX_PIN_SCALE}>
-        {number}
-      </Text>
+    <View style={styles.numberColumn}>
+      <View style={[styles.number, isChosen && styles.numberChosen]}>
+        <Text variant="pinNumber" color="onGreen" maxFontSizeMultiplier={MAX_PIN_SCALE}>
+          {number}
+        </Text>
+      </View>
+      <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} color="inkMuted" small />
     </View>
   );
 }
@@ -50,6 +57,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   time: { alignItems: 'flex-end' },
   timeBelow: { alignItems: 'flex-start' },
+  numberColumn: { width: size.placePin, alignItems: 'center', gap: space.xs },
   number: {
     width: size.placePin,
     height: size.placePin,

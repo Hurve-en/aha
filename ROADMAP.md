@@ -26,20 +26,41 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
 - **Done when:** S1.1 to S1.9 pass, checked by someone who didn't build it, in the iPhone simulator.
 - **After that, without holding up slice 2:** Hurveen tries it on his iPhone, and compares 10 trips he knows with the saved times.
 
+## Slice 1B: typed price and several stops
+- **Goal:** type any price, choose 1 to 3 stops, and get up to 5 fair outings. One stop works as it does today, with up to 5 places.
+- **Needs first:** the API, design, malls and prices (C2 to C4 in [MEMORY.md](MEMORY.md)). Nothing from Hurveen.
+- **Scope:** about right. The new facts are the travel between places and one price for each place. Left out because they would be overbuilt now: finding the best order of stops, dragging stops, more than 3 stops, two stops of the same kind, a price for each stop, opening hours, time spent at a stop, and the trip home.
+- **Biggest risk:** missing prices. 5 of the 7 games have no known price, so a typed price can leave few answers. More prices help more than more code.
+- **Steps:**
+  - [ ] Travel times between places, and a price for each place
+  - [ ] Ranking outings, tested with made-up data
+  - [ ] Choose stops and type a price
+  - [ ] Outings in the list, the evidence and the map
+  - [ ] Remove the old one-category code
+- **Test plan:**
+  - Ranking: the table in the PRD, a full tie decided by ids, and a cheaper but farther second stop that must be used to fit the price.
+  - One stop: compare with slice 1's answers for the same search.
+  - Prices: empty, 0, 1, exactly equal, 1 peso under, 99,999, 100,000, below 0, and pasted text.
+  - Unknown: each stop in turn has the unknown price, and a stop where every price is unknown.
+  - Ferries: only between stops, only to the first stop, and both.
+  - Direction: going from A to B can take longer than B to A.
+  - Speed: 10 people and 3 stops with the real places. Measure it.
+- **Done when:** S1.1 to S1.9 and S1B.1 to S1B.15 pass in the iPhone simulator, checked by someone who didn't build it, and an independent review is clean.
+
 ## Slice 2: accounts and saved plans
 - **Goal:** the organizer logs in, saves plans and picks a final place.
 - **Needs first:** nothing from Hurveen while it runs on the Mac. An online database needs his yes.
 - **Steps:**
   - [ ] Rate limits, before the backend goes online
   - [ ] Login and logout
-  - [ ] Save, reopen and delete a plan
-  - [ ] See more places and finalize
+  - [ ] Save, reopen and delete a plan, with its stops in order and its price
+  - [ ] See more outings, decline one place, and finalize an outing
   - [ ] Delete old plans automatically
   - [ ] Let an organizer delete their account and its plans
 - **Test plan:**
   - Permission: S2.1 and S2.2, sent straight to the backend and not only through the app.
   - Saving: close and reopen; press save twice and get one plan; lose internet while saving.
-  - See more: 4 matches, exactly 3 matches, and none left.
+  - See more: 4 matches, exactly 3 matches, and none left. Declining only the second stop keeps the first place possible.
   - Deletion: a plan one day before its deletion date stays; one day after, its names, areas and responses are gone.
 - **Done when:** S2.1 to S2.5 and the deletion tests pass.
 
@@ -49,11 +70,11 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
 - **Steps:**
   - [ ] Create a link that can't be guessed
   - [ ] Response page with a link to the privacy notice
-  - [ ] Show responses to the organizer, replace a place, recalculate
+  - [ ] Show the answers for each stop to the organizer, replace an outing, recalculate
   - [ ] Close and expire links
   - [ ] "Delete my data"
 - **Test plan:**
-  - Privacy: inspect the page and every response sent to the browser for areas, travel times and ferry marks.
+  - Privacy: inspect the page and every response sent to the browser for areas, travel times (also between stops) and ferry marks.
   - Can't come: one friend, every friend, and the friend with the longest trip.
   - Repeats: the same answer twice, a changed answer, two people using one name.
   - Closed: just before and just after the start time, a page left open while the plan is finalized, and an unknown link.
@@ -68,7 +89,7 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
   - [ ] Trending filter: strong ratings, or a recent video with many views
   - [ ] Videos beside a place
 - **Test plan:**
-  - Failures: slow, failed, over the limit, no match, and a place with no reviews.
+  - Failures: slow, failed, over the limit, no match, and a place with no reviews. Three stops need more lookups than one.
   - Label: exactly at each limit and just below each.
   - Storage: search the database after a lookup and find no ratings or review counts.
   - Privacy: no friend's name or area is sent to Google or YouTube.

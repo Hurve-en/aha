@@ -8,7 +8,7 @@ Built from a working prototype on 2026-12-27. **[Tested]** means it ran on this 
 
 | Part | Job |
 |---|---|
-| `apps/mobile` (Expo) | The organizer's app: enter the group, see the top 3, save, share |
+| `apps/mobile` (Expo) | The organizer's app: enter the group, see up to 5 outings, save, share |
 | `apps/web` (Astro, static) | Explains AHA, and hosts the page where friends respond |
 | Supabase Postgres | Holds the data **and the logic**. Every action is a database function called over HTTPS |
 | Supabase Auth | Organizer login, from slice 2 |
@@ -36,6 +36,7 @@ data/places.json       Owned by the place data work
 data/areas.json        Starting areas. Made once, then checked by a person
 data/crossings.json    Ferry crossings
 data/travel-times.csv  place_id,area_id,minutes,needs_ferry
+data/place-travel-times.csv  from_place_id,to_place_id,minutes,needs_ferry (1B)
 tools/travel-times.ts  Reads data/*.json, asks OSRM, writes the CSV
 tools/make-seed.ts     Turns data/ into supabase/seed.sql, which is committed
 design/                Design system, tokens and screens
@@ -68,8 +69,8 @@ sequenceDiagram
   participant D as Database
   participant F as Friend page
   O->>D: list areas and categories
-  O->>D: suggest_places(areas, category, budget)
-  D-->>O: up to 3 places, trips, map points
+  O->>D: suggest_outings(areas, categories, price)
+  D-->>O: up to 5 outings, trips, map points
   O->>D: create_plan (slice 2)
   O->>D: create_share_link (slice 3)
   D-->>O: token
@@ -107,7 +108,12 @@ From Fuente Osmeña, Cebu City:
 | Oslob | 112 min | |
 | Maya port | 153 min | |
 
-They are times on **empty roads**, so real trips can take twice as long. Comparing places still mostly works, because every trip is short by some amount, but city trips are probably short by more than country trips. Always label them "without traffic", and never promise an arrival time.
+**A check against other sources (2026-12-27):**
+- In Metro Cebu, our times are often about **half** of daytime times.
+- On country roads they are not wrong in one direction, so one factor for everything would make some of them worse.
+- **We add no factor** until about 10 real trips are measured. A guessed one would only look exact.
+
+They are times on **empty roads**, so real trips can take twice as long. Comparing places mostly works, but city trips are short by more than country trips, so a place in the city can look better than it is. Always label them "without traffic", and never promise an arrival time.
 
 ### Ferries: three traps found
 
@@ -173,54 +179,18 @@ Why not every barangay? OpenStreetMap has usable boundaries for only 14 of the 5
 
 Add it to `places.json`, start OSRM, run both tools, and commit the CSV and `seed.sql`. It takes seconds. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`. Refresh the map extract about twice a year.
 
-## The top 3
-
-Input: 1 to 10 areas (the organizer's is included; a saved plan needs at least 2), one category, and an optional budget.
-
-1. **Check the input.** Unknown area or category, wrong group size, or a budget under ₱200 is an error.
-2. **Filter.** Keep active places in the category that aren't already shown or declined in this plan.
-3. **Budget.** It is the most each person wants to spend. The level's **top** price must fit, so the promise is safe. The app offers four choices:
-
-   | Budget | Levels allowed |
-   |---|---|
-   | ₱200 | 1 |
-   | ₱500 | 1, 2 |
-   | ₱1,000 | 1, 2, 3 |
-   | Any | All, including unknown prices |
-
-   Level 4 has no top price, so it only appears with "Any". The app sends only these amounts; any other amount rounds down. Unknown prices are left out and counted.
-4. **No route.** A place needs a time for **every** traveller, or it is left out. A missing time never counts as 0.
-5. **Rank** by longest trip, then total of all trips, then place `id`. Times are already whole minutes.
-6. **Return the first 3,** or fewer if fewer match. Never fill up with places that don't match.
-
-Two friends from the same area count twice in the total. The ferry flag never changes the order.
-
-This is the tested query. For travellers at 20/50, 40/40 and 10/40 minutes it returns C, B, A, as PRD check S1.1 asks **[Tested]**.
-
-```sql
-select p.id, max(t.minutes)::int, sum(t.minutes)::int, bool_or(t.needs_ferry), p.price_level is null as unknown_price
-from public.places p
-cross join unnest(p_area_ids) as a(area_id)
-left join public.travel_times t on t.place_id = p.id and t.area_id = a.area_id
-where p.is_active and p.category = p_category and p.id <> all (p_exclude)
-  and (p_budget_pesos is null or p.price_level is null or p.price_level <=
-       case when p_budget_pesos >= 1000 then 3 when p_budget_pesos >= 500 then 2 else 1 end)
-group by p.id
-having count(t.minutes) = cardinality(p_area_ids)
-order by 2, 3, p.id collate "C";
-```
-
-### Categories
+## Categories
 
 `data/places.json` has a precise `category` for each place, such as `karting`. The database stores it as `kind` and works out the choice shown in the app, in one generated column:
 
 ```sql
-kind text not null check (kind in ('restaurant', 'cafe', 'games', 'karting', 'karaoke', 'beach', 'attraction')),
+kind text not null check (kind in ('restaurant', 'cafe', 'games', 'karting', 'karaoke', 'beach', 'attraction', 'mall')),
 category text not null generated always as (case when kind in ('karting', 'karaoke') then 'games' else kind end) stored
 ```
 
 | `category` | App label | Kinds |
 |---|---|---|
+| `mall` | Malls | `mall` |
 | `restaurant` | Restaurants | `restaurant` |
 | `cafe` | Cafes | `cafe` |
 | `games` | Games and activities | `games`, `karting`, `karaoke` |
@@ -232,11 +202,305 @@ category text not null generated always as (case when kind in ('karting', 'karao
 - **Karting stays visible:** the app shows the kind on each row in Games and activities. If one kind reaches 3 places, it can become its own choice by changing this one expression.
 - The data file doesn't change. **[Changed since the prototype]**
 
-With a budget, rows where `unknown_price` is true are counted, not shown.
+## Change 1B: a typed price, and 1 to 3 stops
+
+This replaced slice 1's search for one category and a price level. `suggest_places` and its types are gone.
+
+### The price number
+
+`data/places.json` gets one more field, **`price_pesos`**, right after `price_level`. The database column has the same name.
+
+- A whole number: the typical spend for **one person, one visit**, using the "one visit" rules in `data/README.md`. If the source gives a range, use the top of it.
+- `0` means free. `null` means unknown. Never write 0 for unknown.
+- It is `null` exactly when `price_level` is `null`, and otherwise falls inside that level: 0–199, 200–499, 500–999, or 1,000 and up. `make-seed.ts` checks this.
+- It covers what is paid at the place. Ferry fares and other transport are not included.
+- **Malls** use a new `category` in the data file, `mall`. Going into a mall is free, so a mall is level 1 and `0`, unless a source shows an entrance fee.
+
+An outing fits a typed price when its stops' prices, added up, are at most that price. The number is usually the top of a range, so the app says "Up to ₱360 each in total".
+
+### The function
+
+`suggest_outings` takes the areas, the stops and the price. Its types are in "Request and response types".
+
+- **Errors, all 400:** `invalid_group_size` (not 1 to 10 areas), `unknown_area`, `invalid_stops` (0, more than 3, or repeated categories), `unknown_category`, `invalid_budget` (under 0 or over 99,999). They are checked in this order, before any other work.
+- **`left_out_unknown_price` counts places,** not outings.
+- **An outing with an unknown price** has `price_pesos: null`. The app adds up the known part from `stops`.
+
+**Why there is no outing.** An empty answer always has exactly one of these two explanations, and an answer with outings has neither **[Tested]**. They name categories only, nothing about people.
+
+| Example | `cheapest_pesos` | `blocked_stops` |
+|---|---|---|
+| Mall, then cafe for ₱119. The cheapest cafe is ₱120 | `120` | `[]` |
+| Cafe, then games for ₱500. No games place has a known price | `null` | `[{ "category": "games", "reason": "no_known_price" }]` |
+| Beach, then cafe. Every beach has closed | `null` | `[{ "category": "beach", "reason": "no_match" }]` |
+
+- `cheapest_pesos` adds up the cheapest known price of each category.
+- `no_match` means the category's places are all switched off. A category that never had a place is still the error `unknown_category`.
+
+### The ranking
+
+A person's travel is their trip to the first stop plus the travel between stops.
+
+1. **Shortest longest travel first,** then the lowest total for the group, then the place ids in stop order.
+2. **One exception, for a friend who is very far away.** An outing goes below all others when its group total is **more than double** the lowest total **and** at least **30 minutes more per person** on average. It is moved down, never removed. Among the moved ones, rule 1 decides.
+3. **Each first stop appears once,** with its quickest way on that fits the price. If two ways on take equally long, the place ids decide.
+4. **Up to 5 outings.** A category is offered from 3 places, so **fewer than 5 is common**, and the app must say so instead of looking broken.
+5. **The price filters whole outings.** The stops' prices added up must be at most the typed price. Picking the nearest second stop first and checking the price afterwards is wrong, because a farther, cheaper one may fit.
+6. **No route.** The first stop needs a time from **every** person's area, or it is left out. A missing time never counts as 0.
+
+Two friends from the same area count twice in the total. The ferry flag never changes the order.
+
+**An example of rule 2 [Tested].** Three friends in Cebu City (Lahug, Banilad, Labangon) and one in Bantayan choose Beaches:
+
+| Order | Beach | Minutes | Total | `moved_down` |
+|---|---|---|---|---|
+| 1 | Hermit's Cove | 77, 81, 68, 205 | 431 | false |
+| 2 | Mactan Newtown | 29, 24, 34, 229 | 316 | false |
+| 3 | Vaño Beach | 28, 24, 30, 230 | 312 | false |
+| 4 | Hadsan Beach | 28, 24, 32, 230 | 314 | false |
+| 5 | Basdaku White Beach | 100, 104, 91, 245 | 540 | false |
+| 7, not shown | Bounty Beach | 202, 197, 207, 193 | 799 | true |
+
+Without the rule, Bounty Beach is 2nd, above Mactan Newtown: it saves one friend 36 minutes and costs the other three almost 3 hours each.
+
+- **The lowest total covers every outing still possible,** with the same stops and price, not only the 5 shown. In slice 2, declined places don't count. So declining one can move another outing back up.
+- **`moved_down` is true only if the rule really put another outing above this one.** An outing that is far for most but would be last anyway is not marked, so the app never explains a move that didn't happen.
+- **The first outing may not have the shortest longest travel.** The app must not say or assume that it does when it compares an outing with the first one.
+- **With several stops, the limits still make sense.** The travel between stops makes "double" harder to reach, but the rule fires about as often. Measured with 3 friends in Cebu City or Mandaue and one in each town, 255 searches for each number of stops:
+
+| Stops | Rule moves an outing | Rule changes the first one | First one kept, though 30+ minutes more each than the lowest |
+|---|---|---|---|
+| 1 | 10.2% | 2.4% | 4.7%, at most 69 more |
+| 2 | 15.7% | 2.0% | 4.3%, at most 54 more |
+| 3 | 12.2% | 1.2% | 4.7%, at most 53 more |
+
+The travel between stops is the same for everyone, so the best way on from a first stop **doesn't depend on the group**.
+
+**Why it stays fast, and why that is safe.**
+- First it finds the lowest total, starting with the first stops that have the lowest totals. It ends when even the shortest possible legs can't beat the lowest one found.
+- Then it starts with the fairest first stops. It ends only when it has 5 better outings **that aren't far for most**.
+- It skips a single first stop only if that one is far for most even with the shortest possible legs, and 5 better ones exist.
+- Checking every first stop instead is simpler, but took about 5 s with 1,000 places. Supabase stops a signed-out request [after 3 s](https://supabase.com/docs/guides/database/postgres/timeouts).
+
+| 10 people, 3 stops | Time **[Tested]** |
+|---|---|
+| 47 places, whole answer | 33 to 34 ms, about 12 KB |
+| 1,000 places, ranking only, 45 searches with 15 prices | 0.25 s for the slowest |
+| 1,000 places, where nearly every outing is far for most | 0.19 s for the slowest |
+
+This is the tested ranking. **It relies on every travel time being at least 1 minute,** so the table must check that. The number 5 is written once, where `suggest_outings` calls `private.rank_outings`. `p_left_out` is for slice 2: places to leave out, for every stop. The public function doesn't have it.
+
+```sql
+-- What the cheapest outing costs, whatever the travel. Null as soon as one category has no known price.
+create function private.cheapest_pesos(p_categories text[], p_left_out text[] default '{}') returns int
+language sql stable set search_path = '' as $$
+  select case when count(cheapest) = cardinality(p_categories) then coalesce(sum(cheapest), 0)::int end
+  from (
+    select (
+      select min(p.price_pesos) from public.places p
+      where p.category = picked.category and p.is_active and p.id <> all (p_left_out)
+    ) as cheapest
+    from unnest(p_categories) as picked(category)
+  ) as per_category
+$$;
+
+-- The quickest way to go on from one place within the price. Travel between stops is the same for everyone,
+-- so this doesn't depend on the group. It tries nearer places first and stops when no farther one can win.
+create function private.rest_of_outing(
+  p_from text, p_categories text[], p_budget_pesos int, p_left_out text[], out place_ids text[], out minutes int
+) language plpgsql stable set search_path = '' as $$
+declare
+  v_later text[] := p_categories[2:];
+  v_pesos_for_next int := p_budget_pesos - private.cheapest_pesos(v_later, p_left_out);
+  v_next record;
+  v_rest record;
+  v_minutes int;
+  v_place_ids text[];
+begin
+  if cardinality(p_categories) = 0 then
+    place_ids := '{}';
+    minutes := 0;
+    return;
+  end if;
+  for v_next in
+    select p.id, leg.minutes, p.price_pesos
+    from public.place_travel_times leg
+    join public.places p on p.id = leg.to_place_id
+    where leg.from_place_id = p_from and p.category = p_categories[1] and p.is_active and p.id <> all (p_left_out)
+      and (p_budget_pesos is null or p.price_pesos <= v_pesos_for_next)
+    order by leg.minutes, p.id collate "C"
+  loop
+    -- Every leg takes at least 1 minute.
+    exit when v_next.minutes + cardinality(v_later) > minutes;
+    v_rest := private.rest_of_outing(v_next.id, v_later, p_budget_pesos - v_next.price_pesos, p_left_out);
+    continue when v_rest.place_ids is null;
+    v_minutes := v_next.minutes + v_rest.minutes;
+    v_place_ids := v_next.id || v_rest.place_ids;
+    if minutes is null or v_minutes < minutes or (v_minutes = minutes and v_place_ids < place_ids collate "C") then
+      minutes := v_minutes;
+      place_ids := v_place_ids;
+    end if;
+  end loop;
+end $$;
+
+-- The first stops everyone can reach and that leave enough money for the later stops.
+create function private.first_stops(p_area_ids text[], p_categories text[], p_budget_pesos int, p_left_out text[])
+returns table (id text, price_pesos int, longest_minutes int, group_minutes int)
+language sql stable set search_path = '' as $$
+  select p.id, p.price_pesos, max(t.minutes)::int, sum(t.minutes)::int
+  from public.places p
+  cross join unnest(p_area_ids) as a(area_id)
+  left join public.travel_times t on t.place_id = p.id and t.area_id = a.area_id
+  where p.is_active and p.category = p_categories[1] and p.id <> all (p_left_out)
+    and (p_budget_pesos is null
+      or p.price_pesos <= p_budget_pesos - (select private.cheapest_pesos(p_categories[2:], p_left_out)))
+  group by p.id
+  having count(t.minutes) = cardinality(p_area_ids)
+$$;
+
+-- The lowest total for the group in any possible outing, not only the shown ones. Null if there is none.
+create function private.lowest_group_minutes(p_area_ids text[], p_categories text[], p_budget_pesos int, p_left_out text[])
+returns int language plpgsql stable set search_path = '' as $$
+declare
+  v_people int := cardinality(p_area_ids);
+  v_later_legs int := cardinality(p_categories) - 1;
+  v_first record;
+  v_lowest int;
+begin
+  for v_first in
+    select * from private.first_stops(p_area_ids, p_categories, p_budget_pesos, p_left_out) order by group_minutes
+  loop
+    exit when v_first.group_minutes + v_people * v_later_legs >= v_lowest;
+    v_lowest := least(v_lowest, v_first.group_minutes + v_people * (
+      select minutes from private.rest_of_outing(v_first.id, p_categories[2:], p_budget_pesos - v_first.price_pesos, p_left_out)));
+  end loop;
+  return v_lowest;
+end $$;
+
+-- True for an outing that is hard on nearly everyone, usually to help one person who is far away.
+create function private.is_far_for_most(p_group_minutes int, p_lowest_minutes int, p_people int) returns boolean
+language sql immutable set search_path = '' as $$
+  select p_group_minutes > 2 * p_lowest_minutes and p_group_minutes - p_lowest_minutes >= 30 * p_people
+$$;
+
+-- The best outing for each first stop, fairest first stops first. It leaves out only what can't be among the best
+-- p_count, so the caller still has to sort. Outings that are far for most go below all others.
+create function private.possible_outings(p_area_ids text[], p_categories text[], p_budget_pesos int, p_count int, p_left_out text[])
+returns table (place_ids text[], longest_minutes int, group_minutes int, far_for_most boolean)
+language plpgsql stable set search_path = '' as $$
+declare
+  v_people int := cardinality(p_area_ids);
+  v_later_legs int := cardinality(p_categories) - 1;
+  v_lowest int := private.lowest_group_minutes(p_area_ids, p_categories, p_budget_pesos, p_left_out);
+  v_all_longest int[] := '{}';
+  v_near_longest int[] := '{}'; -- without the ones that are far for most
+  v_first record;
+  v_rest record;
+begin
+  for v_first in
+    select * from private.first_stops(p_area_ids, p_categories, p_budget_pesos, p_left_out)
+    order by longest_minutes, group_minutes, id collate "C"
+  loop
+    -- p_count better ones that aren't far for most: nothing after this can be shown.
+    exit when v_first.longest_minutes + v_later_legs
+      > (select f.minutes from unnest(v_near_longest) as f(minutes) order by f.minutes offset p_count - 1 limit 1);
+    -- Far for most even with the shortest legs, and p_count better ones of any kind: this one can't be shown.
+    continue when private.is_far_for_most(v_first.group_minutes + v_people * v_later_legs, v_lowest, v_people)
+      and v_first.longest_minutes + v_later_legs
+        > (select f.minutes from unnest(v_all_longest) as f(minutes) order by f.minutes offset p_count - 1 limit 1);
+    v_rest := private.rest_of_outing(v_first.id, p_categories[2:], p_budget_pesos - v_first.price_pesos, p_left_out);
+    continue when v_rest.place_ids is null;
+    place_ids := v_first.id || v_rest.place_ids;
+    longest_minutes := v_first.longest_minutes + v_rest.minutes;
+    group_minutes := v_first.group_minutes + v_people * v_rest.minutes;
+    far_for_most := private.is_far_for_most(group_minutes, v_lowest, v_people);
+    v_all_longest := v_all_longest || longest_minutes;
+    if not far_for_most then
+      v_near_longest := v_near_longest || longest_minutes;
+    end if;
+    return next;
+  end loop;
+end $$;
+
+-- The only ranking for outings. moved_down is true only if the rule put another outing above this one.
+create function private.rank_outings(
+  p_area_ids text[], p_categories text[], p_budget_pesos int, p_count int, p_left_out text[] default '{}'
+) returns table (place_ids text[], longest_minutes int, group_minutes int, moved_down boolean)
+language sql stable set search_path = '' as $$
+  select place_ids, longest_minutes, group_minutes, far_for_most and position > position_without_rule
+  from (
+    select *,
+      row_number() over (order by longest_minutes, group_minutes, place_ids collate "C") as position_without_rule,
+      row_number() over (order by far_for_most, longest_minutes, group_minutes, place_ids collate "C") as position
+    from private.possible_outings(p_area_ids, p_categories, p_budget_pesos, p_count, p_left_out)
+  ) as ranked
+  order by position
+  limit p_count
+$$;
+```
+
+### Travel between places
+
+A new table, `place_travel_times`, filled from a new file, `data/place-travel-times.csv`:
+
+```sql
+create table public.place_travel_times (
+  from_place_id text not null references public.places on delete cascade,
+  to_place_id text not null references public.places on delete cascade,
+  minutes smallint not null check (minutes >= 1),
+  needs_ferry boolean not null,
+  primary key (from_place_id, to_place_id),
+  check (from_place_id <> to_place_id)
+);
+```
+
+- **File:** the header is `from_place_id,to_place_id,minutes,needs_ferry`. It holds every place to every other place.
+- **Both directions are stored,** because one-way streets make them differ: 539 of 1,081 pairs, by up to 8 minutes **[Tested]**.
+- **`tools/travel-times.ts`:** its `calculateTravelTimes` already works with places as the starting points, so ferries follow the same rules. Leave out a place's trip to itself, and write the second file. The area times came out identical to the saved file **[Tested]**.
+- **`tools/make-seed.ts`:** allow `mall`, check `price_pesos`, and stop if any pair is missing or repeated, as it does for areas.
+- **Size:** it grows with the square of the number of places. 47 places are 2,162 rows, a 106 KB file and 0.1 s in OSRM **[Tested]**. 1,000 places are 999,000 rows and 212 MB in the database **[Tested]**, of the 500 MB free limit. **Look at this again at 300 places** (about 90,000 rows, 4 MB in the repo). Leaving out pairs in the same category is the first saving, because no outing uses them.
+
+### Closing public reading
+
+This goes in the same migration, because the review asked for it and these functions change anyway. The public key could read `places` and `travel_times` nested inside each other, so one short request could return megabytes.
+
+- `suggest_outings` and `list_categories` become `security definer`.
+- Drop the policies "Anyone can read places" and "Anyone can read travel times", and revoke `select` on both tables. `place_travel_times` has Row Level Security on and no policy or grant.
+- Revoke the `private` schema and its functions from `anon` and `authenticated`. Nothing needs them any more.
+- `areas` stays readable, because the app lists it directly.
+- In `supabase/tests/access_test.sql`, the tests that places and travel times **can** be read must now say they **can't**. That is a changed rule, not a weaker test.
+
+### What slices 2 to 4 need
+
+Change these types when each slice starts, not now.
+
+| Slice | Change |
+|---|---|
+| 2 | A plan stores `categories` in order instead of one `category`, and the typed price. `plan_places` splits into shown outings (`place_ids` in order) and declined places |
+| 2 | Declining works on places. `private.rank_outings` and `private.cheapest_pesos` already take the places to leave out, for **every** stop. `blocked_stops` needs the same. "See more" declines the first place of each shown outing, up to 5; the organizer may decline only the cafe |
+| 2 | A plan has final stops instead of `final_place_id`. `finalize_plan` can take the first place's id, because it is different in every shown outing |
+| 3 | `PlaceAnswer` stays: one answer per place, even if it is in two outings |
+| 3 | `SharedPlan` gets outings of public stops, A to Z by first place. **Never** the travel between stops or its ferry marks. Add `moved_down`, `from_previous_stop`, `to_first_stop`, `total_minutes`, `longest_total_minutes` and `group_total_minutes` to the forbidden names in the privacy test |
+| 4 | Every stop must be trending, and there are 5 outings to fill instead of 3, so one search uses more of the free lookups. 5 outings of 3 stops can need 15 lookups, more than today's stop after 10. Decide the new limit then |
 
 **Show more (slice 2).** Each declined place is swapped for the next best and never returns to that plan. If there is no replacement, the place stays and its id comes back in `kept_place_ids`, so the app can say there are no more.
 
 **A friend can't come.** Drop them, forget the shown places, and rank again without the declined ones. If they change their answer, or the organizer undoes it, do the same. If every friend drops out, rank for the organizer alone.
+
+### What was tested for 1B
+
+In a throwaway copy of the slice 1 database, with the real places and travel times but **made-up prices** inside each place's level:
+
+- 1 to 3 stops, with and without a price: the same 5 outings, order and `moved_down` as trying every combination. 2,352 searches with the real times and 2,352 with made-up times where the rule often fires, half of each with places left out. Also 1,176 with times squeezed so that most outings tie. No differences.
+- Two wrong versions were caught by the same comparison: ending early on all outings (the version before the far friend rule), and a lowest total that ignores the travel between stops.
+- Slice 1's first 3 places, in all 1,425 searches: 1,412 the same, and 13 different only because of the far friend rule.
+- The far friend rule: exactly double, one minute over double, just under 30 and exactly 30 minutes per person, all outings but one moved down, and one person alone.
+- The table in the PRD (S1B.1, S1B.2, S1B.5, S1B.9), with a ferry only between stops.
+- Why an answer is empty: 160 searches, 68 of them empty, each with exactly one explanation.
+- 580 returned outings recalculated from the tables: order of people, totals, ferry marks and prices.
+- As a signed-out user: the functions work, the three tables and `private` are refused, and every error above comes back.
+
+**Not tested:** real mall places, over HTTP, hosted Supabase, or from the app.
 
 ## Data model
 
@@ -245,8 +509,9 @@ With a budget, rows where `unknown_price` is true are counted, not shown.
 | Table | Important fields | Related to |
 |---|---|---|
 | `areas` | `id`, `name`, `municipality`, `island`, `lat`, `lon`, `is_active` | |
-| `places` | the place shape with `kind`, `category` (generated), `is_active` | |
+| `places` | the place shape with `kind`, `category` (generated), `is_active`. From 1B also `price_pesos` and the kind `mall` | |
 | `travel_times` | `place_id` + `area_id` (key), `minutes`, `needs_ferry` | `places`, `areas` |
+| `place_travel_times` (1B) | `from_place_id` + `to_place_id` (key), `minutes`, `needs_ferry` | `places` twice |
 | `plans` (slice 2) | `id` (made by the app), `organizer_id`, `title` (1–80), `category`, `budget_pesos`, `starts_at`, `final_place_id`, `created_at`, `updated_at` | `auth.users`, deleted with the account |
 | `travellers` (slice 2) | `id`, `plan_id`, `position`, `name` (1–40, unique in the plan ignoring case), `area_id`, `is_organizer`, `answer` (null, `coming`, `cannot_come`), `answer_count`, `answered_at` | `plans`, deleted with it |
 | `plan_places` (slice 2) | `plan_id` + `place_id` (key), `state` (`shown`, `declined`) | `plans`, deleted with it |
@@ -264,8 +529,8 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 |---|---|---|---|
 | `GET /rest/v1/areas?select=id,name,municipality,island,lat,lon&order=name` | Lists areas | Anyone | 1 |
 | `list_categories` | Categories with at least 3 active places | Anyone | 1 |
-| `suggest_places` | The top 3. Saves nothing | Anyone | 1 |
-| `create_plan` | Saves a plan and its top 3. Sending the same `p_id` twice gives one plan | Signed in | 2 |
+| `suggest_outings` | Up to 5 outings of 1 to 3 stops. Saves nothing | Anyone | 1B |
+| `create_plan` | Saves a plan. Sending the same `p_id` twice gives one plan | Signed in | 2 |
 | `GET /rest/v1/plans?select=id,title,starts_at,final_place_id&order=created_at.desc` | Lists my plans | Owner | 2 |
 | `get_plan` | One plan | Owner | 2 |
 | `PATCH /rest/v1/plans?id=eq.<id>` | Changes `title` or `starts_at` while open. No row back means not allowed | Owner | 2 |
@@ -284,8 +549,8 @@ These go in `packages/api/index.ts`.
 
 ```ts
 export type Area = { id: string; name: string; municipality: string; island: string | null; lat: number; lon: number };
-export type CategoryId = "restaurant" | "cafe" | "games" | "beach" | "attraction";
-export type Category = { category: CategoryId; place_count: number };
+export type CategoryId = "mall" | "restaurant" | "cafe" | "games" | "beach" | "attraction";
+export type Category = { category: CategoryId; place_count: number }; // what list_categories returns
 
 /** Safe to show anyone. */
 export type PublicPlace = {
@@ -293,6 +558,7 @@ export type PublicPlace = {
   kind: CategoryId | "karting" | "karaoke";
   lat: number; lon: number; municipality: string; island: string | null;
   price_level: 1 | 2 | 3 | 4 | null; price_note: string | null; price_checked_on: string | null; // YYYY-MM-DD
+  price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
 };
 
 /** ORGANIZER ONLY from here to PlanView. */
@@ -303,15 +569,43 @@ export type SuggestedPlace = PublicPlace & {
 };
 export type Origin = { area_id: string; name: string; lat: number; lon: number }; // the area's point, never an address
 
-// suggest_places
-export type SuggestRequest = { p_area_ids: string[]; p_category: CategoryId; p_budget_pesos?: number | null };
-export type SuggestResponse = {
-  places: SuggestedPlace[];        // 0 to 3, best first
-  origins: Origin[];               // one per p_area_ids item, same order
-  left_out_unknown_price: number;  // 0 when there is no budget
+// list_categories takes {} and returns Category[]
+
+export type OutingStop = PublicPlace & {
+  from_previous_stop: Trip | null; // the same for everyone. null for the first stop
+};
+export type OutingTrip = {
+  to_first_stop: Trip;
+  total_minutes: number; // to_first_stop plus the travel between stops. The trip home isn't counted
+};
+export type Outing = {
+  stops: OutingStop[];           // in the order they were picked. stops[0].id is different in every outing, so use it as the key
+  trips: OutingTrip[];           // trips[i] belongs to origins[i], so to p_area_ids[i]
+  longest_total_minutes: number; // the biggest total_minutes. The lowest comes first, except for moved_down
+  group_total_minutes: number;   // everyone's total_minutes added up. Breaks ties, and decides moved_down
+  moved_down: boolean;           // true: put below others because it is much more travel for the group as a whole.
+                                 // Its longest_total_minutes can then be lower than that of outings above it
+  needs_ferry: boolean;          // someone's trip, or any leg between stops
+  price_pesos: number | null;    // the stops' prices added up. null if any of them is unknown
 };
 
-// list_categories takes {} and returns Category[]
+// suggest_outings
+export type SuggestOutingsRequest = {
+  p_area_ids: string[];           // 1 to 10
+  p_categories: CategoryId[];     // 1 to 3 different ones, in visiting order
+  p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
+};
+export type BlockedStop = {
+  category: CategoryId;
+  reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
+};
+export type SuggestOutingsResponse = {
+  outings: Outing[];              // 0 to 5, best first. Fewer than 5 is common. Keep this order, never sort again
+  origins: Origin[];              // one per p_area_ids item, same order
+  left_out_unknown_price: number; // places in the chosen categories without a price. 0 when there is no budget
+  cheapest_pesos: number | null;  // only when the budget is too low for any outing: what the cheapest one costs
+  blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
+};
 
 // create_plan returns PlanView
 export type CreatePlanRequest = {
@@ -366,7 +660,7 @@ export type ApiError = { code: string; message: string };
 
 | Status | `code` |
 |---|---|
-| 400 | `invalid_group_size`, `unknown_area`, `unknown_category`, `invalid_budget`, `invalid_travellers`, `duplicate_or_blank_name`, `invalid_answer` |
+| 400 | `invalid_group_size`, `unknown_area`, `unknown_category`, `invalid_stops` (1B), `invalid_budget`, `invalid_travellers`, `duplicate_or_blank_name`, `invalid_answer` |
 | 401 or 403 | Not signed in, or not allowed |
 | 404 | `not_found` (also for someone else's plan), `link_expired` (also for a wrong token) |
 | 409 | `plan_closed`, `responses_closed`, `place_not_suggested`, `start_time_required` |
@@ -392,7 +686,7 @@ One limit we accept: if a friend drops out and the places change, someone could 
 
 ## The map
 
-The top 3 screen shows a pin for each starting area and each place. Selecting a place shows everyone's trip time.
+The results screen shows a pin for each starting area and each place. Selecting an outing shows everyone's travel.
 
 - **Pins and times only.** Don't draw straight lines; they look like routes.
 - Friends from the same area share one pin with all their names.
@@ -414,7 +708,7 @@ The top 3 screen shows a pin for each starting area and each place. Selecting a 
 
 ## Slice 1 before accounts exist
 
-`suggest_places` is anonymous and saves nothing. **Names never leave the phone;** only area ids are sent. The app matches `trips[i]` to its own list of names by position. Slice 2 sends the same list to `create_plan`.
+`suggest_outings` is anonymous and saves nothing. **Names never leave the phone;** only area ids are sent. The app matches `trips[i]` to its own list of names by position. Slice 2 sends the same list to `create_plan`.
 
 ### Running it on the owner's iPhone
 
@@ -451,14 +745,16 @@ Enabled on every table. "Own" means `plans.organizer_id = (select auth.uid())`.
 
 | Table | Signed out | Signed in |
 |---|---|---|
-| `areas`, `places`, `travel_times` | Read | Read |
+| `areas` | Read | Read |
+| `places`, `travel_times`, `place_travel_times` | Nothing, from 1B. Only through the functions | Nothing, from 1B |
 | `plans` | Nothing | Read and delete own. Update only `title` and `starts_at` of own open plans |
 | `travellers`, `plan_places`, `place_answers`, `share_links` | Nothing | Read those of own plans |
 | `private.rate_limits` | Nothing | Nothing |
 
 - Nobody writes to the plan tables directly, except for the update and delete above. All other changes go through functions.
+- `suggest_outings` and `list_categories` are `security definer` from 1B, because the tables they read are closed. They return only public facts.
 - `create_plan`, `decline_places`, `finalize_plan`, `set_attendance`, `create_share_link`, `get_shared_plan`, `respond` and `delete_friend_data` are `security definer`. They skip Row Level Security, so each one checks the owner or token itself.
-- `get_plan` and `suggest_places` are not, so Row Level Security protects them.
+- `get_plan` was planned without it, but it can no longer read `places` that way. In slice 2, make it `security definer` and check the owner inside it.
 - Every function sets `search_path = ''`. Revoke the default execute right, then [grant each function only to the roles that need it](https://supabase.com/docs/guides/database/functions).
 - Helper functions live in the `private` schema, which the API doesn't expose.
 - Leave public functions `volatile`, even those that only read. PostgREST runs `stable` ones in a read-only transaction, and the rate limiter then fails with error 25006 **[Tested]**.
@@ -495,15 +791,15 @@ Supabase's [documented check](https://supabase.com/docs/guides/api/securing-your
 ### Google ratings
 
 - Store only Google's place ID, which [may be kept](https://developers.google.com/maps/documentation/places/web-service/policies), in a new `places.google_place_id` column. Match each place once and have a person check it.
-- The Edge Function `place-ratings` takes at most 3 place ids and asks Google for `rating`, `userRatingCount` and `googleMapsUri`. It returns them without saving or logging them. Show the Google Maps credit beside them.
+- The Edge Function `place-ratings` takes at most 15 place ids (5 outings of 3 stops) and asks Google for `rating`, `userRatingCount` and `googleMapsUri`. It returns them without saving or logging them. Show the Google Maps credit beside them.
 - [1,000 lookups a month are free](https://developers.google.com/maps/billing-and-pricing/pricing), and a [billing account is required](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing). Set a hard limit of 32 a day. The trending filter shares this limit. **Ask the owner first.**
 
 ```ts
 export type RatingsRequest = { place_ids: string[] };
 export type RatingsResponse = { ratings: Record<string, { rating: number; review_count: number; google_maps_url: string } | null> };
 
-export type TrendingRequest = SuggestRequest;
-export type TrendingResponse = SuggestResponse & {
+export type TrendingRequest = SuggestOutingsRequest;
+export type TrendingResponse = SuggestOutingsResponse & {
   trending: "checked" | "unavailable"; // unavailable: normal results, not filtered
   checked_count: number;               // "3 of the 10 nearest places we checked"
 };
@@ -511,7 +807,7 @@ export type TrendingResponse = SuggestResponse & {
 
 ### Trending is a filter
 
-The Edge Function `suggest-trending` goes through the matching places in fair order and keeps those with at least 4.5 stars and 100 reviews. It stops at 3 places or after 10 checks. If any lookup fails or the daily limit is reached, it returns `unavailable` and the normal top 3. At 10 lookups each, the free limit covers about **3 searches a day**.
+The Edge Function `suggest-trending` goes through the matching places in fair order and keeps those with at least 4.5 stars and 100 reviews. With one stop, it ends at 5 places or after 10 checks. The limit for several stops is decided in slice 4. If any lookup fails or the daily limit is reached, it returns `unavailable` and the normal top 5. At 10 lookups each, the free limit covers about **3 searches a day**.
 
 For a saved plan, store only that the filter is on. When a friend drops out, the database can't ask Google, so it saves the normal ranking and marks the plan. The organizer's app runs the filter again when opened.
 
@@ -524,7 +820,7 @@ Checked again on the official pages on 2026-12-27. This is our careful reading, 
 - **We can't rank or pre-calculate by rating,** because Google bans storing ratings.
 - **Ratings from Google's Places API and Apple Maps can't be used together.** [Terms 15.2](https://cloud.google.com/maps-platform/terms/maps-service-terms): not "in conjunction with a non-Google map". Without any map they are allowed (15.1).
 
-The owner asked for both halves of trending, and for a map on the top 3 screen. Dropping either is his decision. **It must be made before slice 4 starts, and nothing earlier waits for it.**
+The owner asked for both halves of trending, and for a map on the results screen. Dropping either is his decision. **It must be made before slice 4 starts, and nothing earlier waits for it.**
 
 | Question | Option | Trade-off |
 |---|---|---|
@@ -569,7 +865,7 @@ This is our reading, not legal advice.
 | **Scheduled deletion stops** during a pause, so data is kept past 30 days | Nothing | Run `delete_old_data()` right after resuming. While testing, call `list_categories` a few times a day from a scheduled job. **Before real friends use AHA, move to the paid plan** |
 | No internet during a search | "You're offline", with a retry button. What they typed is kept | Retry. `create_plan` is safe to repeat |
 | The iPhone can't reach the Mac | "Can't reach AHA" | Same Wi-Fi, current address, local network permission |
-| Nothing matches | "No places match", and an offer to change the filters | Change the category or budget |
+| Nothing matches | What the cheapest outing costs, or which stop has no places or known prices | Change the stops or the price |
 | A travel time is missing | That place is left out | The import stops before this can happen |
 | A friend answers as the wrong person | The organizer sees "answer changed" | The organizer undoes it, or the friend answers again |
 | Plan becomes final while a friend's page is open | "Responses are closed" | The page reloads |

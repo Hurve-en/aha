@@ -1,29 +1,29 @@
-import type { SuggestedPlace } from '@aha/api';
+import type { Outing } from '@aha/api';
 
 import { tripTime } from '../../components';
+import type { Person } from '../../outing';
 import { map } from '../../theme';
 import { toNorthing, type Spot } from './camera';
-import type { MapPerson } from './TripMap';
 
 export type PersonLabel = Spot & { key: string; who: string; time: string | null; isLongest: boolean };
 
-type Member = MapPerson & { initials: string; minutes: number | null; isLongest: boolean };
+type Member = Person & { initials: string; minutes: number | null; isLongest: boolean };
 /** People who share a label. `areas` has one spot for each different area. */
 type Group = { key: string; members: Member[]; areas: Spot[] };
 
 /** About what fits beside a time without being cut. */
 const MAX_NAMES_LENGTH = 18;
 
-/** The labels to draw at a zoom. Times appear when a place is chosen. */
-export function personLabels(people: MapPerson[], chosen: SuggestedPlace | null, pointsPerDegree: number): PersonLabel[] {
+/** The labels to draw at a zoom. Total travel appears when an outing is chosen. */
+export function personLabels(people: Person[], chosen: Outing | null, pointsPerDegree: number): PersonLabel[] {
   const initials = initialsOf(people.map(({ name }) => name));
   const members = people.map((person, index): Member => {
-    const minutes = chosen?.trips[index]?.minutes ?? null;
+    const minutes = chosen?.trips[index]?.total_minutes ?? null;
     return {
       ...person,
       initials: initials[index] ?? '',
       minutes,
-      isLongest: minutes !== null && minutes === chosen?.longest_trip_minutes,
+      isLongest: minutes !== null && minutes === chosen?.longest_total_minutes,
     };
   });
   const groups = groupByArea(members);

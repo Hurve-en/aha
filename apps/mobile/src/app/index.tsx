@@ -28,8 +28,8 @@ export default function HomeScreen() {
           Meet somewhere fair for everyone
         </Text>
         <Text color="inkMuted">
-          Add who&apos;s coming and pick what to do. AHA finds three places in Cebu and shows how long each person
-          travels.
+          Add who&apos;s coming and pick what to do. AHA finds up to 5 outings in Cebu and
+          compares everyone&apos;s travel.
         </Text>
       </View>
     </Screen>

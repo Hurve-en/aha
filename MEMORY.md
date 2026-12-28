@@ -3,10 +3,17 @@
 The shared task board. The Orchestrator updates it at every handoff. After a crash or restart, read this first, then run `git worktree list`.
 
 ## Now
-- **Current phase:** building slice 1
-- **Last thing that ran:** 47 places and 8,695 travel times merged (B5). Before that, 128 searches over HTTP matched a separate calculation with the first 20 places
-- **Next action:** finish T1 (simulator) and R1 (code and privacy review), fix what they find, then prepare the iPhone
-- **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
+- **Current phase:** change 1B is built, reviewed and tested in the simulator. Slice 2 is being built on `build/s2`
+- **Last thing that ran:** 8,214 searches matched a separate calculation (V1), and the app was tried in the iPhone simulator (T2), except for what is listed below
+- **Next action:** merge `build/1b` into `dev` and `main`, set up the online database, then update the iPhone
+- **Blocked by:** nothing. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
+
+**Known small issues in 1B, for later**
+- With very large text, the typed price can hide under the header, and stop numbers become tall ovals.
+- On the small map, a pin shared by several outings can cover another pin's numbers.
+- The town is cut short on some rows, and one person alone still sees "each".
+- With 10 people, the bigger map shows only the longest time.
+- Not tested yet: iPhone SE size, VoiceOver, airplane mode, and exactly 2 people.
 
 ## Task board
 States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
@@ -21,8 +28,8 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | P5 | Check all planning results against each other | Manager | `docs/planning` | done | 1 |
 | P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | done | 1 |
 | F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | done | 1 |
-| S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | doing | 0 |
-| S2 | Slice 2: accounts and saved plans | Backend, Mobile | - | todo | 0 |
+| S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | done | 1 |
+| S2 | Slice 2: accounts and saved plans | Backend, Mobile | - | doing | 0 |
 | S3 | Slice 3: friend link and response page | Backend, Web | - | todo | 0 |
 | S4 | Slice 4: ratings and trending | Backend, Mobile | - | todo | 0 |
 | S5 | Slice 5: website | Web | - | todo | 0 |
@@ -88,24 +95,85 @@ If a place is free early, start M5 or the next task whose dependencies are merge
 - Only one worktree at a time can run the local Supabase, because they share its ports. B1 has it in wave 2, B4 in wave 4, T1 in wave 5.
 
 ## Change 1B: typed price and several stops
-Asked for by Hurveen on 2026-12-27. It changes the finished slice 1, so slice 1 stays as it is on `dev` until 1B passes.
+Asked for by Hurveen on 2026-12-27. It changes the finished slice 1, so `dev` keeps slice 1 working until 1B passes. **All 1B work merges into the branch `build/1b`, and `build/1b` merges into `dev` at the end.**
 
 **What he asked for:** type any price instead of choosing a limit, and choose several things to do, because a group may go to a mall and then a cafe.
 
-**Starting rules** (the Manager settles the details)
-- A plan has 1 to 3 stops, each a different category, in the order they were picked. Malls become a category.
-- The answer is up to 3 outings. Each has one place per stop, and no two start at the same place.
-- Fair keeps its meaning: the shortest longest travel. For each person that is the trip to the first stop plus the travel between stops. The trip home isn't counted, and the app says so.
-- With one stop, the order is exactly the same as in slice 1.
-- The price is optional, in whole pesos, per person, for the whole outing. It needs a real price number for each place, because price levels can't answer "₱350".
-- A place with no known price is still left out when a price is typed, and counted.
+**Rules** (checks S1B.1 to S1B.15 in `PRD.md`)
+1. A plan has 1 to 3 stops, each a different category, visited in the order they were picked. Malls are a category.
+2. The answer is up to 5 outings, with one place per stop. No two outings start at the same place. If fewer are possible, show fewer.
+3. Fair: each person's travel is the trip to the first stop plus the travel between stops. Shortest longest travel first, then the lower total, then the place ids in stop order. An outing moves below the others when its total for everyone is more than double the lowest possible total **and** at least 30 minutes more per person on average. It is moved down, never removed. The trip home isn't counted, and the app says so with 2 or 3 stops.
+4. One stop with no price starts with exactly slice 1's 3 places and order, then up to 2 more.
+5. The price is optional: whole pesos, ₱0 to ₱99,999, per person, for the **whole outing**, not for each stop (confirmed by Hurveen). It fits when the total is the same or lower. Empty means any price, 0 means free only. It never changes the order.
+6. Each place has one price: what a normal visit costs. For a range, use the top. Free is 0. Unknown is `null`, never 0. Malls are 0. The app shows this number, not `price_level`.
+7. With a price, a place with an unknown price is left out and counted once. Without a price it can appear, and the outing says a price is unknown.
+8. If a stop has no match, there is no outing. The app never drops a stop by itself. When a price blocked everything, the backend also returns the cheapest known total.
+9. Ferries between stops are marked on that part, and never hidden or moved down for it.
 
 | ID | Task | Agent | Branch | State | Tries |
 |---|---|---|---|---|---|
-| C1 | Rules, checks and the task split | Manager | `docs/1b-plan` | doing | 1 |
-| C2 | Database, API and travel between places | Architect | `docs/1b-architecture` | doing | 1 |
-| C3 | Choose and results screens | UI/UX designer | `design/1b` | doing | 1 |
-| C4 | Malls, and a price number for each place | Place data | `data/1b-malls-prices` | doing | 1 |
+| C1 | Rules, checks and the task split | Manager | `build/1b` | done | 1 |
+| C2 | Database, API and travel between places | Architect | `build/1b` | done | 1 |
+| C3 | Choose and results screens | UI/UX designer | `build/1b` | done | 1 |
+| C4 | Malls, and a price number for each place | Place data | `data/1b-malls-prices` | done | 1 |
+
+### Building 1B
+**Heavy jobs:** the full Jest run, `npm ci`, the simulator, OSRM, Docker and the local Supabase. Only **one heavy job at a time** on this Mac. The Orchestrator gives out the turn. Up to 4 agents may write code at once.
+- While building, run only the test files you touch, from `apps/mobile`: `nice npx jest --maxWorkers=2 <file>`. Do one full run at the end.
+- The commit hook runs the full checks, so **each commit is a heavy job too**. Make few commits, and ask for the turn first.
+- "Heavy: yes" below means the task needs a long turn. Every other task needs only a short turn, for its final run and commit.
+
+| Wave | ID | Task | Agent | Branch | Depends on | Checks | Heavy | State | Tries |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | D1 | Database: price and mall columns, travel between places, ranking outings, input errors, and tests with made-up data. Also close public reading of `places` and `travel_times` | Backend | `build/1b-database` | C2 | S1B.1 to S1B.7, S1B.9 to S1B.11 | yes | done | 1 |
+| 1 | D2 | Data tools: travel between places, and a seed with malls, prices and those times | Data tools | `build/1b-data` | C2, C4 | S1B.7, S1B.11 | yes | done | 1 |
+| 1 | E1 | App base: stops and typed price in the plan, the new API call, price words, malls, made-up answers, and empty `OutingEvidence` and `OutingMap` with their final props | Mobile 1 | `build/1b-app-base` | C2, C3 | S1B.3, S1B.4, S1B.6, S1B.13 | no | done | 1 |
+| 2 | E2 | Choose screen: numbered stops and the price field | Mobile 2 | `build/1b-choose` | E1 | S1B.3 to S1B.6, S1.8 | no | done | 1 |
+| 2 | E3 | Results: outing rows, prices, and the loading, few, none, left out and failed states | Mobile 1 | `build/1b-results` | E1 | S1B.2, S1B.7 to S1B.10, S1B.13, S1.4, S1.5, S1.7, S1.9 | no | done | 1 |
+| 2 | E4 | Evidence for the chosen outing | Mobile 3 | `build/1b-evidence` | E1 | S1B.11, S1B.12, S1.3 | no | done | 1 |
+| 2 | E5 | Map with several numbered stops | Mobile 4 | `build/1b-map` | E1 | S1B.12, S1.6 | no | done | 1 |
+| 3 | K1 | Clean up: remove the old one-category code and types, and update `README.md` and `CLAUDE.md` | Mobile | `build/1b-cleanup` | D1, D2, E2 to E5 | all tests pass | no | done | 1 |
+| 3 | V1 | Load the real data, then compare at least 100 searches with a separate calculation, and measure the slowest search | Checker, not D1 or D2 | - | D1, D2 | S1B.1, S1B.2, S1B.5, S1B.9 | yes | done | 1 |
+| 4 | T2 | Every S1 and S1B check in the iPhone simulator, with the real backend | Checker, not a builder | - | K1, V1 | S1.1 to S1.9, S1B.1 to S1B.15 | yes | done | 1 |
+| 4 | R3 | Independent review: code, security, privacy | Reviewer, not a builder | - | K1 | - | no | done | 1 |
+| 5 | R4 | Fix what V1, T2 and R3 find. Split it by the owned files below if there is a lot | Builders | `build/1b-fixes` | T2, R3 | the failed checks | - | done | 1 |
+
+D1 and D2 take turns: D1 first, while D2 writes code. Wave 2 only needs E1, so E2 and E3 can start beside them. Start E4 and E5 when D1 or D2 finishes. V1 runs before T2, never beside it.
+
+**Files each task owns**
+
+| ID | Owns |
+|---|---|
+| D1 | One new file in `supabase/migrations/`, and `supabase/tests/`. Never edit the old migration |
+| D2 | `data/`, `tools/`, `supabase/seed.sql` |
+| E1 | In `apps/mobile/src/`: `api.ts`, `plan.tsx`, `theme.ts`, `components/`, `fixtures/`, `layout.test.tsx` and the tests beside them, and a new `outing.ts` that matches people to trips. Also `packages/api/index.ts`, after C2. The empty `features/evidence/OutingEvidence.tsx` passes to E4, and `features/map/OutingMap.tsx` to E5. In `features/choose/ChoiceList.tsx`, only the description for malls, before E2 starts, and only if the types need it |
+| E2 | `features/choose/`, `app/choose.tsx` |
+| E3 | `features/results/`, `app/results.tsx` |
+| E4 | `features/evidence/` |
+| E5 | `features/map/` |
+| K1 | Any app file and `packages/api/`, because E1 to E5 are finished. Also `README.md`, `CLAUDE.md` |
+
+**Notes for the builders**
+- **Add first, remove last.** The commit hook runs every test, so E1 adds the new types, plan fields and API call beside the old ones. K1 removes the old ones. Otherwise nobody can commit until everyone has finished.
+- C2 kept the old types and added `StopCategory` and the outing types beside them, so its branch can merge at any time.
+- Once the data has malls, `list_categories` returns them, and the old choose screen has no label for them. So malls stay in `build/1b` until E2 is merged.
+- C4's new places fail `npm test` until D2 has updated the tools, the travel times and the seed. So D2 continues on C4's branch, and they are committed and merged together.
+- D1 and D2 agree through the table and column names in `ARCHITECTURE.md`. The database check on GitHub needs both, so merge D1 first, then D2.
+- D1: picking the nearest second stop and then checking the price is wrong. A farther, cheaper cafe may be the one that fits. The table in `PRD.md` tests this.
+- D1: people's trips and the travel between stops are separate in the answer. Never return the travel between stops as someone's own trip.
+- D2: every place needs a time to every place in another category, in both directions. Stop with an error if one is missing.
+- K1, from the review of E1 and E2: show the "is low" price line only after typing stops, clear "₱99,999 is the most" when typing ends, delete the second `matchPeople` in `features/results/words.ts`, and fold `ApiFailure` into `OutingFailure`.
+- K1, from the review of E3 and E4: keep `usePhoneLayout` and `TripTime` in `features/results/`, because the evidence uses them. Export the 15-minute limit from `outing.ts` and remove its copy in `features/evidence/words.ts`.
+- K1, from the review of D1, D2 and E5: with `suggest_places`, also remove its cases in `access_test.sql` and the whole `suggest_places_test.sql`. In `labels.ts`, let `personLabels` take what `OutingMap` has, so the stand-in category in `areaLabels.ts` goes. Remove `TripMap` and `spread.ts`. Stop `make-seed.ts` at a price above 99,999, like the database.
+- E1: read the price as text, then turn it into a number once, in `plan.tsx`. "350.50" must never become 35050.
+- E2 to E5 build against `fixtures/` and don't wait for the database.
+- More prices are the most useful extra work: 13 of the first 47 places have none, and 5 of them are games.
+
+**Later slices**
+- **Slice 2:** a saved plan keeps its stops in order and its price. Declining works on places, not outings: "See more" declines the first place of each outing, and the organizer can decline only the cafe. Finalizing picks a whole outing.
+- **Slice 3:** friends answer for each stop. Outings are listed A to Z by their first place, without any travel times. The start time is for the first stop.
+- **Slice 4:** every stop must be trending, so the free lookups run out sooner.
+- The slice 2 and 3 types in `packages/api/index.ts` still have one category and one final place. Change them when those slices start, not now.
 
 **Before the backend goes online** (from the slice 1 review)
 - The public key can read `places` and `travel_times` nested inside each other, so one short request can return many megabytes. Make `suggest_places` and `list_categories` `security definer`, then stop public reading of those two tables.
@@ -122,7 +190,6 @@ Nothing in slice 1 waits for these.
 | Slice 4 | A Google billing account, with a hard limit on lookups | Yes, if he still wants ratings |
 | Slice 4 | Keep the map while trending is on: Google Maps (needs the billing account), or hide Apple's map | Google Maps |
 | Slice 4 | "Recent with many views": a person checks videos by hand, or videos are only shown | Check by hand, because he asked for it |
-| Putting the backend online | Create the online database and run its migrations | Yes, after slice 2 passes on the Mac |
 | Release | Apple's $99 a year, publishing, and each `dev` into `main` | Yes, after slice 5 |
 
 ## Decisions
@@ -151,7 +218,12 @@ Nothing in slice 1 waits for these.
 | 2026-12-27 | Moved out of slice 1: rate limits, place details, "map failed" screen, and moving map labels apart | None is needed to show a fair top 3 on the Mac, and the map library can't report failed tiles | Map labels may overlap in crowded areas |
 | 2026-12-27 | Slice 1 is done when it passes in the iPhone simulator. Trying it on Hurveen's iPhone and comparing 10 real trips come after | Work continues while he is away | A problem only seen on a real iPhone is found later |
 | 2026-12-27 | Tests use made-up places and times | The real list keeps changing, and can't show ties or missing times | A little more test data to write |
+| 2026-12-27 | Keep empty-road times and say that daytime trips in Metro Cebu often take about twice as long. No traffic factor yet | A check against other sources found our times too short, but not everywhere: country roads were about right. A made-up factor would be a guess | The minutes shown stay low until about 10 real trips are measured |
+| 2026-12-27 | An outing that more than doubles the group's lowest total, and adds 30 minutes or more per person, moves down the list | Hurveen's choice. Before, 3 friends in the city and 1 in Bantayan were all sent over 3 hours away, to save the Bantayan friend 36 minutes | The far friend usually travels about 12 minutes longer, and 84 in the worst case found. The two limits are judgement, not proven |
+| 2026-12-27 | Show up to 5 results instead of 3, from 1B on | Hurveen's choice, after using slice 1 on his iPhone. More to choose from | Places 4 and 5 are less fair, and the list leaves less room for the map |
+| 2026-12-27 | The typed price is per person for the whole outing, not for each stop | Hurveen's choice. People know what they can spend that day | Can't give one stop its own limit |
 | 2026-12-27 | Until Hurveen chooses, slice 4 plans on Apple Maps, with the map hidden while the trending filter is on | It costs nothing, and Google bans its ratings beside another map | The map disappears when he filters by trending |
+| 2026-12-28 | 1B's search database goes online in Hurveen's Supabase project `AHA` (Singapore, free plan) once 1B's tests pass, and the iPhone's app then uses it. The local database stays for tests. Saved plans go online later, after slice 2's security checks | Hurveen created the project and said yes. Areas, places and travel times hold no personal data | Anyone with the public key can search, with no request limit until N3. The free plan pauses after a week without use |
 
 ## How we work
 - Branch from `dev` for every task. Checked work merges into `dev`. Pull requests into `main` no longer wait for Hurveen (his decision, 2026-12-27), but only checked and tested work goes there.
