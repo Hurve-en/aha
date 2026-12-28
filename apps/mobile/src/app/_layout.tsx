@@ -1,5 +1,5 @@
-import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
-import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
+import { Geologica_500Medium } from '@expo-google-fonts/geologica/500Medium';
+import { Geologica_700Bold } from '@expo-google-fonts/geologica/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -10,7 +10,7 @@ import { color } from '../theme';
 import { DropUnsavedPlan } from '../unsavedPlan';
 
 export default function RootLayout() {
-  const [fontLoaded, fontError] = useFonts({ PlusJakartaSans_500Medium, PlusJakartaSans_700Bold });
+  const [fontLoaded, fontError] = useFonts({ Geologica_500Medium, Geologica_700Bold });
   if (!fontLoaded && !fontError) return null;
 
   return (

@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@aha/api": "*",
-    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@expo-google-fonts/geologica": "^0.4.2",
     "@expo/vector-icons": "^15.0.2",
     "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",

@@ -6,7 +6,7 @@ export const { color, map, radius, size, space } = tokens;
 
 export type Color = keyof typeof color;
 
-export const font = { medium: 'PlusJakartaSans_500Medium', bold: 'PlusJakartaSans_700Bold' };
+export const font = { medium: tokens.font.medium, bold: tokens.font.bold };
 
 export type TextVariant = keyof typeof tokens.type;
 
