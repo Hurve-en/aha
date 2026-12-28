@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { screen, userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
-import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Dimensions, Keyboard, StyleSheet } from 'react-native';
 
 import { listAreas, type ApiResult } from '../../api';
 import GroupScreen from '../../app/group';
@@ -85,6 +85,15 @@ test('one person with an area can continue, and a double tap opens the next scre
 
   expect(screen).toHavePathname('/choose');
   expect(screen.getAllByText('Choose screen', { includeHiddenElements: true })).toHaveLength(1);
+});
+
+test('choosing an area takes the keyboard away from the name field, so it does not come back after', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss');
+  await openGroup();
+  expect(dismiss).not.toHaveBeenCalled();
+  await press('Choose an area for you');
+
+  expect(dismiss).toHaveBeenCalledTimes(1);
 });
 
 test('three people in the same area can continue', async () => {

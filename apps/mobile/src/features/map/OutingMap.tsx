@@ -1,16 +1,16 @@
 import type { Outing } from '@aha/api';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, useAnimatedValue, View } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, StyleSheet, useAnimatedValue, View } from 'react-native';
 import MapView, { type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Credit, IconButton, Text, usePhoneLayout } from '../../components';
 import type { Person } from '../../outing';
-import { color, motion, size, space } from '../../theme';
+import { color, motion, radius, size, space } from '../../theme';
 import { arrange, type Box } from './arrange';
-import { pointsPerDegree, regionToFit, toNorthing, type MapSize, type Spot } from './camera';
+import { insideSafeArea, pointsPerDegree, regionToFit, toNorthing, type MapSize, type Spot } from './camera';
 import { personLabels } from './labels';
-import { creditBox, mapLayout, OPENED_BUTTON, type MapPlace } from './mapLayout';
+import { CREDIT_PADDING, creditBox, mapLayout, OPENED_BUTTON, type MapPlace } from './mapLayout';
 import { NumberPinMarker } from './NumberPinMarker';
 import { MAX_PIN_TEXT_SCALE, numberPins } from './numberPins';
 import { PersonMarker } from './PersonMarker';
@@ -48,7 +48,7 @@ export function OutingMap({ people, shown, isBig, onToggleSize }: OutingMapProps
         {/* Without this, Apple Maps takes the back swipe as a drag. */}
         {isBig ? null : <View testID="back-swipe-edge" collapsable={false} style={styles.backSwipeEdge} />}
         {canFit && !isStacked ? (
-          <View pointerEvents="box-none" style={[styles.over, mapLayout(place, mapSize, insets, isCompact).credit]}>
+          <View testID="credit" pointerEvents="box-none" style={[styles.over, mapLayout(place, mapSize, insets, isCompact).credit]}>
             {notes}
           </View>
         ) : null}
@@ -78,7 +78,7 @@ type PinnedMapProps = Pick<OutingMapProps, 'people' | 'shown'> & { place: MapPla
 function PinnedMap({ people, shown, place, mapSize }: PinnedMapProps) {
   const insets = useSafeAreaInsets();
   const { fontScale, isStacked, isCompact } = usePhoneLayout();
-  const { edge, covered, credit, legalRight } = mapLayout(place, mapSize, insets, isCompact);
+  const { edge, safeArea, covered, credit, legalRight } = mapLayout(place, mapSize, insets, isCompact);
   const opened = Array.isArray(shown) ? null : shown;
   const isBig = place === 'big';
   const stops = opened ? opened.stops : (shown as Outing[]).flatMap((outing) => outing.stops.slice(0, 1));
@@ -86,9 +86,10 @@ function PinnedMap({ people, shown, place, mapSize }: PinnedMapProps) {
   /** Changes only when the map should show something else. */
   const shot = JSON.stringify(target);
 
-  const [initialRegion] = useState(target);
+  const asked = Platform.OS === 'ios' ? insideSafeArea(target, mapSize, safeArea) : target;
+  const [initialRegion] = useState(asked);
   const [isReady, setIsReady] = useState(false);
-  const map = useCamera(target, shot, isReady);
+  const map = useCamera(asked, shot, isReady);
 
   const targetZoom = pointsPerDegree(target, mapSize.width);
   const [userZoom, setUserZoom] = useState<{ shot: string; zoom: number } | null>(null);
@@ -156,7 +157,7 @@ function toPointIn({ latitude, longitude, latitudeDelta, longitudeDelta }: Regio
 const edgesOf = ({ width, height }: MapSize): Box => ({ left: 0, right: width, top: 0, bottom: height });
 
 /** Moves the map only when the shot changes, so it never pulls back a map the user moved. */
-function useCamera(target: Region, shot: string, isReady: boolean) {
+function useCamera(asked: Region, shot: string, isReady: boolean) {
   const map = useRef<MapView>(null);
   const shown = useRef(shot);
 
@@ -166,12 +167,12 @@ function useCamera(target: Region, shot: string, isReady: boolean) {
     AccessibilityInfo.isReduceMotionEnabled().then((isReduced) => {
       if (!isLatest) return;
       shown.current = shot;
-      map.current?.animateToRegion(target, isReduced ? 0 : motion.mapCamera);
+      map.current?.animateToRegion(asked, isReduced ? 0 : motion.mapCamera);
     });
     return () => {
       isLatest = false;
     };
-  }, [isReady, shot, target]);
+  }, [isReady, shot, asked]);
 
   return map;
 }
@@ -196,7 +197,14 @@ const styles = StyleSheet.create({
   fill: StyleSheet.absoluteFill,
   plain: { backgroundColor: color.mapSea },
   backSwipeEdge: { position: 'absolute', top: 0, bottom: 0, left: 0, width: space.xl },
-  over: { position: 'absolute' },
+  // White, because a map that is dragged can bring a pin under it.
+  over: {
+    position: 'absolute',
+    paddingHorizontal: CREDIT_PADDING.side,
+    paddingVertical: CREDIT_PADDING.top,
+    borderRadius: radius.badge,
+    backgroundColor: color.ground,
+  },
   under: { gap: space.xs, paddingHorizontal: space.edge, paddingTop: space.sm, backgroundColor: color.ground },
   topButtons: { position: 'absolute', left: space.lg, right: space.lg, flexDirection: 'row', justifyContent: 'space-between' },
   resultsButton: { position: 'absolute', right: space.lg, bottom: size.sheetOverlap + space.sm },

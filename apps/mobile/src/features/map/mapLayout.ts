@@ -1,6 +1,6 @@
 import type { EdgeInsets } from 'react-native-safe-area-context';
 
-import { size, space } from '../../theme';
+import { size, space, type } from '../../theme';
 import type { Box } from './arrange';
 import type { Edge, MapSize } from './camera';
 
@@ -9,6 +9,8 @@ export type MapPlace = 'results' | 'opened' | 'big';
 
 type Layout = {
   edge: Edge;
+  /** The part of the phone's safe area that is over this map. */
+  safeArea: { top: number; bottom: number };
   /** Where the credit starts, from the map's bottom left corner. */
   credit: { left: number; bottom: number };
   /** From the right side to the Legal link, clear of a button in the same corner. */
@@ -18,6 +20,8 @@ type Layout = {
 };
 
 const CREDIT_WIDTH = 195;
+/** Between the credit's words and the edge of its white background. */
+export const CREDIT_PADDING = { side: 6, top: 2 } as const;
 /** Room for "Save", which is wider than an icon button. */
 const TOP_RIGHT = 96;
 
@@ -32,7 +36,8 @@ export function mapLayout(place: MapPlace, { width, height }: MapSize, insets: E
     case 'results': {
       const bottom = size.sheetOverlap + space.sm;
       return {
-        edge: { top: insets.top + 26, bottom: size.sheetOverlap + (isCompact ? 52 : 64), side: isCompact ? 96 : 72 },
+        safeArea: { top: insets.top, bottom: 0 },
+        edge: { top: insets.top + (isCompact ? 22 : 26), bottom: size.sheetOverlap + (isCompact ? 56 : 64), side: isCompact ? 96 : 72 },
         credit: { left: space.edge, bottom },
         legalRight: space.lg + size.minTouch + space.md,
         covered: [
@@ -44,6 +49,7 @@ export function mapLayout(place: MapPlace, { width, height }: MapSize, insets: E
     }
     case 'opened':
       return {
+        safeArea: { top: 0, bottom: 0 },
         edge: { top: 40, bottom: 62, side: 56 },
         credit: { left: space.md, bottom: space.sm },
         legalRight: space.md,
@@ -51,6 +57,7 @@ export function mapLayout(place: MapPlace, { width, height }: MapSize, insets: E
       };
     case 'big':
       return {
+        safeArea: insets,
         edge: { top: insets.top + 96, bottom: insets.bottom + 86, side: 60 },
         credit: { left: space.edge, bottom: Math.max(insets.bottom, space.sm) },
         legalRight: space.edge,
@@ -65,7 +72,7 @@ export const OPENED_BUTTON = 10;
 /** The credit's box, with a line above it when the map shows times. */
 export const creditBox = ({ left, bottom }: Layout['credit'], { height }: MapSize, lines: number, textScale: number): Box => ({
   left,
-  right: left + CREDIT_WIDTH * textScale,
-  top: height - bottom - lines * 16 * textScale,
+  right: left + CREDIT_WIDTH * textScale + 2 * CREDIT_PADDING.side,
+  top: height - bottom - lines * type.label.lineHeight * textScale - 2 * CREDIT_PADDING.top,
   bottom: height - bottom,
 });

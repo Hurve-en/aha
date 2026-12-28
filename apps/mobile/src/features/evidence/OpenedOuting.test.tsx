@@ -21,8 +21,8 @@ import { Text } from '../../components';
 import { CloseBar, OpenedOuting } from './OpenedOuting';
 
 const IPHONE = { width: 390, height: 844, scale: 3, fontScale: 1 };
-const TRAFFIC = /By car, on empty roads\. Daytime trips often take about twice as long, and rush hour longer\./;
-const FERRY = "ferry boarding and waiting, which can add a lot. Ferry fares aren't in the price.";
+const TRAFFIC = 'Without traffic. Daytime often takes about twice as long.';
+const FERRY = 'ferry boarding and waiting, which can add a lot.';
 
 const resize = (change: Partial<typeof IPHONE>) =>
   act(async () => Dimensions.set({ window: { ...IPHONE, ...change }, screen: { ...IPHONE, ...change } }));
@@ -158,15 +158,6 @@ test.each([
   expect(screen.getByText(title)).toBeOnTheScreen();
 });
 
-test('an outing says that the trip home is left out, and a place does not mention it', async () => {
-  await open(fiveOutings);
-  expect(screen.getByText(/The trip home isn't counted\./)).toBeOnTheScreen();
-
-  await screen.unmount();
-  await open(fivePlaces);
-  expect(screen.queryByText(/trip home/)).toBeNull();
-});
-
 test('always says how far off the times can be, and never promises one', async () => {
   for (const [answer, plan] of [[fivePlaces, samplePlan], [fiveOutings, samplePlan], [farFriendOutings, farFriendPlan]] as const) {
     for (const index of answer.outings.keys()) {
@@ -189,15 +180,13 @@ test('numbers the stops with full names, and keeps the travel between them apart
   expect(within(bowl).getByText(/Very Long Sample Mall Name/).props.numberOfLines).toBeUndefined();
   expect(screen.getByLabelText("Stop 1, Sample Mall. Each person's own trip.")).toBeOnTheScreen();
   expect(within(screen.getByLabelText('Stop 2, Sample Cafe. 5 minutes from stop 1.')).getByText('+ 5 min from stop 1')).toBeOnTheScreen();
-  expect(screen.getByText(/^Outlined part: 14 min between stops, the same for everyone\./)).toBeOnTheScreen();
 });
 
-test('one stop has no numbered stops, sums or outlined part', async () => {
+test('one stop has no numbered stops or sums', async () => {
   await open(fivePlaces);
 
   expect(screen.queryByLabelText(/^Stop/)).toBeNull();
   expect(screen.queryByText(/\+/)).toBeNull();
-  expect(screen.queryByText(/Outlined/)).toBeNull();
 });
 
 // Ferries

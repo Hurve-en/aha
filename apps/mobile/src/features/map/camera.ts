@@ -41,6 +41,19 @@ export function regionToFit(spots: Spot[], { width, height }: MapSize, edge: Edg
   };
 }
 
+/**
+ * What to ask Apple Maps for, so that the whole map shows `region`. It fits what it is asked for between the
+ * status bar and the home indicator, so this is the part of the region between them.
+ */
+export function insideSafeArea(region: Region, { height }: MapSize, { top, bottom }: Pick<Edge, 'top' | 'bottom'>): Region {
+  const northEdge = toNorthing(region.latitude + region.latitudeDelta / 2);
+  const southEdge = toNorthing(region.latitude - region.latitudeDelta / 2);
+  const point = (northEdge - southEdge) / height;
+  const north = toLatitude(northEdge - top * point);
+  const south = toLatitude(southEdge + bottom * point);
+  return { ...region, latitude: (north + south) / 2, latitudeDelta: north - south };
+}
+
 function middleAndLength(values: number[]) {
   const min = Math.min(...values);
   const max = Math.max(...values);

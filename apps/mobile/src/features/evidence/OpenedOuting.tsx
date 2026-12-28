@@ -3,13 +3,13 @@ import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Credit, Icon, IconButton, Tag, Text, tripTime, usePhoneLayout } from '../../components';
+import { Button, Credit, Icon, IconButton, Tag, Text, usePhoneLayout } from '../../components';
 import { personTravels, priceWords, type Person } from '../../outing';
 import { color, radius, size, space } from '../../theme';
 import { OutingMap } from '../map/OutingMap';
 import { TripTime } from '../results/TripTime';
 import { StopCard } from './StopCard';
-import { TravelBar } from './TravelBar';
+import { nameWidthFor, TravelBar } from './TravelBar';
 import { fairnessWords, ferryWords } from './words';
 
 type OpenedOutingProps = {
@@ -43,9 +43,7 @@ export function OpenedOuting({ outings, index, people, top, buttons, onShowMap }
   const { stops, longest_total_minutes: longest } = outing;
   const { sentence, details, spoken } = fairnessWords(outings, index, people);
   const travels = personTravels(outing, people);
-  const between = travels[0]?.betweenMinutes ?? 0;
   const ferry = ferryWords(outing, travels);
-  const hasStops = stops.length > 1;
   return (
     <View style={[styles.screen, { paddingTop: insets.top + space.xs, backgroundColor: color[firstStop.category] }]}>
       <View style={styles.top}>{top}</View>
@@ -67,13 +65,11 @@ export function OpenedOuting({ outings, index, people, top, buttons, onShowMap }
         </View>
         <View style={styles.bars}>
           {travels.map((travel) => (
-            <TravelBar key={travel.person.position} travel={travel} longest={longest} isAlone={travels.length === 1} />
+            <TravelBar key={travel.person.position} travel={travel} longest={longest} nameWidth={nameWidthFor(travels)} isAlone={travels.length === 1} />
           ))}
         </View>
         <Text variant="support" style={styles.traffic}>
-          {hasStops ? `Outlined part: ${tripTime(between)} between stops, the same for everyone. ` : ''}
-          By car, on empty roads. Daytime trips often take about twice as long, and rush hour longer.
-          {hasStops ? " The trip home isn't counted." : ''}
+          Without traffic. Daytime often takes about twice as long.
         </Text>
         <View style={styles.sheet}>
           {ferry ? (
@@ -89,7 +85,7 @@ export function OpenedOuting({ outings, index, people, top, buttons, onShowMap }
           ))}
           <View style={styles.price}>
             <Text variant="support" color="inkMuted">
-              {hasStops ? `${stops.length === 2 ? 'Both stops' : `All ${stops.length} stops`}, fares not included` : 'Fares not included'}
+              Fares not included
             </Text>
             <Text variant="name" accessibilityLabel={priceWords(outing).spoken}>
               {priceWords(outing).text}

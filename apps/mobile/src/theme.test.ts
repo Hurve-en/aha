@@ -11,7 +11,7 @@ test.each(Object.keys(tokens.type) as TextVariant[])('%s has the size, weight, s
     fontFamily: token.weight === 700 ? font.bold : font.medium,
     fontSize: token.size,
     lineHeight: token.line,
-    letterSpacing: token.tracking,
+    letterSpacing: token.tracking ?? 0,
     fontVariant: token.tabular ? ['tabular-nums'] : undefined,
   });
   expect(maxScale[variant]).toBe(token.maxScale);
