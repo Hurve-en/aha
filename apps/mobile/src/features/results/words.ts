@@ -16,7 +16,8 @@ const stopCountOf = (outings: Outing[]) => outings[0]?.stops.length ?? 0;
 /** "3 fair places, 2 much farther", so a far result is never called fair. */
 export function resultsTitle(outings: Outing[]): string {
   const noun = resultNoun(stopCountOf(outings));
-  if (outings.length === 1) return `1 ${noun} fits`;
+  // Only the quickest outing from each first stop is shown, so others may fit.
+  if (outings.length === 1) return noun === 'place' ? '1 place fits' : '1 outing found';
   const far = outings.filter((_outing, index) => isFar(compareWithFirst(outings, index))).length;
   const fair = count(outings.length - far, `fair ${noun}`, `fair ${noun}s`);
   return far > 0 ? `${fair}, ${far} much farther` : fair;
@@ -25,7 +26,11 @@ export function resultsTitle(outings: Outing[]): string {
 export function whyFairest(outings: Outing[]): string {
   const [first, second] = outings;
   const travel = travelNoun(stopCountOf(outings));
-  if (!first || !second) return `Only 1 ${resultNoun(stopCountOf(outings))} fits, so there's nothing to compare.`;
+  if (!first || !second) {
+    return stopCountOf(outings) === 1
+      ? "Only 1 place fits, so there's nothing to compare."
+      : 'Only 1 starting place fits, so we show its quickest outing.';
+  }
   if (first.trips.length === 1) return `Fairest means your shortest ${travel}.`;
 
   const isOutOfOrder = outings.some(

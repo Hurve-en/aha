@@ -3,7 +3,7 @@ import type { SuggestOutingsResponse } from '@aha/api';
 import { fireEvent, userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
-import { Dimensions, ScrollView, StyleSheet } from 'react-native';
+import { BackHandler, Dimensions, ScrollView, StyleSheet } from 'react-native';
 
 import { suggestOutings, type ApiResult, type ApiFailure } from '../../api';
 import ResultsRoute from '../../app/results';
@@ -295,6 +295,31 @@ test('the list scrolls just enough to show the evidence that opened', async () =
   expect(scrollTo).toHaveBeenCalledTimes(1);
 });
 
+test('row 3 opens the evidence and the map of outing 3, with the right people', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  await tapRow(2);
+
+  const evidence = within(screen.getByTestId('evidence'));
+  expect(evidence.getByText('About 14 min longer than outing 1')).toBeOnTheScreen();
+  expect(evidence.getAllByText(/^(North Mall|Tea Room|Test Karts)$/).map(({ props }) => props.children)).toEqual([
+    'North Mall',
+    'Tea Room',
+    'Test Karts',
+  ]);
+  expect(evidence.getByLabelText(/^Carlo.*46 minutes/)).toBeOnTheScreen();
+
+  await fireEvent(screen.getByTestId('outing-map-space'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 248 } } });
+  const hidden = { includeHiddenElements: true };
+  const spots = screen.getAllByTestId('pin', hidden).map(({ props }) => props.coordinate);
+  for (const { lat, lon } of fiveOutings.outings[2]?.stops ?? []) {
+    expect(spots).toContainEqual({ latitude: lat, longitude: lon });
+  }
+  const longest = screen.getAllByTestId('pin', hidden).find((pin) => within(pin).queryByText('1h 03m', hidden));
+  if (!longest) throw new Error('No pin has the longest time');
+  expect(within(longest).getByText('Ana', hidden)).toBeTruthy();
+});
+
 // The map
 
 test('the map stays under the list, at least as tall as the design says', async () => {
@@ -337,6 +362,59 @@ test('the bigger map keeps the chosen row on top, and tapping it shows its times
   expect(row(1)).toBeExpanded();
 });
 
+test("the header's Back closes the bigger map first, and keeps the chosen row", async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  await tapRow(3);
+  await press('Show a bigger map');
+
+  await press('Back');
+  expect(rows()).toHaveLength(5);
+  expect(row(3)).toBeExpanded();
+
+  await press('Back');
+  expect(screen.getByText(/^Choose:/)).toBeOnTheScreen();
+});
+
+test("Android's back button closes the bigger map, and is left alone otherwise", async () => {
+  const listen = jest.spyOn(BackHandler, 'addEventListener');
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  await tapRow(3);
+  listen.mockClear();
+  await press('Show a bigger map');
+  expect(listen).toHaveBeenCalledTimes(1);
+
+  let isHandled: boolean | undefined;
+  await act(async () => {
+    isHandled = listen.mock.calls[0]?.[1]({ type: 'hardwareBackPress', timeStamp: 0 });
+  });
+
+  expect(isHandled).toBe(true);
+  expect(row(3)).toBeExpanded();
+  expect(listen).toHaveBeenCalledTimes(1);
+});
+
+test('the back swipe is off only while the bigger map is open', async () => {
+  answerWith(fiveOutings);
+  await renderRouter(
+    { _layout: () => <Stack />, ...summaries },
+    {
+      initialUrl: '/choose',
+      wrapper: ({ children }) => <TestProviders initialPlan={threeStopPlan}>{children}</TestProviders>,
+    },
+  );
+  await testRouter.push('/results');
+  const canSwipe = () => screen.container.queryAll(({ props }) => 'gestureEnabled' in props).at(-1)?.props.gestureEnabled;
+  expect(canSwipe()).toBe(true);
+
+  await press('Show a bigger map');
+  expect(canSwipe()).toBe(false);
+
+  await press('Back to the list');
+  expect(canSwipe()).toBe(true);
+});
+
 test('with large text a button opens the map, names are never cut, and the credit still shows', async () => {
   await resize({ fontScale: 1.6 });
   answerWith(fiveOutings);
@@ -363,7 +441,7 @@ test('with 2 outings shows exactly 2, why there are no more, and how many places
   expect(title('2 fair outings')).toBeOnTheScreen();
   expect(screen.getByText('Malls, then Cafes, up to ₱500 each · 4 people')).toBeOnTheScreen();
   expect(rows()).toHaveLength(2);
-  expect(screen.getByText("That's every outing that fits. Each one starts somewhere different.")).toBeOnTheScreen();
+  expect(screen.getByText("That's every starting place that fits, each with its quickest outing.")).toBeOnTheScreen();
   expect(screen.getByText('6 places left out, price unknown')).toBeOnTheScreen();
 
   const link = screen.getAllByRole('button', { name: 'Change filters' }).at(-1);
@@ -376,9 +454,9 @@ test('with 1 outing, says there is nothing to compare and calls nothing fairest'
   answerWith(oneOuting);
   await openResults(twoStopPlan);
 
-  expect(title('1 outing fits')).toBeOnTheScreen();
-  expect(screen.getByText("Only 1 outing fits, so there's nothing to compare.")).toBeOnTheScreen();
-  expect(screen.getByText("That's every outing that fits.")).toBeOnTheScreen();
+  expect(title('1 outing found')).toBeOnTheScreen();
+  expect(screen.getByText('Only 1 starting place fits, so we show its quickest outing.')).toBeOnTheScreen();
+  expect(screen.getByText("That's every starting place that fits.")).toBeOnTheScreen();
   expect(screen.queryByText('Fairest')).toBeNull();
   expect(screen.queryByText(/left out/)).toBeNull();
 });

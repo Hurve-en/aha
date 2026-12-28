@@ -1,4 +1,5 @@
 import type { SuggestOutingsRequest, SuggestOutingsResponse } from '@aha/api';
+import { Stack } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +17,7 @@ import { LoadingRows } from './LoadingRows';
 import { NothingFits, SearchFailed, UnfinishedPlan } from './NothingToList';
 import { OutingRow } from './OutingRow';
 import { ResultsHeader } from './ResultsHeader';
+import { useBigMap } from './useBigMap';
 import { useMapHeight } from './useMapHeight';
 import { useOpenRow } from './useOpenRow';
 import { useWaysBack } from './useWaysBack';
@@ -55,14 +57,13 @@ function Results({ answer, stopCount }: { answer: SuggestOutingsResponse; stopCo
   const mapHeight = useMapHeight();
   const { list, forget, onScroll, onListLayout, onRowLayout, onEvidenceLayout } = useOpenRow();
   const [chosenIndex, setChosenIndex] = useState<number | null>(null);
-  const [isBigMap, setIsBigMap] = useState(false);
+  const { isBigMap, toggleMapSize } = useBigMap();
   const people = useMemo(() => matchPeople(travellers, origins), [travellers, origins]);
 
   const choose = (index: number | null) => {
     forget();
     setChosenIndex(index);
   };
-  const toggleMapSize = () => setIsBigMap(!isBigMap);
   const top = (
     <ListTop
       why={whyFairest(outings)}
@@ -72,7 +73,12 @@ function Results({ answer, stopCount }: { answer: SuggestOutingsResponse; stopCo
   );
 
   return (
-    <Screen header={<ResultsHeader title={resultsTitle(outings)} hasFilters />} scroll={false}>
+    <Screen
+      header={<ResultsHeader title={resultsTitle(outings)} hasFilters onBack={isBigMap ? toggleMapSize : undefined} />}
+      scroll={false}
+    >
+      {/* The swipe would leave the results, not only the bigger map. */}
+      <Stack.Screen options={{ gestureEnabled: !isBigMap }} />
       {mapHeight === null ? null : top}
       <View style={styles.body}>
         <ScrollView

@@ -152,6 +152,7 @@ test.each([
   ['1500', '1,500', 1500],
   ['1,500', '1,500', 1500],
   ['₱1,500', '1,500', 1500],
+  ['1,50', '150', 150],
   ['99999', '99,999', 99_999],
   ['12a3', '123', 123],
   ['abc', '', null],
@@ -161,6 +162,14 @@ test.each([
   await change(() => plan().setPrice(typed));
 
   expect(plan()).toMatchObject({ priceText: shown, pricePesos: pesos, isPriceOverMost: false });
+});
+
+test.each(['50-99', '300-500', '300–500', '-50', '1,500-50'])('ignores "%s", which is not one price, and keeps the old one', async (pasted) => {
+  const { plan, change } = await openPlan({ ...samplePlan, priceText: '1,500' });
+
+  await change(() => plan().setPrice(pasted));
+
+  expect(plan()).toMatchObject({ priceText: '1,500', pricePesos: 1500, isPriceOverMost: false });
 });
 
 test('350.50 is 350, pasted or typed one key at a time', async () => {

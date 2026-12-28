@@ -149,7 +149,7 @@ Call a row **far** when it is labelled "Much farther" or "More in total" (see "D
 |---|---|
 | No far rows | "5 fair places", "3 fair outings" |
 | Some far rows | "3 fair places, 2 much farther", "1 fair place, 4 much farther" |
-| One result | "1 place fits" |
+| One result | "1 place fits". With several stops: "1 outing found", because only the quickest outing from each first stop is shown |
 
 | Case | Why line, in bold |
 |---|---|
@@ -157,7 +157,7 @@ Call a row **far** when it is labelled "Much farther" or "More in total" (see "D
 | A shown row has a shorter longest trip than a row above it | "Fairest means the longest trip is the shortest, unless the group travels far more in total." Takes 2 lines |
 | 1 and 2 have the same longest trip | "1 and 2 tie on longest trip. 1 is less in total." If the totals tie too: "1 and 2 are equally fair." |
 | Only the organizer is going | "Fairest means your shortest trip." |
-| One result | "Only 1 place fits, so there's nothing to compare." |
+| One result | "Only 1 place fits, so there's nothing to compare." With several stops: "Only 1 starting place fits, so we show its quickest outing." |
 
 Under it, in `inkMuted`, always: "Daytime in the city often takes about twice as long." The full line is in the evidence.
 
@@ -260,7 +260,7 @@ In central Cebu, "1–4" on one pin is normal in the small map. The list tells t
 | Map slow | Plain `mapSea` background, then the map fades in |
 | Map failed (not built: the map library reports no tile error) | Rows and evidence still work |
 | Offline during a search | The search failed layout, with "You're offline". Results already on screen stay usable |
-| 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every outing that fits. Each one starts somewhere different." With 1 stop: "That's every place that fits." No warning colour or icon |
+| 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every starting place that fits, each with its quickest outing." With only one result, it ends after "fits". With 1 stop: "That's every place that fits." No warning colour or icon |
 | Some left out | Last in the list: "6 places left out, price unknown", with "Change filters". It counts places, not combinations |
 | Price too low | "No outing for ₱300 or less each", then "The cheapest one we know with these stops is up to ₱360 each in total." Buttons: "Allow up to ₱360 each", "Remove the price", "Change stops" |
 | A stop has no known prices | "No known prices for Games and activities". Buttons: "Remove the price", "Change stops" |
@@ -291,9 +291,10 @@ Drawn in [screens-1b.html](screens-1b.html), which replaces the category screen 
 | 1500, "1,500" or "₱1,500" | Shows 1,500 |
 | "350.50" | 350. Cut at the first "." before removing anything else, or it becomes 35050 |
 | Letters | Ignored |
+| A "-", as in "300-500" or "-50" | The whole text is ignored, and the last price stays |
 | 0 | "₱0 shows only free outings." |
-| 1 to 99 | "₱50 for the whole outing is low, so few or none may fit." Searching still works |
-| Over 99,999 | Keeps the last valid number: "₱99,999 is the most you can type." in `danger` |
+| 1 to 99 | "₱50 for the whole outing is low, so few or none may fit." Only after typing ends, because 500 starts as 5. Searching still works |
+| Over 99,999 | Keeps the last valid number: "₱99,999 is the most you can type." in `danger`, until the next change or the end of typing |
 | X | Clears the price and keeps the keyboard open |
 
 Use the number keyboard. It has no close key on iPhone, so show "Done" beside the label while typing. The page scrolls to keep the field and its hint in view, and the main button sits above the keys.
@@ -368,5 +369,6 @@ Works on any phone. It never shows areas, trip times, ferry marks, place numbers
 
 - **VoiceOver** reads a row as one button: "1, fairest. Ngohiong Express, Hipodromo. Longest trip, without traffic, about 35 minutes, Ben. Up to 112 pesos each. Cebu City." Map pins are hidden from VoiceOver, because the evidence says the same.
 - **Dynamic Type:** text grows with the phone's setting. Rows grow, and the list scrolls. Limit `bigNumber` to 1.4 times and pin labels to 1.2 times. Tags may wrap.
-- **Back swipe** from the left edge always works, so the map leaves its first 24 points to it. Android's back button does the same: it closes the evidence first.
+- **Back swipe** from the left edge works everywhere except in the bigger map, so the small map leaves its first 24 points to it. Android's back button does the same: it closes the evidence first.
+- **In the bigger map, Back returns to the list,** with the chosen row still open. The header's Back and Android's back button both do this, and the back swipe is off.
 - Every swipe also has a button.
