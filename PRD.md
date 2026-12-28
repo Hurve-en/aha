@@ -64,11 +64,23 @@ The examples use this made-up data. Ana and Ben start in different areas. Three 
 
 ### Slice 2: accounts and saved plans
 
-- [ ] **S2.1 Login needed.** A signed-out person cannot create, open or list saved plans.
-- [ ] **S2.2 Plans are separate.** Organizer B cannot read, change or delete organizer A's plan, even by sending A's plan ID straight to the backend.
-- [ ] **S2.3 Plans are saved.** After closing and reopening the app, a plan has the same names, areas, stops in order, price and suggested outings.
-- [ ] **S2.4 See more.** "See more" declines the first place of each shown outing. The organizer can also decline any one place, such as only the cafe. The next best outings appear in fair order, and a declined place does not come back in that plan. When none are left, the app says so.
-- [ ] **S2.5 Finalize any time.** The organizer can pick a final outing when nobody has responded. The plan then shows all its stops, in order, as final.
+- [ ] **S2.1 Login needed.** A signed-out person cannot save, open, list, change or delete saved plans, in the app or straight at the backend. Getting suggestions still needs no account.
+- [ ] **S2.2 Plans are separate.** Organizer B cannot read, change or delete organizer A's plan, even by sending A's plan ID straight to the backend. The answer is the same as for a plan that doesn't exist.
+- [ ] **S2.3 Plans are saved.** After closing and reopening the app, a plan has the same title, names, areas, stops in order, price and declined places. It has the same suggested outings, unless our place data changed.
+- [ ] **S2.4 See more.** "See more" declines the first place of each shown outing. The organizer can also decline any one place, such as only the cafe. Up to 5 of the next best outings appear in fair order, and a declined place does not come back. If nothing would be left, the app says so and keeps what is shown. "Start again from the fairest" brings back the first answer.
+- [ ] **S2.5 Finalize any time.** The organizer can pick a final outing when nobody has responded. The plan then shows all its stops, in order, as final. The organizer can undo it. An outing that is no longer suggested can't be made final, and the app shows the current ones.
+- [ ] **S2.6 Login by code.** A new or returning person types an email, gets a 6-digit code without a link, and is logged in. The code also works when pasted with spaces, and when it starts with 0. The app doesn't show whether the email already had an account.
+- [ ] **S2.7 A code that doesn't work.** A wrong, used or expired code (after 10 minutes) gives "That code is wrong or has expired", and the person can try again, ask for a new one or change the email. A new code can be asked for after 60 seconds, and then only the newest works. After too many tries, the app says to wait.
+- [ ] **S2.8 Nothing lost while logging in.** If the app is closed while the person reads the email, the plan they were saving is still there. It is gone from the phone after saving, after logging out, or after 1 day.
+- [ ] **S2.9 Saving once.** Tapping save twice, or losing internet while saving and trying again, gives exactly one plan. If saving fails, the app says so and keeps everything.
+- [ ] **S2.10 Names.** Saving asks for the organizer's own name and a title. Two people called "Ana", " ana" or "ANA" must get different names first. The app says which name repeats. The backend refuses it too.
+- [ ] **S2.11 A place that closes.** A closed place no longer appears in an open plan. If it is in a final outing, the outing stays and says the place may have closed.
+- [ ] **S2.12 Deleting plans.** The organizer can delete a plan after one confirmation. Its names, areas and declined places are gone. A plan also ends 30 days after its last change, not on day 29, and it shows that date. From then on nobody can open it, even if the daily clean-up is late.
+- [ ] **S2.13 Request limits.** After 300 changing requests from one address in 5 minutes, the next is refused, and the app says to wait. Another address still works. The stored addresses are gone within about a day.
+- [ ] **S2.14 Deleting the account.** In the app, after one confirmation, the login, plans, names and areas are gone. A second phone that was still logged in can't read or save anything. The same email can start again with an empty account.
+- [ ] **S2.15 Unfinished accounts.** An email that never entered its code is deleted after 1 day. One that did stays.
+- [ ] **S2.16 Copying a plan.** "Change people or stops" fills the form with the plan's people, stops and price. Saving makes a new plan, and the old one stays the same.
+- [ ] **S2.17 Far friend after a decline.** Four people have these trips in minutes: P 10, 10, 10 and 100 (total 130); Q 90 each (total 360); R 50, 50, 50 and 105 (total 255). The order is P, R, Q, because Q is more than double P's total and 57 minutes more per person. After P is declined, the order is Q, R, because Q is no longer more than double the lowest total still possible. "Start again from the fairest" gives P, R, Q.
 
 ### Slice 3: friend link and response page
 
@@ -98,6 +110,7 @@ The examples use this made-up data. Ana and Ben start in different areas. Three 
 - Booking or payments
 - Places outside Cebu province
 - Accounts for friends
+- Editing or renaming a saved plan, passwords, and opening saved plans offline
 - GPS or exact addresses
 - Live traffic
 - The trip home, opening hours, and how long to stay at each stop
@@ -122,16 +135,18 @@ The Manager decided these on 2026-12-27, except where it says **owner**. Hurveen
 | Q2 | When are two trips tied? | Round to whole minutes, then compare. If the total ties too, order by a fixed place ID so results never shuffle | Slice 1 |
 | Q3 | What does "affordable" mean, and what about unknown prices? | The organizer types the most each person pays for the whole outing, not for each stop, in whole pesos. Hurveen confirmed this. Each place has one price: what a normal visit costs. When a source gives a range, we use the top of it, so the limit is safe. Leave out unknown prices and say how many | Slice 1B |
 | Q4 | What counts as trending? | It is a filter, as Hurveen asked: strong ratings and reviews, **or** recent with many views. Ratings are checked live on a short list: start with 4.5 stars and 100 reviews. YouTube's rules stop the app from working out the second half from its API. Recommended: a person checks the video by hand; start with posted in the last 90 days and 50,000 views. All these numbers are starting guesses. **Owner:** choose how, and whether to pay for Google Maps so the map can stay visible. See ARCHITECTURE.md, "What the rules allow". With several stops, every stop must be trending, and the limit on lookups stays the same | Slice 4 |
-| Q5 | When does the link expire? | Require a start time before sharing. Responses close at finalizing or the start time. The page then shows only the final place until 24 hours after the start, then expires | Slice 3 |
+| Q5 | When does the link expire? | Require a start time before sharing. Responses close at finalizing or the start time. The page then shows only the final place until 24 hours after the start, then expires. The start time is first asked for when sharing | Slice 3 |
 | Q6 | How does a friend say who they are? | They pick their name from the plan's list. The organizer can undo a wrong "I can't come", since anyone with the link can respond | Slice 3 |
 | Q7 | Which answers can a friend give? | For each place: "Works for me" or "Not this place". For the whole plan: "I can't come" | Slice 3 |
 | Q8 | Which categories are in the first version? | Only those with at least 3 places in our data. Restaurants, Games and activities (games, karting, karaoke), Cafes, Beaches and Attractions have enough. Malls join in 1B | Slice 1 |
-| Q9 | How does an organizer log in? | Email first. Add Google login only if people ask | Slice 2 |
-| Q10 | How long is friends' data kept, and how is it deleted? | 30 days after the hangout, with a "Delete my data" button. A lawyer reviews this first (**owner**). See [PRIVACY.md](PRIVACY.md) | Slice 2 (storage), Slice 3 (button) |
-| Q11 | How big can a group be? | 2 to 10 people, including the organizer. Slice 1 also accepts 1 | Slice 1 |
+| Q9 | How does an organizer log in? | Email with a 6-digit code. Add Google login only if people ask | Slice 2 |
+| Q10 | How long is friends' data kept, and how is it deleted? | 30 days after the hangout starts, or after the last change when there is no start time. In slice 2 it is always the last change. Friends get a "Delete my data" button. A lawyer reviews this first (**owner**). See [PRIVACY.md](PRIVACY.md) | Slice 2 (storage), Slice 3 (button) |
+| Q11 | How big can a group be? | 1 to 10 people, including the organizer. Sharing needs at least 1 friend | Slices 1 to 3 |
 | Q12 | What number means AHA helped? | Measure the share of shared plans that reach a final place. Set a target after the first real groups | Release |
 | Q13 | Who decides the order of stops? | The organizer, by the order they pick them. "Mall, then cafe" is a plan, not a list. To change it, "Make 1st" or "Make 2nd" swaps a stop with the one before it | Slice 1B |
 | Q14 | Why can't two outings start at the same place? | Otherwise the 5 answers could be one mall with 5 cafes, which isn't much of a choice. The price is that a group may see fewer than 5 | Slice 1B |
 | Q15 | Is the trip home counted? | No. We don't know when or how people go home, and one stop doesn't count it either. The app says so with 2 or 3 stops | Slice 1B |
 | Q16 | What does a mall cost? | Free to enter, so ₱0. What people buy there isn't counted, because nobody can know it | Slice 1B |
 | Q17 | Can stops be on different islands? | Yes. Long travel already puts them low in the list, so they are marked and never hidden | Slice 1B |
+| Q18 | Can a final outing be changed? | Yes. The organizer can undo it. In slice 3, that opens responses again until the start time | Slice 2 |
+| Q19 | Can a saved plan be edited? | Not yet. It can be copied into a new plan | After slice 3 |

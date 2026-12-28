@@ -470,22 +470,17 @@ This goes in the same migration, because the review asked for it and these funct
 - `areas` stays readable, because the app lists it directly.
 - In `supabase/tests/access_test.sql`, the tests that places and travel times **can** be read must now say they **can't**. That is a changed rule, not a weaker test.
 
-### What slices 2 to 4 need
+### What slices 3 and 4 need
 
 Change these types when each slice starts, not now.
 
 | Slice | Change |
 |---|---|
-| 2 | A plan stores `categories` in order instead of one `category`, and the typed price. `plan_places` splits into shown outings (`place_ids` in order) and declined places |
-| 2 | Declining works on places. `private.rank_outings` and `private.cheapest_pesos` already take the places to leave out, for **every** stop. `blocked_stops` needs the same. "See more" declines the first place of each shown outing, up to 5; the organizer may decline only the cafe |
-| 2 | A plan has final stops instead of `final_place_id`. `finalize_plan` can take the first place's id, because it is different in every shown outing |
-| 3 | `PlaceAnswer` stays: one answer per place, even if it is in two outings |
+| 3 | One answer per place (`place_id`, `works_for_me`), even if it is in two outings. Each friend then needs an id of their own |
 | 3 | `SharedPlan` gets outings of public stops, A to Z by first place. **Never** the travel between stops or its ferry marks. Add `moved_down`, `from_previous_stop`, `to_first_stop`, `total_minutes`, `longest_total_minutes` and `group_total_minutes` to the forbidden names in the privacy test |
 | 4 | Every stop must be trending, and there are 5 outings to fill instead of 3, so one search uses more of the free lookups. 5 outings of 3 stops can need 15 lookups, more than today's stop after 10. Decide the new limit then |
 
-**Show more (slice 2).** Each declined place is swapped for the next best and never returns to that plan. If there is no replacement, the place stays and its id comes back in `kept_place_ids`, so the app can say there are no more.
-
-**A friend can't come.** Drop them, forget the shown places, and rank again without the declined ones. If they change their answer, or the organizer undoes it, do the same. If every friend drops out, rank for the organizer alone.
+**A friend can't come (slice 3).** Leave them out and rank again without the declined places. If they change their answer, or the organizer undoes it, do the same. If every friend drops out, rank for the organizer alone.
 
 ### What was tested for 1B
 
@@ -502,6 +497,110 @@ In a throwaway copy of the slice 1 database, with the real places and travel tim
 
 **Not tested:** real mall places, over HTTP, hosted Supabase, or from the app.
 
+## Slice 2: accounts and saved plans
+
+Nothing here is built yet. The database part was tried in a throwaway container; see "What was tried for slice 2".
+
+### Logging in
+
+```mermaid
+sequenceDiagram
+  participant P as Phone
+  participant A as Supabase Auth
+  participant D as Database
+  P->>P: keep the unsaved plan and its new id
+  P->>A: signInWithOtp(email)
+  A-->>P: always the same answer, then an email with a 6-digit code
+  P->>A: verifyOtp(email, code, type "email")
+  A-->>P: login, valid for 1 hour, and a key to renew it
+  P->>P: keep the login in the phone's encrypted storage
+  P->>D: create_plan(same id)
+  D-->>P: PlanView
+  P->>P: remove the unsaved plan
+```
+
+- **The id is made before login and kept with the unsaved plan.** It stays the same until `create_plan` answers, also if iOS closes the app in between. That is what makes saving twice give one plan.
+- **The id is not a secret.** Every function checks the owner, so the id only has to be different from others.
+- **A key outlives its account.** It works until it expires, up to 1 hour. So every slice 2 function first checks that the account still exists.
+- Searching never needs a login.
+
+### Rules every plan function follows
+
+1. **First check the account,** in its own step: `private.my_id()` returns the caller's id, or fails with `signed_out`. Don't call it inside a `where`: when no plan has that id, Postgres may never run it, and the answer would be `not_found`.
+2. **Then find the plan** by id, owner and `deletes_at > now()`. Anything else is `not_found`, always the same.
+3. **Functions that change an existing plan lock its row** (`for update`) until they finish. So two changes at once run one after the other.
+4. **A repeated request changes nothing** and returns the current plan.
+5. **Only a real change** moves `deletes_at`. Opening a plan doesn't.
+6. All changes return the whole `PlanView`, so the app never has to guess the new state.
+
+### What each function must get right
+
+- **`create_plan`:** checks the search input with `check_outing_input`, then the title and names. If the id exists, it compares the whole request with the saved plan. The same owner and content returns that plan, also after places were declined. Anything else is `id_already_used`.
+- **`get_plan`:** never runs `check_outing_input`. An area we later switch off would otherwise lock people out of their own plan.
+- **`decline_places`:** takes 1 to 15 known places in the plan's categories, or answers `unknown_place`. If no outing would be left, it answers `nothing_left` and saves nothing. Places already declined are ignored, so tapping "See more" twice, or on two phones with the same list, skips only one page.
+- **`finalize_plan`:** takes every stop, so nobody can finalize something they didn't see. If that outing is no longer among the 5 shown, it answers `outing_not_suggested`.
+- **Declining or finalizing something else on a final plan** answers `plan_final`.
+- **`delete_plan`** answers the same whether it deleted a plan or not.
+- **`outings` stays filled in when a plan is final,** so undoing needs no second answer shape. The app shows only `final_outing`.
+- **Outings use `private.rank_outings` with the declined places as `p_left_out`,** and `private.explain_outings` gets the same list.
+
+### What the app does with each error
+
+| `code` | The app |
+|---|---|
+| `signed_out`, or any 401 | Forgets the login on this phone, keeps the unsaved plan, and asks to log in |
+| `not_found` | "This plan isn't there anymore", then the list |
+| `id_already_used` | Makes a new id and tries once more |
+| `invalid_title`, `invalid_names` | Points at the field. The app checks first, so this is rare |
+| `unknown_area`, `unknown_category` while saving | Asks to choose it again |
+| `nothing_left` | "There are no more", and keeps the list |
+| `outing_not_suggested`, `plan_final`, `unknown_place` | Loads the plan again and says that it changed |
+| `rate_limited` | "Wait a few minutes" |
+
+### Changed from the first slice 2 plan
+
+| Was | Now | Why |
+|---|---|---|
+| The app lists and deletes plans straight from the table | `list_plans` and `delete_plan` | No plan table is open at all, so there is one way in to check. A deleted account gets `signed_out` instead of an empty list, and lists count towards the request limit |
+| `p_travellers` as a list of objects | `p_names` beside `p_area_ids` | The same shape as a search, so the same input check works. Matching by position is already how trips work |
+| `finalize_plan` with null undoes it | `undo_final` | A missing value can never undo by accident |
+| `deleted_on`, a date | `deletes_at`, an exact time, checked by every function | A plan disappears when we said, even if the daily job is late or the project is paused |
+| - | `declined_count` | The app must know when to offer "Start again from the fairest" |
+| - | `id_already_used`, `plan_final`, `unknown_place`, `invalid_title`, `invalid_names` | Without them the app can only say that something went wrong |
+
+### Holes checked
+
+| Situation | What happens |
+|---|---|
+| Saving twice, or two phones at once with the same id | One plan, and the same answer twice |
+| The first answer is lost, then the form changes | `id_already_used` if the app wrongly keeps the id. The first plan stays |
+| "See more" on two phones with the same list | One page is skipped, and both show the same new list |
+| One phone finalizes while the other declines | The second gets `plan_final` |
+| One phone shows an old final outing and undoes it | It undoes whatever is final now. Accepted: it is the same person, and easy to pick again |
+| Someone else's plan id | `not_found`, or `id_already_used` when creating. Nothing of the plan is returned |
+| A deleted account whose key still works | `signed_out` everywhere |
+| The account is deleted while another phone saves | Nothing is saved. The other phone gets a general error once, then `signed_out` |
+| A place closes in an open plan | It leaves by itself. If it was just picked as final: `outing_not_suggested` |
+| A place closes in a final plan | The outing stays, and `closed_place_ids` names it |
+| An area is switched off | Saved plans still open. Copying one asks to choose that area again |
+| New places have no time from a switched-off area | They don't appear in that plan. If nothing is left, the answer may have no explanation, so the app needs a general text |
+| A plan reaches 30 days while it is open on a phone | The next tap gets `not_found`. A change made just before keeps it: the daily job waits for that change, then leaves the plan alone |
+
+### Going online
+
+- The search database goes online first, in the owner's project. **Saved plans go online only after the security checks N13 to N15.** `supabase db push` sends every migration in the folder, so run it only from a branch without slice 2's migrations until then.
+- Until then, **turn off new sign-ups in the online project.** Supabase Auth is there from the start, and anyone with the public key could otherwise make accounts we don't expect.
+
+### What was tried for slice 2
+
+**Tried,** in a throwaway Postgres 17.6 with the real migrations and places:
+- One person creating, repeating, declining until nothing is left, starting again, finalizing, undoing, and deleting the account.
+- Every function that takes a plan id, called by a second person with the first person's id. Reading the tables and `private` directly, as the owner. Signed out: only `create_plan`, `list_plans` and the `plans` table.
+- A closed place, a switched-off area, and a plan just past its time.
+- Six cases of two connections at the same moment, from the table above.
+
+**Not tried:** login, emails, the phone's storage, anything over HTTP, and the app. The test database has only a simple stand-in for Supabase Auth, so **deleting an account must be tried again with the real one.**
+
 ## Data model
 
 `places` holds the fields of `data/places.json`, except that its `category` is stored as `kind` (see "Categories"). `is_active` exists only in the database.
@@ -512,14 +611,17 @@ In a throwaway copy of the slice 1 database, with the real places and travel tim
 | `places` | the place shape with `kind`, `category` (generated), `is_active`. From 1B also `price_pesos` and the kind `mall` | |
 | `travel_times` | `place_id` + `area_id` (key), `minutes`, `needs_ferry` | `places`, `areas` |
 | `place_travel_times` (1B) | `from_place_id` + `to_place_id` (key), `minutes`, `needs_ferry` | `places` twice |
-| `plans` (slice 2) | `id` (made by the app), `organizer_id`, `title` (1–80), `category`, `budget_pesos`, `starts_at`, `final_place_id`, `created_at`, `updated_at` | `auth.users`, deleted with the account |
-| `travellers` (slice 2) | `id`, `plan_id`, `position`, `name` (1–40, unique in the plan ignoring case), `area_id`, `is_organizer`, `answer` (null, `coming`, `cannot_come`), `answer_count`, `answered_at` | `plans`, deleted with it |
-| `plan_places` (slice 2) | `plan_id` + `place_id` (key), `state` (`shown`, `declined`) | `plans`, deleted with it |
-| `place_answers` (slice 3) | `traveller_id` + `place_id` (key), `works_for_me` (true: "Works for me", false: "Not this place") | `travellers`, deleted with it |
+| `plans` (slice 2) | `id` (made by the app), `organizer_id`, `title` (1–80), `categories` (1–3, in order), `budget_pesos`, `final_place_ids` (in stop order, null while open), `deletes_at` | `auth.users`, deleted with the account |
+| `travellers` (slice 2) | `plan_id` + `position` (key; 1 is the organizer), `name` (1–40, unique in the plan ignoring capitals and outer spaces), `area_id` | `plans`, deleted with it |
+| `declined_places` (slice 2) | `plan_id` + `place_id` (key) | `plans`, deleted with it |
+| `place_answers` (slice 3) | traveller + `place_id` (key), `works_for_me` (true: "Works for me", false: "Not this place") | `travellers`, deleted with it |
 | `share_links` (slice 3) | `plan_id` (key), `token` (unique), `created_at` | `plans`, deleted with it |
 | `private.rate_limits` (before going online) | `ip`, `request_at` | |
 
-A plan is **open** until `final_place_id` is set. There is no status column to get out of step.
+- A plan is **open** until `final_place_ids` is set. There is no status column to get out of step.
+- **The suggested outings are not stored.** They are calculated from the plan each time, so they always follow the current places.
+- **`deletes_at`** is 30 days after the last change. It replaces a "last changed" column, because it is the date the app shows and every check needs. Slice 3 can set it from the start time instead.
+- `final_place_ids` is a list, so the database can't check it against `places`. That is safe because places are switched off, never deleted.
 
 ## API
 
@@ -530,13 +632,15 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 | `GET /rest/v1/areas?select=id,name,municipality,island,lat,lon&order=name` | Lists areas | Anyone | 1 |
 | `list_categories` | Categories with at least 3 active places | Anyone | 1 |
 | `suggest_outings` | Up to 5 outings of 1 to 3 stops. Saves nothing | Anyone | 1B |
-| `create_plan` | Saves a plan. Sending the same `p_id` twice gives one plan | Signed in | 2 |
-| `GET /rest/v1/plans?select=id,title,starts_at,final_place_id&order=created_at.desc` | Lists my plans | Owner | 2 |
-| `get_plan` | One plan | Owner | 2 |
-| `PATCH /rest/v1/plans?id=eq.<id>` | Changes `title` or `starts_at` while open. No row back means not allowed | Owner | 2 |
-| `DELETE /rest/v1/plans?id=eq.<id>` | Deletes the plan and everything in it | Owner | 2 |
-| `decline_places` | Show more, or replace one place | Owner | 2 |
-| `finalize_plan` | Picks the final place and closes responses | Owner | 2 |
+| `create_plan` | Saves a plan. The same request twice gives one plan | Signed in | 2 |
+| `list_plans` | My plans, last changed first | Signed in | 2 |
+| `get_plan` | One plan, with its outings calculated now | Owner | 2 |
+| `decline_places` | "See more", or replace one place | Owner | 2 |
+| `restore_places` | "Start again from the fairest": forgets all declined places | Owner | 2 |
+| `finalize_plan` | Picks one shown outing | Owner | 2 |
+| `undo_final` | Opens the plan again | Owner | 2 |
+| `delete_plan` | Deletes the plan and everything in it | Owner | 2 |
+| `delete_account` | Deletes the login, and every plan with it | Signed in | 2 |
 | `create_share_link` | Makes the link, or returns the same one | Owner | 3 |
 | `set_attendance` | Organizer removes a friend or undoes "I can't come" | Owner | 3 |
 | `get_shared_plan` | What a friend sees | Anyone with the token | 3 |
@@ -545,7 +649,7 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 
 ### Request and response types
 
-These go in `packages/api/index.ts`.
+These are in `packages/api/index.ts`. The slice 3 types are written when slice 3 starts: the old guesses had one category and one final place, nothing used them, and they are removed.
 
 ```ts
 export type Area = { id: string; name: string; municipality: string; island: string | null; lat: number; lon: number };
@@ -561,12 +665,8 @@ export type PublicPlace = {
   price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
 };
 
-/** ORGANIZER ONLY from here to PlanView. */
+/** ORGANIZER ONLY from here on. Never send any of it to a friend's page. */
 export type Trip = { minutes: number; needs_ferry: boolean };
-export type SuggestedPlace = PublicPlace & {
-  longest_trip_minutes: number; total_trip_minutes: number; needs_ferry: boolean;
-  trips: Trip[]; // same order as origins, or as trip_traveller_ids in a saved plan
-};
 export type Origin = { area_id: string; name: string; lat: number; lon: number }; // the area's point, never an address
 
 // list_categories takes {} and returns Category[]
@@ -607,46 +707,41 @@ export type SuggestOutingsResponse = {
   blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
 };
 
+// ---- Slice 2: saved plans. Signed in only, and only the organizer's own ----
+
 // create_plan returns PlanView
-export type CreatePlanRequest = {
-  p_id: string; // UUID made by the app, reused when retrying
-  p_title: string; p_category: CategoryId;
-  p_travellers: { name: string; area_id: string; is_organizer?: boolean }[]; // 2 to 10, exactly one organizer, with their real name instead of "You"
-  p_budget_pesos?: number | null; p_starts_at?: string | null; // ISO 8601 with time zone
-};
-export type Answer = "coming" | "cannot_come";
-export type PlaceAnswer = { place_id: string; works_for_me: boolean }; // false means "Not this place"
-export type PlanView = {
-  id: string; title: string; category: CategoryId; budget_pesos: number | null;
-  starts_at: string | null; final_place_id: string | null;
-  travellers: {
-    id: string; name: string; is_organizer: boolean; area: Origin;
-    answer: Answer | null; answer_changed: boolean; place_answers: PlaceAnswer[]; // answer null means "no response"
-  }[];
-  trip_traveller_ids: string[]; // who is counted, in the same order as trips
-  places: SuggestedPlace[];     // the shown places, best first
-  has_more: boolean;
+export type CreatePlanRequest = SuggestOutingsRequest & {
+  p_id: string;      // UUID made by the app. Same id for every retry, a new one as soon as anything in the request changes
+  p_title: string;   // 1 to 80 characters
+  p_names: string[]; // p_names[i] belongs to p_area_ids[i]. The organizer first, with their real name. 1 to 40 characters, all different
 };
 
-export type GetPlanRequest = { p_plan_id: string };                                 // returns PlanView
-export type DeclineRequest = { p_plan_id: string; p_place_ids: string[] };
-export type DeclineResponse = { plan: PlanView; kept_place_ids: string[] };         // kept: nothing left to replace them
-export type FinalizeRequest = { p_plan_id: string; p_place_id: string };            // returns PlanView
-export type SetAttendanceRequest = { p_plan_id: string; p_traveller_id: string; p_coming: boolean }; // returns PlanView
-export type ShareLinkRequest = { p_plan_id: string; p_replace?: boolean };          // true cancels the old link
-export type ShareLinkResponse = { token: string; expires_at: string };
-
-/** PUBLIC. Everything a friend's browser ever receives. */
-export type SharedPlan = {
-  title: string; organizer_name: string; category: CategoryId; starts_at: string; is_open: boolean; final_place_id: string | null;
-  friends: { id: string; name: string }[]; // not the organizer
-  places: PublicPlace[];                   // A to Z by name, then id. Never in fair order. Only the final place once final
+/** The search answer for a saved plan, calculated again each time, plus the plan itself. */
+export type PlanView = SuggestOutingsResponse & {
+  id: string; title: string;
+  names: string[];             // names[i] belongs to origins[i] and to trips[i]. names[0] is the organizer
+  categories: CategoryId[];    // in visiting order
+  budget_pesos: number | null;
+  declined_count: number;      // declined places. Above 0: offer "Start again from the fairest"
+  final_outing: Outing | null; // null: still open. Its moved_down is always false
+  closed_place_ids: string[];  // stops of final_outing that closed since
+  deletes_at: string;          // ISO 8601. From this moment the plan is gone. Every change moves it 30 days ahead
 };
-export type GetSharedPlanRequest = { p_token: string };                             // returns SharedPlan
-export type RespondRequest = {
-  p_token: string; p_friend_id: string; p_answer: Answer; p_place_answers?: PlaceAnswer[]; // the full list every time; it replaces the old one
-}; // returns SharedPlan. Any place answer goes with "coming". "cannot_come" clears the place answers
-export type DeleteFriendDataRequest = { p_token: string; p_friend_id: string };     // returns nothing, status 204
+export type PlanSummary = Pick<PlanView, "id" | "title" | "categories" | "deletes_at"> & { is_final: boolean };
+
+// list_plans takes {} and returns PlanSummary[], last changed first
+// get_plan, restore_places and undo_final return PlanView. delete_plan returns nothing, also when there was no such plan
+export type PlanRequest = { p_plan_id: string };
+// decline_places returns PlanView. "See more" sends the first place of every shown outing
+export type DeclinePlacesRequest = PlanRequest & { p_place_ids: string[] }; // 1 to 15
+// finalize_plan returns PlanView
+export type FinalizePlanRequest = PlanRequest & { p_place_ids: string[] };  // every stop of one shown outing, in order
+// delete_account takes {} and returns nothing
+
+/** What the slice 2 functions add to suggest_outings' errors. ARCHITECTURE.md says what the app does with each. */
+export type PlanErrorCode =
+  | "signed_out" | "not_found" | "invalid_title" | "invalid_names" | "id_already_used"
+  | "unknown_place" | "nothing_left" | "outing_not_suggested" | "plan_final" | "rate_limited";
 
 export type ApiError = { code: string; message: string };
 ```
@@ -660,10 +755,10 @@ export type ApiError = { code: string; message: string };
 
 | Status | `code` |
 |---|---|
-| 400 | `invalid_group_size`, `unknown_area`, `unknown_category`, `invalid_stops` (1B), `invalid_budget`, `invalid_travellers`, `duplicate_or_blank_name`, `invalid_answer` |
-| 401 or 403 | Not signed in, or not allowed |
-| 404 | `not_found` (also for someone else's plan), `link_expired` (also for a wrong token) |
-| 409 | `plan_closed`, `responses_closed`, `place_not_suggested`, `start_time_required` |
+| 400 | `invalid_group_size`, `unknown_area`, `unknown_category`, `invalid_stops` (1B), `invalid_budget`. Slice 2: `invalid_title`, `invalid_names`, `unknown_place`. Slice 3: `invalid_answer` |
+| 401 | `signed_out`, and any other 401, such as an expired login |
+| 404 | `not_found` (also for someone else's plan, and one past its deletion time). Slice 3: `link_expired` (also for a wrong token) |
+| 409 | Slice 2: `id_already_used`, `nothing_left`, `outing_not_suggested`, `plan_final`. Slice 3: `responses_closed`, `start_time_required` |
 | 429 | `rate_limited` |
 
 Functions raise these with `sqlstate 'PGRST'`, a JSON `message` holding `code` and `message`, and a JSON `detail` holding `status` and `headers`. The app shows its own text for each code, and one general message for any other.
@@ -708,7 +803,7 @@ The results screen shows a pin for each starting area and each place. Selecting 
 
 ## Slice 1 before accounts exist
 
-`suggest_outings` is anonymous and saves nothing. **Names never leave the phone;** only area ids are sent. The app matches `trips[i]` to its own list of names by position. Slice 2 sends the same list to `create_plan`.
+`suggest_outings` is anonymous and saves nothing. **Names never leave the phone;** only area ids are sent. The app matches `trips[i]` to its own list of names by position. Slice 2 sends the names too, but only when the organizer saves the plan.
 
 ### Running it on the owner's iPhone
 
@@ -741,20 +836,19 @@ No paid Apple account is needed for slices 1 to 4.
 
 ### Row Level Security
 
-Enabled on every table. "Own" means `plans.organizer_id = (select auth.uid())`.
+Enabled on every table. "Own" means `plans.organizer_id` is the caller, and the account still exists.
 
 | Table | Signed out | Signed in |
 |---|---|---|
 | `areas` | Read | Read |
 | `places`, `travel_times`, `place_travel_times` | Nothing, from 1B. Only through the functions | Nothing, from 1B |
-| `plans` | Nothing | Read and delete own. Update only `title` and `starts_at` of own open plans |
-| `travellers`, `plan_places`, `place_answers`, `share_links` | Nothing | Read those of own plans |
+| `plans`, `travellers`, `declined_places`, `place_answers`, `share_links` | Nothing | Nothing. Only through the functions |
 | `private.rate_limits` | Nothing | Nothing |
 
-- Nobody writes to the plan tables directly, except for the update and delete above. All other changes go through functions.
+- The plan tables have no policy and no grant, so nobody reads or writes them directly, not even their owner.
 - `suggest_outings` and `list_categories` are `security definer` from 1B, because the tables they read are closed. They return only public facts.
-- `create_plan`, `decline_places`, `finalize_plan`, `set_attendance`, `create_share_link`, `get_shared_plan`, `respond` and `delete_friend_data` are `security definer`. They skip Row Level Security, so each one checks the owner or token itself.
-- `get_plan` was planned without it, but it can no longer read `places` that way. In slice 2, make it `security definer` and check the owner inside it.
+- All slice 2 and 3 functions are `security definer`. They skip Row Level Security, so each one checks the owner or token itself.
+- Slice 2's functions are granted to `authenticated` only, never to `anon`.
 - Every function sets `search_path = ''`. Revoke the default execute right, then [grant each function only to the roles that need it](https://supabase.com/docs/guides/database/functions).
 - Helper functions live in the `private` schema, which the API doesn't expose.
 - Leave public functions `volatile`, even those that only read. PostgREST runs `stable` ones in a read-only transaction, and the rate limiter then fails with error 25006 **[Tested]**.
@@ -779,9 +873,10 @@ Supabase's [documented check](https://supabase.com/docs/guides/api/securing-your
 
 | Data | Deleted |
 |---|---|
-| Plan, with its names, areas, answers and link | 30 days after `starts_at`, or after the last change if there is no start time |
+| Plan, with its names, areas, answers and link | 30 days after the last change (slice 2), or after the start time (slice 3). From that moment nobody can open it. The daily job then removes it, within a day |
+| A login that never entered its code | Older than 1 day, removed by the daily job |
 | One friend's data | At once, with "Delete my data", then the places are recalculated |
-| Everything of an organizer | When they delete the plan or account |
+| Everything of an organizer | At once, when they delete the plan or account |
 | IP addresses for rate limits | Within about 25 hours: older than 1 hour, removed by the daily job. In the privacy notice |
 
 `private.delete_old_data()` runs daily with [Supabase Cron](https://supabase.com/docs/guides/cron/quickstart): `cron.schedule('delete-old-data', '0 19 * * *', ...)`, which is 3:00 in Cebu. It deletes the whole plan, so organizers have no long-term history. After the link expires, a deletion request must be done by hand.
@@ -863,6 +958,7 @@ This is our reading, not legal advice.
 |---|---|---|
 | **Supabase pauses** after [a week of little activity](https://supabase.com/docs/guides/platform/free-project-pausing) | App and friend links stop working | Resume it in the dashboard, possible for 1 year. Links work again if they haven't expired |
 | **Scheduled deletion stops** during a pause, so data is kept past 30 days | Nothing | Run `delete_old_data()` right after resuming. While testing, call `list_categories` a few times a day from a scheduled job. **Before real friends use AHA, move to the paid plan** |
+| A saved plan was deleted, or changed on another phone | "This plan isn't there anymore", or the new list | The app loads the plan or the list again |
 | No internet during a search | "You're offline", with a retry button. What they typed is kept | Retry. `create_plan` is safe to repeat |
 | The iPhone can't reach the Mac | "Can't reach AHA" | Same Wi-Fi, current address, local network permission |
 | Nothing matches | What the cheapest outing costs, or which stop has no places or known prices | Change the stops or the price |
