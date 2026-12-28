@@ -2,7 +2,9 @@ import type { CategoryId } from '@aha/api';
 
 import type { IconName } from './Icon';
 
+/** What a stop can be, in the order of the choose screen. */
 export const CATEGORIES: Record<CategoryId, { label: string; icon: IconName }> = {
+  mall: { label: 'Malls', icon: 'shopping-outline' },
   restaurant: { label: 'Restaurants', icon: 'silverware-fork-knife' },
   cafe: { label: 'Cafes', icon: 'coffee-outline' },
   games: { label: 'Games and activities', icon: 'bowling' },
@@ -26,7 +28,21 @@ export function tripTime(minutes: number): string {
     .join(' ');
 }
 
+/** "3 hours 27 minutes", for VoiceOver. */
+export function spokenTime(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const parts = [
+    hours > 0 && `${hours} ${hours === 1 ? 'hour' : 'hours'}`,
+    (rest > 0 || hours === 0) && `${rest} ${rest === 1 ? 'minute' : 'minutes'}`,
+  ];
+  return parts.filter(Boolean).join(' ');
+}
+
+/** "1,000". */
+export const groupDigits = (amount: number) => amount.toLocaleString('en-US');
+
 /** "₱1,000". */
 export function pesos(amount: number): string {
-  return `₱${amount.toLocaleString('en-US')}`;
+  return `₱${groupDigits(amount)}`;
 }

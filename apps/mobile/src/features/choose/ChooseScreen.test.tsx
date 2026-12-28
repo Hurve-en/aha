@@ -3,18 +3,24 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library';
+import { AccessibilityInfo, Dimensions, Keyboard } from 'react-native';
 
 import ChooseRoute from '../../app/choose';
 import { Text, type IconName } from '../../components';
-import { categories, samplePlan } from '../../fixtures';
+import { samplePlan, categories } from '../../fixtures';
 import { TestProviders } from '../../fixtures/TestProviders';
 import { usePlan, type PlanState } from '../../plan';
 
-const nothingChosen: PlanState = { ...samplePlan, category: null, budget: null };
-const newPlan: PlanState = { ...nothingChosen, travellers: [{ id: 'you', name: 'You', area: null }] };
+const mallThenCafe: PlanState = { ...samplePlan, stops: ['mall', 'cafe'], priceText: '1,500' };
+const newPlan: PlanState = { ...samplePlan, travellers: [{ id: 'you', name: 'You', area: null }] };
 const areaIds = samplePlan.travellers.map(({ area }) => area?.id);
 
-const FIND = { name: 'Find 3 fair places' };
+const FIND_PLACES = 'Find fair places';
+const FIND_OUTINGS = 'Find fair outings';
+const ANY_PRICE_HINT =
+  "The most each person pays for the whole outing, not each stop. Fares, ferries and shopping aren't included.";
+const PRICE_HINT =
+  "For the whole outing, not each stop. Fares, ferries and shopping aren't included. Unknown prices are left out.";
 const UNFINISHED_GROUP = 'Someone in your group still needs a name or an area';
 
 let fetchMock: jest.SpiedFunction<typeof fetch>;
@@ -29,7 +35,7 @@ function failToConnect(message: string) {
 
 /** Shows what the results screen would send. */
 function ResultsStandIn() {
-  return <Text testID="sent">{JSON.stringify(usePlan().suggestRequest)}</Text>;
+  return <Text testID="sent">{JSON.stringify(usePlan().outingsRequest)}</Text>;
 }
 
 const sent = () => JSON.parse(String(screen.getByTestId('sent').props.children));
@@ -49,15 +55,19 @@ const openAt = (initialUrl: string, initialPlan: PlanState) =>
     { initialUrl },
   );
 
-async function openFromGroup(initialPlan = nothingChosen) {
+async function openFromGroup(initialPlan = samplePlan) {
   const app = await openAt('/group', initialPlan);
   await testRouter.push('/choose');
   return app;
 }
 
-const radio = (name: RegExp | string) => screen.getByRole('radio', { name });
+const stop = (name: RegExp) => screen.getByRole('checkbox', { name });
+const button = (name: string) => screen.getByRole('button', { name });
+const pick = (name: RegExp) => userEvent.press(stop(name));
+const press = (name: string) => userEvent.press(button(name));
+const priceField = () => screen.getByLabelText('Most per person, in total, in pesos, optional');
+const choicesLoaded = () => screen.findAllByRole('checkbox');
 const glyph = (icon: IconName) => String.fromCodePoint(Number(MaterialCommunityIcons.getRawGlyphMap()[icon]));
-const tap = (role: 'radio' | 'button', name: RegExp | string) => userEvent.press(screen.getByRole(role, { name }));
 
 beforeEach(() => {
   process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://backend.test';
@@ -71,94 +81,246 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-test('offers only the categories the backend returns, each with a description', async () => {
+test('offers the categories the backend returns, malls first, each with a description', async () => {
+  answer([...categories].reverse());
   await openFromGroup();
 
-  expect(await screen.findByRole('radio', { name: /Restaurants.*From street food to steak/ })).not.toBeChecked();
-  expect(radio(/Games and activities.*Bowling, karting, arcades, karaoke/)).not.toBeChecked();
-  expect(radio(/Beaches.*Some need a ferry/)).not.toBeChecked();
-  expect(radio(/Attractions.*Parks, views and sights/)).not.toBeChecked();
-  expect(screen.queryByRole('radio', { name: /Cafes/ })).toBeNull();
+  const labels = (await choicesLoaded()).map((choice) => choice.props.accessibilityLabel);
+  expect(labels).toEqual([
+    'Malls, Shops and food in one building',
+    'Restaurants, From street food to steak',
+    'Cafes, Coffee and something sweet',
+    'Games and activities, Bowling, karting, arcades, karaoke',
+    'Beaches, Some need a ferry',
+    'Attractions, Parks, views and sights',
+  ]);
 });
 
-test('lists Restaurants first, although the backend answers alphabetically', async () => {
-  answer(['attraction', 'beach', 'cafe', 'games', 'restaurant'].map((category) => ({ category, place_count: 3 })));
-  await openFromGroup();
-  await screen.findByRole('radio', { name: /Restaurants/ });
-
-  const labels = screen.getAllByRole('radio').map((choice) => String(choice.props.accessibilityLabel).split(',')[0]);
-  expect(labels.slice(0, 5)).toEqual(['Restaurants', 'Cafes', 'Games and activities', 'Beaches', 'Attractions']);
-});
-
-test('cafes appear once the backend offers them', async () => {
-  answer([{ category: 'cafe', place_count: 3 }]);
+test('leaves out a category the backend does not offer, and one this version does not know', async () => {
+  answer([{ category: 'surprise', place_count: 9 }, ...categories.filter(({ category }) => category !== 'cafe')]);
   await openFromGroup();
 
-  expect(await screen.findByRole('radio', { name: /Cafes/ })).toBeOnTheScreen();
+  expect(await choicesLoaded()).toHaveLength(5);
+  expect(screen.queryByRole('checkbox', { name: /Cafes|surprise/ })).toBeNull();
 });
 
-test('skips a category this version of the app does not know', async () => {
-  answer([{ category: 'surprise', place_count: 9 }, ...categories]);
-  await openFromGroup();
-
-  expect(await screen.findByRole('radio', { name: /Restaurants/ })).toBeOnTheScreen();
-  expect(screen.queryByText(/surprise/)).toBeNull();
-});
-
-test('says why the search is blocked until a category is chosen', async () => {
+test('says why the search is blocked until something is picked', async () => {
   const app = await openFromGroup();
-  await screen.findByRole('radio', { name: /Restaurants/ });
+  await choicesLoaded();
 
-  expect(screen.getByRole('button', FIND)).toBeDisabled();
+  expect(button(FIND_PLACES)).toBeDisabled();
   expect(screen.getByText('Choose what you want to do')).toBeOnTheScreen();
-  await tap('button', FIND.name);
+  await press(FIND_PLACES);
   expect(app.getPathname()).toBe('/choose');
-
-  await tap('radio', /Beaches/);
-  expect(screen.getByRole('button', FIND)).toBeEnabled();
-  expect(screen.queryByText('Choose what you want to do')).toBeNull();
 });
 
-test('one category is enough to search, at any price', async () => {
+test('one stop is enough to search, at any price', async () => {
   const app = await openFromGroup();
-  await screen.findByRole('radio', { name: /Beaches/ });
+  await choicesLoaded();
 
-  await tap('radio', /Beaches/);
-  await tap('button', FIND.name);
+  await pick(/Beaches/);
+  await press(FIND_PLACES);
 
   expect(app.getPathname()).toBe('/results');
-  expect(sent()).toEqual({ p_area_ids: areaIds, p_category: 'beach', p_budget_pesos: null });
+  expect(sent()).toEqual({ p_area_ids: areaIds, p_categories: ['beach'], p_budget_pesos: null });
 });
 
-test('keeps one category and one price at a time, and sends the last ones tapped', async () => {
+test('numbers the stops in the order they are picked, and sends that order', async () => {
   await openFromGroup();
-  await screen.findByRole('radio', { name: /Beaches/ });
-  expect(radio('Any price')).toBeChecked();
+  await choicesLoaded();
+  expect(screen.getByText("Pick up to 3, in the order you'll go.")).toBeOnTheScreen();
 
-  for (const category of [/Beaches/, /Games/, /Games/]) await tap('radio', category);
-  for (const price of ['₱200', '₱1,000', '₱500', '₱500']) await tap('radio', price);
+  await pick(/Cafes/);
+  await pick(/Malls/);
 
-  expect(screen.getAllByRole('radio', { checked: true })).toEqual([radio(/Games/), radio('₱500')]);
-  await tap('button', FIND.name);
-  expect(sent()).toMatchObject({ p_category: 'games', p_budget_pesos: 500 });
+  expect(stop(/^Cafes, 1st stop$/)).toBeChecked();
+  expect(stop(/^Malls, 2nd stop$/)).toBeChecked();
+  expect(stop(/Beaches/)).not.toBeChecked();
+  expect(screen.getByText('Cafes, then Malls')).toBeOnTheScreen();
+  await press(FIND_OUTINGS);
+  expect(sent()).toMatchObject({ p_categories: ['cafe', 'mall'] });
 });
 
-test('says unknown prices are left out only when there is a price limit', async () => {
-  await openFromGroup();
-  await screen.findByRole('radio', { name: /Beaches/ });
-  const note = 'Places with no known price are left out.';
-  expect(screen.queryByText(note)).toBeNull();
+test('removing a stop renumbers the rest', async () => {
+  await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
+  await choicesLoaded();
 
-  await tap('radio', '₱200');
-  expect(screen.getByText(note)).toBeOnTheScreen();
-  await tap('radio', 'Any price');
-  expect(screen.queryByText(note)).toBeNull();
+  await pick(/Malls/);
+
+  expect(stop(/Malls/)).not.toBeChecked();
+  expect(stop(/^Cafes, 1st stop$/)).toBeChecked();
+  expect(stop(/^Games and activities, 2nd stop$/)).toBeChecked();
+});
+
+test('at 3 stops the others are off and it says 3 is the most, until one is removed', async () => {
+  await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
+  await choicesLoaded();
+  expect(screen.getByText("That's 3, the most. Tap one to remove it.")).toBeOnTheScreen();
+  expect(stop(/Beaches/)).toBeDisabled();
+
+  await pick(/Beaches/);
+  expect(stop(/Beaches/)).not.toBeChecked();
+
+  await pick(/Cafes/);
+  expect(stop(/Beaches/)).toBeEnabled();
+});
+
+test('a later stop can be made earlier, and VoiceOver hears where it went', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
+  await choicesLoaded();
+  expect(screen.queryByRole('button', { name: /Make .*, Malls/ })).toBeNull();
+
+  await press('Make 2nd, Games and activities');
+  expect(screen.getByText('Malls, then Games and activities, then Cafes')).toBeOnTheScreen();
+  expect(announce).toHaveBeenLastCalledWith('Games and activities is now the 2nd stop');
+
+  await press('Make 1st, Games and activities');
+  expect(screen.getByText('Games and activities, then Malls, then Cafes')).toBeOnTheScreen();
+});
+
+test('a tap that just misses "Make 1st" still counts for it, and not for the stop under it', async () => {
+  await openFromGroup(mallThenCafe);
+  await choicesLoaded();
+  expect(button('Make 1st, Cafes')).toHaveProp('hitSlop', 8);
+});
+
+test('with large text, a stop can still be made earlier', async () => {
+  const window = { ...Dimensions.get('window'), fontScale: 2 };
+  jest.spyOn(Dimensions, 'get').mockReturnValue(window);
+  await openFromGroup(mallThenCafe);
+  await choicesLoaded();
+
+  await press('Make 1st, Cafes');
+
+  expect(screen.getByText('Cafes, then Malls')).toBeOnTheScreen();
+});
+
+test('an empty price means any price', async () => {
+  await openFromGroup(mallThenCafe);
+  await choicesLoaded();
+  expect(priceField()).toHaveDisplayValue('1,500');
+  expect(screen.getByText(PRICE_HINT)).toBeOnTheScreen();
+
+  await press('Clear price');
+
+  expect(priceField()).toHaveDisplayValue('');
+  expect(screen.getByPlaceholderText('Any price')).toBeOnTheScreen();
+  expect(screen.getByText(ANY_PRICE_HINT)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Clear price' })).toBeNull();
+  await press(FIND_OUTINGS);
+  expect(sent()).toMatchObject({ p_budget_pesos: null });
+});
+
+test.each([
+  ['1500', '1,500', 1500, PRICE_HINT],
+  ['₱1,500', '1,500', 1500, PRICE_HINT],
+  ['100', '100', 100, PRICE_HINT],
+  ['99', '99', 99, '₱99 for the whole outing is low, so few or none may fit.'],
+  ['0', '0', 0, '₱0 shows only free outings.'],
+  ['99,999', '99,999', 99_999, PRICE_HINT],
+  ['abc', '', null, ANY_PRICE_HINT],
+])('pasting "%s" shows "%s" and sends it', async (text, shown, pesos, hint) => {
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
+  await choicesLoaded();
+
+  await fireEvent.changeText(priceField(), text);
+
+  expect(priceField()).toHaveDisplayValue(shown);
+  expect(screen.getByText(hint)).toBeOnTheScreen();
+  await press(FIND_PLACES);
+  expect(sent()).toMatchObject({ p_budget_pesos: pesos });
+});
+
+test('keeps the last price when a higher one than the most is typed, and says so', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
+  await choicesLoaded();
+
+  await fireEvent.changeText(priceField(), '99999');
+  await fireEvent.changeText(priceField(), '99,9999');
+
+  expect(priceField()).toHaveDisplayValue('99,999');
+  expect(screen.getByText('₱99,999 is the most you can type.')).toBeOnTheScreen();
+  expect(announce).toHaveBeenCalledWith('₱99,999 is the most you can type.');
+
+  await press('Clear price');
+  expect(screen.getByText(ANY_PRICE_HINT)).toBeOnTheScreen();
+});
+
+test('says a price is low only after typing stops, so the start of 500 is not called low', async () => {
+  const low = (price: string) => `₱${price} for the whole outing is low, so few or none may fit.`;
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
+  await choicesLoaded();
+
+  await fireEvent(priceField(), 'focus');
+  await fireEvent.changeText(priceField(), '50');
+  expect(screen.queryByText(low('50'))).toBeNull();
+  expect(screen.getByText(PRICE_HINT)).toBeOnTheScreen();
+
+  await fireEvent(priceField(), 'blur');
+  expect(screen.getByText(low('50'))).toBeOnTheScreen();
+});
+
+test('stops saying what the most is when typing ends', async () => {
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
+  await choicesLoaded();
+  await fireEvent(priceField(), 'focus');
+  await fireEvent.changeText(priceField(), '99999');
+  await fireEvent.changeText(priceField(), '99,9999');
+  expect(screen.getByText('₱99,999 is the most you can type.')).toBeOnTheScreen();
+
+  await fireEvent(priceField(), 'blur');
+
+  expect(screen.queryByText('₱99,999 is the most you can type.')).toBeNull();
+  expect(screen.getByText(PRICE_HINT)).toBeOnTheScreen();
+  expect(priceField()).toHaveDisplayValue('99,999');
+});
+
+test('"Done" shows only while typing, closes the keyboard and drops centavos', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss');
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
+  await choicesLoaded();
+  expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+
+  await fireEvent(priceField(), 'focus');
+  await fireEvent.changeText(priceField(), '350.50');
+  expect(priceField()).toHaveDisplayValue('350.50');
+  await press('Done');
+
+  expect(dismiss).toHaveBeenCalled();
+  expect(priceField()).toHaveDisplayValue('350');
+  await fireEvent(priceField(), 'blur');
+  expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+});
+
+test('leaving the field drops centavos too, and never sends 35050', async () => {
+  await openFromGroup({ ...samplePlan, stops: ['cafe'] });
+  await choicesLoaded();
+
+  await fireEvent(priceField(), 'focus');
+  await fireEvent.changeText(priceField(), '350.50');
+  await fireEvent(priceField(), 'blur');
+
+  expect(priceField()).toHaveDisplayValue('350');
+  await press(FIND_PLACES);
+  expect(sent()).toMatchObject({ p_budget_pesos: 350 });
+});
+
+test('searching closes the number keyboard', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss');
+  await openFromGroup(mallThenCafe);
+  await choicesLoaded();
+
+  await press(FIND_OUTINGS);
+
+  expect(dismiss).toHaveBeenCalled();
 });
 
 test('tapping the search twice opens the results once', async () => {
-  const app = await openFromGroup(samplePlan);
-  await screen.findByRole('radio', { name: /Restaurants/ });
-  const find = screen.getByRole('button', FIND);
+  const app = await openFromGroup(mallThenCafe);
+  await choicesLoaded();
+  const find = button(FIND_OUTINGS);
 
   // The same button twice, as when the second tap lands before the results cover it.
   await fireEvent.press(find);
@@ -169,27 +331,29 @@ test('tapping the search twice opens the results once', async () => {
   expect(app.getPathname()).toBe('/choose');
 });
 
-test('going back and returning keeps the choices', async () => {
+test('going back and returning keeps the stops, their order and the price', async () => {
   const app = await openFromGroup();
-  await screen.findByRole('radio', { name: /Games/ });
-  await tap('radio', /Games/);
-  await tap('radio', '₱200');
+  await choicesLoaded();
+  await pick(/Games/);
+  await pick(/Cafes/);
+  await fireEvent.changeText(priceField(), '700');
 
-  await tap('button', 'Back');
+  await press('Back');
   expect(app.getPathname()).toBe('/group');
   await testRouter.push('/choose');
+  await choicesLoaded();
 
-  expect(await screen.findByRole('radio', { name: /Games/ })).toBeChecked();
-  expect(radio('₱200')).toBeChecked();
+  expect(screen.getByText('Games and activities, then Cafes')).toBeOnTheScreen();
+  expect(priceField()).toHaveDisplayValue('700');
 });
 
 test('says it is loading, and does not search yet', async () => {
   fetchMock.mockImplementation(() => new Promise(() => {}));
-  await openFromGroup(samplePlan);
+  await openFromGroup(mallThenCafe);
 
   expect(screen.getByText('Checking what you can do')).toBeOnTheScreen();
-  expect(screen.getByRole('button', FIND)).toBeDisabled();
-  expect(radio('₱1,000')).toBeChecked();
+  expect(button(FIND_OUTINGS)).toBeDisabled();
+  expect(priceField()).toHaveDisplayValue('1,500');
 });
 
 const failedLoads: [name: string, title: string, icon: IconName, fail: () => void][] = [
@@ -200,72 +364,76 @@ const failedLoads: [name: string, title: string, icon: IconName, fail: () => voi
 
 test.each(failedLoads)('%s: says so, and trying again shows the choices already made', async (_name, title, icon, fail) => {
   fail();
-  await openFromGroup(samplePlan);
+  await openFromGroup(mallThenCafe);
   expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
   expect(screen.getByText(glyph(icon), { includeHiddenElements: true })).toBeOnTheScreen();
-  expect(screen.queryByRole('button', FIND)).toBeNull();
+  expect(screen.queryByRole('button', { name: FIND_OUTINGS })).toBeNull();
 
   answer(categories);
-  await tap('button', 'Try again');
+  await press('Try again');
+  await choicesLoaded();
 
-  expect(await screen.findByRole('radio', { name: /Restaurants/ })).toBeChecked();
-  expect(radio('₱1,000')).toBeChecked();
-  expect(screen.getByRole('button', FIND)).toBeEnabled();
+  expect(screen.getByText('Malls, then Cafes')).toBeOnTheScreen();
+  expect(priceField()).toHaveDisplayValue('1,500');
+  expect(button(FIND_OUTINGS)).toBeEnabled();
 });
 
 test('explains an empty list, and can check again', async () => {
   answer([]);
   await openFromGroup();
   expect(await screen.findByRole('header', { name: 'Nothing to choose from yet' })).toBeOnTheScreen();
-  expect(screen.queryByRole('button', FIND)).toBeNull();
+  expect(screen.queryByRole('button', { name: FIND_PLACES })).toBeNull();
 
   answer(categories);
-  await tap('button', 'Check again');
+  await press('Check again');
 
-  expect(await screen.findByRole('radio', { name: /Restaurants/ })).toBeOnTheScreen();
+  expect(await choicesLoaded()).toHaveLength(6);
 });
 
-test('does not send an earlier category that is no longer offered', async () => {
-  answer(categories.filter(({ category }) => category !== 'restaurant'));
-  await openFromGroup(samplePlan);
-  await screen.findByRole('radio', { name: /Beaches/ });
+test('a picked stop that is no longer offered stays, blocks the search, and is removed only by a tap', async () => {
+  answer(categories.filter(({ category }) => category !== 'mall'));
+  await openFromGroup(mallThenCafe);
+  await choicesLoaded();
 
-  expect(screen.getByText("Restaurants aren't available anymore. Choose something else")).toBeOnTheScreen();
-  expect(screen.getByRole('button', FIND)).toBeDisabled();
+  expect(stop(/^Malls, 1st stop, not available anymore$/)).toBeChecked();
+  expect(screen.getByText("Malls aren't available anymore. Tap Malls to remove it")).toBeOnTheScreen();
+  expect(button(FIND_OUTINGS)).toBeDisabled();
 
-  await tap('radio', /Beaches/);
-  await tap('button', FIND.name);
-  expect(sent()).toMatchObject({ p_category: 'beach', p_budget_pesos: 1000 });
+  await pick(/Malls/);
+  expect(screen.queryByRole('checkbox', { name: /Malls/ })).toBeNull();
+  await press(FIND_PLACES);
+  expect(sent()).toMatchObject({ p_categories: ['cafe'], p_budget_pesos: 1500 });
 });
 
 test('opened by a link with an unfinished group, it leads to the group and keeps the choices', async () => {
   const app = await openAt('/choose', newPlan);
-  await screen.findByRole('radio', { name: /Beaches/ });
-  await tap('radio', /Beaches/);
+  await choicesLoaded();
+  await pick(/Beaches/);
 
   expect(screen.getByText(UNFINISHED_GROUP)).toBeOnTheScreen();
-  expect(screen.queryByRole('button', FIND)).toBeNull();
-  await tap('button', 'Finish your group');
+  expect(screen.queryByRole('button', { name: FIND_PLACES })).toBeNull();
+  await press('Finish your group');
   expect(app.getPathname()).toBe('/group');
 
   await testRouter.push('/choose');
-  expect(await screen.findByRole('radio', { name: /Beaches/ })).toBeChecked();
+  await choicesLoaded();
+  expect(stop(/Beaches/)).toBeChecked();
 });
 
 test('finishing the group returns to the open group screen instead of adding another', async () => {
   const app = await openFromGroup(newPlan);
-  await screen.findByRole('radio', { name: /Beaches/ });
+  await choicesLoaded();
 
-  await tap('button', 'Finish your group');
+  await press('Finish your group');
 
   expect(app.getPathname()).toBe('/group');
   expect(testRouter.canGoBack()).toBe(false);
 });
 
 test('Back works even when a link opened this screen first', async () => {
-  const app = await openAt('/choose', nothingChosen);
+  const app = await openAt('/choose', samplePlan);
 
-  await tap('button', 'Back');
+  await press('Back');
 
   expect(app.getPathname()).toBe('/group');
 });

@@ -1,16 +1,17 @@
 import type { CategoryId } from '@aha/api';
 import { useRouter } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, listCategories, useRequest } from '../../api';
 import { Button, CATEGORIES, Header, Message, Screen, Text } from '../../components';
 import { usePlan } from '../../plan';
 import { color, size, space } from '../../theme';
-import { ChoiceList } from './ChoiceList';
-import { PriceLimit } from './PriceLimit';
+import { PriceField } from './PriceField';
+import { StopList } from './StopList';
 
-const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[];
+type ScrollViewRef = ComponentRef<typeof ScrollView>;
 
 export function ChooseScreen() {
   const [load, setLoad] = useState(() => () => listCategories());
@@ -30,8 +31,8 @@ export function ChooseScreen() {
 
   if (request.status === 'loading') return <Choices offered={null} />;
 
-  // In the design's order. Skips a category from a newer backend that this version has no name or icon for.
-  const offered = CATEGORY_IDS.filter((id) => request.data.some(({ category }) => category === id));
+  // Skips a category from a newer backend that this version has no name or icon for.
+  const offered = request.data.map(({ category }) => category).filter((id) => Object.hasOwn(CATEGORIES, id));
   if (offered.length > 0) return <Choices offered={offered} />;
 
   return (
@@ -45,13 +46,24 @@ export function ChooseScreen() {
   );
 }
 
-/** `offered` is null while it loads. The price can be chosen meanwhile. */
+/** `offered` is null while it loads. The price can be typed meanwhile. */
 function Choices({ offered }: { offered: CategoryId[] | null }) {
   const router = useRouter();
-  const { category, setCategory, budget, setBudget, groupProblem } = usePlan();
+  const { stops, groupProblem, outingsRequest } = usePlan();
+  const scroll = useRef<ScrollViewRef>(null);
+  // The price is the last thing on the screen, so the end shows both the field and its hint.
+  const showPrice = () => scroll.current?.scrollToEnd();
+
+  useEffect(() => {
+    const listener = Keyboard.addListener('keyboardDidShow', showPrice);
+    return () => listener.remove();
+  }, []);
+
+  const blockedReason = findBlockedReason(offered, stops) ?? (outingsRequest ? null : 'Choose what you want to do');
 
   return (
     <Frame
+      scrollRef={scroll}
       footer={
         groupProblem ? (
           <>
@@ -61,55 +73,82 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
             <Button label="Finish your group" onPress={() => router.dismissTo('/group')} />
           </>
         ) : (
-          <Button
-            label="Find 3 fair places"
-            disabledReason={findBlockedReason(offered, category)}
-            onPress={() => router.navigate('/results')}
-          />
+          <>
+            {blockedReason ? null : (
+              <Text variant="support" weight="bold" style={styles.centred}>
+                {stops.map((stop) => CATEGORIES[stop].label).join(', then ')}
+              </Text>
+            )}
+            <Button
+              label={stops.length > 1 ? 'Find fair outings' : 'Find fair places'}
+              disabledReason={blockedReason}
+              onPress={() => {
+                Keyboard.dismiss();
+                router.navigate('/results');
+              }}
+            />
+          </>
         )
       }
     >
       <View style={styles.content}>
         {offered ? (
-          <ChoiceList offered={offered} chosen={category} onChoose={setCategory} />
+          <StopList offered={offered} />
         ) : (
           <View style={styles.loading}>
             <ActivityIndicator color={color.green} />
             <Text color="inkMuted">Checking what you can do</Text>
           </View>
         )}
-        <PriceLimit chosen={budget} onChoose={setBudget} />
+        <PriceField onHintResize={showPrice} />
       </View>
     </Frame>
   );
 }
 
-function Frame({ children, footer }: { children: ReactNode; footer: ReactNode }) {
+type FrameProps = { children: ReactNode; footer: ReactNode; scrollRef?: Ref<ScrollViewRef> };
+
+/** Keeps the footer above the keyboard. `Screen` scrolls only its content for it, so this has its own scroll view. */
+function Frame({ children, footer, scrollRef }: FrameProps) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   // Opened by a link, there is no screen to go back to.
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/group'));
   return (
-    <Screen header={<Header title="What do you want to do?" onBack={goBack} />} footer={footer}>
-      {children}
-    </Screen>
+    // The keyboard covers the home indicator, so the footer's space for it can go behind the keys.
+    <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={-insets.bottom} style={styles.frame}>
+      <Screen header={<Header title="What do you want to do?" onBack={goBack} />} footer={footer} scroll={false}>
+        <ScrollView
+          ref={scrollRef}
+          contentInsetAdjustmentBehavior="never"
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.scrollContent}
+        >
+          {children}
+        </ScrollView>
+      </Screen>
+    </KeyboardAvoidingView>
   );
 }
 
-function findBlockedReason(offered: CategoryId[] | null, chosen: CategoryId | null): string | null {
+function findBlockedReason(offered: CategoryId[] | null, stops: CategoryId[]): string | null {
   if (!offered) return 'Loading the choices';
-  if (!chosen) return 'Choose what you want to do';
-  if (!offered.includes(chosen)) return `${CATEGORIES[chosen].label} aren't available anymore. Choose something else`;
-  return null;
+  const gone = stops.find((stop) => !offered.includes(stop));
+  if (!gone) return null;
+  const { label } = CATEGORIES[gone];
+  return `${label} aren't available anymore. Tap ${label} to remove it`;
 }
 
-const LOADING_ROWS = 4;
+const LOADING_ROWS = 6;
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.lg, gap: space.xl },
+  frame: { flex: 1, backgroundColor: color.surface },
+  scrollContent: { flexGrow: 1 },
+  content: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.lg, gap: space.sm },
   centred: { textAlign: 'center' },
-  // About as tall as the usual list, so the prices don't jump when it arrives.
+  // About as tall as the usual list, so the price doesn't jump when it arrives.
   loading: {
-    minHeight: LOADING_ROWS * size.choiceRow + (LOADING_ROWS - 1) * space.sm,
+    minHeight: LOADING_ROWS * (size.choiceRow + space.sm),
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.md,

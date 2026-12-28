@@ -1,6 +1,6 @@
 # AHA privacy notice
 
-> **DRAFT. Not legal advice and not in force.** AHA is not built yet. A lawyer who knows Philippine privacy law must review this before any real person uses AHA. Items marked **[not decided]** must be filled in first.
+> **DRAFT. Not legal advice and not in force.** AHA is still being built and nobody outside the project uses it yet. This describes the finished app. A lawyer who knows Philippine privacy law must review this before any real person uses AHA. Items marked **[not decided]** must be filled in first.
 
 ## If a friend added you to a plan
 
@@ -24,7 +24,7 @@ You don't have an account, but AHA may still hold a little information about you
 
 ## If you are an organizer
 
-You can get suggestions without an account. Then the names stay on your phone, and only the areas are sent to us, without being saved. If you save a plan, we also hold your login details, your name and your saved plans. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
+You can get suggestions without an account. Then the names stay on your phone. Only the areas, what you want to do and the price you typed are sent to us, and we don't save them. If you save a plan, we also hold your login details, your name and your saved plans, including the stops and the price. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
 
 ## How long we keep it
 

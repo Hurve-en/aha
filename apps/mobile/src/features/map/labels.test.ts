@@ -1,41 +1,45 @@
-import type { SuggestedPlace } from '@aha/api';
+import type { Outing } from '@aha/api';
 import { describe, expect, test } from '@jest/globals';
 
-import { people as samplePeople, tenPeople, threePlaces } from '../../fixtures';
+import { fiveOutings, tenPeopleOutings, tenPeoplePlan } from '../../fixtures';
+import { matchPeople, type Person } from '../../outing';
 import { personLabels } from './labels';
-import type { MapPerson } from './TripMap';
 
 /** At this zoom, 0.01 degrees is 10 points. */
 const ZOOM = 1000;
 const CLOSE_UP = 1_000_000;
 
-const person = (name: string, area: string, lon: number, lat = 0): MapPerson => ({
+const person = (name: string, area: string, lon: number, lat = 0): Person => ({
   name,
   origin: { area_id: area, name: area, lat, lon },
+  isOrganizer: name === 'You',
+  sharesName: false,
 });
 
-const placeWith = (...minutes: number[]): SuggestedPlace => ({
-  ...threePlaces.places[0]!,
-  trips: minutes.map((value) => ({ minutes: value, needs_ferry: false })),
-  longest_trip_minutes: Math.max(...minutes),
+const outingWith = (...minutes: number[]): Outing => ({
+  ...fiveOutings.outings[0]!,
+  trips: minutes.map((value) => ({ to_first_stop: { minutes: value - 5, needs_ferry: false }, total_minutes: value })),
+  longest_total_minutes: Math.max(...minutes),
 });
 
-const words = (people: MapPerson[], place: SuggestedPlace | null, zoom = CLOSE_UP) =>
-  personLabels(people, place, zoom).map(({ who, time }) => (time ? `${who} ${time}` : who));
+const words = (people: Person[], outing: Outing | null, zoom = CLOSE_UP) =>
+  personLabels(people, outing, zoom).map(({ who, time }) => (time ? `${who} ${time}` : who));
+
+const tenPeople = matchPeople(tenPeoplePlan.travellers, tenPeopleOutings.origins);
 
 describe('whose time is whose', () => {
   const group = [person('You', 'a', 1), person('Ana', 'b', 2), person('Ben', 'c', 3)];
 
-  test('shows names only until a place is chosen', () => {
+  test('shows names only until an outing is chosen', () => {
     expect(words(group, null)).toEqual(['You', 'Ana', 'Ben']);
   });
 
-  test('gives each person the trip in their own position', () => {
-    expect(words(group, placeWith(15, 62, 35))).toEqual(['You 15 min', 'Ana 1h 02m', 'Ben 35 min']);
+  test('gives each person the total travel in their own position', () => {
+    expect(words(group, outingWith(15, 62, 35))).toEqual(['You 15 min', 'Ana 1h 02m', 'Ben 35 min']);
   });
 
   test('keeps two people with the same name apart by where they start', () => {
-    const labels = personLabels([person('Ana', 'a', 1), person('Ben', 'b', 2), person('Ana', 'c', 3)], placeWith(10, 20, 30), CLOSE_UP);
+    const labels = personLabels([person('Ana', 'a', 1), person('Ben', 'b', 2), person('Ana', 'c', 3)], outingWith(10, 20, 30), CLOSE_UP);
 
     expect(labels).toMatchObject([
       { who: 'Ana', time: '10 min', lon: 1 },
@@ -47,23 +51,23 @@ describe('whose time is whose', () => {
   test('two people with the same name in the same area share one label and their one time', () => {
     const people = [person('Ana', 'a', 1), person('Ben', 'b', 2), person('Ana', 'a', 1)];
 
-    expect(words(people, placeWith(25, 40, 25))).toEqual(['Ana + Ana 25 min', 'Ben 40 min']);
+    expect(words(people, outingWith(25, 40, 25))).toEqual(['Ana + Ana 25 min', 'Ben 40 min']);
   });
 
   test('never picks one of two different times for a shared area', () => {
     const people = [person('Ana', 'a', 1), person('Ana', 'a', 1), person('Ben', 'b', 2)];
 
-    expect(words(people, placeWith(25, 30, 40))).toEqual(['Ana + Ana up to 30 min', 'Ben 40 min']);
+    expect(words(people, outingWith(25, 30, 40))).toEqual(['Ana + Ana up to 30 min', 'Ben 40 min']);
   });
 
   test('shows no time instead of a wrong one when a trip is missing', () => {
-    expect(words(group, { ...placeWith(15, 20), longest_trip_minutes: 20 })).toEqual(['You 15 min', 'Ana 20 min', 'Ben']);
-    expect(words([person('Ana', 'a', 1), person('Ben', 'a', 1)], placeWith(15))).toEqual(['Ana + Ben']);
+    expect(words(group, outingWith(15, 20))).toEqual(['You 15 min', 'Ana 20 min', 'Ben']);
+    expect(words([person('Ana', 'a', 1), person('Ben', 'a', 1)], outingWith(15))).toEqual(['Ana + Ben']);
   });
 });
 
 test('marks everyone who shares the longest trip', () => {
-  const labels = personLabels([person('You', 'a', 1), person('Ana', 'b', 2), person('Ben', 'c', 3)], placeWith(40, 15, 40), CLOSE_UP);
+  const labels = personLabels([person('You', 'a', 1), person('Ana', 'b', 2), person('Ben', 'c', 3)], outingWith(40, 15, 40), CLOSE_UP);
 
   expect(labels.map(({ isLongest }) => isLongest)).toEqual([true, false, true]);
 });
@@ -84,7 +88,7 @@ describe('areas close together', () => {
     const people = [person('Ana', 'a', 1), person('Ben', 'b', 1.0255), person('You', 'c', 3)];
 
     expect(words(people, null, ZOOM)).toEqual(['Ana', 'Ben', 'You']);
-    expect(words(people, placeWith(20, 105, 110), ZOOM)).toEqual(['2 people up to 1h 45m', 'You 1h 50m']);
+    expect(words(people, outingWith(20, 105, 110), ZOOM)).toEqual(['2 people up to 1h 45m', 'You 1h 50m']);
   });
 
   test('north to south distance counts too, stretched as the map stretches it', () => {
@@ -103,7 +107,7 @@ describe('areas close together', () => {
   test('never merge the longest trip', () => {
     const people = [person('Ana', 'a', 1), person('Ben', 'b', 1.001), person('You', 'c', 1.002)];
 
-    expect(words(people, placeWith(20, 50, 30), ZOOM)).toEqual(['2 people up to 30 min', 'Ben 50 min']);
+    expect(words(people, outingWith(20, 50, 30), ZOOM)).toEqual(['2 people up to 30 min', 'Ben 50 min']);
   });
 
   test('keep merging until no two labels are too close', () => {
@@ -116,7 +120,7 @@ describe('areas close together', () => {
   });
 
   test('have a different key each, so a pin never takes over another', () => {
-    const keys = personLabels(samplePeople(tenPeople), null, CLOSE_UP).map(({ key }) => key);
+    const keys = personLabels(tenPeople, null, CLOSE_UP).map(({ key }) => key);
 
     expect(new Set(keys).size).toBe(keys.length);
   });
@@ -135,16 +139,16 @@ describe('from 7 areas', () => {
   });
 
   test('only the longest trip keeps its time', () => {
-    expect(words(seven, placeWith(10, 20, 30, 40, 50, 60, 62))).toEqual(['Y', 'A', 'B', 'Ca', 'Cr', 'D', 'J 1h 02m']);
+    expect(words(seven, outingWith(10, 20, 30, 40, 50, 60, 62))).toEqual(['Y', 'A', 'B', 'Ca', 'Cr', 'D', 'J 1h 02m']);
   });
 
   test('merged areas lose their time too', () => {
     const people = [...seven, person('Gia', 'area-8', 0.001)];
 
-    expect(words(people, placeWith(10, 20, 30, 40, 50, 60, 62, 12), ZOOM)[0]).toBe('2 people');
+    expect(words(people, outingWith(10, 20, 30, 40, 50, 60, 62, 12), ZOOM)[0]).toBe('2 people');
   });
 
   test('counts areas, not people', () => {
-    expect(words(samplePeople(tenPeople), null)[0]).toBe('You + Gia + Migs');
+    expect(words(tenPeople, null)[0]).toBe('You + Gia + Migs');
   });
 });

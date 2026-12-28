@@ -12,16 +12,18 @@ const area = (id: string, changes = {}) => ({
 });
 const place = (id: string, changes = {}) => ({
   id, name: `Place ${id}`, category: 'restaurant', tags: ['groups'], lat: 10.3, lon: 123.9, municipality: 'Testville',
-  island: null, price_level: 1, price_note: '₱100 each', price_checked_on: '2026-10-29', osm_id: null,
+  island: null, price_level: 1, price_pesos: 100, price_note: '₱100 each', price_checked_on: '2026-10-29', osm_id: null,
   sources: [{ url: 'https://example.com', supports: 'Open' }], ...changes,
 });
 const HEADER = 'place_id,area_id,minutes,needs_ferry';
+const PLACE_HEADER = 'from_place_id,to_place_id,minutes,needs_ferry';
 const GOOD = {
   'areas.json': JSON.stringify([area('north'), area('south')]),
   'places.json': JSON.stringify([place('diner'), place('grill')]),
   'travel-times.csv': [
     HEADER, 'diner,north,10,false', 'diner,south,20,true', 'grill,north,30,false', 'grill,south,40,false', '',
   ].join('\n'),
+  'place-travel-times.csv': [PLACE_HEADER, 'diner,grill,50,true', 'grill,diner,55,true', ''].join('\n'),
 };
 
 /** A folder with made-up data files. */
@@ -35,12 +37,38 @@ const withAreas = (...areas: unknown[]) => ({ 'areas.json': JSON.stringify(areas
 const withTimes = (from: string, to: string) => ({
   'travel-times.csv': GOOD['travel-times.csv'].replace(from, to),
 });
+const withPlaceTimes = (from: string, to: string) => ({
+  'place-travel-times.csv': GOOD['place-travel-times.csv'].replace(from, to),
+});
 
-test('the seed holds every place, area and travel time', () => {
+test('the seed holds every place, area and travel time, and the times between places', () => {
   const sql = makeSeed(madeUpFolder());
   for (const id of ['north', 'south', 'diner', 'grill']) assert.match(sql, new RegExp(`^\\{"id":"${id}",`, 'm'));
   assert.match(sql, /^\('diner','south',20,true\)/m);
-  assert.equal(sql.match(/^\('/gm)?.length, 4);
+  assert.match(sql, /insert into public\.place_travel_times \(from_place_id, to_place_id, minutes, needs_ferry\) values/);
+  assert.match(sql, /^\('grill','diner',55,true\)/m);
+  assert.equal(sql.match(/^\('/gm)?.length, 6);
+});
+
+test('the seed credits OpenStreetMap', () => {
+  assert.match(makeSeed(madeUpFolder()), /^-- .*© OpenStreetMap contributors.*Open Database License/m);
+});
+
+test('a price level follows from the price, at both ends of every level', () => {
+  const prices = { 0: 1, 199: 1, 200: 2, 499: 2, 500: 3, 999: 3, 1000: 4, 25000: 4 };
+  for (const [pesos, level] of Object.entries(prices)) {
+    const priced = (price_level: number) =>
+      madeUpFolder(withPlaces(place('diner', { price_level, price_pesos: Number(pesos) }), place('grill')));
+    assert.match(makeSeed(priced(level)), new RegExp(`"price_level":${level},"price_pesos":${pesos},`));
+    assert.throws(() => makeSeed(priced(level === 1 ? 2 : level - 1)), /diner.*price_level/, `${pesos} pesos`);
+  }
+});
+
+test('an unknown price stays null, and a free place stays 0', () => {
+  const unknown = place('diner', { price_level: null, price_pesos: null });
+  const sql = makeSeed(madeUpFolder(withPlaces(unknown, place('grill', { category: 'mall', price_pesos: 0 }))));
+  assert.match(sql, /^\{"id":"diner".*"price_level":null,"price_pesos":null,/m);
+  assert.match(sql, /^\{"id":"grill".*"price_level":1,"price_pesos":0,.*"kind":"mall"/m);
 });
 
 test("a place's category is stored as its kind", () => {
@@ -50,11 +78,15 @@ test("a place's category is stored as its kind", () => {
 });
 
 test('the order of the data does not change the seed', () => {
-  const [header, ...lines] = GOOD['travel-times.csv'].trimEnd().split('\n');
+  const reversed = (file: 'travel-times.csv' | 'place-travel-times.csv') => {
+    const [header, ...lines] = GOOD[file].trimEnd().split('\n');
+    return { [file]: `${[header, ...lines.reverse()].join('\n')}\n` };
+  };
   const shuffled = madeUpFolder({
     ...withAreas(area('south'), area('north')),
     ...withPlaces(place('grill'), place('diner')),
-    'travel-times.csv': `${[header, ...lines.reverse()].join('\n')}\n`,
+    ...reversed('travel-times.csv'),
+    ...reversed('place-travel-times.csv'),
   });
   assert.equal(makeSeed(shuffled), makeSeed(madeUpFolder()));
 });
@@ -73,6 +105,11 @@ test('the seed is one statement, so it loads completely or not at all', () => {
   assert.match(sql, /^do \$seed\$\nbegin\n[^$]*\nend \$seed\$;\n$/);
 });
 
+test('a price can be 99,999, the most the database takes', () => {
+  const sql = makeSeed(madeUpFolder(withPlaces(place('diner', { price_pesos: 99_999, price_level: 4 }), place('grill'))));
+  assert.match(sql, /"price_pesos":99999\b/);
+});
+
 test('nothing is ever deleted', () => {
   assert.doesNotMatch(makeSeed(madeUpFolder()), /\b(delete|truncate|drop)\b/i);
 });
@@ -84,6 +121,13 @@ const BAD_DATA: Record<string, [Partial<typeof GOOD>, RegExp]> = {
   'a price level is not whole': [withPlaces(place('diner', { price_level: 1.5 }), place('grill')), /price_level.*1\.5/],
   'a price level is text': [withPlaces(place('diner', { price_level: '1' }), place('grill')), /price_level.*"1"/],
   'a price level is missing': [withPlaces(place('diner', { price_level: undefined }), place('grill')), /price_level.*missing/],
+  'a price is negative': [withPlaces(place('diner', { price_pesos: -1 }), place('grill')), /diner.*price_pesos.*-1/],
+  'a price is over 99,999': [withPlaces(place('diner', { price_pesos: 100_000, price_level: 4 }), place('grill')), /diner.*price_pesos.*100000/],
+  'a price is not whole': [withPlaces(place('diner', { price_pesos: 99.5 }), place('grill')), /diner.*price_pesos.*99\.5/],
+  'a price is text': [withPlaces(place('diner', { price_pesos: '100' }), place('grill')), /diner.*price_pesos.*"100"/],
+  'a price is missing': [withPlaces(place('diner', { price_pesos: undefined }), place('grill')), /price_pesos.*missing/],
+  'only the price is unknown': [withPlaces(place('diner', { price_pesos: null }), place('grill')), /diner.*price_level.*1/],
+  'only the level is unknown': [withPlaces(place('diner', { price_level: null }), place('grill')), /diner.*price_level.*null/],
   'a date does not exist': [withPlaces(place('diner', { price_checked_on: '2026-02-30' }), place('grill')), /2026-02-30/],
   'a name is blank': [withPlaces(place('diner', { name: ' ' }), place('grill')), /diner.*name/],
   'an id has a capital': [withPlaces(place('Diner'), place('grill')), /id.*"Diner"/],
@@ -96,13 +140,23 @@ const BAD_DATA: Record<string, [Partial<typeof GOOD>, RegExp]> = {
   'there are no places': [withPlaces(), /places\.json/],
   'a file is not JSON': [{ 'areas.json': '[' }, /areas\.json/],
   'a file is not a list': [{ 'areas.json': '{}' }, /areas\.json/],
-  'a time is for an unknown place': [withTimes('diner,north', 'nowhere,north'), /unknown place.*nowhere/],
-  'a time is for an unknown area': [withTimes('diner,north', 'diner,nowhere'), /unknown area.*nowhere/],
+  'a time is for an unknown place': [withTimes('diner,north', 'nowhere,north'), /unknown pair nowhere,north/],
+  'a time is for an unknown area': [withTimes('diner,north', 'diner,nowhere'), /unknown pair diner,nowhere/],
   'a pair is missing': [withTimes('diner,south,20,true\n', ''), /no time.*diner,south/],
   'a pair is repeated': [withTimes('grill,north', 'diner,north,11,false\ngrill,north'), /diner,north.*repeated/],
   'a time is 0': [withTimes('diner,north,10', 'diner,north,0'), /diner,north,0/],
   'a time is not whole': [withTimes('diner,north,10', 'diner,north,1.5'), /diner,north,1\.5/],
   'a ferry flag is wrong': [withTimes('20,true', '20,yes'), /diner,south,20,yes/],
+  'a trip between places is missing one direction': [
+    withPlaceTimes('grill,diner,55,true\n', ''), /place-travel-times\.csv: no time for grill,diner/,
+  ],
+  'a trip between places is repeated': [
+    withPlaceTimes('grill,diner', 'diner,grill,51,true\ngrill,diner'), /place-travel-times\.csv: diner,grill is repeated/,
+  ],
+  'a trip goes from a place to itself': [withPlaceTimes('diner,grill', 'diner,diner'), /unknown pair diner,diner/],
+  'a trip goes to an unknown place': [withPlaceTimes('diner,grill', 'diner,north'), /unknown pair diner,north/],
+  'a time between places is 0': [withPlaceTimes('diner,grill,50', 'diner,grill,0'), /diner,grill,0/],
+  'the columns between places changed': [withPlaceTimes(PLACE_HEADER, HEADER), /first line of place-travel-times/],
   'the columns changed': [withTimes(HEADER, 'area_id,place_id,minutes,needs_ferry'), /first line/],
 };
 for (const [name, [changes, message]] of Object.entries(BAD_DATA)) {

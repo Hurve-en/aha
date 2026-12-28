@@ -14,7 +14,7 @@ function openCopyrightPage() {
   );
 }
 
-/** Needed wherever places are listed. `TripMap` already shows it. */
+/** Needed wherever places are listed. `OutingMap` already shows it. */
 export function Credit() {
   return (
     <Pressable

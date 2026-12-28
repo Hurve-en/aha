@@ -1,4 +1,9 @@
-import type { Area, Category, SuggestRequest, SuggestResponse } from '@aha/api';
+import type {
+  Area,
+  Category,
+  SuggestOutingsRequest,
+  SuggestOutingsResponse,
+} from '@aha/api';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 
@@ -8,7 +13,8 @@ const INVALID_INPUT_TEXT = {
   invalid_group_size: 'A plan needs 1 to 10 people.',
   unknown_area: "One of the areas isn't on our list anymore. Choose it again.",
   unknown_category: "That choice isn't available anymore. Pick something else to do.",
-  invalid_budget: 'Choose one of the price limits again.',
+  invalid_budget: 'Check the price, then try again.',
+  invalid_stops: 'Pick 1 to 3 different things to do.',
 };
 
 type InvalidInputCode = keyof typeof INVALID_INPUT_TEXT;
@@ -24,12 +30,13 @@ export function listAreas(): Promise<ApiResult<Area[]>> {
   return send(query, (data) => Array.isArray(data));
 }
 
+/** What a stop can be. */
 export function listCategories(): Promise<ApiResult<Category[]>> {
   return send(getClient().rpc('list_categories'), (data) => Array.isArray(data));
 }
 
-export function suggestPlaces(request: SuggestRequest): Promise<ApiResult<SuggestResponse>> {
-  return send(getClient().rpc('suggest_places', request), (data) => matchesPeople(data, request.p_area_ids));
+export function suggestOutings(request: SuggestOutingsRequest): Promise<ApiResult<SuggestOutingsResponse>> {
+  return send(getClient().rpc('suggest_outings', request), (data) => matchesRequest(data, request));
 }
 
 /** Text to show for a failure. `whatFailed` is the title when the connection isn't the cause. */
@@ -56,7 +63,11 @@ export type RequestState<T> =
 /** Loads when the screen opens and whenever `load` changes, so wrap an inline `load` in `useCallback`. */
 export function useRequest<T>(load: () => Promise<ApiResult<T>>): RequestState<T> {
   const [attempt, setAttempt] = useState(0);
-  const [answer, setAnswer] = useState<{ load: typeof load; attempt: number; result: ApiResult<T> } | null>(null);
+  const [answer, setAnswer] = useState<{
+    load: typeof load;
+    attempt: number;
+    result: ApiResult<T>;
+  } | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -101,8 +112,8 @@ async function send<T>(query: Query, isValid: (data: unknown) => boolean): Promi
   const answer = await query.retry(false).abortSignal(timeout.signal);
   clearTimeout(timer);
 
-  if (answer.error) return { ok: false, error: timeout.signal.aborted ? { kind: 'timeout' } : toFailure(answer) };
-  return isValid(answer.data) ? { ok: true, data: answer.data as T } : { ok: false, error: { kind: 'server' } };
+  if (!answer.error && isValid(answer.data)) return { ok: true, data: answer.data as T };
+  return { ok: false, error: timeout.signal.aborted ? { kind: 'timeout' } : toFailure(answer) };
 }
 
 function toFailure({ error, status }: Answer): ApiFailure {
@@ -117,12 +128,19 @@ function isInvalidInputCode(code: string | undefined): code is InvalidInputCode 
 }
 
 /** Trips are matched to people by position, so a missing or moved item would show someone else's time or area. */
-function matchesPeople(data: unknown, areaIds: string[]): boolean {
-  const { places, origins } = (data ?? {}) as Partial<SuggestResponse>;
+function matchesRequest(data: unknown, { p_area_ids: areaIds, p_categories: categories }: SuggestOutingsRequest) {
+  const { outings, origins, cheapest_pesos: cheapest, blocked_stops: blockedStops } = (data ?? {}) as Partial<SuggestOutingsResponse>;
   return (
-    Array.isArray(places) &&
+    Array.isArray(outings) &&
+    Array.isArray(blockedStops) &&
+    (outings.length > 0 || typeof cheapest === 'number' || blockedStops.length > 0) &&
     origins?.length === areaIds.length &&
     areaIds.every((id, index) => origins[index]?.area_id === id) &&
-    places.every((place) => place.trips?.length === areaIds.length)
+    outings.every(
+      ({ trips, stops }) =>
+        trips?.length === areaIds.length &&
+        stops?.length === categories.length &&
+        categories.every((category, index) => stops[index]?.category === category),
+    )
   );
 }

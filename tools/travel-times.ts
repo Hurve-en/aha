@@ -1,12 +1,12 @@
-// Calculates data/travel-times.csv. See "Travel times" in ARCHITECTURE.md for the rules and how to start OSRM.
+// Calculates data/travel-times.csv and data/place-travel-times.csv. See "Travel times" in ARCHITECTURE.md for the rules and how to start OSRM.
 // Run: node tools/travel-times.ts
 import { readFileSync, writeFileSync } from 'node:fs';
 
 type Point = { lat: number; lon: number };
 type Located = Point & { id: string };
 type Crossing = { ports: Point[]; minutes: number };
-type TravelData = { areas: Located[]; places: Located[]; crossings: Crossing[] };
-type TravelTime = { place_id: string; area_id: string; minutes: number; needs_ferry: boolean };
+type TravelData = { origins: Located[]; places: Located[]; crossings: Crossing[] };
+type TravelTime = { from: string; to: string; minutes: number; needs_ferry: boolean };
 type Trip = { minutes: number; needsFerry: boolean };
 type OsrmTable = { sources: Waypoint[]; destinations: Waypoint[]; durations: (number | null)[][] };
 type Waypoint = { distance: number };
@@ -96,30 +96,30 @@ function portTrips(roads: number[][], crossings: Crossing[]): Trip[][] {
 }
 
 export async function calculateTravelTimes(
-  { areas, places, crossings }: TravelData,
+  { origins, places, crossings }: TravelData,
   fetchOsrm: FetchOsrm,
 ): Promise<TravelTime[]> {
   const ports = crossings.flatMap((crossing) => crossing.ports);
-  const roads = await roadMinutes([...areas, ...ports], [...ports, ...places], fetchOsrm);
-  const portRoads = roads.slice(areas.length);
+  const roads = await roadMinutes([...origins, ...ports], [...ports, ...places], fetchOsrm);
+  const portRoads = roads.slice(origins.length);
   const betweenPorts = portTrips(portRoads.map((row) => row.slice(0, ports.length)), crossings);
 
   const missing: string[] = [];
-  const times = areas.flatMap((area, a) => {
-    const fromArea = roads[a]!;
+  const times = origins.flatMap((origin, o) => {
+    const fromOrigin = roads[o]!;
     const toPorts = ports.map((_, to) =>
-      fastest(betweenPorts.map((row, from) => join(byRoad(fromArea[from]!), row[to]!))),
+      fastest(betweenPorts.map((row, from) => join(byRoad(fromOrigin[from]!), row[to]!))),
     );
     return places.map((place, p) => {
       const column = ports.length + p;
-      const direct = byRoad(fromArea[column]!);
+      const direct = byRoad(fromOrigin[column]!);
       const trip = Number.isFinite(direct.minutes)
         ? direct
         : fastest(toPorts.map((toPort, port) => join(toPort, byRoad(portRoads[port]![column]!))));
-      if (!Number.isFinite(trip.minutes)) missing.push(`${area.id} to ${place.id}`);
+      if (!Number.isFinite(trip.minutes)) missing.push(`${origin.id} to ${place.id}`);
       return {
-        place_id: place.id,
-        area_id: area.id,
+        from: origin.id,
+        to: place.id,
         minutes: Math.max(1, Math.round(trip.minutes)),
         needs_ferry: trip.needsFerry,
       };
@@ -131,23 +131,30 @@ export async function calculateTravelTimes(
   return times;
 }
 
-export const toCsv = (times: TravelTime[]) => {
-  const rows = times.map((time) => [time.place_id, time.area_id, time.minutes, time.needs_ferry].join(','));
-  return `${['place_id,area_id,minutes,needs_ferry', ...rows.sort()].join('\n')}\n`;
-};
+const toCsv = (columns: string, rows: string[]) => `${[columns, ...rows.sort()].join('\n')}\n`;
 
-export async function saveTravelTimes(folder: URL, fetchOsrm: FetchOsrm): Promise<TravelTime[]> {
+/** Saves the times from areas to places, and between places. Neither file is written if either has a problem. */
+export async function saveTravelTimes(folder: URL, fetchOsrm: FetchOsrm) {
   const read = (file: string) => JSON.parse(readFileSync(new URL(file, folder), 'utf8'));
-  const data = { areas: read('areas.json'), places: read('places.json'), crossings: read('crossings.json') };
-  const times = await calculateTravelTimes(data, fetchOsrm);
-  writeFileSync(new URL('travel-times.csv', folder), toCsv(times));
-  return times;
+  const [areas, places, crossings] = [read('areas.json'), read('places.json'), read('crossings.json')];
+  const areaTimes = await calculateTravelTimes({ origins: areas, places, crossings }, fetchOsrm);
+  const placeTimes = (await calculateTravelTimes({ origins: places, places, crossings }, fetchOsrm)).filter(
+    ({ from, to }) => from !== to,
+  );
+
+  const areaRows = areaTimes.map((time) => `${time.to},${time.from},${time.minutes},${time.needs_ferry}`);
+  const placeRows = placeTimes.map((time) => `${time.from},${time.to},${time.minutes},${time.needs_ferry}`);
+  const save = (file: string, csv: string) => writeFileSync(new URL(file, folder), csv);
+  save('travel-times.csv', toCsv('place_id,area_id,minutes,needs_ferry', areaRows));
+  save('place-travel-times.csv', toCsv('from_place_id,to_place_id,minutes,needs_ferry', placeRows));
+  return { areaTimes, placeTimes };
 }
 
 if (import.meta.main) {
-  const times = await saveTravelTimes(new URL('../data/', import.meta.url), (url) =>
+  const { areaTimes, placeTimes } = await saveTravelTimes(new URL('../data/', import.meta.url), (url) =>
     fetch(url, { signal: AbortSignal.timeout(60_000) }),
   );
-  const ferries = times.filter(({ needs_ferry }) => needs_ferry).length;
-  console.log(`Saved ${times.length} travel times to data/travel-times.csv. ${ferries} need a ferry.`);
+  const describe = (times: TravelTime[]) =>
+    `${times.length}, of which ${times.filter(({ needs_ferry }) => needs_ferry).length} need a ferry`;
+  console.log(`Saved the travel times.\nFrom areas: ${describe(areaTimes)}.\nBetween places: ${describe(placeTimes)}.`);
 }
