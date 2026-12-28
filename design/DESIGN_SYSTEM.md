@@ -307,7 +307,7 @@ Use the number keyboard. It has no close key on iPhone, so show "Done" beside th
 |---|---|
 | All prices known, 2 or 3 stops | "Up to ₱360 each in total" |
 | One stop | "Up to ₱460" |
-| Some unknown | "Up to ₱300 + 1 unknown", adding the known stops only |
+| Some unknown | "Up to ₱300 + 1 price unknown", adding the known stops only |
 | Nothing known, or the known ones are all free | "1 price unknown" with several stops, "Price unknown" with one |
 | Everything ₱0 | "Free", or "Free to enter" if a stop is a mall |
 | Needs a ferry | "Up to ₱1,350 each + ferry fare". With one stop: "Up to ₱160 + ferry" |

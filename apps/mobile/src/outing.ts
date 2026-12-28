@@ -99,7 +99,7 @@ export function priceWords({ stops, needs_ferry }: Pick<Outing, 'stops' | 'needs
 
   const words = () => {
     if (known > 0 && unknown > 0) {
-      return { text: `Up to ${pesos(known)} + ${unknown} unknown`, spoken: `Up to ${groupDigits(known)} pesos each, plus ${unknownWords}` };
+      return { text: `Up to ${pesos(known)} + ${unknownWords}`, spoken: `Up to ${groupDigits(known)} pesos each, plus ${unknownWords}` };
     }
     if (known > 0) {
       return { text: `Up to ${pesos(known)}${isOneStop ? '' : ' each'}${inTotal}`, spoken: `Up to ${groupDigits(known)} pesos each${inTotal}` };

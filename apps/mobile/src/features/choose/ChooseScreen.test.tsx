@@ -179,6 +179,12 @@ test('a later stop can be made earlier, and VoiceOver hears where it went', asyn
   expect(screen.getByText('Games and activities, then Malls, then Cafes')).toBeOnTheScreen();
 });
 
+test('a tap that just misses "Make 1st" still counts for it, and not for the stop under it', async () => {
+  await openFromGroup(mallThenCafe);
+  await choicesLoaded();
+  expect(button('Make 1st, Cafes')).toHaveProp('hitSlop', 8);
+});
+
 test('with large text, a stop can still be made earlier', async () => {
   const window = { ...Dimensions.get('window'), fontScale: 2 };
   jest.spyOn(Dimensions, 'get').mockReturnValue(window);

@@ -170,7 +170,7 @@ test('an outing shows every stop in order, and its price for all of them', async
   expect(first.getByText('49 min')).toBeOnTheScreen();
   expect(first.getByText("Ben's travel")).toBeOnTheScreen();
   expect(first.getByText('Up to ₱360 each in total')).toBeOnTheScreen();
-  expect(within(row(1)).getByText('Up to ₱300 + 1 unknown')).toBeOnTheScreen();
+  expect(within(row(1)).getByText('Up to ₱300 + 1 price unknown')).toBeOnTheScreen();
 });
 
 test('says what the price and the times leave out', async () => {
