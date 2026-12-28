@@ -3,7 +3,7 @@ import type { SuggestOutingsResponse } from '@aha/api';
 import { fireEvent, userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
-import { ActionSheetIOS, Alert, BackHandler, Dimensions, Linking, ScrollView, Share, StyleSheet } from 'react-native';
+import { AccessibilityInfo, ActionSheetIOS, Alert, BackHandler, Dimensions, Linking, Share, StyleSheet } from 'react-native';
 
 import { suggestOutings, type ApiResult, type ApiFailure } from '../../api';
 import ResultsRoute from '../../app/results';
@@ -93,13 +93,13 @@ const press = async (name: string | RegExp, index = 0) => {
   if (!button) throw new Error(`No button ${name}`);
   await user().press(button);
 };
-const rows = () => screen.queryAllByRole('button', { name: /^\d/ });
-const row = (index: number) => {
-  const found = rows()[index];
-  if (!found) throw new Error(`No row ${index}`);
+const cards = () => screen.queryAllByRole('button', { name: /^\d/ });
+const card = (index: number) => {
+  const found = cards()[index];
+  if (!found) throw new Error(`No card ${index}`);
   return found;
 };
-const tapRow = async (index: number) => user().press(row(index));
+const openCard = async (index: number) => user().press(card(index));
 const closeButtons = () => screen.queryAllByRole('button', { name: 'Close' });
 const title = (name: string) => screen.getByRole('header', { name });
 
@@ -124,13 +124,12 @@ test('lists 5 places in the order of the answer, honest about traffic without a 
   expect(title('3 fair places, 2 much farther')).toBeOnTheScreen();
   expect(screen.getByText('Restaurants · 4 people')).toBeOnTheScreen();
   expect(screen.getByText('Fairest means the longest trip is the shortest.')).toBeOnTheScreen();
-  expect(screen.getByText('By car. Daytime in the city often takes twice as long.')).toBeOnTheScreen();
-  expect(screen.getByText('Longest trip, without traffic')).toBeOnTheScreen();
-  expect(rows()).toHaveLength(5);
-  expect(within(row(0)).getByText('Sample Grill')).toBeOnTheScreen();
-  expect(within(row(4)).getByText('Hill View')).toBeOnTheScreen();
+  expect(screen.getByText('By car, without traffic. Daytime in the city often takes twice as long.')).toBeOnTheScreen();
+  expect(cards()).toHaveLength(5);
+  expect(within(card(0)).getByText('Sample Grill')).toBeOnTheScreen();
+  expect(within(card(4)).getByText('Hill View')).toBeOnTheScreen();
   expect(screen.getAllByText('Fairest')).toHaveLength(1);
-  expect(within(row(0)).getByText('Fairest')).toBeOnTheScreen();
+  expect(within(card(0)).getByText('Fairest')).toBeOnTheScreen();
   expect(screen.queryByText(/that fits\./)).toBeNull();
 });
 
@@ -138,22 +137,21 @@ test('never sorts the answer again', async () => {
   answerWith({ ...fivePlaces, outings: [...fivePlaces.outings].reverse() });
   await openResults(placePlan);
 
-  expect(within(row(0)).getByText('Hill View')).toBeOnTheScreen();
-  expect(within(row(4)).getByText('Sample Grill')).toBeOnTheScreen();
+  expect(within(card(0)).getByText('Hill View')).toBeOnTheScreen();
+  expect(within(card(4)).getByText('Sample Grill')).toBeOnTheScreen();
 });
 
-test('a place shows its time, whose it is, the difference, the price and the area', async () => {
+test('a place shows its time, the difference, the price and the area, and VoiceOver hears whose time it is', async () => {
   answerWith(fivePlaces);
   await openResults(placePlan);
 
-  const second = within(row(1));
+  const second = { ...within(card(1)), props: card(1).props };
   expect(second.getByText('41 min')).toBeOnTheScreen();
-  expect(second.getByText("Ana's trip")).toBeOnTheScreen();
   expect(second.getByText('+6 min')).toBeOnTheScreen();
-  expect(second.getByText('Up to ₱460')).toBeOnTheScreen();
-  expect(second.getByText(/Sample City/)).toBeOnTheScreen();
-  expect(within(row(3)).getByText('Much farther')).toBeOnTheScreen();
-  expect(within(row(4)).getByText('Price unknown')).toBeOnTheScreen();
+  expect(second.getByText('Up to ₱460 · Sample City')).toBeOnTheScreen();
+  expect(second.props.accessibilityLabel).toMatch(/41 minutes, Ana\. 6 minutes longer than place 1\./);
+  expect(within(card(3)).getByText('Much farther')).toBeOnTheScreen();
+  expect(within(card(4)).getByText('Price unknown · Guava')).toBeOnTheScreen();
 });
 
 test('an outing shows every stop in order, and its price for all of them', async () => {
@@ -161,8 +159,8 @@ test('an outing shows every stop in order, and its price for all of them', async
   await openResults(threeStopPlan);
 
   expect(screen.getByText('3 stops · 4 people')).toBeOnTheScreen();
-  expect(screen.getByText('Longest travel, without traffic')).toBeOnTheScreen();
-  const first = within(row(0));
+  expect(screen.getByText(/without traffic/)).toBeOnTheScreen();
+  const first = within(card(0));
   expect(first.getAllByText(/^Sample/).map(({ props }) => props.children)).toEqual([
     'Sample Mall',
     'Sample Cafe',
@@ -171,7 +169,7 @@ test('an outing shows every stop in order, and its price for all of them', async
   expect(first.getByText('49 min')).toBeOnTheScreen();
   expect(first.getByText("Ben's travel")).toBeOnTheScreen();
   expect(first.getByText('Up to ₱360 each in total')).toBeOnTheScreen();
-  expect(within(row(1)).getByText('Up to ₱300 + 1 price unknown')).toBeOnTheScreen();
+  expect(within(card(1)).getByText('Up to ₱300 + 1 price unknown')).toBeOnTheScreen();
 });
 
 test('says what the price and the times leave out', async () => {
@@ -195,7 +193,7 @@ test('Games and activities say which kind each place is', async () => {
   answerWith({ ...fivePlaces, outings: [{ ...place, stops: [{ ...karting, from_previous_stop: null }] }] });
   await openResults({ ...samplePlan, stops: ['games'] });
 
-  expect(within(row(0)).getByText('Karting · Up to ₱950')).toBeOnTheScreen();
+  expect(within(card(0)).getByText(/^Karting · Up to ₱950 · /)).toBeOnTheScreen();
 });
 
 test('a long price is never cut to a number of lines', async () => {
@@ -205,7 +203,7 @@ test('a long price is never cut to a number of lines', async () => {
   expect(screen.getByText('Up to ₱1,350 each + ferry fare').props.numberOfLines).toBeUndefined();
 });
 
-test('a row that was moved down says why it is lower', async () => {
+test('a card that was moved down says why it is lower', async () => {
   answerWith(farFriendOutings);
   await openResults(farFriendPlan);
 
@@ -213,11 +211,11 @@ test('a row that was moved down says why it is lower', async () => {
   expect(
     screen.getByText('Fairest means the longest trip is the shortest, unless the group travels far more in total.'),
   ).toBeOnTheScreen();
-  const second = within(row(1));
+  const second = within(card(1));
   expect(second.getByText('More in total, ferry')).toBeOnTheScreen();
   expect(second.getByText('avg +2h 01m')).toBeOnTheScreen();
-  expect(within(row(0)).getByText('Fairest')).toBeOnTheScreen();
-  expect(within(row(0)).getByText('Needs a ferry')).toBeOnTheScreen();
+  expect(within(card(0)).getByText('Fairest')).toBeOnTheScreen();
+  expect(within(card(0)).getByText('Needs a ferry')).toBeOnTheScreen();
 });
 
 test('when all are within 5 minutes, says so once, in the same order, and calls none fairest', async () => {
@@ -226,8 +224,8 @@ test('when all are within 5 minutes, says so once, in the same order, and calls 
 
   expect(screen.getByText('All about equally fair. Pick the one you like.')).toBeOnTheScreen();
   expect(screen.queryByText(/^Fairest|About the same/)).toBeNull();
-  expect(row(0).props.accessibilityLabel).toMatch(/^1\. Tie Beach\./);
-  expect(within(row(1)).getByText('Tie Cove')).toBeOnTheScreen();
+  expect(card(0).props.accessibilityLabel).toMatch(/^1\. Tie Beach\./);
+  expect(within(card(1)).getByText('Tie Cove')).toBeOnTheScreen();
 });
 
 test('10 people fit in one answer', async () => {
@@ -235,48 +233,97 @@ test('10 people fit in one answer', async () => {
   await openResults(tenPeoplePlan);
 
   expect(screen.getByText('Restaurants · 10 people')).toBeOnTheScreen();
-  expect(within(row(0)).getByText("Josh's trip")).toBeOnTheScreen();
+  expect(within(card(0)).getByText("Josh's trip")).toBeOnTheScreen();
+  expect(within(card(0)).queryByText(/^Josh \d/)).toBeNull();
 });
 
-// The evidence
-
-test('a row opens its evidence, and only one is open at a time', async () => {
-  answerWith(fiveOutings);
-  await openResults(threeStopPlan);
-  expect(closeButtons()).toHaveLength(0);
-
-  await tapRow(0);
-  await tapRow(2);
-
-  expect(row(2)).toBeExpanded();
-  expect(row(0)).toBeCollapsed();
-  expect(closeButtons()).toHaveLength(1);
-  expect(rows()).toHaveLength(5);
-});
-
-test('tapping the row again closes it, and so does the close button', async () => {
+test("the fairest card shows everyone's time, shortest first", async () => {
   answerWith(fiveOutings);
   await openResults(threeStopPlan);
 
-  await tapRow(1);
-  await tapRow(1);
-  expect(closeButtons()).toHaveLength(0);
+  const times = within(card(0)).getAllByText(/^(You|Ana|Ben|Carlo) \d/);
+  expect(times.map(({ props }) => props.children.join(''))).toEqual(['You 28', 'Carlo 33', 'Ana 45', 'Ben 49']);
+  expect(within(card(1)).queryByText(/^Ana \d/)).toBeNull();
+});
 
-  await tapRow(1);
+// The opened outing
+
+test('a card opens its own outing over the list, and Close brings VoiceOver back to that card', async () => {
+  const focus = jest.mocked(AccessibilityInfo.sendAccessibilityEvent);
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  expect(closeButtons()).toHaveLength(0);
+  expect(focus).not.toHaveBeenCalled();
+
+  await openCard(2);
+  expect(cards()).toHaveLength(0);
+  expect(screen.getByText('Outing 3')).toBeOnTheScreen();
+  expect(screen.getByText('About 14 min longer than outing 1')).toBeOnTheScreen();
+  expect(screen.getByLabelText(/^Carlo.*46 minutes/)).toBeOnTheScreen();
+  expect(focus).toHaveBeenCalledTimes(1);
+
   await press('Close');
   expect(closeButtons()).toHaveLength(0);
-  expect(row(1)).toBeCollapsed();
+  expect(cards()).toHaveLength(5);
+  expect(focus).toHaveBeenCalledTimes(2);
+  expect(search).toHaveBeenCalledTimes(1);
 });
 
-test('many quick taps end on the right row, and search only once', async () => {
+test.each([
+  ['the fairest', fiveOutings, threeStopPlan, 0, '1 Fairest'],
+  ['a place', fivePlaces, placePlan, 3, 'Place 4'],
+  ['one of several equally fair', twoOutings, twoStopPlan, 0, 'Outing 1'],
+])('the opened outing says which one it is: %s', async (_case, answer, plan, index, tag) => {
+  answerWith(answer);
+  await openResults(plan);
+  await openCard(index);
+
+  expect(screen.getByText(tag)).toBeOnTheScreen();
+});
+
+/** Moves one finger across the opened outing, as the phone reports it. */
+async function swipe(from: number, to: number) {
+  const overlay = screen.container.queryAll(({ props }) => 'onMoveShouldSetResponderCapture' in props && props.accessibilityViewIsModal).at(-1);
+  if (!overlay) throw new Error('Nothing to swipe');
+  const at = (previous: number, x: number, time: number) => ({
+    nativeEvent: { touches: [{}] },
+    touchHistory: {
+      numberActiveTouches: 1,
+      indexOfSingleActiveTouch: 0,
+      mostRecentTimeStamp: time,
+      touchBank: [
+        {
+          touchActive: true,
+          startPageX: from, startPageY: 300, startTimeStamp: 1,
+          previousPageX: previous, previousPageY: 300, previousTimeStamp: time - 10,
+          currentPageX: x, currentPageY: 300, currentTimeStamp: time,
+        },
+      ],
+    },
+  });
+  const { onStartShouldSetResponderCapture, onMoveShouldSetResponderCapture, onResponderGrant, onResponderMove, onResponderRelease } = overlay.props;
+  await act(async () => {
+    onStartShouldSetResponderCapture(at(from, from, 1));
+    const started = at(from, from + 15, 20);
+    if (!onMoveShouldSetResponderCapture(started)) return;
+    onResponderGrant(started);
+    onResponderMove(at(from + 15, to, 40));
+    onResponderRelease(at(to, to, 60));
+  });
+}
+
+test('a swipe from the left edge closes the opened outing, and any other swipe does not', async () => {
   answerWith(fiveOutings);
   await openResults(threeStopPlan);
+  await openCard(1);
 
-  for (const index of [0, 1, 1, 2, 0, 4]) await tapRow(index);
-
-  expect(row(4)).toBeExpanded();
+  await swipe(120, 300);
+  await swipe(8, 40);
   expect(closeButtons()).toHaveLength(1);
-  expect(search).toHaveBeenCalledTimes(1);
+
+  await swipe(8, 200);
+  expect(closeButtons()).toHaveLength(0);
+  expect(cards()).toHaveLength(5);
 });
 
 // Leaving the app with a plan
@@ -296,7 +343,7 @@ test('each stop of the opened outing has directions to that stop, in the map app
   await openResults(threeStopPlan);
   expect(screen.queryByRole('button', { name: /^Directions/ })).toBeNull();
 
-  await tapRow(0);
+  await openCard(0);
   expect(screen.getAllByRole('button', { name: /^Directions/ })).toHaveLength(3);
   await press('Directions to Sample Cafe');
 
@@ -308,7 +355,7 @@ test('cancelling the choice of map app opens nothing', async () => {
   const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
   answerWith(fivePlaces);
   await openResults(placePlan);
-  await tapRow(0);
+  await openCard(0);
   await press('Directions to Sample Grill');
 
   expect(openURL).not.toHaveBeenCalled();
@@ -320,7 +367,7 @@ test('a map link that fails says so, and suggests another app', async () => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   answerWith(fivePlaces);
   await openResults(placePlan);
-  await tapRow(0);
+  await openCard(0);
   await press('Directions to Sample Grill');
 
   expect(alert.mock.calls).toEqual([["Couldn't open Google Maps", 'Try another map app.']]);
@@ -330,7 +377,7 @@ test("sends the opened outing to a chat, without anyone's name, area or time", a
   const share = jest.spyOn(Share, 'share').mockResolvedValue(SHARED);
   answerWith(fiveOutings);
   await openResults(threeStopPlan);
-  await tapRow(1);
+  await openCard(1);
   await press('Send to chat');
 
   expect(share).toHaveBeenCalledTimes(1);
@@ -350,11 +397,11 @@ test('a cancelled share changes nothing and shows no error', async () => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   answerWith(fivePlaces);
   await openResults(placePlan);
-  await tapRow(0);
+  await openCard(0);
   await press('Send to chat');
 
   expect(alert).not.toHaveBeenCalled();
-  expect(row(0)).toBeExpanded();
+  expect(closeButtons()).toHaveLength(1);
 });
 
 test('a share that fails says so', async () => {
@@ -362,7 +409,7 @@ test('a share that fails says so', async () => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   answerWith(fivePlaces);
   await openResults(placePlan);
-  await tapRow(0);
+  await openCard(0);
   await press('Send to chat');
 
   expect(alert.mock.calls).toEqual([["Couldn't open the share sheet", 'Try again.']]);
@@ -379,64 +426,24 @@ test('the opened outing shows what we know about the price of a stop, uncut, and
   });
   await openResults(twoStopPlan);
   expect(screen.queryByText(note)).toBeNull();
-  await tapRow(0);
+  await openCard(0);
 
   expect(screen.getAllByText(note)).toHaveLength(1);
   expect(screen.getByText(note).props.numberOfLines).toBeUndefined();
 });
 
-test('the list scrolls just enough to show the evidence that opened', async () => {
-  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {});
-  const layout = (y: number, height: number) => ({ nativeEvent: { layout: { x: 0, y, width: 390, height } } });
-  answerWith(fiveOutings);
-  await openResults(threeStopPlan);
-  await fireEvent(screen.getByTestId('results-list'), 'layout', layout(0, 400));
-
-  await tapRow(3);
-  await fireEvent(screen.getByTestId('open-row'), 'layout', layout(324, 308));
-  await fireEvent(screen.getByTestId('evidence'), 'layout', layout(108, 200));
-
-  expect(scrollTo).toHaveBeenCalledTimes(1);
-  expect(scrollTo).toHaveBeenCalledWith({ y: 232, animated: true });
-
-  // Another row must not scroll to where the last one was.
-  await tapRow(0);
-  await fireEvent(screen.getByTestId('evidence'), 'layout', layout(108, 200));
-  expect(scrollTo).toHaveBeenCalledTimes(1);
-});
-
-test('row 3 opens the evidence and the map of outing 3, with the right people', async () => {
-  answerWith(fiveOutings);
-  await openResults(threeStopPlan);
-  await tapRow(2);
-
-  const evidence = within(screen.getByTestId('evidence'));
-  expect(evidence.getByText('About 14 min longer than outing 1')).toBeOnTheScreen();
-  expect(evidence.getAllByText(/^(North Mall|Tea Room|Test Karts)$/).map(({ props }) => props.children)).toEqual([
-    'North Mall',
-    'Tea Room',
-    'Test Karts',
-  ]);
-  expect(evidence.getByLabelText(/^Carlo.*46 minutes/)).toBeOnTheScreen();
-
-  await fireEvent(screen.getByTestId('outing-map-space'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 248 } } });
-  const hidden = { includeHiddenElements: true };
-  const spots = screen.getAllByTestId('pin', hidden).map(({ props }) => props.coordinate);
-  for (const { lat, lon } of fiveOutings.outings[2]?.stops ?? []) {
-    expect(spots).toContainEqual({ latitude: lat, longitude: lon });
-  }
-  const longest = screen.getAllByTestId('pin', hidden).find((pin) => within(pin).queryByText('1h 03m', hidden));
-  if (!longest) throw new Error('No pin has the longest time');
-  expect(within(longest).getByText('Ana', hidden)).toBeTruthy();
-});
-
 // The map
 
-test('the map stays under the list, at least as tall as the design says', async () => {
+const layOut = (width: number, height: number) =>
+  fireEvent(screen.getByTestId('outing-map-space'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+const HIDDEN = { includeHiddenElements: true };
+
+test('the map keeps its height, and is lower on a small phone', async () => {
   answerWith(fiveOutings);
   await openResults(threeStopPlan);
-  const mapHeight = () => StyleSheet.flatten(screen.getByTestId('map-space').props.style).minHeight;
+  const mapHeight = () => StyleSheet.flatten(screen.getByTestId('map-space').props.style).height;
 
+  await layOut(390, size.resultsMap);
   expect(screen.getByRole('link', { name: /© OpenStreetMap contributors/ })).toBeOnTheScreen();
   expect(mapHeight()).toBe(size.resultsMap);
 
@@ -444,68 +451,61 @@ test('the map stays under the list, at least as tall as the design says', async 
   expect(mapHeight()).toBe(size.resultsMapCompact);
 });
 
-test('the bigger map covers the list, and the same button brings the list back', async () => {
+test.each(['Back to the list', 'Back'])('the bigger map covers the list, and "%s" only closes the map', async (back) => {
   answerWith(fiveOutings);
   await openResults(threeStopPlan);
 
   await press('Show a bigger map');
-  expect(rows()).toHaveLength(0);
+  expect(cards()).toHaveLength(0);
 
-  await press('Back to the list');
-  expect(rows()).toHaveLength(5);
+  await press(back);
+  expect(cards()).toHaveLength(5);
   expect(search).toHaveBeenCalledTimes(1);
 });
 
-test('the bigger map keeps the chosen row on top, and tapping it shows its times again', async () => {
+test("an opened outing's bigger map shows its stops and everyone's time, then leads back to that outing", async () => {
   answerWith(fiveOutings);
   await openResults(threeStopPlan);
-  await tapRow(1);
+  await openCard(2);
   await press('Show a bigger map');
-
-  expect(rows()).toHaveLength(1);
-  expect(within(row(0)).getByText('Test Mall')).toBeOnTheScreen();
-  expect(row(0)).toBeCollapsed();
   expect(closeButtons()).toHaveLength(0);
+  await layOut(390, 844);
 
-  await tapRow(0);
-  expect(rows()).toHaveLength(5);
-  expect(row(1)).toBeExpanded();
+  expect(screen.getByText('Minutes without traffic')).toBeOnTheScreen();
+  const pins = screen.getAllByTestId('pin', HIDDEN);
+  const spots = pins.map(({ props }) => props.coordinate);
+  for (const { lat, lon } of fiveOutings.outings[2]?.stops ?? []) {
+    expect(spots).toContainEqual({ latitude: lat, longitude: lon });
+  }
+  expect(pins.some((pin) => within(pin).queryByText('Ana 1h 03m', HIDDEN))).toBe(true);
+
+  await press('Back to the outing');
+  expect(closeButtons()).toHaveLength(1);
+  expect(screen.getByText('Outing 3')).toBeOnTheScreen();
 });
 
-test("the header's Back closes the bigger map first, and keeps the chosen row", async () => {
-  answerWith(fiveOutings);
-  await openResults(threeStopPlan);
-  await tapRow(3);
-  await press('Show a bigger map');
-
-  await press('Back');
-  expect(rows()).toHaveLength(5);
-  expect(row(3)).toBeExpanded();
-
-  await press('Back');
-  expect(screen.getByText(/^Choose:/)).toBeOnTheScreen();
-});
-
-test("Android's back button closes the bigger map, and is left alone otherwise", async () => {
-  const listen = jest.spyOn(BackHandler, 'addEventListener');
-  answerWith(fiveOutings);
-  await openResults(threeStopPlan);
-  await tapRow(3);
-  listen.mockClear();
-  await press('Show a bigger map');
-  expect(listen).toHaveBeenCalledTimes(1);
-
-  let isHandled: boolean | undefined;
-  await act(async () => {
-    isHandled = listen.mock.calls[0]?.[1]({ type: 'hardwareBackPress', timeStamp: 0 });
+test("Android's back button closes the bigger map, then the outing, and is left alone after that", async () => {
+  const listeners = new Set<Parameters<typeof BackHandler.addEventListener>[1]>();
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
+    listeners.add(listener);
+    return { remove: () => listeners.delete(listener) };
   });
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  const others = listeners.size;
+  const goBack = () => act(async () => void [...listeners].at(-1)?.({ type: 'hardwareBackPress', timeStamp: 0 }));
 
-  expect(isHandled).toBe(true);
-  expect(row(3)).toBeExpanded();
-  expect(listen).toHaveBeenCalledTimes(1);
+  await openCard(3);
+  await press('Show a bigger map');
+  await goBack();
+  expect(closeButtons()).toHaveLength(1);
+
+  await goBack();
+  expect(cards()).toHaveLength(5);
+  expect(listeners.size).toBe(others);
 });
 
-test('the back swipe is off only while the bigger map is open', async () => {
+test("the phone's back swipe is off while something covers the list", async () => {
   answerWith(fiveOutings);
   await renderRouter(
     { _layout: () => <Stack />, ...summaries },
@@ -520,26 +520,35 @@ test('the back swipe is off only while the bigger map is open', async () => {
 
   await press('Show a bigger map');
   expect(canSwipe()).toBe(false);
-
   await press('Back to the list');
+  expect(canSwipe()).toBe(true);
+
+  await openCard(0);
+  expect(canSwipe()).toBe(false);
+  await press('Close');
   expect(canSwipe()).toBe(true);
 });
 
-test('with large text a button opens the map, names are never cut, and the credit still shows', async () => {
+test('with very large text a button opens the map, names are never cut, and the credit still shows', async () => {
+  const credits = () => screen.getAllByRole('link', { name: /© OpenStreetMap contributors/ });
   await resize({ fontScale: 1.6 });
   answerWith(fiveOutings);
   await openResults(threeStopPlan);
 
   expect(screen.queryByRole('button', { name: 'Show a bigger map' })).toBeNull();
-  expect(screen.getAllByRole('link', { name: /© OpenStreetMap contributors/ })).toHaveLength(1);
-  expect(screen.getByText('Sample Bowl (Inside the Very Long Sample Mall Name)').props.numberOfLines).toBeUndefined();
+  expect(credits()).toHaveLength(1);
+  expect(screen.getByText(/Sample Bowl \(Inside the Very Long Sample Mall Name\)/).props.numberOfLines).toBeUndefined();
 
   await press('Show the map');
-  expect(rows()).toHaveLength(0);
-  expect(screen.getAllByRole('link', { name: /© OpenStreetMap contributors/ })).toHaveLength(1);
-
+  expect(cards()).toHaveLength(0);
+  expect(credits()).toHaveLength(1);
   await press('Back to the list');
-  expect(rows()).toHaveLength(5);
+
+  await openCard(0);
+  expect(credits()).toHaveLength(1);
+  await press('Show the map');
+  await press('Back to the outing');
+  expect(closeButtons()).toHaveLength(1);
 });
 
 // Fewer than 5
@@ -550,7 +559,7 @@ test('with 2 outings shows exactly 2, why there are no more, and how many places
 
   expect(title('2 fair outings')).toBeOnTheScreen();
   expect(screen.getByText('Malls, then Cafes, up to ₱500 each · 4 people')).toBeOnTheScreen();
-  expect(rows()).toHaveLength(2);
+  expect(cards()).toHaveLength(2);
   expect(screen.getByText("That's every starting place that fits, each with its quickest outing.")).toBeOnTheScreen();
   expect(screen.getByText('6 places left out, price unknown')).toBeOnTheScreen();
 
@@ -587,14 +596,14 @@ test('price too low: names the cheapest, and one tap allows it', async () => {
 
   expect(title('No outing for ₱119 or less each')).toBeOnTheScreen();
   expect(screen.getByText(/^The cheapest one we know with these stops is up to ₱120 each in total\./)).toBeOnTheScreen();
-  expect(rows()).toHaveLength(0);
+  expect(cards()).toHaveLength(0);
 
   answerWith(fiveOutings);
   await press('Allow up to ₱120 each');
 
   expect(search).toHaveBeenCalledTimes(2);
   expect(search.mock.calls[1]?.[0]).toMatchObject({ p_categories: ['mall', 'cafe', 'games'], p_budget_pesos: 120 });
-  expect(rows()).toHaveLength(5);
+  expect(cards()).toHaveLength(5);
 });
 
 test('price too low: the price can be removed', async () => {
@@ -605,7 +614,7 @@ test('price too low: the price can be removed', async () => {
   await press('Remove the price');
 
   expect(search.mock.calls[1]?.[0]).toMatchObject({ p_budget_pesos: null });
-  expect(rows()).toHaveLength(5);
+  expect(cards()).toHaveLength(5);
 });
 
 test('price too low: changing the stops keeps them and the price', async () => {
@@ -634,7 +643,7 @@ test('no known price: names the stop, and removing the price searches again', as
 
   answerWith(fiveOutings);
   await press('Remove the price');
-  expect(rows()).toHaveLength(5);
+  expect(cards()).toHaveLength(5);
 });
 
 test('no places for a stop: only the stops can change, and the stop is not dropped', async () => {
@@ -670,22 +679,22 @@ test.each([
 
   expect(title(`Finding fair ${what}`)).toBeOnTheScreen();
   expect(screen.getByText('Checking how far everyone travels')).toBeOnTheScreen();
-  expect(rows()).toHaveLength(0);
+  expect(cards()).toHaveLength(0);
   expect(screen.queryByText(/^\d$/, { includeHiddenElements: true })).toBeNull();
 
   await act(async () => finish({ ok: true, data: answer }));
-  await waitFor(() => expect(rows()).toHaveLength(5));
+  await waitFor(() => expect(cards()).toHaveLength(5));
 });
 
 test.each(failures)('after a failure ($kind $code), trying again finds outings with the same plan', async (error) => {
   failWith(error);
   await openResults(twoStopPlan);
-  expect(rows()).toHaveLength(0);
+  expect(cards()).toHaveLength(0);
 
   answerWith(twoOutings);
   await press('Try again');
 
-  expect(rows()).toHaveLength(2);
+  expect(cards()).toHaveLength(2);
   expect(search).toHaveBeenCalledTimes(2);
   expect(search.mock.calls[1]).toEqual(search.mock.calls[0]);
 });

@@ -15,7 +15,7 @@ type ListEndProps = {
   onChangeChoice: () => void;
 };
 
-/** Under the last row: why there are no more results, and what the price and times leave out. */
+/** Under the last card: why there are no more results, and what the price and times leave out. */
 export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeChoice }: ListEndProps) {
   const isOneStop = stopCount === 1;
   const eachQuickest = resultCount > 1 ? ', each with its quickest outing' : '';
@@ -44,7 +44,7 @@ export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeCh
 }
 
 const styles = StyleSheet.create({
-  end: { gap: space.xs, paddingHorizontal: space.lg, paddingVertical: space.md },
+  end: { gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.sm },
   leftOut: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.md },
   leftOutWords: { flexShrink: 1 },
 });

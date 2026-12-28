@@ -3,32 +3,25 @@ import type { Outing } from '@aha/api';
 import { map, size } from '../../theme';
 import { toNorthing, type Spot } from './camera';
 
-/** `result` and `chosen` are square and count results. `stop` is round and counts a chosen outing's stops. */
-export type NumberPin = Spot & { key: string; look: 'result' | 'chosen' | 'stop'; text: string; lowest: number };
+/** `outing` is square and counts results. `stop` is round and counts an opened outing's stops. */
+export type NumberPin = Spot & { key: string; look: 'outing' | 'stop'; text: string; lowest: number };
 
 type Numbered = Spot & { numbers: number[]; lowest: number };
 
-/** Where each outing starts, or the stops of the chosen one. Pins that nearly touch are one pin with every number. */
-export function numberPins(outings: Outing[], chosen: Outing | null, pointsPerDegree: number): NumberPin[] {
-  if (chosen && chosen.stops.length > 1) {
-    return joinClose(chosen.stops, map.mergeDistanceStops / pointsPerDegree).map((pin) => toPin(pin, 'stop'));
-  }
-  const starts = outings.flatMap(({ stops }) => stops.slice(0, 1));
-  if (chosen) {
-    const index = outings.indexOf(chosen);
-    return starts.slice(index, index + 1).map(({ lat, lon }) => toPin({ lat, lon, numbers: [index + 1], lowest: index + 1 }, 'chosen'));
-  }
-  return joinClose(starts, map.mergeDistance / pointsPerDegree).map((pin) => toPin(pin, 'result'));
+/** Where each outing starts, or the stops of the opened one. Pins that nearly touch are one pin with every number. */
+export function numberPins(shown: Outing[] | Outing, pointsPerDegree: number): NumberPin[] {
+  const [look, spots, distance] = Array.isArray(shown)
+    ? (['outing', shown.flatMap(({ stops }) => stops.slice(0, 1)), map.mergeDistance] as const)
+    : (['stop', shown.stops, map.mergeDistanceStops] as const);
+  return joinClose(spots, distance / pointsPerDegree).map(({ lat, lon, numbers, lowest }) => ({
+    key: `${look}-${lowest}`,
+    look,
+    lat,
+    lon,
+    text: numberWords(numbers),
+    lowest,
+  }));
 }
-
-const toPin = ({ lat, lon, numbers, lowest }: Numbered, look: NumberPin['look']): NumberPin => ({
-  key: `${look}-${lowest}`,
-  look,
-  lat,
-  lon,
-  text: numberWords(numbers),
-  lowest,
-});
 
 /** A joined pin stands on its lowest number's spot, so no two pins are ever closer than `minDistance`. */
 function joinClose(spots: Spot[], minDistance: number): Numbered[] {
@@ -52,15 +45,11 @@ export function numberWords(numbers: number[]): string {
   return runs.map((run) => (run.length > 2 ? `${run[0]}–${run.at(-1)}` : run.join(', '))).join(', ');
 }
 
-/** The dot's middle is the exact spot, and the number stands `above` it. Sizes include the white edges. */
-export const NUMBER_PIN = { edge: 2, dot: 11, above: 5, height: size.pin + 4 } as const;
-
-const SHARED_WIDTH = 44;
 const CHARACTER = 8;
 const SIDES = 12;
 
-export const numberPinWidth = (text: string) =>
-  text.length === 1 ? NUMBER_PIN.height : Math.max(SHARED_WIDTH, text.length * CHARACTER + SIDES);
+/** Without its white edge. */
+export const numberPinWidth = (text: string) => (text.length === 1 ? size.pin : text.length * CHARACTER + SIDES);
 
 const LAYERS = { person: 0, longest: 100, number: 200 } as const;
 const LAST = 99;
