@@ -3,15 +3,14 @@ import type { PlanSummary } from '@aha/api';
 import { userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
-import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
 
 import PlansRoute from '../../app/plans';
-import { forgetLogin, secureStorage } from '../../client';
 import { Text } from '../../components';
 import { planSummaries } from '../../fixtures';
+import { loginOf, refuse, startBackend, storeLogin, type Reply } from '../../fixtures/backend';
 import { TestProviders } from '../../fixtures/TestProviders';
-import type { Session } from '../../sessionContext';
+import { enterCode, SessionProvider } from '../../session';
 
 const mockItems = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
@@ -29,49 +28,42 @@ const [sample] = planSummaries as [PlanSummary];
 const planOf = (change: Partial<PlanSummary>): PlanSummary => ({ ...sample, ...change });
 const beachDay = planOf({ id: 'beach-day', title: 'Beach day', categories: ['beach'], budget_pesos: 0, deletes_at: '2026-12-30T04:00:00+00:00' });
 
-let fetchMock: jest.SpiedFunction<typeof fetch>;
-const answer = (body: unknown, status = 200) =>
-  fetchMock.mockImplementation(async () => new Response(JSON.stringify(body), { status }));
-const failToConnect = (message: string) => fetchMock.mockRejectedValue(new Error(message));
+let backend: Awaited<ReturnType<typeof startBackend>>;
+const reply = (answer: Reply) => {
+  backend.answers.list_plans = () => answer;
+};
+const answer = (plans: unknown) => reply({ body: plans });
+const neverAnswer = () => {
+  backend.answers.list_plans = () => new Promise(() => {});
+};
+const timesAsked = () => backend.sentTo('list_plans').length;
+/** What the login screens do in the end. */
+const logIn = (email: string) => act(() => enterCode(email, '123456'));
 
-const logIn = (email: string) =>
-  secureStorage.setItem(
-    'aha-login',
-    JSON.stringify({
-      access_token: `made-up-${email}`,
-      refresh_token: 'made-up-refresh',
-      token_type: 'bearer',
-      expires_in: 3600,
-      expires_at: NOW / 1000 + 3600,
-      user: { id: `made-up-${email}`, email },
-    }),
-  );
-
-let changeSession: (session: Session) => void;
-function Layout() {
-  const [session, setSession] = useState<Session>({ status: 'signed_in', email: 'ana@example.com' });
-  useEffect(() => {
-    changeSession = setSession;
-  }, []);
-  return (
-    <TestProviders session={session}>
-      <Stack />
-    </TestProviders>
-  );
-}
-
-const openPlans = (initialUrl = '/plans') =>
+const openAt = (initialUrl: string) =>
   renderRouter(
     {
-      _layout: Layout,
+      _layout: () => (
+        <TestProviders>
+          <SessionProvider>
+            <Stack />
+          </SessionProvider>
+        </TestProviders>
+      ),
       index: () => <Text>Home screen</Text>,
       plans: PlansRoute,
       group: () => <Text>Group screen</Text>,
       account: () => <Text>Account screen</Text>,
+      login: () => <Text>Login screen</Text>,
       'plan/[id]': () => <Text>One plan</Text>,
     },
     { initialUrl },
   );
+
+async function openPlans() {
+  await openAt('/');
+  await testRouter.push('/plans');
+}
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const press = async (name: string | RegExp) => userEvent.press(await screen.findByRole('button', { name }));
@@ -81,19 +73,15 @@ const setPhone = (phone: { fontScale?: number; width?: number; height?: number }
 
 beforeEach(async () => {
   setPhone({});
-  process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://backend.test';
-  process.env.EXPO_PUBLIC_SUPABASE_KEY = 'test-key';
   jest.spyOn(Date, 'now').mockReturnValue(NOW);
-  fetchMock = jest.spyOn(globalThis, 'fetch');
-  fetchMock.mockImplementation(async () => new Response(null, { status: 204 }));
-  await forgetLogin();
   mockItems.clear();
-  await logIn('ana@example.com');
-  fetchMock.mockClear();
+  backend = await startBackend({ verify: ({ body }) => ({ body: loginOf(String(body.email)) }) });
+  await storeLogin('ana@example.com');
   answer(planSummaries);
 });
 
 afterEach(() => {
+  backend.expectNoLogsWith(/example\.com|made-up|Sample/);
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -107,7 +95,7 @@ test('lists the plans in the order the backend gives, asking once', async () => 
   expect(screen.getByRole('header', { name: 'Saved plans' })).toBeOnTheScreen();
   const rows = await screen.findAllByRole('button', { name: /Will be deleted/ });
   expect(rows.map(({ props }) => props.accessibilityLabel.split('.')[0])).toEqual(titles);
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(timesAsked()).toBe(1);
 });
 
 test('a row shows and says the title, stops, price and date, and Final only on a final plan', async () => {
@@ -156,14 +144,14 @@ test('a row opens its plan, and coming back loads the list again', async () => {
   await openPlans();
   await press(/^Sample Birthday/);
   expect(screen).toHavePathname('/plan/00000000-0000-4000-8000-000000000002');
-  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(timesAsked()).toBe(1);
 
   answer([sample]);
   await act(async () => testRouter.back());
 
   expect(await screen.findByRole('button', { name: /^Sample Saturday/ })).toBeOnTheScreen();
   expect(screen.queryByText('Sample Birthday')).toBeNull();
-  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(timesAsked()).toBe(2);
 });
 
 test('the account icon opens the account, from the list and from the empty screen', async () => {
@@ -189,7 +177,7 @@ test('without plans, it offers to start one', async () => {
 });
 
 test('says that it is loading, without rows to tap', async () => {
-  fetchMock.mockReturnValue(new Promise(() => {}));
+  neverAnswer();
   await openPlans();
 
   expect(screen.getByLabelText(LOADING)).toBeOnTheScreen();
@@ -199,7 +187,7 @@ test('says that it is loading, without rows to tap', async () => {
 
 test('offline, VoiceOver hears it, and trying again loads the list', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
-  failToConnect('The Internet connection appears to be offline.');
+  reply('offline');
   await openPlans();
 
   await header("You're offline");
@@ -210,50 +198,92 @@ test('offline, VoiceOver hears it, and trying again loads the list', async () =>
   answer(planSummaries);
   await press('Try again');
   expect(await screen.findByRole('button', { name: /^Sample Saturday/ })).toBeOnTheScreen();
-  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(timesAsked()).toBe(2);
 });
 
-test.each([
-  ['no connection', () => failToConnect('Network request failed'), FAILED, 'They are still saved. Check your internet, then try again.'],
-  ['a server error', () => answer({ message: '' }, 500), FAILED, 'They are still saved. Check your internet, then try again.'],
-  ['too many tries', () => answer({ message: '' }, 429), 'Too many tries', 'They are still saved. Wait a few minutes, then try again.'],
-])('explains %s without talking about a form', async (_case, fail, title, body) => {
-  fail();
+test.each<[string, Reply, string, string]>([
+  ['no connection', 'lost', FAILED, 'They are still saved. Check your internet, then try again.'],
+  ['a server error', { status: 500, body: {} }, FAILED, 'They are still saved. Check your internet, then try again.'],
+  ['too many tries', { status: 429, body: {} }, 'Too many tries', 'They are still saved. Wait a few minutes, then try again.'],
+])('explains %s without talking about a form', async (_case, failure, title, body) => {
+  reply(failure);
   await openPlans();
 
   await header(title);
   expect(screen.getByText(body)).toBeOnTheScreen();
 });
 
-test('logged out, it says so and shows no plans', async () => {
+const LOGGED_OUT = 'Log in again to open your saved plans. They are still saved.';
+
+test('logged out, "Log in" opens the login, and coming back loads the plans once', async () => {
   mockItems.clear();
   await openPlans();
 
   await header("You're logged out");
-  expect(fetchMock).not.toHaveBeenCalled();
+  expect(screen.getByText(LOGGED_OUT)).toBeOnTheScreen();
+  await press('Log in');
+  expect(screen).toHavePathname('/login');
+  expect(timesAsked()).toBe(0);
+
+  await logIn('ana@example.com');
+  await act(async () => testRouter.back());
+  expect(await screen.findByText('Sample Birthday')).toBeOnTheScreen();
+  expect(timesAsked()).toBe(1);
+});
+
+test('a login that the backend refuses is logged out too, and the next account sees only its own plans', async () => {
+  await openPlans();
+  await screen.findByText('Sample Birthday');
+  await press('Account');
+  reply(refuse(401, 'signed_out'));
+  await act(async () => testRouter.back());
+  expect(await screen.findByText(LOGGED_OUT)).toBeOnTheScreen();
+
+  answer([beachDay]);
+  await press('Log in');
+  await logIn('ben@example.com');
+  await act(async () => testRouter.back());
+
+  expect(await screen.findByText('Beach day')).toBeOnTheScreen();
+  expect(screen.queryByText('Sample Birthday')).toBeNull();
+});
+
+test('a refused login that the phone could not forget is logged out too, and logging in loads the plans', async () => {
+  reply(refuse(401, 'signed_out'));
+  const forget = jest.spyOn(mockItems, 'delete').mockImplementation(() => {
+    throw new Error('No storage');
+  });
+  await openPlans();
+  expect(await screen.findByText(LOGGED_OUT)).toBeOnTheScreen();
+
+  forget.mockRestore();
+  answer(planSummaries);
+  await press('Log in');
+  await logIn('ana@example.com');
+  await act(async () => testRouter.back());
+  expect(await screen.findByText('Sample Birthday')).toBeOnTheScreen();
 });
 
 test("another account never sees the last one's plans", async () => {
   await openPlans();
   await screen.findByText('Sample Birthday');
 
-  fetchMock.mockReturnValue(new Promise(() => {}));
+  neverAnswer();
   await logIn('ben@example.com');
-  await act(async () => changeSession({ status: 'signed_in', email: 'ben@example.com' }));
 
   expect(screen.queryByText('Sample Birthday')).toBeNull();
-  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(timesAsked()).toBe(2));
 });
 
 test('Back returns to the screen before', async () => {
-  await openPlans('/group');
+  await openAt('/group');
   await testRouter.push('/plans');
   await press('Back');
   expect(screen).toHavePathname('/group');
 });
 
 test('Back goes Home when a link opened the list', async () => {
-  await openPlans();
+  await openAt('/plans');
   await press('Back');
   expect(screen).toHavePathname('/');
 });

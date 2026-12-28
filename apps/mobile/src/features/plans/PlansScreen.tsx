@@ -7,14 +7,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { failureText, useRequest, type ApiFailure } from '../../api';
 import { Header, IconButton, MessageScreen, Screen, Text, type IconButtonProps } from '../../components';
 import { listPlans } from '../../savedPlans';
+import { useSession } from '../../session';
 import { color, radius, space } from '../../theme';
+import { LoggedOut } from '../login/LoggedOut';
+import { useGoBack } from '../login/useGoBack';
 import { PlanRow } from './PlanRow';
 
+/** Logging in opens the list anew, so it loads for that account only. */
 export function PlansScreen() {
+  return useSession().status === 'signed_out' ? <LoggedOut /> : <PlansList />;
+}
+
+function PlansList() {
   const router = useRouter();
+  const goBack = useGoBack();
   const request = useRequest(useLoadOnReturn());
-  // Opened by a link, there is no screen to go back to.
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const account: IconButtonProps = {
     icon: 'account-circle-outline',
     label: 'Account',
@@ -23,6 +30,8 @@ export function PlansScreen() {
   };
 
   if (request.status === 'failed') {
+    // The phone couldn't forget the refused login, so the session doesn't know yet.
+    if (request.error.kind === 'signed_out') return <LoggedOut />;
     return (
       <MessageScreen
         {...plansFailureText(request.error)}
