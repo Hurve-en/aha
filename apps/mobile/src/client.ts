@@ -1,7 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
+import { Settings } from 'react-native';
 
 const LOGIN_KEY = 'aha-login';
+export const UNSAVED_PLAN_KEY = 'aha-unsaved-plan';
+const INSTALLED = 'aha-installed';
 const TIMEOUT_MS = 10_000;
 /** Some older iPhones refuse more than 2,048 bytes in one item. */
 const PART_LENGTH = 1_800;
@@ -20,13 +23,26 @@ const read = async (key: string) => (await SecureStore.getItemAsync(key, OPTIONS
 const write = (key: string, value: string) => SecureStore.setItemAsync(key, value, OPTIONS);
 const erase = (key: string) => SecureStore.deleteItemAsync(key, OPTIONS);
 
-let lastStep: Promise<unknown> = Promise.resolve();
+/** Runs one step at a time, in the order they were asked for. A step must not wait for another one of the same queue. */
+export function makeQueue() {
+  let lastStep: Promise<unknown> = Promise.resolve();
+  return <T,>(step: () => Promise<T>): Promise<T> => {
+    const result = lastStep.then(step);
+    lastStep = result.catch(() => {});
+    return result;
+  };
+}
 
-/** One step at a time, so nothing reads or clears a value that is half saved. */
-function inTurn<T>(step: () => Promise<T>): Promise<T> {
-  const result = lastStep.then(step);
-  lastStep = result.catch(() => {});
-  return result;
+const queue = makeQueue();
+
+/** So nothing reads or clears a value that is half saved. */
+const inTurn = <T,>(step: () => Promise<T>) => queue(() => forgetEarlierInstall().then(step));
+
+/** Deleting the app deletes its settings, but iOS keeps the secure storage. */
+async function forgetEarlierInstall() {
+  if (Settings.get(INSTALLED)) return;
+  for (const key of [LOGIN_KEY, UNSAVED_PLAN_KEY]) await removeAll(key);
+  Settings.set({ [INSTALLED]: true });
 }
 
 /**
@@ -117,10 +133,14 @@ export async function readStoredLogin(): Promise<{ email: string; accessToken: s
 
 export const removeStoredLogin = () => secureStorage.removeItem(LOGIN_KEY);
 
-/** Logs out on this phone only, also offline. Answers whether there was a login. Fails when the phone's storage does. */
-export async function forgetLogin(): Promise<boolean> {
+/**
+ * Logs out on this phone only, also offline. Answers whether there was a login. Fails when the phone's storage does.
+ * With `refusedToken`, a login that has another token stays: it is newer, or somebody else's.
+ */
+export async function forgetLogin(refusedToken?: string): Promise<boolean> {
   const { auth } = getClient();
   const stored = await readStoredLogin();
+  if (refusedToken && stored?.accessToken !== refusedToken) return stored !== null;
   // Before the library's own logout, which first tries to renew an old login and can take 30 seconds offline.
   await removeStoredLogin();
   await auth.signOut({ scope: 'local' });

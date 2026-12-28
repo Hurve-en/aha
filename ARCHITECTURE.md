@@ -551,7 +551,7 @@ sequenceDiagram
 
 | `code` | The app |
 |---|---|
-| `signed_out`, or any 401 | Forgets the login on this phone, keeps the unsaved plan, and asks to log in |
+| `signed_out`, or any 401 | Forgets the login that sent the request, keeps the unsaved plan, and asks to log in. A newer login stays |
 | `not_found` | "This plan isn't there anymore", then the list |
 | `id_already_used` | Makes a new id and tries once more |
 | `invalid_title`, `invalid_names` | Points at the field. The app checks first, so this is rare |

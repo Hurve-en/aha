@@ -4,14 +4,17 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import type { ApiResult } from './api';
-import { readStoredLogin, secureStorage } from './client';
+import { makeQueue, readStoredLogin, secureStorage, UNSAVED_PLAN_KEY } from './client';
 import { ORGANIZER_ID, readPrice, type Plan } from './plan';
-import { isSameEmail, useSession } from './session';
+import { useSession } from './session';
+import { isSameEmail } from './sessionContext';
 
-const KEY = 'aha-unsaved-plan';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_TITLE = 80;
 const MAX_NAME = 40;
+
+/** So logging out, which removes the plan, waits for one that is being kept. */
+const inTurn = makeQueue();
 
 type DraftPlan = Pick<Plan, 'travellers' | 'stops' | 'priceText' | 'owner'>;
 /** What the person typed on the way to saving. Never the login code. `plan` can be what `usePlan` returns. */
@@ -20,15 +23,17 @@ export type PlanDraft = { title: string; organizerName: string; email: string; p
 export type UnsavedPlan = PlanDraft & { id: string; savedAt: number };
 
 /** Keeps it through login, also if iOS closes the app. The id changes only when something that will be saved changes. */
-export async function keepUnsavedPlan({ title, organizerName, email, plan }: PlanDraft): Promise<ApiResult<UnsavedPlan>> {
+export const keepUnsavedPlan = (draft: PlanDraft) => inTurn(() => keep(draft));
+
+async function keep({ title, organizerName, email, plan }: PlanDraft): Promise<ApiResult<UnsavedPlan>> {
   const { travellers, stops, priceText } = plan;
   try {
     const login = await readStoredLogin();
     const owner = plan.owner ?? login?.email ?? null;
     if (owner && login && !isSameEmail(owner, login.email)) return { ok: false, error: { kind: 'refused', code: 'not_found' } };
     const draft: PlanDraft = { title, organizerName, email, plan: { travellers, stops, priceText, owner } };
-    const old = await readUnsavedPlan();
-    const id = old && hasSameContent(old, draft) ? old.id : uuid.v4();
+    const old = await readKept();
+    const id = old && contentOf(old) === contentOf(draft) ? old.id : uuid.v4();
     return { ok: true, data: await write({ ...draft, id, savedAt: Date.now() }) };
   } catch {
     return { ok: false, error: { kind: 'phone_storage' } };
@@ -39,25 +44,29 @@ export async function keepUnsavedPlan({ title, organizerName, email, plan }: Pla
  * Null when there is none. One older than a day is removed. So is one that isn't from the person who is logged in: then
  * its owner is another account, or it has no owner and another email was typed.
  */
-export async function readUnsavedPlan(): Promise<UnsavedPlan | null> {
-  const text = await secureStorage.getItem(KEY);
+export const readUnsavedPlan = () => inTurn(readKept);
+
+async function readKept(): Promise<UnsavedPlan | null> {
+  const text = await secureStorage.getItem(UNSAVED_PLAN_KEY);
   if (text === null) return null;
   const unsaved = parse(text);
   // A phone's clock can also move back.
   const isRecent = unsaved && Math.abs(Date.now() - unsaved.savedAt) < ONE_DAY_MS;
   const login = await readStoredLogin();
   if (isRecent && (!login || isSameEmail(unsaved.plan.owner ?? unsaved.email, login.email))) return unsaved;
-  await removeUnsavedPlan();
+  await remove();
   return null;
 }
 
-export const removeUnsavedPlan = () => secureStorage.removeItem(KEY);
+const remove = () => secureStorage.removeItem(UNSAVED_PLAN_KEY);
+export const removeUnsavedPlan = () => inTurn(remove);
 
 /** For when another plan already has the id. Null when this one is no longer kept, such as after logging out. */
-export async function renewId(usedId: string): Promise<UnsavedPlan | null> {
-  const unsaved = await readUnsavedPlan();
-  return unsaved?.id === usedId ? write({ ...unsaved, id: uuid.v4() }) : null;
-}
+export const renewId = (usedId: string): Promise<UnsavedPlan | null> =>
+  inTurn(async () => {
+    const unsaved = await readKept();
+    return unsaved?.id === usedId ? write({ ...unsaved, id: uuid.v4() }) : null;
+  });
 
 /**
  * Removes a plan older than a day whenever the app is opened, and somebody else's on every login, so neither waits for
@@ -132,11 +141,11 @@ export function cleanText(text: string): string {
   return text.replace(ODD_SPACES, ' ').replace(EMOJI_OR_INVISIBLE, '$1').trim();
 }
 
-const hasSameContent = (a: PlanDraft, b: PlanDraft) =>
-  JSON.stringify(toPlanRequest({ ...a, id: '' })) === JSON.stringify(toPlanRequest({ ...b, id: '' }));
+/** Two drafts with the same text here are the same plan. */
+export const contentOf = (draft: PlanDraft) => JSON.stringify(toPlanRequest({ ...draft, id: '' }));
 
 async function write(unsaved: UnsavedPlan): Promise<UnsavedPlan> {
-  await secureStorage.setItem(KEY, JSON.stringify(unsaved));
+  await secureStorage.setItem(UNSAVED_PLAN_KEY, JSON.stringify(unsaved));
   return unsaved;
 }
 
