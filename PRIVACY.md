@@ -24,7 +24,7 @@ You don't have an account, but AHA may still hold a little information about you
 
 ## If you are an organizer
 
-You can get suggestions without an account. Then the names stay on your phone. Only the areas, what you want to do and the price you typed are sent to us, and we don't save them. If you save a plan, we also hold your email address, your name and your saved plans, including the stops, the price and the places you declined. We send a login code to your email. The company that sends it is **[not decided]**. Your login is kept in your phone's protected storage. While you log in, your unsaved plan stays on your phone for up to 1 day. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
+You can get suggestions without an account. Then the names stay on your phone. Only the areas, what you want to do and the price you typed are sent to us, and we don't save them. If you save a plan, we also hold your email address, your name and your saved plans, including the stops, the price and the places you declined. We send a login code to your email. The company that sends it is **[not decided]**. Your login is kept in your phone's protected storage. Your unsaved plan and the email you typed also stay there, for up to 1 day after they were last kept. They are removed when the plan is saved, when you log out, or when someone else logs in. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
 
 ## How long we keep it
 

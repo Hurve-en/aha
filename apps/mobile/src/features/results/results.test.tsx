@@ -3,7 +3,7 @@ import type { SuggestOutingsResponse } from '@aha/api';
 import { fireEvent, userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
-import { BackHandler, Dimensions, ScrollView, StyleSheet } from 'react-native';
+import { ActionSheetIOS, Alert, BackHandler, Dimensions, Linking, ScrollView, Share, StyleSheet } from 'react-native';
 
 import { suggestOutings, type ApiResult, type ApiFailure } from '../../api';
 import ResultsRoute from '../../app/results';
@@ -54,6 +54,7 @@ const resize = (change: Partial<typeof IPHONE>) =>
   act(async () => Dimensions.set({ window: { ...IPHONE, ...change }, screen: { ...IPHONE, ...change } }));
 
 beforeEach(async () => {
+  jest.clearAllMocks(); // the preset's own mocks, such as Linking, keep their calls between tests
   search.mockReset();
   await resize({});
 });
@@ -123,7 +124,7 @@ test('lists 5 places in the order of the answer, honest about traffic without a 
   expect(title('3 fair places, 2 much farther')).toBeOnTheScreen();
   expect(screen.getByText('Restaurants · 4 people')).toBeOnTheScreen();
   expect(screen.getByText('Fairest means the longest trip is the shortest.')).toBeOnTheScreen();
-  expect(screen.getByText('Daytime in the city often takes about twice as long.')).toBeOnTheScreen();
+  expect(screen.getByText('By car. Daytime in the city often takes twice as long.')).toBeOnTheScreen();
   expect(screen.getByText('Longest trip, without traffic')).toBeOnTheScreen();
   expect(rows()).toHaveLength(5);
   expect(within(row(0)).getByText('Sample Grill')).toBeOnTheScreen();
@@ -219,11 +220,14 @@ test('a row that was moved down says why it is lower', async () => {
   expect(within(row(0)).getByText('Needs a ferry')).toBeOnTheScreen();
 });
 
-test('a tie says why number 1 is first', async () => {
+test('when all are within 5 minutes, says so once, in the same order, and calls none fairest', async () => {
   answerWith(tiedOutings);
   await openResults({ ...samplePlan, stops: ['beach'] });
 
-  expect(screen.getByText('1 and 2 tie on longest trip. 1 is less in total.')).toBeOnTheScreen();
+  expect(screen.getByText('All about equally fair. Pick the one you like.')).toBeOnTheScreen();
+  expect(screen.queryByText(/^Fairest|About the same/)).toBeNull();
+  expect(row(0).props.accessibilityLabel).toMatch(/^1\. Tie Beach\./);
+  expect(within(row(1)).getByText('Tie Cove')).toBeOnTheScreen();
 });
 
 test('10 people fit in one answer', async () => {
@@ -273,6 +277,112 @@ test('many quick taps end on the right row, and search only once', async () => {
   expect(row(4)).toBeExpanded();
   expect(closeButtons()).toHaveLength(1);
   expect(search).toHaveBeenCalledTimes(1);
+});
+
+// Leaving the app with a plan
+
+/** Answers the question about the map app, like a tap in the native sheet. */
+const chooseMapApp = (answer: string) =>
+  jest.spyOn(ActionSheetIOS, 'showActionSheetWithOptions').mockImplementation(({ options }, onChoose) => {
+    expect(options).toContain(answer);
+    onChoose(options.indexOf(answer));
+  });
+const SHARED = { action: Share.sharedAction, activityType: undefined };
+
+test('each stop of the opened outing has directions to that stop, in the map app that was chosen', async () => {
+  chooseMapApp('Waze');
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  expect(screen.queryByRole('button', { name: /^Directions/ })).toBeNull();
+
+  await tapRow(0);
+  expect(screen.getAllByRole('button', { name: /^Directions/ })).toHaveLength(3);
+  await press('Directions to Sample Cafe');
+
+  expect(openURL.mock.calls).toEqual([['https://waze.com/ul?ll=10.32%2C123.91&navigate=yes']]);
+});
+
+test('cancelling the choice of map app opens nothing', async () => {
+  chooseMapApp('Cancel');
+  const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  answerWith(fivePlaces);
+  await openResults(placePlan);
+  await tapRow(0);
+  await press('Directions to Sample Grill');
+
+  expect(openURL).not.toHaveBeenCalled();
+});
+
+test('a map link that fails says so, and suggests another app', async () => {
+  chooseMapApp('Google Maps');
+  jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No app'));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  answerWith(fivePlaces);
+  await openResults(placePlan);
+  await tapRow(0);
+  await press('Directions to Sample Grill');
+
+  expect(alert.mock.calls).toEqual([["Couldn't open Google Maps", 'Try another map app.']]);
+});
+
+test("sends the opened outing to a chat, without anyone's name, area or time", async () => {
+  const share = jest.spyOn(Share, 'share').mockResolvedValue(SHARED);
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  await tapRow(1);
+  await press('Send to chat');
+
+  expect(share).toHaveBeenCalledTimes(1);
+  const [content] = share.mock.calls[0] ?? [];
+  expect(Object.keys(content ?? {})).toEqual(['message']);
+  const text = decodeURIComponent(content?.message ?? '');
+  expect(text).toContain('1. Test Mall');
+  for (const { name, area } of samplePlan.travellers) {
+    expect(text).not.toMatch(new RegExp(`\\b${name}\\b`, 'i'));
+    expect(text).not.toContain(area?.name);
+  }
+  expect(text).not.toMatch(/\d ?(min|h|m)\b/);
+});
+
+test('a cancelled share changes nothing and shows no error', async () => {
+  jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.dismissedAction, activityType: undefined });
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  answerWith(fivePlaces);
+  await openResults(placePlan);
+  await tapRow(0);
+  await press('Send to chat');
+
+  expect(alert).not.toHaveBeenCalled();
+  expect(row(0)).toBeExpanded();
+});
+
+test('a share that fails says so', async () => {
+  jest.spyOn(Share, 'share').mockRejectedValue(new Error('No sheet'));
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  answerWith(fivePlaces);
+  await openResults(placePlan);
+  await tapRow(0);
+  await press('Send to chat');
+
+  expect(alert.mock.calls).toEqual([["Couldn't open the share sheet", 'Try again.']]);
+});
+
+test('the opened outing shows what we know about the price of a stop, uncut, and nothing for the others', async () => {
+  const note = 'Ramen bowls ₱360-₱440, plus 10% service charge on food. Menu is from April 2025.';
+  answerWith({
+    ...twoOutings,
+    outings: twoOutings.outings.map((outing) => ({
+      ...outing,
+      stops: outing.stops.map((stop) => (stop.category === 'cafe' ? { ...stop, price_note: note } : stop)),
+    })),
+  });
+  await openResults(twoStopPlan);
+  expect(screen.queryByText(note)).toBeNull();
+  await tapRow(0);
+
+  expect(screen.getAllByText(note)).toHaveLength(1);
+  expect(screen.getByText(note).props.numberOfLines).toBeUndefined();
 });
 
 test('the list scrolls just enough to show the evidence that opened', async () => {

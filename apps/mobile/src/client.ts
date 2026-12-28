@@ -5,7 +5,7 @@ const LOGIN_KEY = 'aha-login';
 const TIMEOUT_MS = 10_000;
 /** Some older iPhones refuse more than 2,048 bytes in one item. */
 const PART_LENGTH = 1_800;
-/** Far more than a login needs. More than this is damage. */
+/** Far more than a login or a plan needs. More than this is damage. */
 const MAX_PARTS = 50;
 const SLOTS = ['a', 'b'] as const;
 /** So a copy of the phone, or a new phone, doesn't get the login. */
@@ -15,7 +15,8 @@ type Slot = (typeof SLOTS)[number];
 type Saved = { slot: Slot; parts: number };
 
 const partKey = (key: string, slot: Slot, index: number) => `${key}.${slot}.${index}`;
-const read = (key: string) => SecureStore.getItemAsync(key, OPTIONS);
+/** Always null for nothing. Expo's stand-in for tests answers undefined, and `clearSlot` would never stop. */
+const read = async (key: string) => (await SecureStore.getItemAsync(key, OPTIONS)) ?? null;
 const write = (key: string, value: string) => SecureStore.setItemAsync(key, value, OPTIONS);
 const erase = (key: string) => SecureStore.deleteItemAsync(key, OPTIONS);
 
@@ -46,6 +47,7 @@ export const secureStorage = {
       const parts = Array.from({ length: Math.ceil(text.length / PART_LENGTH) }, (_, index) =>
         text.slice(index * PART_LENGTH, (index + 1) * PART_LENGTH),
       );
+      if (parts.length > MAX_PARTS) throw new Error('Too long to keep');
       const old = await readSaved(key);
       const slot = old?.slot === 'a' ? 'b' : 'a';
       await clearSlot(key, slot);
@@ -115,6 +117,18 @@ export async function readStoredLogin(): Promise<{ email: string; accessToken: s
 
 export const removeStoredLogin = () => secureStorage.removeItem(LOGIN_KEY);
 
+/** Logs out on this phone only, also offline. Answers whether there was a login. Fails when the phone's storage does. */
+export async function forgetLogin(): Promise<boolean> {
+  const { auth } = getClient();
+  const stored = await readStoredLogin();
+  // Before the library's own logout, which first tries to renew an old login and can take 30 seconds offline.
+  await removeStoredLogin();
+  await auth.signOut({ scope: 'local' });
+  // Only tidies up at the server, so nobody waits for it.
+  if (stored) auth.admin.signOut(stored.accessToken, 'local').catch(() => {});
+  return stored !== null;
+}
+
 let client: SupabaseClient | undefined;
 
 /** The app's only Supabase connection. Requests carry the login when there is one. */
@@ -125,7 +139,8 @@ export function getClient(): SupabaseClient {
   if (!key) throw missingSetting('EXPO_PUBLIC_SUPABASE_KEY');
   client ??= createClient(url, key, {
     auth: {
-      storage: secureStorage,
+      // Searching needs no login, so it must also work when the phone's storage doesn't.
+      storage: { ...secureStorage, getItem: (key) => secureStorage.getItem(key).catch(() => null) },
       storageKey: LOGIN_KEY,
       // `SessionProvider` renews the login, and only while the app is open.
       autoRefreshToken: false,

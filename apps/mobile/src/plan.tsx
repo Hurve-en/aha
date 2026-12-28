@@ -2,6 +2,7 @@ import type { Area, CategoryId, SuggestOutingsRequest } from '@aha/api';
 import { createContext, use, useMemo, useReducer, type ReactNode } from 'react';
 
 import { groupDigits } from './components/format';
+import { isSameEmail, SessionContext } from './session';
 
 export const MAX_PEOPLE = 10;
 export const MAX_STOPS = 3;
@@ -17,10 +18,16 @@ export type PlanState = {
   stops?: CategoryId[];
   /** The price field as it is shown, such as "1,500". Empty means any price. */
   priceText?: string;
+  /** The account whose plan this is, by email. Null when nobody was logged in while it was open. */
+  owner?: string | null;
 };
 export type GroupProblem = { travellerId: string; missing: 'name' | 'area' };
 
 export type Plan = Required<PlanState> & {
+  /** Fills the form with another plan, such as an unsaved one. */
+  open: (plan: PlanState) => void;
+  /** Empties the form. */
+  startOver: () => void;
   addFriend: (name: string) => void;
   rename: (id: string, name: string) => void;
   setArea: (id: string, area: Area) => void;
@@ -46,6 +53,8 @@ export type Plan = Required<PlanState> & {
 };
 
 type Action =
+  | { do: 'open'; plan: PlanState }
+  | { do: 'logIn'; email: string }
   | { do: 'addFriend'; name: string }
   | { do: 'updateTraveller'; id: string; change: Partial<Omit<Traveller, 'id'>> }
   | { do: 'removeFriend'; id: string }
@@ -63,14 +72,11 @@ const PlanContext = createContext<Plan | null>(null);
 
 /** `initialPlan` is for tests and previews. */
 export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children: ReactNode; initialPlan?: PlanState }) {
-  const [state, dispatch] = useReducer(reduce, {
-    stops: [],
-    priceText: '',
-    ...initialPlan,
-    friendsAdded: 0,
-    isPriceOverMost: false,
-  });
-  const { travellers, stops, priceText, isPriceOverMost } = state;
+  const [state, dispatch] = useReducer(reduce, initialPlan, startWith);
+  const { travellers, stops, priceText, owner, isPriceOverMost } = state;
+  const session = use(SessionContext);
+  // While rendering, so somebody else's plan isn't shown even for a moment.
+  if (session?.status === 'signed_in' && owner !== session.email) dispatch({ do: 'logIn', email: session.email });
   const { pesos: pricePesos } = readPrice(priceText);
 
   const outingsRequest = useMemo<SuggestOutingsRequest | null>(
@@ -86,8 +92,11 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
       travellers,
       stops,
       priceText,
+      owner,
       pricePesos,
       isPriceOverMost,
+      open: (opened) => dispatch({ do: 'open', plan: opened }),
+      startOver: () => dispatch({ do: 'open', plan: EMPTY_PLAN }),
       addFriend: (name) => dispatch({ do: 'addFriend', name }),
       rename: (id, name) => dispatch({ do: 'updateTraveller', id, change: { name } }),
       setArea: (id, area) => dispatch({ do: 'updateTraveller', id, change: { area } }),
@@ -100,7 +109,7 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
       groupProblem: findGroupProblem(travellers),
       outingsRequest,
     }),
-    [travellers, stops, priceText, pricePesos, isPriceOverMost, outingsRequest],
+    [travellers, stops, priceText, owner, pricePesos, isPriceOverMost, outingsRequest],
   );
 
   return <PlanContext value={plan}>{children}</PlanContext>;
@@ -112,9 +121,20 @@ export function usePlan(): Plan {
   return plan;
 }
 
+const startWith = (plan: PlanState): State => ({ stops: [], priceText: '', owner: null, ...plan, friendsAdded: 0, isPriceOverMost: false });
+
 function reduce(state: State, action: Action): State {
   const { travellers, friendsAdded, stops } = state;
   switch (action.do) {
+    case 'open': {
+      // Numbered again, so a friend added later can't get an id that is already used.
+      const opened = action.plan.travellers.map((traveller, index) => (index === 0 ? traveller : { ...traveller, id: `added-${index}` }));
+      return { ...startWith({ ...action.plan, travellers: opened }), friendsAdded: opened.length - 1 };
+    }
+    case 'logIn': {
+      const isTheirs = state.owner === null || isSameEmail(state.owner, action.email);
+      return { ...(isTheirs ? state : startWith(EMPTY_PLAN)), owner: action.email };
+    }
     case 'addFriend':
       if (travellers.length >= MAX_PEOPLE) return state;
       return {
@@ -153,7 +173,7 @@ function reduce(state: State, action: Action): State {
 }
 
 /** The only place a typed price becomes a number. It is cut at the first "." before anything else is removed. */
-function readPrice(text: string): { pesos: number | null; centavos: string } {
+export function readPrice(text: string): { pesos: number | null; centavos: string } {
   const [whole = '', ...rest] = text.split('.');
   const digits = onlyDigits(whole);
   return {

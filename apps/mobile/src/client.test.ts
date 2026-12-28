@@ -82,3 +82,10 @@ test.each([
   expect(await readStoredLogin()).toBeNull();
   expect(mockItems.size).toBe(0);
 });
+
+test('refuses a value it could not read back, and keeps the old one', async () => {
+  await secureStorage.setItem(KEY, short('o'));
+
+  await expect(secureStorage.setItem(KEY, 'x'.repeat(100_000))).rejects.toThrow('Too long');
+  expect(await secureStorage.getItem(KEY)).toBe(short('o'));
+});
