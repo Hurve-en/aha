@@ -3,10 +3,17 @@
 The shared task board. The Orchestrator updates it at every handoff. After a crash or restart, read this first, then run `git worktree list`.
 
 ## Now
-- **Current phase:** building slice 1
-- **Last thing that ran:** 47 places and 8,695 travel times merged (B5). Before that, 128 searches over HTTP matched a separate calculation with the first 20 places
-- **Next action:** finish T1 (simulator) and R1 (code and privacy review), fix what they find, then prepare the iPhone
-- **Blocked by:** nothing in slice 1. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
+- **Current phase:** change 1B is built, reviewed and tested in the simulator. Slice 2 is being built on `build/s2`
+- **Last thing that ran:** 8,214 searches matched a separate calculation (V1), and the app was tried in the iPhone simulator (T2), except for what is listed below
+- **Next action:** merge `build/1b` into `dev` and `main`, set up the online database, then update the iPhone
+- **Blocked by:** nothing. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
+
+**Known small issues in 1B, for later**
+- With very large text, the typed price can hide under the header, and stop numbers become tall ovals.
+- On the small map, a pin shared by several outings can cover another pin's numbers.
+- The town is cut short on some rows, and one person alone still sees "each".
+- With 10 people, the bigger map shows only the longest time.
+- Not tested yet: iPhone SE size, VoiceOver, airplane mode, and exactly 2 people.
 
 ## Task board
 States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
@@ -21,7 +28,7 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | P5 | Check all planning results against each other | Manager | `docs/planning` | done | 1 |
 | P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | done | 1 |
 | F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | done | 1 |
-| S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | doing | 0 |
+| S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | done | 1 |
 | S2 | Slice 2: accounts and saved plans. Split into the tasks below | Backend, Mobile | `build/s2` | doing | 0 |
 | S3 | Slice 3: friend link and response page | Backend, Web | - | todo | 0 |
 | S4 | Slice 4: ratings and trending | Backend, Mobile | - | todo | 0 |
@@ -127,9 +134,9 @@ Asked for by Hurveen on 2026-12-27. It changes the finished slice 1, so `dev` ke
 | 2 | E5 | Map with several numbered stops | Mobile 4 | `build/1b-map` | E1 | S1B.12, S1.6 | no | done | 1 |
 | 3 | K1 | Clean up: remove the old one-category code and types, and update `README.md` and `CLAUDE.md` | Mobile | `build/1b-cleanup` | D1, D2, E2 to E5 | all tests pass | no | done | 1 |
 | 3 | V1 | Load the real data, then compare at least 100 searches with a separate calculation, and measure the slowest search | Checker, not D1 or D2 | - | D1, D2 | S1B.1, S1B.2, S1B.5, S1B.9 | yes | done | 1 |
-| 4 | T2 | Every S1 and S1B check in the iPhone simulator, with the real backend | Checker, not a builder | - | K1, V1 | S1.1 to S1.9, S1B.1 to S1B.15 | yes | todo | 0 |
+| 4 | T2 | Every S1 and S1B check in the iPhone simulator, with the real backend | Checker, not a builder | - | K1, V1 | S1.1 to S1.9, S1B.1 to S1B.15 | yes | done | 1 |
 | 4 | R3 | Independent review: code, security, privacy | Reviewer, not a builder | - | K1 | - | no | done | 1 |
-| 5 | R4 | Fix what V1, T2 and R3 find. Split it by the owned files below if there is a lot | Builders | `build/1b-fixes` | T2, R3 | the failed checks | - | todo | 0 |
+| 5 | R4 | Fix what V1, T2 and R3 find. Split it by the owned files below if there is a lot | Builders | `build/1b-fixes` | T2, R3 | the failed checks | - | done | 1 |
 
 D1 and D2 take turns: D1 first, while D2 writes code. Wave 2 only needs E1, so E2 and E3 can start beside them. Start E4 and E5 when D1 or D2 finishes. V1 runs before T2, never beside it.
 
@@ -193,14 +200,14 @@ The limits under "Building 1B" still apply: at most 4 agents, one heavy job at a
 
 | Wave | ID | Task | Agent | Branch | Depends on | Checks | Heavy | State | Tries |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | N0 | API types, tables and errors for saved plans | Architect | `docs/s2-architecture` | - | - | no | checking | 1 |
-| 1 | N1 | Screens: email, code, save, saved plans, one saved plan, account | UI/UX designer | `design/s2` | - | - | no | todo | 0 |
-| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 6-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | todo | 0 |
-| 1 | N3 | Request limits, and the daily job that deletes old IP addresses and unfinished accounts | Backend | `build/s2-limits` | - | S2.13, S2.15 | yes | todo | 0 |
-| 2 | N4 | Plan tables closed to everyone, the shared owner check and lock, listing and deleting plans, deleting accounts, and the 30-day job | Backend | `build/s2-plans` | N0, N3 | S2.1, S2.2, S2.12, S2.14 | yes | todo | 0 |
+| 1 | N0 | API types, tables and errors for saved plans | Architect | `docs/s2-architecture` | - | - | no | done | 1 |
+| 1 | N1 | Screens: email, code, save, saved plans, one saved plan, account | UI/UX designer | `design/s2` | - | - | no | done | 1 |
+| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 6-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | doing | 1 |
+| 1 | N3 | Request limits, and the daily job that deletes old IP addresses and unfinished accounts | Backend | `build/s2-limits` | - | S2.13, S2.15 | yes | done | 1 |
+| 2 | N4 | Plan tables closed to everyone, the shared owner check and lock, listing and deleting plans, deleting accounts, and the 30-day job | Backend | `build/s2-plans` | N0, N3 | S2.1, S2.2, S2.12, S2.14 | yes | done | 1 |
 | 2 | N5 | Login in the app: one shared connection, a safely stored login, code errors, logout | Mobile A | `build/s2-session` | N2 | S2.1, S2.6 to S2.8 | no | todo | 0 |
 | 3 | N6 | Email, code and account screens | Mobile A | `build/s2-account` | N1, N5 | S2.6 to S2.8, S2.14 | no | todo | 0 |
-| 3 | N7 | Plan functions: save, open, decline, start again, finalize and undo | Backend | `build/s2-plan-functions` | N4 | S2.2 to S2.5, S2.9 to S2.11, S2.17 | yes | todo | 0 |
+| 3 | N7 | Plan functions: save, open, decline, start again, finalize and undo | Backend | `build/s2-plan-functions` | N4 | S2.2 to S2.5, S2.9 to S2.11, S2.17 | yes | doing | 1 |
 | 4 | N8 | App base for saved plans: API calls, unsaved plan kept on the phone, login around the whole app, made-up plans for tests | Mobile A | `build/s2-app-base` | N0, N5 | S2.8, S2.9 | no | todo | 0 |
 | 5 | N9 | Home entry and the list of saved plans | Mobile B | `build/s2-list` | N1, N8 | S2.1, S2.3, S2.12 | no | todo | 0 |
 | 5 | N10 | "Save this plan" on the results, and the save screen | Mobile C | `build/s2-save` | N1, N6, N8 | S2.3, S2.8 to S2.10 | no | todo | 0 |

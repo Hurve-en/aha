@@ -73,13 +73,15 @@ export type PlanView = SuggestOutingsResponse & {
   closed_place_ids: string[];  // stops of final_outing that closed since
   deletes_at: string;          // ISO 8601. From this moment the plan is gone. Every change moves it 30 days ahead
 };
-export type PlanSummary = Pick<PlanView, "id" | "title" | "categories" | "deletes_at"> & { is_final: boolean };
+export type PlanSummary = Pick<PlanView, "id" | "title" | "categories" | "budget_pesos" | "deletes_at"> & { is_final: boolean };
 
 // list_plans takes {} and returns PlanSummary[], last changed first
-// get_plan, restore_places and undo_final return PlanView. delete_plan returns nothing, also when there was no such plan
+// get_plan and undo_final return PlanView. keep_plan returns PlanSummary. delete_plan returns nothing, also when there was no such plan
 export type PlanRequest = { p_plan_id: string };
 // decline_places returns PlanView. "See more" sends the first place of every shown outing
 export type DeclinePlacesRequest = PlanRequest & { p_place_ids: string[] }; // 1 to 15
+// restore_places returns PlanView. To undo the last decline, send the places it declined. Without a list, everything comes back
+export type RestorePlacesRequest = PlanRequest & { p_place_ids?: string[] };
 // finalize_plan returns PlanView
 export type FinalizePlanRequest = PlanRequest & { p_place_ids: string[] };  // every stop of one shown outing, in order
 // delete_account takes {} and returns nothing

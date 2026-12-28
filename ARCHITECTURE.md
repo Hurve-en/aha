@@ -535,15 +535,16 @@ sequenceDiagram
 
 ### What each function must get right
 
-- **`create_plan`:** checks the search input with `check_outing_input`, then the title and names. If the id exists, it compares the whole request with the saved plan. The same owner and content returns that plan, also after places were declined. Anything else is `id_already_used`.
+- **`create_plan`:** checks the search input with `check_outing_input`, then the title and names. An empty id gets `id_already_used` before anything is written, because Postgres would log the title with its own error. If the id exists, it compares the whole request with the saved plan. The same owner and content returns that plan, also after places were declined. Anything else is `id_already_used`.
 - **`get_plan`:** never runs `check_outing_input`. An area we later switch off would otherwise lock people out of their own plan.
 - **`decline_places`:** takes 1 to 15 known places in the plan's categories, or answers `unknown_place`. If no outing would be left, it answers `nothing_left` and saves nothing. Places already declined are ignored, so tapping "See more" twice, or on two phones with the same list, skips only one page.
+- **`restore_places`:** brings back the places in the optional list, or everything without one. An empty list, or places that weren't declined, change nothing.
 - **`finalize_plan`:** takes every stop, so nobody can finalize something they didn't see. If that outing is no longer among the 5 shown, it answers `outing_not_suggested`.
-- **Declining or finalizing something else on a final plan** answers `plan_final`.
+- **Declining, bringing places back, or finalizing something else on a final plan** answers `plan_final`.
 - **`keep_plan`:** sets `deletes_at` to 30 days after the tap, also for a final plan. It never adds 30 days to what is left, so tapping again doesn't add up, and a plan never lasts longer than 30 days without another tap. A plan past its time can't be brought back: `not_found`.
 - **`delete_plan`** answers the same whether it deleted a plan or not.
 - **`outings` stays filled in when a plan is final,** so undoing needs no second answer shape. The app shows only `final_outing`.
-- **Outings use `private.rank_outings` with the declined places as `p_left_out`,** and `private.explain_outings` gets the same list.
+- **`suggest_outings` and saved plans share `private.search_answer`.** A plan passes its declined places, and both the ranking and the price explanation leave them out.
 
 ### What the app does with each error
 
@@ -637,7 +638,7 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 | `list_plans` | My plans, last changed first | Signed in | 2 |
 | `get_plan` | One plan, with its outings calculated now | Owner | 2 |
 | `decline_places` | "See more", or replace one place | Owner | 2 |
-| `restore_places` | "Start again from the fairest": forgets all declined places | Owner | 2 |
+| `restore_places` | "Start again from the fairest": forgets all declined places. With a list, only those, to undo the last decline | Owner | 2 |
 | `finalize_plan` | Picks one shown outing | Owner | 2 |
 | `undo_final` | Opens the plan again | Owner | 2 |
 | `keep_plan` | "Keep 30 more days". Takes `PlanRequest`, returns `PlanSummary` | Owner | 2 |
@@ -729,13 +730,15 @@ export type PlanView = SuggestOutingsResponse & {
   closed_place_ids: string[];  // stops of final_outing that closed since
   deletes_at: string;          // ISO 8601. From this moment the plan is gone. Every change moves it 30 days ahead
 };
-export type PlanSummary = Pick<PlanView, "id" | "title" | "categories" | "deletes_at"> & { is_final: boolean };
+export type PlanSummary = Pick<PlanView, "id" | "title" | "categories" | "budget_pesos" | "deletes_at"> & { is_final: boolean };
 
 // list_plans takes {} and returns PlanSummary[], last changed first
-// get_plan, restore_places and undo_final return PlanView. delete_plan returns nothing, also when there was no such plan
+// get_plan and undo_final return PlanView. keep_plan returns PlanSummary. delete_plan returns nothing, also when there was no such plan
 export type PlanRequest = { p_plan_id: string };
 // decline_places returns PlanView. "See more" sends the first place of every shown outing
 export type DeclinePlacesRequest = PlanRequest & { p_place_ids: string[] }; // 1 to 15
+// restore_places returns PlanView. To undo the last decline, send the places it declined. Without a list, everything comes back
+export type RestorePlacesRequest = PlanRequest & { p_place_ids?: string[] };
 // finalize_plan returns PlanView
 export type FinalizePlanRequest = PlanRequest & { p_place_ids: string[] };  // every stop of one shown outing, in order
 // delete_account takes {} and returns nothing
