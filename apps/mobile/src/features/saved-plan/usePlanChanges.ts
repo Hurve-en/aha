@@ -50,7 +50,8 @@ export function usePlanChanges(opened: PlanView, firstNotice: StripProps | null,
         });
       }
     }
-    setFailure({ change, words: changeFailureText(error) });
+    // A copy changes nothing in the backend, so there is no doubt about it.
+    setFailure({ change, words: change === 'copy' ? { title: "The copy wasn't made", body: 'Try again.' } : changeFailureText(error) });
   }
 
   const start = <T>(change: Change, request: () => Promise<ApiResult<T>>, { onDone, onRefused }: Options<T>) =>

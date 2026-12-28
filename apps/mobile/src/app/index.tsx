@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,6 +18,10 @@ export default function HomeScreen() {
   const unsaved = useUnsaved();
   const isDeleted = deleted === '1' && status === 'signed_out';
 
+  // Said once: leaving Home takes it away.
+  const navigation = useNavigation<{ setParams: (params: object) => void }>();
+  useFocusEffect(useCallback(() => () => navigation.setParams({ deleted: undefined }), [navigation]));
+
   return (
     <Screen
       background="lilac"
@@ -27,11 +32,10 @@ export default function HomeScreen() {
           {unsaved ? <UnsavedCard unsaved={unsaved} /> : null}
           <Button label="Start a plan" onPress={() => router.navigate('/group')} />
           <View style={styles.link}>
-            {status === 'signed_in' ? (
-              <Link label="Saved plans" onPress={() => router.push('/plans')} />
-            ) : (
+            {status === 'signed_in' ? <Link label="Saved plans" onPress={() => router.push('/plans')} /> : null}
+            {status === 'signed_out' ? (
               <Link label="Log in to open saved plans" onPress={() => router.push('/login?next=plans')} />
-            )}
+            ) : null}
           </View>
         </>
       }

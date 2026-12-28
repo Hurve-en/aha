@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { listAreas, type ApiResult } from '../../api';
+import { listAreas, type ApiFailure, type ApiResult } from '../../api';
 import { Button, IconButton, KindPicture, Link, MessageScreen, Sheet, Strip, Text, usePhoneLayout, type SheetProps } from '../../components';
 import { usePlan, type PlanState } from '../../plan';
 import {
@@ -60,7 +60,12 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
     setAsking(next);
   };
 
-  const change = (name: Change, request: () => Promise<ApiResult<PlanView>>, declined: string[] = lastDeclined) =>
+  const change = (
+    name: Change,
+    request: () => Promise<ApiResult<PlanView>>,
+    declined: string[] = lastDeclined,
+    onRefused?: (error: ApiFailure) => boolean,
+  ) =>
     start(name, request, {
       onDone: (changed) => {
         ask(null);
@@ -68,23 +73,16 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
         setIsLast(false);
         show(changed);
       },
+      onRefused,
     });
 
   const decline = (name: Change, stops: OutingStop[], onNothingLeft: () => void) => {
     const ids = stops.map((stop) => stop.id);
     setStaying(null);
-    return start(name, () => declinePlaces(id, ids), {
-      onDone: (changed) => {
-        ask(null);
-        setLastDeclined(ids);
-        setIsLast(false);
-        show(changed);
-      },
-      onRefused: (error) => {
-        const isNothingLeft = error.kind === 'refused' && error.code === 'nothing_left';
-        if (isNothingLeft) onNothingLeft();
-        return isNothingLeft;
-      },
+    return change(name, () => declinePlaces(id, ids), ids, (error) => {
+      const isNothingLeft = error.kind === 'refused' && error.code === 'nothing_left';
+      if (isNothingLeft) onNothingLeft();
+      return isNothingLeft;
     });
   };
   const declineOne = (stop: OutingStop) =>
