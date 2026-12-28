@@ -64,7 +64,7 @@ function StopRow({ category, isOffered }: { category: CategoryId; isOffered: boo
         }}
         style={({ pressed }) => [styles.move, pressed && styles.movePressed]}
       >
-        <Text variant="support" weight="bold" color="green">
+        <Text variant="support" weight="bold">
           Make {earlier}
         </Text>
       </Pressable>
@@ -84,7 +84,7 @@ function StopRow({ category, isOffered }: { category: CategoryId; isOffered: boo
         style={({ pressed }) => [styles.touch, pressed && styles.touchPressed]}
       />
       <View pointerEvents="none">
-        <Icon name={icon} color={isPicked ? 'green' : isOff ? 'inkMuted' : 'ink'} />
+        <Icon name={icon} color={isOff ? 'inkMuted' : 'ink'} />
       </View>
       <View pointerEvents="box-none" style={styles.words}>
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -105,7 +105,7 @@ function StopRow({ category, isOffered }: { category: CategoryId; isOffered: boo
         style={[styles.badge, isPicked && styles.badgePicked, isOff && styles.badgeOff]}
       >
         {isPicked ? (
-          <Text variant="support" weight="bold" color="onGreen" maxFontSizeMultiplier={1.2}>
+          <Text variant="support" weight="bold" color="onInk" maxFontSizeMultiplier={1.2}>
             {position + 1}
           </Text>
         ) : null}
@@ -116,23 +116,24 @@ function StopRow({ category, isOffered }: { category: CategoryId; isOffered: boo
 
 // The same in every state, so the words don't move when a row is picked.
 const BORDER = 2;
+export const ROW_HEIGHT = 64;
 
 const styles = StyleSheet.create({
   list: { gap: space.sm },
   row: {
-    minHeight: size.choiceRow,
+    minHeight: ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
     paddingHorizontal: space.md,
-    borderRadius: radius.control,
+    borderRadius: radius.field,
     borderWidth: BORDER,
-    borderColor: color.line,
+    borderColor: color.divider,
   },
-  picked: { backgroundColor: color.greenTint, borderColor: color.green },
-  off: { backgroundColor: color.surfaceMuted, borderColor: color.surfaceMuted },
-  touch: { ...StyleSheet.absoluteFill, borderRadius: radius.control - BORDER },
-  touchPressed: { backgroundColor: color.greenTint },
+  picked: { backgroundColor: color.paper, borderColor: color.ink },
+  off: { backgroundColor: color.off, borderColor: color.off },
+  touch: { ...StyleSheet.absoluteFill, borderRadius: radius.field - BORDER },
+  touchPressed: { backgroundColor: color.paper },
   words: { flex: 1, paddingVertical: space.sm, paddingLeft: space.sm },
   // Room for the button's `hitSlop`, so a tap that just misses it doesn't remove the stop.
   moveSpace: { padding: space.sm },
@@ -142,21 +143,21 @@ const styles = StyleSheet.create({
     minHeight: size.minTouch,
     justifyContent: 'center',
     paddingHorizontal: space.sm,
-    borderRadius: radius.control,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: color.lineStrong,
-    backgroundColor: color.surface,
+    borderColor: color.outline,
+    backgroundColor: color.ground,
   },
-  movePressed: { backgroundColor: color.greenTint },
+  movePressed: { backgroundColor: color.paper },
   badge: {
     width: size.icon,
     height: size.icon,
     borderRadius: radius.full,
     borderWidth: 1.5,
-    borderColor: color.lineStrong,
+    borderColor: color.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgePicked: { backgroundColor: color.green, borderColor: color.green },
+  badgePicked: { backgroundColor: color.ink, borderColor: color.ink },
   badgeOff: { opacity: 0 },
 });

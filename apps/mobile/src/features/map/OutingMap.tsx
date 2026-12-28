@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   plain: { backgroundColor: color.mapSea },
   backSwipeEdge: { position: 'absolute', top: 0, bottom: 0, left: 0, width: space.xl },
   creditOver: { position: 'absolute', top: space.xs, left: space.sm, right: BUTTON_ROOM },
-  creditAbove: { minHeight: size.minTouch, justifyContent: 'center', paddingHorizontal: space.sm, backgroundColor: color.surface },
+  creditAbove: { minHeight: size.minTouch, justifyContent: 'center', paddingHorizontal: space.sm, backgroundColor: color.ground },
   sizeButton: {
     position: 'absolute',
     top: space.sm,
@@ -184,10 +184,10 @@ const styles = StyleSheet.create({
     height: size.minTouch,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.control,
+    borderRadius: radius.field,
     borderWidth: 1,
-    borderColor: color.lineStrong,
-    backgroundColor: color.surface,
+    borderColor: color.outline,
+    backgroundColor: color.ground,
   },
-  pressed: { backgroundColor: color.surfaceMuted },
+  pressed: { backgroundColor: color.paper },
 });

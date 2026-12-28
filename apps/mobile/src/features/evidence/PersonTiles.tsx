@@ -2,12 +2,13 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon, Text } from '../../components';
 import type { PersonTravel } from '../../outing';
-import { color, radius, size, space } from '../../theme';
+import { color, radius, space } from '../../theme';
 import { TripTime } from '../results/TripTime';
 import { usePhoneLayout } from '../results/usePhoneLayout';
 import { spokenTravel, sumWords } from './words';
 
 const PER_LINE = 5;
+const TILE_HEIGHT = 54;
 /** The half tile shows that the line scrolls. */
 const SHOWN_WHEN_SCROLLING = 5.5;
 
@@ -49,7 +50,7 @@ type PersonTileProps = { travel: PersonTravel; longest: number; isAlone: boolean
 
 function PersonTile({ travel, longest, isAlone, width, hasAreaLine }: PersonTileProps) {
   const { person, toFirstStop, betweenMinutes, totalMinutes, isLongest } = travel;
-  const quietColor = isLongest ? 'person' : 'inkMuted';
+  const quietColor = isLongest ? 'ink' : 'inkMuted';
   const shareOf = (minutes: number) => `${longest > 0 ? (minutes / longest) * 100 : 0}%` as const;
   return (
     <View
@@ -58,7 +59,7 @@ function PersonTile({ travel, longest, isAlone, width, hasAreaLine }: PersonTile
       style={[styles.tile, { width }, isLongest && styles.tileLongest]}
     >
       <View style={styles.name}>
-        {toFirstStop.needs_ferry ? <Icon name="ferry" color="ferry" small /> : null}
+        {toFirstStop.needs_ferry ? <Icon name="ferry" small /> : null}
         <Text variant="label" color={quietColor} numberOfLines={1} style={styles.nameText}>
           {person.name}
         </Text>
@@ -68,7 +69,7 @@ function PersonTile({ travel, longest, isAlone, width, hasAreaLine }: PersonTile
           {person.sharesName ? person.origin.name : ''}
         </Text>
       ) : null}
-      <TripTime minutes={totalMinutes} size="tile" color={isLongest ? 'person' : 'ink'} />
+      <TripTime minutes={totalMinutes} size="tile" />
       <View style={styles.track}>
         <View style={[styles.bar, { width: shareOf(toFirstStop.minutes), backgroundColor: color[quietColor] }]} />
         <View style={[styles.bar, styles.shared, { width: shareOf(betweenMinutes), backgroundColor: color[quietColor] }]} />
@@ -86,11 +87,11 @@ const styles = StyleSheet.create({
   // Tiles on one line stretch to the tallest, so a sum on 2 lines doesn't leave a ragged edge.
   tiles: { flexDirection: 'row', gap: space.xs, paddingHorizontal: space.md },
   wraps: { flexWrap: 'wrap' },
-  tile: { minHeight: size.personTile, paddingHorizontal: 6, paddingVertical: space.xs, borderRadius: radius.small },
-  tileLongest: { backgroundColor: color.personTint },
+  tile: { minHeight: TILE_HEIGHT, paddingHorizontal: 6, paddingVertical: space.xs, borderRadius: radius.badge },
+  tileLongest: { backgroundColor: color.paper },
   name: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   nameText: { flexShrink: 1 },
-  track: { height: 4, marginTop: 3, flexDirection: 'row', borderRadius: radius.full, backgroundColor: color.line, overflow: 'hidden' },
+  track: { height: 4, marginTop: 3, flexDirection: 'row', borderRadius: radius.full, backgroundColor: color.divider, overflow: 'hidden' },
   bar: { height: 4 },
   shared: { opacity: 0.45 },
   sum: { marginTop: 2 },

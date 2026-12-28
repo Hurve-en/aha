@@ -18,7 +18,7 @@ export default function RootLayout() {
       <DropUnsavedPlan />
       <PlanProvider>
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.surface } }} />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground } }} />
       </PlanProvider>
     </SessionProvider>
   );

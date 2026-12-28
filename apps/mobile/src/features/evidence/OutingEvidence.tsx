@@ -40,7 +40,7 @@ export function OutingEvidence({ outings, index, people, onClose }: OutingEviden
     <View style={styles.evidence}>
       <View style={styles.top}>
         <View ref={words} accessible accessibilityLabel={spoken} style={styles.words}>
-          <Text variant="evidenceTitle">{title}</Text>
+          <Text variant="name">{title}</Text>
           {details.map((detail) => (
             <Text key={detail} variant="support" color="inkMuted">
               {detail}
@@ -50,7 +50,7 @@ export function OutingEvidence({ outings, index, people, onClose }: OutingEviden
         <IconButton icon="close" label="Close" onPress={onClose} />
       </View>
       {ferry ? (
-        <Text variant="support" weight="bold" color="ferry" style={styles.line}>
+        <Text variant="support" weight="bold" style={styles.line}>
           {ferry}
         </Text>
       ) : null}
@@ -68,8 +68,8 @@ const styles = StyleSheet.create({
     gap: space.sm,
     paddingBottom: space.md,
     borderBottomWidth: 1,
-    borderBottomColor: color.line,
-    backgroundColor: color.surface,
+    borderBottomColor: color.divider,
+    backgroundColor: color.ground,
   },
   top: { flexDirection: 'row', alignItems: 'flex-start', paddingLeft: space.lg },
   words: { flex: 1, paddingTop: space.md },

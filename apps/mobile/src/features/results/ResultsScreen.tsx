@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
   showMap: { paddingHorizontal: space.lg, paddingTop: space.sm },
   map: { flexGrow: 1, flexShrink: 0 },
   /** Covers the list instead of replacing it, so the list is still where it was. */
-  bigMap: { ...StyleSheet.absoluteFill, backgroundColor: color.surface },
+  bigMap: { ...StyleSheet.absoluteFill, backgroundColor: color.ground },
 });

@@ -21,7 +21,7 @@ export function LoadingRows({ stopCount }: { stopCount: number }) {
     const fadeTo = (toValue: number) =>
       Animated.timing(opacity, {
         toValue,
-        duration: motion.pulse / 2,
+        duration: motion.hopLoop / 2,
         easing: Easing.bezier(...motion.easeOut),
         useNativeDriver: true,
       });
@@ -65,8 +65,8 @@ export function LoadingRows({ stopCount }: { stopCount: number }) {
 
 const styles = StyleSheet.create({
   rows: { flex: 1, overflow: 'hidden' },
-  shape: { backgroundColor: color.line, borderRadius: radius.tag },
-  number: { width: size.placePin, height: size.placePin },
+  shape: { backgroundColor: color.off, borderRadius: radius.badge },
+  number: { width: size.pin, height: size.pin },
   name: { width: '85%', height: 14, marginTop: space.xs },
   price: { width: '60%', height: 12, marginTop: space.xs },
   time: { alignItems: 'flex-end', gap: space.sm },

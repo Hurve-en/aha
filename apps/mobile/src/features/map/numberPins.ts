@@ -11,7 +11,7 @@ type Numbered = Spot & { numbers: number[]; lowest: number };
 /** Where each outing starts, or the stops of the chosen one. Pins that nearly touch are one pin with every number. */
 export function numberPins(outings: Outing[], chosen: Outing | null, pointsPerDegree: number): NumberPin[] {
   if (chosen && chosen.stops.length > 1) {
-    return joinClose(chosen.stops, map.mergeDistanceChosen / pointsPerDegree).map((pin) => toPin(pin, 'stop'));
+    return joinClose(chosen.stops, map.mergeDistanceStops / pointsPerDegree).map((pin) => toPin(pin, 'stop'));
   }
   const starts = outings.flatMap(({ stops }) => stops.slice(0, 1));
   if (chosen) {
@@ -53,7 +53,7 @@ export function numberWords(numbers: number[]): string {
 }
 
 /** The dot's middle is the exact spot, and the number stands `above` it. Sizes include the white edges. */
-export const NUMBER_PIN = { edge: 2, dot: 11, above: 5, height: size.placePin + 4 } as const;
+export const NUMBER_PIN = { edge: 2, dot: 11, above: 5, height: size.pin + 4 } as const;
 
 const SHARED_WIDTH = 44;
 const CHARACTER = 8;

@@ -36,7 +36,7 @@ export function OutingRow({ outings, index, people, isChosen, isOpen, onPress }:
     >
       <RowShape
         stopCount={outing.stops.length}
-        number={<RowNumber number={index + 1} isChosen={isChosen} isOpen={isOpen} />}
+        number={<RowNumber number={index + 1} isOpen={isOpen} />}
         time={
           <>
             <TripTime minutes={outing.longest_total_minutes} size="row" />
@@ -44,7 +44,7 @@ export function OutingRow({ outings, index, people, isChosen, isOpen, onPress }:
               {words.owner}
             </Text>
             {words.difference ? (
-              <Text variant="label" color={words.farTag ? 'person' : 'inkMuted'}>
+              <Text variant="label" color={words.farTag ? 'ink' : 'inkMuted'}>
                 {words.difference}
               </Text>
             ) : null}
@@ -53,11 +53,11 @@ export function OutingRow({ outings, index, people, isChosen, isOpen, onPress }:
       >
         {words.isFairest || words.farTag || outing.needs_ferry ? (
           <View style={styles.tags}>
-            {words.isFairest ? <Tag text="Fairest" textColor="onGreen" background="green" /> : null}
+            {words.isFairest ? <Tag text="Fairest" textColor="onInk" background="ink" /> : null}
             {words.farTag ? (
-              <Tag text={words.farTag} icon="alert-circle-outline" textColor="person" background="personTint" />
+              <Tag text={words.farTag} icon="alert-circle-outline" textColor="ink" background="ground" />
             ) : outing.needs_ferry ? (
-              <Tag text="Needs a ferry" icon="ferry" textColor="ferry" background="ferryTint" />
+              <Tag text="Needs a ferry" icon="ferry" textColor="ink" background="ground" />
             ) : null}
           </View>
         ) : null}
@@ -122,15 +122,15 @@ function Stops({ stops, price, isCut }: { stops: Outing['stops']; price: string;
 }
 
 const styles = StyleSheet.create({
-  tinted: { backgroundColor: color.greenTint },
-  outline: { ...StyleSheet.absoluteFill, borderWidth: 2, borderColor: color.green },
+  tinted: { backgroundColor: color.paper },
+  outline: { ...StyleSheet.absoluteFill, borderWidth: 2, borderColor: color.ink },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
     paddingHorizontal: space.sm,
-    borderRadius: radius.tag,
+    borderRadius: radius.badge,
   },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.iconSmall },
   shrinks: { flexShrink: 1 },

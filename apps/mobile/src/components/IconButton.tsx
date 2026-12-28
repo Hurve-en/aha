@@ -14,5 +14,5 @@ export function IconButton({ icon, label, onPress }: IconButtonProps) {
 }
 
 const styles = StyleSheet.create({
-  button: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
+  button: { width: size.iconButton, height: size.iconButton, alignItems: 'center', justifyContent: 'center' },
 });

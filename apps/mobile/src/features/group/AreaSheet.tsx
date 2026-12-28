@@ -33,7 +33,7 @@ export function AreaSheet({ traveller, areas, areasInPlan, onChoose, onRemove, o
         </View>
         {isOrganizer(traveller) ? null : (
           <Pressable accessibilityRole="button" onPress={onRemove} style={styles.remove}>
-            <Text variant="support" weight="bold" color="green" style={styles.link}>
+            <Text variant="support" weight="bold" style={styles.link}>
               Remove {who} from the plan
             </Text>
           </Pressable>
@@ -51,7 +51,7 @@ export function AreaSheet({ traveller, areas, areasInPlan, onChoose, onRemove, o
 function LoadingAreas() {
   return (
     <View style={styles.loading}>
-      <ActivityIndicator color={color.green} />
+      <ActivityIndicator color={color.ink} />
       <Text color="inkMuted">Loading areas</Text>
     </View>
   );
@@ -147,7 +147,7 @@ function AreaRow({ area, isChosen, onPress }: { area: Area; isChosen: boolean; o
           {location}
         </Text>
       </View>
-      {isChosen ? <Icon name="check" color="green" /> : null}
+      {isChosen ? <Icon name="check" /> : null}
     </Pressable>
   );
 }
@@ -155,7 +155,7 @@ function AreaRow({ area, isChosen, onPress }: { area: Area; isChosen: boolean; o
 const MAX_QUERY_LENGTH = 60;
 
 const styles = StyleSheet.create({
-  sheet: { flex: 1, paddingTop: space.sm, backgroundColor: color.surface },
+  sheet: { flex: 1, paddingTop: space.sm, backgroundColor: color.ground },
   top: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.lg },
   title: { flex: 1 },
   remove: { minHeight: size.minTouch, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: space.lg },
@@ -168,27 +168,27 @@ const styles = StyleSheet.create({
     marginTop: space.xs,
     marginHorizontal: space.lg,
     paddingHorizontal: space.md,
-    borderRadius: radius.control,
+    borderRadius: radius.field,
     borderWidth: 2,
-    borderColor: color.green,
+    borderColor: color.ink,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
   },
   // No line height: iOS moves the text in a one-line field off centre when it has one.
-  input: { flex: 1, minHeight: size.touch, fontFamily: type.body.fontFamily, fontSize: type.body.fontSize, color: color.ink },
+  input: { flex: 1, minHeight: size.iconButton, fontFamily: type.body.fontFamily, fontSize: type.body.fontSize, color: color.ink },
   noMatch: { paddingHorizontal: space.lg, paddingTop: space.lg },
   sectionTitle: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm },
   row: {
-    minHeight: size.listRow,
+    minHeight: size.personRow,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
     borderBottomWidth: 1,
-    borderBottomColor: color.line,
+    borderBottomColor: color.divider,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
   },
-  rowTinted: { backgroundColor: color.greenTint },
+  rowTinted: { backgroundColor: color.paper },
   rowText: { flex: 1 },
 });

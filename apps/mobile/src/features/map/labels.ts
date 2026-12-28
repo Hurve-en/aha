@@ -28,7 +28,7 @@ export function personLabels(people: Person[], chosen: Outing | null, pointsPerD
   });
   const groups = groupByArea(members);
   const isShort = groups.length >= map.initialsFromAreas;
-  const minDistance = (chosen ? map.mergeDistanceChosen : map.mergeDistance) / pointsPerDegree;
+  const minDistance = (chosen ? map.mergeDistanceStops : map.mergeDistance) / pointsPerDegree;
 
   return mergeClose(groups, minDistance).map((group) => {
     const isLongest = hasLongest(group);

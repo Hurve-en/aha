@@ -1,22 +1,19 @@
 import { Text as NativeText, type TextProps as NativeTextProps } from 'react-native';
 
-import { color as colors, font, type, type Color } from '../theme';
+import { color as colors, font, maxScale, type, type Color, type TextVariant } from '../theme';
 
 export type TextProps = NativeTextProps & {
-  variant?: keyof typeof type;
+  variant?: TextVariant;
   color?: Color;
-  /** Only where the design system names a second weight, such as a chip or the line under a screen title. */
+  /** Only where the design system names a second weight, such as `support` in bold for a price. */
   weight?: keyof typeof font;
 };
 
-const MAX_BIG_NUMBER_SCALE = 1.4;
-
-/** All text in the app. It grows with the phone's text size. */
+/** All text in the app. It grows with the phone's text size, up to the limit of its variant. */
 export function Text({ variant = 'body', color = 'ink', weight, style, ...props }: TextProps) {
-  const isBig = variant === 'bigNumber' || variant === 'bigUnit';
   return (
     <NativeText
-      maxFontSizeMultiplier={isBig ? MAX_BIG_NUMBER_SCALE : undefined}
+      maxFontSizeMultiplier={maxScale[variant]}
       {...props}
       style={[type[variant], { color: colors[color] }, weight && { fontFamily: font[weight] }, style]}
     />

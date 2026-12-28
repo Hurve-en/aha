@@ -37,7 +37,7 @@ export function Screen({ children, header, footer, scroll = true }: ScreenProps)
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.surface },
+  screen: { flex: 1, backgroundColor: color.ground },
   content: { flex: 1 },
   scrollContent: { flexGrow: 1 },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },

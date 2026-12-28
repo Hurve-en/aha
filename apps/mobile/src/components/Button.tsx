@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import { color, radius, size, space, type Color } from '../theme';
+import { color, radius, size, space } from '../theme';
 import { Text } from './Text';
 
 export type ButtonProps = {
@@ -10,8 +10,6 @@ export type ButtonProps = {
   loading?: boolean;
   /** Turns the button off and is shown above it, so a button is never off without a reason. */
   disabledReason?: string | null;
-  /** Use `person` when the reason is about a person, such as "Dea still needs an area". */
-  reasonColor?: Extract<Color, 'inkMuted' | 'person'>;
   /** As wide as its text, for use inside a row. */
   compact?: boolean;
 };
@@ -22,16 +20,15 @@ export function Button({
   kind = 'main',
   loading = false,
   disabledReason,
-  reasonColor = 'inkMuted',
   compact = false,
 }: ButtonProps) {
   const isOff = Boolean(disabledReason);
-  const textColor = isOff ? 'inkMuted' : kind === 'main' ? 'onGreen' : 'green';
+  const textColor = isOff ? 'inkMuted' : kind === 'main' ? 'onInk' : 'ink';
 
   return (
     <View style={styles.group}>
       {disabledReason ? (
-        <Text variant="support" weight="bold" color={reasonColor} style={styles.reason}>
+        <Text variant="support" weight="bold" style={styles.reason}>
           {disabledReason}
         </Text>
       ) : null}
@@ -71,17 +68,17 @@ const styles = StyleSheet.create({
     minHeight: size.button,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
-    borderRadius: radius.control,
+    borderRadius: radius.field,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  compact: { minHeight: size.touch, paddingHorizontal: space.md },
-  main: { backgroundColor: color.green, borderColor: color.green },
-  mainPressed: { backgroundColor: color.greenPressed, borderColor: color.greenPressed },
-  second: { backgroundColor: color.surface, borderColor: color.lineStrong },
-  secondPressed: { backgroundColor: color.greenTint },
-  off: { backgroundColor: color.line, borderColor: color.line },
+  compact: { minHeight: size.iconButton, paddingHorizontal: space.md },
+  main: { backgroundColor: color.ink, borderColor: color.ink },
+  mainPressed: { backgroundColor: color.inkPressed, borderColor: color.inkPressed },
+  second: { backgroundColor: color.ground, borderColor: color.outline },
+  secondPressed: { backgroundColor: color.paper },
+  off: { backgroundColor: color.off, borderColor: color.off },
   label: { textAlign: 'center' },
   hidden: { opacity: 0 },
 });

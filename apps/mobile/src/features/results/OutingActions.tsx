@@ -22,7 +22,7 @@ export function OutingActions({ outing }: { outing: Outing }) {
               onPress={() => askForDirections(stop)}
               style={styles.link}
             >
-              <Text variant="support" weight="bold" color="green" style={styles.linkText}>
+              <Text variant="support" weight="bold" style={styles.linkText}>
                 Directions
               </Text>
             </Pressable>
@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
     borderBottomWidth: 1,
-    borderBottomColor: color.line,
-    backgroundColor: color.surface,
+    borderBottomColor: color.divider,
+    backgroundColor: color.ground,
   },
   stop: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   name: { flex: 1 },

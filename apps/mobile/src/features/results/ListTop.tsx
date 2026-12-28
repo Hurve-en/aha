@@ -1,10 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Text } from '../../components';
-import { color, size, space } from '../../theme';
+import { color, space } from '../../theme';
 import { travelNoun } from './words';
 
 const WHY_HEIGHT = 44;
+const TITLES_HEIGHT = 24;
 
 /** Stays above the list: why number 1 is first, or what the app is doing, then the column titles. */
 export function ListTop({ why, detail, stopCount }: { why: string; detail?: string; stopCount: number }) {
@@ -35,14 +36,14 @@ export function ListTop({ why, detail, stopCount }: { why: string; detail?: stri
 const styles = StyleSheet.create({
   why: { minHeight: WHY_HEIGHT, paddingHorizontal: space.lg, paddingBottom: space.xs },
   titles: {
-    minHeight: size.columnHeader,
+    minHeight: TITLES_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.md,
     paddingHorizontal: space.lg,
     borderBottomWidth: 1,
-    borderBottomColor: color.line,
+    borderBottomColor: color.divider,
   },
   title: { flexShrink: 1 },
 });

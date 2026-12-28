@@ -36,7 +36,7 @@ export function PriceField({ onHintResize }: { onHintResize: () => void }) {
             style={styles.done}
           >
             {({ pressed }) => (
-              <Text variant="button" color={pressed ? 'greenPressed' : 'green'}>
+              <Text variant="button" color={pressed ? 'inkPressed' : 'ink'}>
                 Done
               </Text>
             )}
@@ -97,16 +97,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.xs,
     paddingLeft: space.md,
-    borderRadius: radius.control,
+    borderRadius: radius.field,
     borderWidth: 2,
-    borderColor: color.lineStrong,
+    borderColor: color.outline,
   },
-  fieldTyping: { borderColor: color.green },
+  fieldTyping: { borderColor: color.ink },
   fieldOver: { borderColor: color.danger },
   // No line height: iOS moves the text in a one-line field off centre when it has one.
   input: {
     flex: 1,
-    minHeight: size.touch,
+    minHeight: size.iconButton,
     fontFamily: type.name.fontFamily,
     fontSize: type.name.fontSize,
     color: color.ink,

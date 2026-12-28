@@ -33,7 +33,7 @@ export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeFi
             {count(leftOut, 'place', 'places')} left out, price unknown
           </Text>
           <Pressable accessibilityRole="button" onPress={onChangeFilters} style={styles.link}>
-            <Text variant="support" weight="bold" color="green" style={styles.linkText}>
+            <Text variant="support" weight="bold" style={styles.linkText}>
               Change filters
             </Text>
           </Pressable>

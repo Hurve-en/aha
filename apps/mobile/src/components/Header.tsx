@@ -27,8 +27,8 @@ export function Header({ title, subtitle, onBack, action }: HeaderProps) {
 }
 
 const styles = StyleSheet.create({
-  bar: { minHeight: size.appBar, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs },
+  bar: { minHeight: size.iconButton, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.xs },
   titles: { flex: 1 },
   centred: { textAlign: 'center' },
-  balance: { width: size.touch },
+  balance: { width: size.iconButton },
 });
