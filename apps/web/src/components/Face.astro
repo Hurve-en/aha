@@ -1,0 +1,27 @@
+---
+// Decoration: always write the person's name next to it. Give it a size with a class.
+import type { HTMLAttributes } from 'astro/types';
+import { faces } from '../shapes';
+
+interface Props extends HTMLAttributes<'svg'> {
+  /** The person's place in the plan, starting at 0 */
+  person: 0 | 1 | 2 | 3 | 4;
+}
+
+const { person, ...rest } = Astro.props;
+const { path, eyeY } = faces[person];
+---
+
+<svg viewBox="0 0 80 80" fill="var(--color-ink)" {...rest} aria-hidden="true">
+  <path d={path}></path>
+  <g fill="var(--color-on-ink)">
+    <circle cx="30" cy={eyeY} r="4.5"></circle>
+    <circle cx="50" cy={eyeY} r="4.5"></circle>
+  </g>
+  <path
+    d={`M32 ${eyeY + 10}q8 7 16 0`}
+    fill="none"
+    stroke="var(--color-on-ink)"
+    stroke-width="4"
+    stroke-linecap="round"></path>
+</svg>
