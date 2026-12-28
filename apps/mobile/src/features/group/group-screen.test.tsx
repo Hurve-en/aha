@@ -1,8 +1,9 @@
 import type { Area } from '@aha/api';
-import { beforeEach, expect, jest, test } from '@jest/globals';
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { screen, userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
+import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
 
 import { listAreas, type ApiResult } from '../../api';
 import GroupScreen from '../../app/group';
@@ -46,8 +47,16 @@ const press = (name: string) => userEvent.press(button(name));
 const continueButton = () => button('Choose what to do');
 const search = (text: string) => userEvent.type(screen.getByLabelText('Search areas'), text);
 
+const setPhone = ({ fontScale }: { fontScale: number }) =>
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+
 beforeEach(() => {
+  setPhone({ fontScale: 1 });
   jest.mocked(listAreas).mockReset().mockResolvedValue({ ok: true, data: areas });
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 test('starts with the organizer, counted as a traveller, who still needs an area', async () => {
@@ -90,7 +99,7 @@ test('adds a friend, who needs a name and then an area', async () => {
 
   await press('Add a friend');
   expect(screen.getByText('2 of 10')).toBeOnTheScreen();
-  expect(screen.getByText('Every friend needs a name')).toBeOnTheScreen();
+  expect(screen.getByText('Your new friend still needs a name and an area')).toBeOnTheScreen();
   expect(continueButton()).toBeDisabled();
 
   await userEvent.type(screen.getByLabelText("Friend's name"), '  Dea ');
@@ -100,6 +109,47 @@ test('adds a friend, who needs a name and then an area', async () => {
   await press('Choose an area for Dea');
   await press('Guava, Cebu province, mainland');
   expect(continueButton()).toBeEnabled();
+});
+
+test('the dashed shape adds a friend too, and VoiceOver hears only "Add a friend"', async () => {
+  await openGroup();
+
+  await userEvent.press(screen.getByTestId('add-shape', { includeHiddenElements: true }));
+
+  expect(screen.getByLabelText("Friend's name")).toBeOnTheScreen();
+  expect(screen.queryByTestId('add-shape')).toBeNull();
+});
+
+test.each([
+  [false, 'transform'],
+  [true, 'opacity'],
+])('with Reduce Motion %s, only the face of a new friend moves, by its %s', async (isReduced, changed) => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(isReduced);
+  await openGroup(samplePlan);
+  expect(screen.queryAllByTestId('new-face', { includeHiddenElements: true })).toHaveLength(0);
+
+  await press('Add a friend');
+
+  const faces = screen.getAllByTestId('new-face', { includeHiddenElements: true });
+  // One in the line-up and one in the row.
+  expect(faces).toHaveLength(2);
+  for (const face of faces) expect(Object.keys(StyleSheet.flatten(face.props.style))).toEqual([changed]);
+});
+
+test('with the largest text, a friend can still be added, named, given an area and removed', async () => {
+  setPhone({ fontScale: 3.1 });
+  await openGroup();
+  expect(screen.queryByTestId('add-shape', { includeHiddenElements: true })).toBeNull();
+
+  await press('Add a friend');
+  await userEvent.type(screen.getByLabelText("Friend's name"), 'Dea');
+  await press('Choose an area for Dea');
+  await search('guava');
+  await press('Guava, Cebu province, mainland');
+  expect(button('Area for Dea: Guava')).toBeOnTheScreen();
+
+  await press('Remove Dea');
+  expect(screen.queryByDisplayValue('Dea')).toBeNull();
 });
 
 test('tapping "Add a friend" again before typing a name adds only one', async () => {
@@ -152,9 +202,9 @@ test('removes a friend from the area sheet', async () => {
 test('stops at 10 people', async () => {
   await openGroup(fullPlan);
 
-  expect(screen.getByText('10 of 10')).toBeOnTheScreen();
   expect(screen.getByText('A plan can have 10 people')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: 'Add a friend' })).toBeNull();
+  expect(screen.queryByTestId('add-shape', { includeHiddenElements: true })).toBeNull();
   expect(continueButton()).toBeEnabled();
 
   await press('Remove Friend 9');

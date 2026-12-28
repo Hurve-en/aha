@@ -1,134 +1,152 @@
 import type { CategoryId } from '@aha/api';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
+import { AccessibilityInfo, Keyboard, KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, listCategories, useRequest } from '../../api';
-import { Button, CATEGORIES, Header, Message, Screen, Text } from '../../components';
-import { usePlan } from '../../plan';
+import { Button, CATEGORIES, Header, MessageScreen, Screen, Text, usePhoneLayout } from '../../components';
+import { MAX_STOPS, usePlan } from '../../plan';
 import { color, space } from '../../theme';
 import { PriceField } from './PriceField';
-import { ROW_HEIGHT, StopList } from './StopList';
-
-type ScrollViewRef = ComponentRef<typeof ScrollView>;
+import { LoadingTiles, OrderList, StopTiles } from './StopList';
 
 export function ChooseScreen() {
+  const goBack = useGoBack();
   const [load, setLoad] = useState(() => () => listCategories());
   const request = useRequest(load);
 
   if (request.status === 'failed') {
-    const { kind } = request.error;
     return (
-      <Frame footer={<Button label="Try again" onPress={request.retry} />}>
-        <Message
-          icon={kind === 'offline' || kind === 'unreachable' ? 'wifi-off' : 'alert-circle-outline'}
-          {...failureText(request.error, "We couldn't load the choices")}
-        />
-      </Frame>
+      <MessageScreen
+        {...failureText(request.error, "We couldn't load the choices")}
+        onBack={goBack}
+        buttons={[{ label: 'Try again', onPress: request.retry }]}
+      />
     );
   }
 
   if (request.status === 'loading') return <Choices offered={null} />;
 
-  // Skips a category from a newer backend that this version has no name or icon for.
+  // Skips a category from a newer backend that this version has no name or picture for.
   const offered = request.data.map(({ category }) => category).filter((id) => Object.hasOwn(CATEGORIES, id));
   if (offered.length > 0) return <Choices offered={offered} />;
 
   return (
-    <Frame footer={<Button label="Check again" onPress={() => setLoad(() => () => listCategories())} />}>
-      <Message
-        icon="alert-circle-outline"
-        title="Nothing to choose from yet"
-        body="AHA offers something to do once it knows at least 3 places for it. Everything you entered is kept."
-      />
-    </Frame>
+    <MessageScreen
+      title="Nothing to choose from yet"
+      body="AHA offers something to do once it knows at least 3 places for it. Everything you entered is kept."
+      onBack={goBack}
+      buttons={[{ label: 'Check again', onPress: () => setLoad(() => () => listCategories()) }]}
+    />
   );
 }
 
 /** `offered` is null while it loads. The price can be typed meanwhile. */
 function Choices({ offered }: { offered: CategoryId[] | null }) {
   const router = useRouter();
+  const goBack = useGoBack();
+  const insets = useSafeAreaInsets();
+  const { isCompact } = usePhoneLayout();
   const { stops, groupProblem, outingsRequest } = usePlan();
-  const scroll = useRef<ScrollViewRef>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // The price is the last thing on the screen, so the end shows both the field and its hint.
   const showPrice = () => scroll.current?.scrollToEnd();
+  const isKeyboardOpen = useKeyboard(showPrice);
 
-  useEffect(() => {
-    const listener = Keyboard.addListener('keyboardDidShow', showPrice);
-    return () => listener.remove();
-  }, []);
+  const order = stops.map((stop) => CATEGORIES[stop].label).join(', then ');
+  useOrderAnnouncement(order);
 
   const blockedReason = findBlockedReason(offered, stops) ?? (outingsRequest ? null : 'Choose what you want to do');
 
   return (
-    <Frame
-      scrollRef={scroll}
-      footer={
-        groupProblem ? (
-          <>
-            <Text variant="support" weight="bold" style={styles.centred}>
-              Someone in your group still needs a name or an area
-            </Text>
-            <Button label="Finish your group" onPress={() => router.dismissTo('/group')} />
-          </>
-        ) : (
-          <>
-            {blockedReason ? null : (
-              <Text variant="support" weight="bold" style={styles.centred}>
-                {stops.map((stop) => CATEGORIES[stop].label).join(', then ')}
-              </Text>
-            )}
-            <Button
-              label={stops.length > 1 ? 'Find fair outings' : 'Find fair places'}
-              disabledReason={blockedReason}
-              onPress={() => {
-                Keyboard.dismiss();
-                router.navigate('/results');
-              }}
-            />
-          </>
-        )
-      }
-    >
-      <View style={styles.content}>
-        {offered ? (
-          <StopList offered={offered} />
-        ) : (
-          <View style={styles.loading}>
-            <ActivityIndicator color={color.ink} />
-            <Text color="inkMuted">Checking what you can do</Text>
-          </View>
-        )}
-        <PriceField onHintResize={showPrice} />
-      </View>
-    </Frame>
-  );
-}
-
-type FrameProps = { children: ReactNode; footer: ReactNode; scrollRef?: Ref<ScrollViewRef> };
-
-/** Keeps the footer above the keyboard. `Screen` scrolls only its content for it, so this has its own scroll view. */
-function Frame({ children, footer, scrollRef }: FrameProps) {
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
-  // Opened by a link, there is no screen to go back to.
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/group'));
-  return (
     // The keyboard covers the home indicator, so the footer's space for it can go behind the keys.
     <KeyboardAvoidingView behavior="padding" keyboardVerticalOffset={-insets.bottom} style={styles.frame}>
-      <Screen header={<Header title="What do you want to do?" onBack={goBack} />} footer={footer} scroll={false}>
-        <ScrollView
-          ref={scrollRef}
-          contentInsetAdjustmentBehavior="never"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.scrollContent}
-        >
-          {children}
+      {/* `Screen` scrolls only its content for the keyboard, not the footer, so this has its own scroll view. */}
+      <Screen
+        scroll={false}
+        header={<Header onBack={goBack} />}
+        footer={
+          groupProblem ? (
+            <>
+              <Text variant="support" weight="bold" style={styles.centred}>
+                Someone in your group still needs a name or an area
+              </Text>
+              <Button label="Finish your group" onPress={() => router.dismissTo('/group')} />
+            </>
+          ) : (
+            <>
+              {blockedReason || isKeyboardOpen ? null : (
+                <Text variant="support" weight="bold" style={styles.centred}>
+                  {order}
+                </Text>
+              )}
+              <Button
+                label={stops.length > 1 ? 'Find fair outings' : 'Find fair places'}
+                disabledReason={blockedReason}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  router.navigate('/results');
+                }}
+              />
+            </>
+          )
+        }
+      >
+        <ScrollView ref={scroll} contentInsetAdjustmentBehavior="never" keyboardShouldPersistTaps="handled">
+          <View style={styles.words}>
+            <Text variant="display" accessibilityRole="header" style={isCompact ? styles.compactTitle : styles.title}>
+              What do you want to do?
+            </Text>
+            <Text color="inkMuted">
+              {stops.length < MAX_STOPS
+                ? `Pick up to ${MAX_STOPS}, in the order you'll go.`
+                : `That's ${MAX_STOPS}, the most. Tap one to remove it.`}
+            </Text>
+          </View>
+          <View style={styles.content}>
+            {offered ? <StopTiles offered={offered} /> : <LoadingTiles />}
+            {offered && stops.length > 1 ? <OrderList /> : null}
+            <View style={styles.price}>
+              <PriceField onHintResize={showPrice} />
+            </View>
+          </View>
         </ScrollView>
       </Screen>
     </KeyboardAvoidingView>
   );
+}
+
+function useGoBack() {
+  const router = useRouter();
+  // Opened by a link, there is no screen to go back to.
+  return () => (router.canGoBack() ? router.back() : router.replace('/group'));
+}
+
+function useKeyboard(onOpen: () => void): boolean {
+  const [isOpen, setIsOpen] = useState(false);
+  const opened = useEffectEvent(() => {
+    setIsOpen(true);
+    onOpen();
+  });
+  useEffect(() => {
+    const listeners = [
+      Keyboard.addListener('keyboardDidShow', () => opened()),
+      Keyboard.addListener('keyboardDidHide', () => setIsOpen(false)),
+    ];
+    return () => listeners.forEach((listener) => listener.remove());
+  }, []);
+  return isOpen;
+}
+
+/** VoiceOver says the new order after a change, but not when the screen opens. */
+function useOrderAnnouncement(order: string) {
+  const lastOrder = useRef(order);
+  useEffect(() => {
+    if (order === lastOrder.current) return;
+    lastOrder.current = order;
+    AccessibilityInfo.announceForAccessibility(order || 'Nothing picked');
+  }, [order]);
 }
 
 function findBlockedReason(offered: CategoryId[] | null, stops: CategoryId[]): string | null {
@@ -139,18 +157,12 @@ function findBlockedReason(offered: CategoryId[] | null, stops: CategoryId[]): s
   return `${label} aren't available anymore. Tap ${label} to remove it`;
 }
 
-const LOADING_ROWS = 6;
-
 const styles = StyleSheet.create({
   frame: { flex: 1, backgroundColor: color.ground },
-  scrollContent: { flexGrow: 1 },
-  content: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.lg, gap: space.sm },
+  words: { gap: 6, paddingHorizontal: space.edge, paddingTop: space.xs, paddingBottom: 14 },
+  title: { fontSize: 28, lineHeight: 30, letterSpacing: -0.8 },
+  compactTitle: { fontSize: 26, lineHeight: 28, letterSpacing: -0.8 },
+  content: { gap: 10, paddingHorizontal: space.lg, paddingBottom: 14 },
+  price: { paddingHorizontal: space.xs },
   centred: { textAlign: 'center' },
-  // About as tall as the usual list, so the price doesn't jump when it arrives.
-  loading: {
-    minHeight: LOADING_ROWS * (ROW_HEIGHT + space.sm),
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.md,
-  },
 });
