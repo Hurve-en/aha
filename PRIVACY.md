@@ -24,7 +24,7 @@ You don't have an account, but AHA may still hold a little information about you
 
 ## If you are an organizer
 
-You can get suggestions without an account. Then the names stay on your phone. Only the areas, what you want to do and the price you typed are sent to us, and we don't save them. If you save a plan, we also hold your login details, your name and your saved plans, including the stops and the price. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
+You can get suggestions without an account. Then the names stay on your phone. Only the areas, what you want to do and the price you typed are sent to us, and we don't save them. If you save a plan, we also hold your email address, your name and your saved plans, including the stops, the price and the places you declined. We send a login code to your email. The company that sends it is **[not decided]**. Your login is kept in your phone's protected storage. While you log in, your unsaved plan stays on your phone for up to 1 day. Add only people who would be fine with it, use a nickname if you can, and tell them before you add them. Share the link only with your group.
 
 ## How long we keep it
 
@@ -33,12 +33,15 @@ This is our proposal, **[not decided]**:
 | Information | Deleted |
 |---|---|
 | Friends' names, areas and answers | 30 days after the hangout starts |
-| The same, in a plan with no start time | 30 days after the plan was last changed |
+| The same, in a plan with no start time | 30 days after the plan was last changed, or after the organizer last chose to keep it |
+| Email addresses that never finished logging in | Within about 2 days |
 | IP addresses kept to block misuse | Within about a day |
+| IP address and device name of each login | When the organizer logs out on that phone or deletes the account, or within a day after 60 days without use. Then you log in again with a new code |
+| Email addresses in the login service's own logs | Supabase, which runs our login, writes them there. How long they stay is **[not known yet, to check before release]** |
 | Plans that the organizer deletes | Right away |
 | Organizer's account | When the organizer deletes it, together with its plans |
 
-Thirty days leaves time to fix a problem or answer a request after the hangout. Copies in backups may last longer; how long is **[not decided]**.
+When the 30 days end, nobody can open the plan anymore, and it is erased within about a day. Thirty days leaves time to fix a problem or answer a request after the hangout. Copies in backups may last longer; how long is **[not decided]**.
 
 ## How to have your information deleted
 
@@ -84,6 +87,11 @@ If a data breach is likely to put you at real risk of serious harm, we will tell
 **These are not the official copies.** The National Privacy Commission's site (privacy.gov.ph) refused our automated requests, so its text was not read. A search also listed an amended version of the Rules and a September 2026 draft circular on data subjects' rights there. Check this draft against both.
 
 The 30-day and 15-day periods are our proposals. We did not find them in the law.
+
+### New with saved plans
+
+- We now hold email addresses, and an email company becomes one more company that handles data for us.
+- Email addresses that never finished logging in are removed by a job that runs once a day and takes those older than 1 day.
 
 ### Questions to answer
 

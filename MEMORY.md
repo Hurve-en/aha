@@ -29,7 +29,7 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | P7 | Grow the places to about 45, with a second source for the Suroy.ph-only ones | Place data | `data/more-places` | done | 1 |
 | F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | done | 1 |
 | S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | done | 1 |
-| S2 | Slice 2: accounts and saved plans | Backend, Mobile | - | doing | 0 |
+| S2 | Slice 2: accounts and saved plans. Split into the tasks below | Backend, Mobile | `build/s2` | doing | 0 |
 | S3 | Slice 3: friend link and response page | Backend, Web | - | todo | 0 |
 | S4 | Slice 4: ratings and trending | Backend, Mobile | - | todo | 0 |
 | S5 | Slice 5: website | Web | - | todo | 0 |
@@ -170,22 +170,117 @@ D1 and D2 take turns: D1 first, while D2 writes code. Wave 2 only needs E1, so E
 - More prices are the most useful extra work: 13 of the first 47 places have none, and 5 of them are games.
 
 **Later slices**
-- **Slice 2:** a saved plan keeps its stops in order and its price. Declining works on places, not outings: "See more" declines the first place of each outing, and the organizer can decline only the cafe. Finalizing picks a whole outing.
-- **Slice 3:** friends answer for each stop. Outings are listed A to Z by their first place, without any travel times. The start time is for the first stop.
+- **Slice 3:** friends answer for each stop. Outings are listed A to Z by their first place, without any travel times. The start time is for the first stop, and is first asked for when sharing.
 - **Slice 4:** every stop must be trending, so the free lookups run out sooner.
-- The slice 2 and 3 types in `packages/api/index.ts` still have one category and one final place. Change them when those slices start, not now.
+- The slice 3 types are written when it starts. The old guesses are removed.
 
-**Before the backend goes online** (from the slice 1 review)
-- The public key can read `places` and `travel_times` nested inside each other, so one short request can return many megabytes. Make `suggest_places` and `list_categories` `security definer`, then stop public reading of those two tables.
-- Add the OpenStreetMap licence line to `seed.sql`, through `make-seed.ts`.
+## Slice 2: accounts and saved plans
+Hurveen approved it on 2026-12-27. Slice 2 is built and tested on the local Supabase. **Its saved plans go online only after N13 to N15 pass.** 1B's search database goes online first, in his Supabase project. All slice 2 work merges into **`build/s2`**, which has all of 1B. When `build/1b` changes, merge it into `build/s2`. 1B reaches `dev` first, then slice 2.
+
+**Rules** (checks S2.1 to S2.17 in `PRD.md`)
+1. **Login:** email and a 6-digit code, only when saving a plan or opening saved plans. A new email makes an account by itself. A code works once, for 10 minutes. A new one can be asked for after 60 seconds.
+2. **Wrong and expired codes get the same message,** because the login service gives the same answer for both. The app never says whether an email already has an account.
+3. **Nothing is lost while logging in.** iOS may close the app while someone reads the email. So the unsaved plan is kept on the phone from the moment login starts. It is removed when the plan is saved, at logout, or after 1 day.
+4. **Saving asks for** a title (filled in from the stops, such as "Mall, then cafe") and the organizer's real name instead of "You". Names must differ, ignoring capitals and outer spaces. 1 to 10 people.
+5. **Saving twice gives one plan.** The app makes the plan's id before the first try and uses it for every retry. If the form changes afterwards, it is a new plan with a new id.
+6. **Suggestions are calculated each time a plan is opened, not stored.** We store the people, stops, price and declined places. The answer stays the same until our place data changes. A closed place then leaves by itself.
+7. **"See more"** declines the first place of every shown outing. The organizer can also decline any single place. Up to 5 outings are shown again, or fewer.
+8. **The far-friend rule is recalculated after every decline.** The lowest total comes from the outings still possible, not only the shown ones, because the group can only compare with what it can still choose. So a moved-down outing can move back up. If two outings are both far for most, a decline can also clear only one of them, and the other then drops below it (N7 needs a test for it).
+9. **If nothing would be left, nothing changes,** and the app says there are no more.
+10. **"Start again from the fairest"** clears the declined places. Without it, "See more" is a trap: people can't return to the better outings.
+11. **Finalizing** picks one whole outing. The app sends every place in it, so nobody can finalize something they didn't see. The organizer can undo it.
+12. **A final outing stays, even if a place closes later.** The app then says "This place may have closed".
+13. **A saved plan can't be edited yet.** "Change people or stops" copies it into the form, and saving makes a new plan.
+14. **Plans are deleted 30 days after their last change.** The plan shows that date. From that moment nobody can open it, and the daily job removes it. Opening a plan doesn't count as a change.
+15. **Deleting the account** removes the login, plans, names and areas at once. Apple requires this inside the app (5.1.1(v), https://developer.apple.com/app-store/review/guidelines/).
+16. **An email that never entered its code** is deleted after 1 day.
+
+### Slice 2 tasks
+The limits under "Building 1B" still apply: at most 4 agents, one heavy job at a time, one local Supabase. When both want the turn, **1B's last checks go first**, except for N2, which others wait for. **D1 and K1 are done**, so nothing waits for 1B's builders anymore.
+
+| Wave | ID | Task | Agent | Branch | Depends on | Checks | Heavy | State | Tries |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | N0 | API types, tables and errors for saved plans | Architect | `docs/s2-architecture` | - | - | no | done | 1 |
+| 1 | N1 | Screens: email, code, save, saved plans, one saved plan, account | UI/UX designer | `design/s2` | - | - | no | done | 1 |
+| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 6-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | doing | 1 |
+| 1 | N3 | Request limits, and the daily job that deletes old IP addresses and unfinished accounts | Backend | `build/s2-limits` | - | S2.13, S2.15 | yes | done | 1 |
+| 2 | N4 | Plan tables closed to everyone, the shared owner check and lock, listing and deleting plans, deleting accounts, and the 30-day job | Backend | `build/s2-plans` | N0, N3 | S2.1, S2.2, S2.12, S2.14 | yes | done | 1 |
+| 2 | N5 | Login in the app: one shared connection, a safely stored login, code errors, logout | Mobile A | `build/s2-session` | N2 | S2.1, S2.6 to S2.8 | no | todo | 0 |
+| 3 | N6 | Email, code and account screens | Mobile A | `build/s2-account` | N1, N5 | S2.6 to S2.8, S2.14 | no | todo | 0 |
+| 3 | N7 | Plan functions: save, open, decline, start again, finalize and undo | Backend | `build/s2-plan-functions` | N4 | S2.2 to S2.5, S2.9 to S2.11, S2.17 | yes | doing | 1 |
+| 4 | N8 | App base for saved plans: API calls, unsaved plan kept on the phone, login around the whole app, made-up plans for tests | Mobile A | `build/s2-app-base` | N0, N5 | S2.8, S2.9 | no | todo | 0 |
+| 5 | N9 | Home entry and the list of saved plans | Mobile B | `build/s2-list` | N1, N8 | S2.1, S2.3, S2.12 | no | todo | 0 |
+| 5 | N10 | "Save this plan" on the results, and the save screen | Mobile C | `build/s2-save` | N1, N6, N8 | S2.3, S2.8 to S2.10 | no | todo | 0 |
+| 5 | N11 | One saved plan: see more, decline, start again, finalize, copy, delete | Mobile D | `build/s2-plan` | N1, N8 | S2.3 to S2.5, S2.11, S2.12, S2.16, S2.17 | no | todo | 0 |
+| 5 | N12 | Attack test over HTTP: two real local accounts and a signed-out caller try every table and function with each other's ids | Checker, not N3, N4 or N7 | - | N2, N7 | S2.1, S2.2, S2.6, S2.7, S2.9, S2.13, S2.14 | yes | todo | 0 |
+| 5 | N13 | **Independent security review, database:** permissions, functions, limits, deletion | Security reviewer, not a builder | - | N7 | - | no | todo | 0 |
+| 6 | N14 | **Independent security review, app:** stored login and names, logs, shared phone, and what each screen sends | Security reviewer, not a builder | - | N9, N10, N11 | - | no | todo | 0 |
+| 6 | N15 | Every S2 check in the simulator, and the S1 and S1B checks again without an account | Checker, not a builder | - | N9 to N12, V1, T2 | S2.1 to S2.17 | yes | todo | 0 |
+| 7 | N16 | Fix what N12 to N15 find, split by the owned files | Builders | `build/s2-fixes` | N12 to N15 | the failed checks | - | todo | 0 |
+
+**Order:** N1, N2 and N3 start first and don't wait for each other. N4 needs N0 and N3. N15 waits for 1B's simulator test (T2), because a 1B bug would look like a slice 2 bug.
+
+**Files each task owns**
+| ID | Owns |
+|---|---|
+| N0 | `ARCHITECTURE.md`, `packages/api/index.ts` |
+| N1 | `design/` |
+| N2 | `apps/mobile/package.json`, `apps/mobile/app.json`, `package-lock.json`, `supabase/config.toml`, `supabase/templates/` |
+| N3 | `supabase/migrations/20261229100000_request_limits.sql`, `supabase/tests/request_limits_test.sql` |
+| N4 | `supabase/migrations/20261229110000_plans.sql`, `supabase/tests/plans_test.sql` |
+| N7 | `supabase/migrations/20261229120000_plan_functions.sql`, `supabase/tests/plan_functions_test.sql` |
+| N5 | In `apps/mobile/src/`: new `client.ts` and `session.tsx`, with their tests |
+| N6 | `src/features/account/`, `src/app/sign-in.tsx`, `src/app/account.tsx` |
+| N8 | `src/api.ts`, `src/plan.tsx`, `src/app/_layout.tsx`, `src/layout.test.tsx`, `src/fixtures/`, `src/components/`. New: `src/savedPlans.ts`, `src/unsavedPlan.ts` |
+| N9 | `src/features/plans/`, `src/app/plans.tsx`, `src/app/index.tsx`, `src/__tests__/home-screen.test.tsx` |
+| N10 | `src/features/save/`, `src/app/save.tsx`, `src/features/results/`, `src/app/results.tsx` |
+| N11 | `src/features/saved-plan/`, `src/app/plan/[id].tsx` |
+
+**Notes for the builders**
+- **Types, functions, errors and the holes already checked** are in `ARCHITECTURE.md`, "Slice 2: accounts and saved plans". Read it first. A draft of N4's and N7's SQL was tried there, but it isn't reviewed code: write the tests first.
+- **N2:** new and returning people get different emails, "Confirm sign up" and "Magic link". **Both** templates need `{{ .Token }}` and no link (https://supabase.com/docs/guides/auth/auth-email-passwordless).
+- **N2, the package:** `expo-secure-store` is included in Expo Go and keeps the login encrypted (https://docs.expo.dev/versions/latest/sdk/securestore/). Supabase's example uses AsyncStorage, which is not encrypted. The package guard will ask for approval.
+- **N5:** some older iPhones refused values over about 2,048 bytes, and a login can be longer. Test with a real one. The stored login can survive deleting the app, so handle one whose account is gone.
+- **N5:** refresh the login only while the app is open, and sign out only on this phone (`scope: 'local'`), which also works offline.
+- **N5:** until N8 switches `api.ts` to `client.ts`, there are two connections. That is planned and short.
+- **N3:** the limit is 300 changes per address in 5 minutes. V1, N12 and N15 can hit it, so they must pause instead of raising it.
+- **N3 and N13:** the sample check trusts the first address in `X-Forwarded-For`, which a caller may be able to fake. Test it locally, and again before going online.
+- **N3 doesn't cover login requests.** Supabase Auth has its own limits: 30 code requests and 30 code checks per address in 5 minutes.
+- **N4:** no plan table gets a policy or a grant. Everything goes through functions, also the list and deleting. Test that the owner can't read the tables directly either.
+- **N4:** also writes `private.my_id()` and the function that finds and locks a plan. N7 uses both. Extend N3's `private.delete_old_data()` with `create or replace` for the 30-day job, and keep what N3 put in it.
+- **N4:** after an account is deleted, its old key can still work for up to an hour. Every function must then answer `signed_out`, not a server error. Check first that `delete_account` may remove rows from `auth.users` on the local Supabase: the draft was tried only with a simple stand-in.
+- **N7:** use `private.rank_outings(areas, categories, pesos, 5, declined)` and `private.explain_outings(categories, pesos, declined)`. Never run `check_outing_input` on a saved plan, because an area may have been switched off since.
+- **N7:** lock the plan while changing it, so two quick taps can't mix. Declining the same place twice changes nothing. Test it with two real connections, not only one.
+- **N8:** names repeat when they are the same after `normalize('NFKC')`, trimming and lowercase. The database compares the same way. Count characters with `[...name].length`, because the database counts an emoji as one.
+- **N8:** every 401 means "log in again". Keep the unsaved plan then.
+- **N8:** after logout, clear the plan, the list and the unsaved plan. Someone else may use the phone next.
+- Never write an email, code, name, area or login key to a log. The login service itself does write email addresses to its own logs. We can't stop that, so `PRIVACY.md` says it.
+
+**Left out on purpose**
+| Left out | Why |
+|---|---|
+| Start date and time | Only the friend link needs it. It comes with slice 3, with its date picker |
+| Editing a saved plan | In slice 3, answers belong to people and places, so editing needs its own rules. Copying is enough now |
+| Renaming a plan | Copy or delete it |
+| Google or Apple login, passwords, changing the email | One way in is enough until people ask |
+| Plans you can open offline | They need the ranking, which runs in the database |
+
+**Going online**
+- The search database: run `supabase db push` only from a branch without slice 2's migrations, because it sends every migration in the folder. Turn off new sign-ups in the online project until slice 2 is there, because anyone with the public key could otherwise make accounts.
+- Saved plans: only after N13 to N15. Also see "Waiting for Hurveen", the address check in N3, and the online email template, which hasn't been tried.
+
+**Keep in mind** (from the slice 1 review)
 - On the Mac, Docker opens the API (55321) and the database (55322) to everyone on the same Wi-Fi. Only run it on a trusted home network, and stop it afterwards.
 
 ## Waiting for Hurveen
-Nothing in slice 1 waits for these.
+Nothing in slices 1 and 2 waits for these while they run on the Mac.
 
 | Needed before | Question | Recommendation |
 |---|---|---|
 | Trying slice 1 on his iPhone | Sign in to a free Expo account on the Mac and in Expo Go | Do it when he is back. The simulator is enough until then |
+| Anyone else logs in | An email service. Supabase's own sends 2 emails an hour, on every plan (https://supabase.com/docs/guides/auth/rate-limits) | Yes. Compare free plans when the backend goes online |
+| Real people save plans | A lawyer reads `PRIVACY.md`. It now covers email addresses too | Yes |
+| Any time | Saved plans disappear 30 days after their last change. Is that right? | Yes. It keeps friends' areas for a short time, and the app shows the date. Used until he answers |
 | Slice 3 with real friends | A lawyer reviews `PRIVACY.md`, and a paid Supabase plan at $25 a month | Yes to both. Building doesn't wait |
 | Slice 4 | A Google billing account, with a hard limit on lookups | Yes, if he still wants ratings |
 | Slice 4 | Keep the map while trending is on: Google Maps (needs the billing account), or hide Apple's map | Google Maps |
@@ -224,6 +319,14 @@ Nothing in slice 1 waits for these.
 | 2026-12-27 | The typed price is per person for the whole outing, not for each stop | Hurveen's choice. People know what they can spend that day | Can't give one stop its own limit |
 | 2026-12-27 | Until Hurveen chooses, slice 4 plans on Apple Maps, with the map hidden while the trending filter is on | It costs nothing, and Google bans its ratings beside another map | The map disappears when he filters by trending |
 | 2026-12-28 | 1B's search database goes online in Hurveen's Supabase project `AHA` (Singapore, free plan) once 1B's tests pass, and the iPhone's app then uses it. The local database stays for tests. Saved plans go online later, after slice 2's security checks | Hurveen created the project and said yes. Areas, places and travel times hold no personal data | Anyone with the public key can search, with no request limit until N3. The free plan pauses after a week without use |
+| 2026-12-27 | Saved plans store the choices and declined places, not the suggested outings | One table less, and closed places leave by themselves | A plan can change after we update place data |
+| 2026-12-27 | After a decline, the far-friend rule compares with the outings still possible | The group can only choose from those | An outing can jump up the list after a decline |
+| 2026-12-27 | "Start again from the fairest" and "undo final" are in slice 2 | People can't otherwise return to better outings, and they change their minds | Two more actions to build |
+| 2026-12-27 | The start time moves to slice 3 | Only the friend link needs it | Plans are deleted 30 days after the last change, even if the hangout is later |
+| 2026-12-27 | An unsaved plan is kept on the phone during login, for at most 1 day. Replaces "Unsaved plans are lost when the app closes" for this case | iOS may close the app while someone reads the email with the code | Names stay on the phone a little longer |
+| 2026-12-27 | The login is kept in the iPhone's encrypted storage | It opens people's names and areas | One new package |
+| 2026-12-28 | The app reaches saved plans only through functions, also for the list and for deleting. No plan table is open, not even to its owner | One way in is easier to check, and a deleted account gets a clear answer everywhere | Two more small functions |
+| 2026-12-28 | A plan can't be opened from the exact moment its 30 days end. The daily job only cleans up | The date the app shows is then always true, even when the job is late | A plan open on the phone at that moment is gone at the next tap |
 
 ## How we work
 - Branch from `dev` for every task. Checked work merges into `dev`. Pull requests into `main` no longer wait for Hurveen (his decision, 2026-12-27), but only checked and tested work goes there.

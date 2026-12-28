@@ -1,6 +1,6 @@
 # AHA design system
 
-Light theme only. iPhone first, Android later from the same Expo code. `tokens.json` holds the values, and [screens.html](screens.html) and [screens-1b.html](screens-1b.html) are built from them. If they ever differ, `tokens.json` wins. For choosing and results, follow `screens-1b.html`. `screens.html` still shows slice 1's three results.
+Light theme only. iPhone first, Android later from the same Expo code. `tokens.json` holds the values, and [screens.html](screens.html), [screens-1b.html](screens-1b.html) and [screens-s2.html](screens-s2.html) are built from them. If they ever differ, `tokens.json` wins. For choosing and results, follow `screens-1b.html`. For Home, login, saved plans and the account, follow `screens-s2.html`. `screens.html` still shows slice 1's three results.
 
 **The idea:** a departure board for a night out. One row per place, one big number, everything else quiet. The map is the proof.
 
@@ -12,7 +12,7 @@ Light theme only. iPhone first, Android later from the same Expo code. `tokens.j
 | Clay (`person`) | A person, whoever has the longest trip, and "Much farther" or "More in total" with its icon | Other place details, or errors |
 | Ink | Places and text | |
 
-Blue is only for ferries. Red is only for "I can't come" and errors. A word or icon always says the same thing as the colour.
+Blue is only for ferries. Red is only for "I can't come", errors, and a choice that can't be undone. A word or icon always says the same thing as the colour.
 
 ## Colours
 
@@ -30,7 +30,7 @@ Blue is only for ferries. Red is only for "I can't come" and errors. A word or i
 | `onGreen` | #FFFFFF | Text on any dark fill |
 | `person` / `personTint` | #8F3213 / #FFE4D6 | People on the map, initials, longest trip |
 | `ferry` / `ferryTint` | #184F70 / #E2EFF6 | "Needs a ferry" |
-| `danger` / `dangerTint` | #A3261F / #FBE9E7 | "I can't come", errors |
+| `danger` / `dangerTint` | #A3261F / #FBE9E7 | "I can't come", errors, deleting |
 | `mapLand` / `mapSea` / `mapCoast` | #F6F7F2 / #D9E8EC / #B4CAD0 | Plain background behind the map, and the stand-in map in `screens.html`. Apple Maps can't be recoloured |
 
 ### Contrast, calculated with the WCAG formula
@@ -99,7 +99,7 @@ Material Community Icons from `@expo/vector-icons`, 24 in controls and 16 beside
 |---|---|---|---|
 | Restaurants | `silverware-fork-knife` | Back | `chevron-left` |
 | Malls | `shopping-outline` | Price too low, no match | `cash-off` |
-| Games and activities | `bowling` | Filters | `tune-variant` |
+| Games and activities | `bowling` | Filters (gone from slice 2) | `tune-variant` |
 | Bigger map | `arrow-expand` | Smaller map | `arrow-collapse` |
 | Row can open, is open | `chevron-down`, `chevron-up` | Much farther | `alert-circle-outline` |
 | Beaches | `beach` | Close | `close` |
@@ -107,6 +107,9 @@ Material Community Icons from `@expo/vector-icons`, 24 in controls and 16 beside
 | Cafes | `coffee-outline` | Needs a ferry | `ferry` |
 | Works for me | `party-popper` | Not this place | `thumb-down-outline` |
 | I can't come | `calendar-remove-outline` | Map failed (later) | `map-marker-off-outline` |
+| Account | `account-circle-outline` | Plan options | `dots-horizontal` |
+| What we store | `lock-outline` | Offline, or a list failed | `wifi-off` |
+| May have closed, deleted soon | `alert-circle-outline` | Opens a plan | `chevron-right` |
 
 ## Motion
 
@@ -261,7 +264,7 @@ In central Cebu, "1–4" on one pin is normal in the small map. The list tells t
 | Map failed (not built: the map library reports no tile error) | Rows and evidence still work |
 | Offline during a search | The search failed layout, with "You're offline". Results already on screen stay usable |
 | 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every starting place that fits, each with its quickest outing." With only one result, it ends after "fits". With 1 stop: "That's every place that fits." No warning colour or icon |
-| Some left out | Last in the list: "6 places left out, price unknown", with "Change filters". It counts places, not combinations |
+| Some left out | Last in the list: "6 places left out, price unknown", with "Change filters". It counts places, not combinations. In a saved plan, leave out the link |
 | Price too low | "No outing for ₱300 or less each", then "The cheapest one we know with these stops is up to ₱360 each in total." Buttons: "Allow up to ₱360 each", "Remove the price", "Change stops" |
 | A stop has no known prices | "No known prices for Games and activities". Buttons: "Remove the price", "Change stops" |
 | A stop has no places | "No places for Beaches". Button: "Change stops" |
@@ -332,17 +335,97 @@ An unknown price is never ₱0 and never "Free".
 
 From 1.4 times text size, the time moves under the names, names are never cut, and "Make 1st" moves under the words. The small map gives way to a "Show the map" button at the bottom, which opens the bigger map.
 
+## Accounts and saved plans
+
+Drawn in [screens-s2.html](screens-s2.html). No new tokens.
+
+**What needs a confirm:** only what can't be undone. Red is on the button that does it, never on the way there, except "Delete this plan" and "Delete account".
+
+| Action | Confirm? |
+|---|---|
+| Decline, see more, make final, log out | No |
+| Undo final | Only if one of its places may have closed: "You can't pick it again, because Coffee Bear may have closed." |
+| Start again from the fairest | Yes, in green: "Bring back all 5 declined places?" |
+| Delete a plan, delete the account | Yes, in red, ending with "This can't be undone." |
+
+### Home
+
+A 48-tall green text link under "Start a plan": "Log in to open saved plans", or "Saved plans" when logged in. A plan that isn't saved yet has a card above the button, with "Finish saving". It opens the code screen while the last code can still work (10 minutes), or else the save form.
+
+### Saving
+
+"Save" replaces the filters icon on the results, because that icon did the same as Back. A full "Save this plan" button ends the list. Then: **save form, email, code, saved.** Logged in, the form is the only step.
+
+| Screen | Rules |
+|---|---|
+| Save form | Title filled in from the stops. "Your name" is filled in after the first time. Always shows: "We store everyone's names and areas with the plan, and delete them 30 days after its last change, or after you last chose to keep it." Two friends with one name: a field for each of them only, labelled "Ben, from Talisay" |
+| Email | The same words for everyone, and the same next screen, so it never shows whether an email has an account. Say "If you're new, this also makes your account." Check the address after the tap, not while typing |
+| Code | **One field, never six boxes.** Number keyboard, `textContentType="oneTimeCode"`, `autoComplete="one-time-code"`. Keep it as text, because a code can start with 0, and remove pasted spaces. The sixth digit sends it, and the plan then saves by itself |
+
+- Wrong, used and expired codes share one message, and the field empties: "That code is wrong or has expired. Only the newest code works."
+- "New code in 0:42" becomes "Send a new code" after 60 seconds. Work the time out from when the code was sent, so it survives closing the app.
+- Too many tries: "Wait 5 minutes, then ask for a new code." The field is off until then.
+- Logged in, but saving failed: go back to the form, never to the code, which is used up. Same words as any failed save: "Trying again won't make two plans."
+- Every error says what is kept: "Your plan is kept on this phone." Leave that out when someone is only opening saved plans.
+
+### Saved plans
+
+Newest change first. Each row has the title, the stops and price, and "Will be deleted on Jan 27". At 3 days or less: bold with an icon, "Will be deleted in 2 days, on Dec 30". A final plan has a green "Final" tag. Top line: "Plans are deleted 30 days after their last change. Opening one doesn't count." The account icon is on the right.
+
+### One saved plan
+
+The results screen, with the plan's title in the bar and `dots-horizontal` for the options. The organizer is still called "You". All results rules apply, plus:
+
+| Part | Rule |
+|---|---|
+| Open row | Ends with "Make this final" and "Decline a place", each 48 tall. With several stops, "Decline a place" asks which one. With 1 stop, the button says "Decline this place" and does it at once |
+| End of the list | "None of these, see more", with what it does above it: it declines the first place of each. With one result: "Not this one, see more" |
+| After a decline | A strip "5 places declined", with "Start again from the fairest". The tag becomes "Fairest left", and the why line "Fairest of what's left, after your declines." |
+| Nothing left | The rows stay, and the button is off: "No more outings fit. These are the last ones." It turns on again after any change |
+| One place can't be declined | A strip: "Nothing would be left without Coffee Bear, so it stays." |
+| Final | One row, always open, with a check for its number, no "Fairest" and no comparison. The map shows its stops. Strip: "Final outing", "Undo final" |
+| A place may have closed | A second strip: "Coffee Bear may have closed. Check before you go." |
+| Outing no longer there | A strip over the new rows: "That outing isn't available any more. Here are the current ones." |
+| Options | "Change people or stops", "Start again from the fairest" (only after a decline), "Keep 30 more days", "Delete this plan" |
+| Change people or stops | Opens the form, filled in. A strip on every step: "You're changing a copy. The saved plan stays the same." The new title adds "(copy)". If another unsaved plan would be lost, ask first |
+| Plan is gone | "This plan isn't here any more." The same for a deleted plan and someone else's |
+
+While a change is saving, show a spinner on the tapped button and keep the rows. If it fails, keep the rows and use a strip: "Not changed. Try again." For too many changes: "Too many changes. Wait 5 minutes."
+
+### Account
+
+The email, "Log out", and "Delete account" alone at the bottom. Say "nothing was deleted" only when the phone is offline before sending. If the answer never came: "We couldn't tell if it was deleted. Try again." An answer of `signed_out` on that retry means it worked. Home then says "Your account and saved plans are deleted."
+
+If a login stops working anywhere: "You're logged out", with "Log in", then back to the same place.
+
+### VoiceOver and large text
+
+| Part | Read as |
+|---|---|
+| Code field | "6-digit code, text field". Don't read the countdown every second. Announce only "You can send a new code" |
+| Errors, strips, "Saved" | Announced when they appear. For a field error, focus moves to the field |
+| Plan row | "Mall, then cafe. Final. Malls, then Cafes, up to 700 pesos each. Will be deleted on January 27." Button |
+| Options icon | "Plan options" |
+| "Decline" in the sheet | "Decline Coffee Bear" |
+| Confirm sheet | Focus starts on the question. The rest of the screen is hidden from VoiceOver |
+
+With large text, a strip's link goes under its words, the two buttons in an open row stack, and sheets scroll. On small phones the page scrolls to keep the field and its hint above the keys.
+
 ## Other components
 
 | Component | States |
 |---|---|
 | Main button | Normal, pressed (`greenPressed`), loading (spinner, same width), disabled (`line` fill, with the reason written above it) |
 | Second button | White, `lineStrong` outline, `green` text. Pressed: `greenTint` |
-| Danger button | Outlined `danger` to start "I can't come". Solid `danger` only to confirm. Pressed outline: `dangerTint` |
+| Danger button | Outlined `danger` to start "I can't come" or "Delete account". Solid `danger` only to confirm. Pressed outline: `dangerTint` |
 | Person row | Area chosen, area missing (`person` outline, "Choose area"), swipe left to remove, which is also offered inside the area sheet. "You" can't be removed |
 | Area sheet | Search box, matches, areas already in this plan. No match: "No area called ..., try the town name" |
 | Category choice | Up to 3, numbered. See "Choose screen" |
 | Price field | Empty, typing, filled, low, over the most. See "Choose screen" |
+| Text field | The price field without ₱: label above, 52 tall, hint below. `lineStrong` outline, 2-point `green` while typing, 2-point `danger` with the error in place of the hint. Off: `surfaceMuted` |
+| Error box | `dangerTint`, a `danger` title, then what is safe and what to do. Above the fields |
+| Strip | 44 or more, `surfaceMuted`: an optional icon, one message, at most one link. First thing in the list, and it scrolls away |
+| Confirm sheet | From the bottom: a question, one sentence on what is lost, the action, then "Keep it". Tapping outside or going back means keep. If it fails, it stays open with an error box |
 | Answer button | Normal, chosen (solid with a check), saving, failed ("Not saved. Try again") |
 
 ## Not in slice 1

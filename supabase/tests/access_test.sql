@@ -2,7 +2,7 @@
 begin;
 select plan(61);
 
-truncate public.place_travel_times, public.travel_times, public.places, public.areas;
+truncate public.place_travel_times, public.travel_times, public.places, public.areas cascade;
 insert into public.areas (id, name, municipality, lat, lon, is_active) values
   ('open', 'Open', 'Testville', 10, 123, true), ('retired', 'Retired', 'Testville', 10, 123, false);
 insert into public.places (id, name, kind, lat, lon, municipality) values
