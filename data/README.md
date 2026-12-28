@@ -1,6 +1,6 @@
 # Place data
 
-`places.json` holds 60 places in Cebu, researched on 2026-12-27.
+`places.json` holds 87 places in Cebu, researched on 2026-12-27 and 2026-12-28.
 
 ## Prices
 
@@ -40,8 +40,9 @@ What counts as one visit:
   - port positions in `crossings.json`
   - all of `travel-times.csv` and `place-travel-times.csv`, because the times are calculated on OpenStreetMap roads
 - **Ferry and boat times:** each crossing in `crossings.json` names its `source`. Hagnaya to Santa Fe and Angasil to Santa Rosa come from OpenStreetMap. Danao to Consuelo and Pilar to Jagutapay come from Pamasahe.com listings. Maya to Malapascua and Bancogon to Sumilon are our pick inside the range a Suroy.ph guide gives. Waiting time is not included.
-- **Places without an `osm_id`:** Commonly Uncommon, Atelier Matcha, the three Timezone branches, the two SM Bowling centers, SM Skating and The Cebu Lighthouse use the OpenStreetMap position of their building or mall. Ngohiong Express, Kalipay!, Talisay Litson Food Park, Kokeek's, Esmen and Sugbo Mercado use the position given in their Suroy.ph source. Cyria's Kandingan and Kumedor use the position on their Michelin Guide page.
+- **Places without an `osm_id`:** Commonly Uncommon, Atelier Matcha, the three Timezone branches, the two SM Bowling centers, SM Skating, The Cebu Lighthouse, Yang Hero, Boy Tteokbokki, Myeongdong 24, Jan's Tuslob Buwa, Yappari Steak, Cooee, 8Cuts, Binondo's Best, Mang Inasal and Starbucks use the OpenStreetMap position of their building or mall. Ngohiong Express, Kalipay!, Talisay Litson Food Park, Kokeek's, Esmen, Sugbo Mercado, Wendy's, Kalye Sugbo Market, Unity Coffee and Rainbow Bakery use the position given in their Suroy.ph source. Cyria's Kandingan and Kumedor use the position on their Michelin Guide page.
 - **Prices and proof of operation:** the pages in each place's `sources`.
+- **Wanderlog pages** show visitor reports that come from Google. We use them only to show that a place is operating, never for a price. Hadsan Beach is the one exception, and needs a new price source. Their text and ratings are never copied.
 - Nothing is copied from Google Maps, and Google ratings are never stored.
 
 ## Adding a place
@@ -84,10 +85,20 @@ What counts as one visit:
 - **SM Bowling (both):** the ₱50 shoe rental in `price_pesos` was last published in March 2024.
 - **Hadsan Beach:** ₱180 is one visitor's report from October 2026. Other sources give ₱100 and ₱150. All are level 1.
 - **Danao City Boardwalk:** open to the public, but no source states whether entry is free.
+- **Chika-Chon:** the price is from the December 2025 opening. The menu was updated in April 2026.
+- **Yang Hero and Amarillo:** operating, but their prices are from 2024.
+- **Boy Tteokbokki:** the prices are from a delivery listing, and the latest visitor reports are from January 2026.
+- **Kalye Sugbo Market:** opening days are not published.
+- **Yappari Steak and Wu Yang:** operating, but their prices are from late 2024.
+- **Binondo's Best:** the price is from the March 2025 opening and covers one serving of dumplings, not a full meal.
+- **Cooee:** the source mixes an undated menu board with October 2026 delivery prices.
+- **CnT Lechon:** rice is not in `price_pesos`, because the source doesn't give its price.
+- **Mang Inasal, Jollibee, Greenwich and Starbucks:** prices are from national price lists, not from the branch.
 
-13 of the 60 places have only one publisher as a source. Check these before launch:
+35 of the 87 places have only one publisher as a source. Check these before launch:
 
-- **Suroy.ph only (10):** Ngohiong Express, Sugbo Mercado, Hamakaze Ramen, Parola Seaview, Coffee Bear, Kota Beach, Mactan Newtown Beach, Tingko Beach, Anjo World and Danao City Boardwalk.
+- **Suroy.ph only (28):** Ngohiong Express, Sugbo Mercado, Hamakaze Ramen, Parola Seaview, Coffee Bear, Kota Beach, Mactan Newtown Beach, Tingko Beach, Anjo World, Danao City Boardwalk, Wendy's, Cole's Cansi, Chika-Chon, Kalye Sugbo Market, Yang Hero, Amarillo, Boy Tteokbokki, Myeongdong 24, Unity Coffee, Rainbow Bakery, Happy Hippos, La Creme, Yappari Steak, Wu Yang, Cooee, 8Cuts, Binondo's Best and PickUp Coffee.
 - **Official site only (3):** KYRO Café, Timezone Ayala Center Cebu and Timezone Ayala Malls Central Bloc.
+- **Sugbo.ph only (4):** The Burger Joint, Jan's Tuslob Buwa, New Found Burger and Abaseria.
 
 Lantaw, Oyster Bay, Cyria's Kandingan and Kumedor have two publishers, but both report the same Michelin selection.
