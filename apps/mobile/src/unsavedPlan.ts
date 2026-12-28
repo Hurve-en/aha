@@ -4,24 +4,29 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import type { ApiResult } from './api';
-import { secureStorage } from './client';
-import { ORGANIZER_ID, readPrice, type PlanState } from './plan';
+import { readStoredLogin, secureStorage } from './client';
+import { ORGANIZER_ID, readPrice, type Plan } from './plan';
+import { isSameEmail, useSession } from './session';
 
 const KEY = 'aha-unsaved-plan';
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_TITLE = 80;
 const MAX_NAME = 40;
 
-/** What the person typed on the way to saving. Never the login code. */
-export type PlanDraft = { title: string; organizerName: string; email: string; plan: PlanState };
+type DraftPlan = Pick<Plan, 'travellers' | 'stops' | 'priceText' | 'owner'>;
+/** What the person typed on the way to saving. Never the login code. `plan` can be what `usePlan` returns. */
+export type PlanDraft = { title: string; organizerName: string; email: string; plan: DraftPlan };
 /** `id` becomes the saved plan's id. `savedAt` is when it was last kept on this phone. */
 export type UnsavedPlan = PlanDraft & { id: string; savedAt: number };
 
 /** Keeps it through login, also if iOS closes the app. The id changes only when something that will be saved changes. */
 export async function keepUnsavedPlan({ title, organizerName, email, plan }: PlanDraft): Promise<ApiResult<UnsavedPlan>> {
   const { travellers, stops, priceText } = plan;
-  const draft: PlanDraft = { title, organizerName, email, plan: { travellers, stops, priceText } };
   try {
+    const login = await readStoredLogin();
+    const owner = plan.owner ?? login?.email ?? null;
+    if (owner && login && !isSameEmail(owner, login.email)) return { ok: false, error: { kind: 'refused', code: 'not_found' } };
+    const draft: PlanDraft = { title, organizerName, email, plan: { travellers, stops, priceText, owner } };
     const old = await readUnsavedPlan();
     const id = old && hasSameContent(old, draft) ? old.id : uuid.v4();
     return { ok: true, data: await write({ ...draft, id, savedAt: Date.now() }) };
@@ -30,13 +35,18 @@ export async function keepUnsavedPlan({ title, organizerName, email, plan }: Pla
   }
 }
 
-/** Null when there is none. One older than a day is removed. */
+/**
+ * Null when there is none. One older than a day is removed. So is one that isn't from the person who is logged in: then
+ * its owner is another account, or it has no owner and another email was typed.
+ */
 export async function readUnsavedPlan(): Promise<UnsavedPlan | null> {
   const text = await secureStorage.getItem(KEY);
   if (text === null) return null;
   const unsaved = parse(text);
   // A phone's clock can also move back.
-  if (unsaved && Math.abs(Date.now() - unsaved.savedAt) < ONE_DAY_MS) return unsaved;
+  const isRecent = unsaved && Math.abs(Date.now() - unsaved.savedAt) < ONE_DAY_MS;
+  const login = await readStoredLogin();
+  if (isRecent && (!login || isSameEmail(unsaved.plan.owner ?? unsaved.email, login.email))) return unsaved;
   await removeUnsavedPlan();
   return null;
 }
@@ -49,21 +59,27 @@ export async function renewId(usedId: string): Promise<UnsavedPlan | null> {
   return unsaved?.id === usedId ? write({ ...unsaved, id: uuid.v4() }) : null;
 }
 
-/** Removes a plan older than a day whenever the app is opened, so it doesn't wait for a screen that reads it. */
-export function useDropOldUnsavedPlan() {
+/**
+ * Removes a plan older than a day whenever the app is opened, and somebody else's on every login, so neither waits for
+ * a screen that reads it. Belongs once inside `SessionProvider`.
+ */
+export function DropUnsavedPlan() {
+  const session = useSession();
+  const email = session.status === 'signed_in' ? session.email : null;
   useEffect(() => {
-    // If the phone's storage fails now, the next time the app opens tries again.
+    // If the phone's storage fails now, `readUnsavedPlan` still refuses it, and the next time tries again.
     const drop = () => void readUnsavedPlan().catch(() => {});
     drop();
     const listener = AppState.addEventListener('change', (state) => {
       if (state === 'active') drop();
     });
     return () => listener.remove();
-  }, []);
+  }, [email]);
+  return null;
 }
 
 export function toPlanRequest({ id, title, organizerName, plan }: Omit<UnsavedPlan, 'savedAt' | 'email'>): CreatePlanRequest {
-  const { travellers, stops = [], priceText = '' } = plan;
+  const { travellers, stops, priceText } = plan;
   return {
     p_id: id,
     p_title: cleanText(title),
@@ -97,7 +113,7 @@ export function findSaveProblem({ title, organizerName, plan }: Pick<PlanDraft, 
   return null;
 }
 
-const namesToSave = (organizerName: string, { travellers }: PlanState) =>
+const namesToSave = (organizerName: string, { travellers }: DraftPlan) =>
   travellers.map(({ id, name }) => ({ travellerId: id, name: cleanText(id === ORGANIZER_ID ? organizerName : name) }));
 
 /** The database counts an emoji as one character too. */
@@ -132,6 +148,7 @@ function parse(text: string): UnsavedPlan | null {
     const isWhole =
       [id, title, organizerName, email].every((value) => typeof value === 'string') &&
       typeof savedAt === 'number' &&
+      (plan.owner === null || typeof plan.owner === 'string') &&
       plan.travellers.every(({ id: travellerId, name, area }) =>
         [travellerId, name, area ? area.id : ''].every((value) => typeof value === 'string'),
       );

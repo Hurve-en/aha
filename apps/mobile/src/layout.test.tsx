@@ -61,7 +61,7 @@ test('still opens, in the system font, when the font fails', async () => {
 
 test('an unsaved plan from days ago is gone as soon as the app opens', async () => {
   jest.spyOn(Date, 'now').mockReturnValueOnce(0);
-  await keepUnsavedPlan({ title: 'Sample', organizerName: 'Dea', email: '', plan: samplePlan });
+  await keepUnsavedPlan({ title: 'Sample', organizerName: 'Dea', email: '', plan: { ...samplePlan, stops: [], priceText: '', owner: null } });
   expect(mockItems.size).toBeGreaterThan(0);
 
   await openApp();

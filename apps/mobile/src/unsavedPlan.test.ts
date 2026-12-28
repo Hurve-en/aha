@@ -14,7 +14,7 @@ const draft: PlanDraft = {
   title: ' Sample\nSaturday ',
   organizerName: 'Dea',
   email: 'ana@example.com',
-  plan: { ...samplePlan, stops: ['mall', 'cafe'], priceText: '1,500' },
+  plan: { ...samplePlan, stops: ['mall', 'cafe'], priceText: '1,500', owner: null },
 };
 const withNames = (...names: string[]): PlanDraft => ({
   ...draft,

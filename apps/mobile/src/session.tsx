@@ -56,6 +56,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 const toSession = (email: string | undefined): Session => (email ? { status: 'signed_in', email } : { status: 'signed_out' });
 
+export const isSameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
 export function useSession(): Session {
   const session = use(SessionContext);
   if (!session) throw new Error('useSession needs a SessionProvider above it.');

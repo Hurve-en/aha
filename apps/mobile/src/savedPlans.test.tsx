@@ -18,21 +18,21 @@ import {
   undoFinal,
   useAccountActions,
 } from './savedPlans';
-import { SessionProvider, useSession } from './session';
-import { keepUnsavedPlan, readUnsavedPlan, type PlanDraft } from './unsavedPlan';
+import { enterCode, SessionProvider, useSession } from './session';
+import { DropUnsavedPlan, keepUnsavedPlan, readUnsavedPlan, type PlanDraft } from './unsavedPlan';
 
 const mockItems = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
   getItemAsync: async (key: string) => mockItems.get(key) ?? null,
   setItemAsync: jest.fn(async (key: string, value: string) => void mockItems.set(key, value)),
-  deleteItemAsync: async (key: string) => void mockItems.delete(key),
+  deleteItemAsync: jest.fn(async (key: string) => void mockItems.delete(key)),
 }));
 
 const draft: PlanDraft = {
   title: openPlan.title,
   organizerName: 'Dea',
   email: 'ana@example.com',
-  plan: { ...samplePlan, stops: openPlan.categories, priceText: '1,500' },
+  plan: { ...samplePlan, stops: openPlan.categories, priceText: '1,500', owner: null },
 };
 
 let fetchMock: jest.SpiedFunction<typeof fetch>;
@@ -165,11 +165,12 @@ test('nothing is sent when the phone cannot keep the plan, because a retry could
 async function openApp() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <SessionProvider>
+      <DropUnsavedPlan />
       <PlanProvider initialPlan={draft.plan}>{children}</PlanProvider>
     </SessionProvider>
   );
   const { result } = await renderHook(() => ({ session: useSession(), plan: usePlan(), account: useAccountActions() }), { wrapper });
-  await waitFor(() => expect(result.current.session.status).toBe('signed_in'));
+  await waitFor(() => expect(result.current.session.status).not.toBe('loading'));
   return result;
 }
 
@@ -182,7 +183,7 @@ test('a refused login logs out and keeps the form and the unsaved plan', async (
   expect(app.current.session).toEqual({ status: 'signed_out' });
   expect(await readStoredLogin()).toBeNull();
   expect(app.current.plan.travellers).toHaveLength(4);
-  expect(await readUnsavedPlan()).toMatchObject(draft);
+  expect(await readUnsavedPlan()).toMatchObject({ ...draft, plan: { ...draft.plan, owner: 'ana@example.com' } });
 });
 
 test.each(['logOut', 'deleteAccount'] as const)('%s leaves nothing for the next person on the phone', async (action) => {
@@ -205,4 +206,79 @@ test('an account that could not be deleted stays logged in, with everything', as
 
   expect(app.current.session.status).toBe('signed_in');
   expect(await readUnsavedPlan()).not.toBeNull();
+});
+
+async function logInAs(email: string) {
+  backend(() => ({
+    body: {
+      access_token: `made-up-access-${email}`,
+      refresh_token: `made-up-refresh-${email}`,
+      token_type: 'bearer',
+      expires_in: 3600,
+      user: { id: `made-up-${email}`, email },
+    },
+  }));
+  await act(async () => expect(await enterCode(email, '012345')).toEqual({ ok: true }));
+}
+
+/** Ana was logged in and typed no email. Then the login is refused while saving. */
+async function openAppAfterRefusal() {
+  const app = await openApp();
+  backend(() => refuse(401, 'signed_out'));
+  await act(async () => void (await savePlan({ ...draft, email: '', plan: app.current.plan })));
+  expect(app.current.session.status).toBe('signed_out');
+  expect(await readUnsavedPlan()).not.toBeNull();
+  return app;
+}
+
+test('the same person gets their plan back after a refused login', async () => {
+  const app = await openAppAfterRefusal();
+
+  await logInAs('ana@example.com');
+
+  expect(app.current.plan).toMatchObject({ priceText: '1,500', travellers: draft.plan.travellers });
+  expect(await readUnsavedPlan()).toMatchObject({ title: draft.title });
+});
+
+test('a different person loses both the kept plan and the form, and cannot save it', async () => {
+  const app = await openAppAfterRefusal();
+  const oldForm = app.current.plan;
+  // They open it before logging in, and type their own email.
+  await keepUnsavedPlan({ ...draft, email: 'ben@example.com', plan: oldForm });
+
+  await logInAs('ben@example.com');
+
+  expect(app.current.plan).toMatchObject({ travellers: [{ id: 'you', area: null }], stops: [], priceText: '' });
+  await waitFor(() => expect([...mockItems.keys()].filter((key) => key.startsWith('aha-unsaved-plan'))).toEqual([]));
+  expect(await readUnsavedPlan()).toBeNull();
+  expect(await savePlan({ ...draft, plan: oldForm })).toMatchObject({ ok: false });
+  expect(sentTo('create_plan')).toHaveLength(1);
+});
+
+test('a first login keeps the plan that was just typed', async () => {
+  mockItems.clear();
+  const app = await openApp();
+  await keepUnsavedPlan({ ...draft, email: ' Ana@Example.com ', plan: app.current.plan });
+
+  await logInAs('ana@example.com');
+
+  expect(app.current.plan.travellers).toHaveLength(4);
+  expect(await readUnsavedPlan()).toMatchObject({ title: draft.title });
+});
+
+test('a different person never sees the plan when the phone cannot remove it', async () => {
+  const app = await openAppAfterRefusal();
+  const { deleteItemAsync } = jest.requireMock<{ deleteItemAsync: jest.Mock<(key: string) => Promise<void>> }>('expo-secure-store');
+  const real = deleteItemAsync.getMockImplementation();
+  deleteItemAsync.mockImplementation(async (key) => {
+    if (key.startsWith('aha-unsaved-plan')) throw new Error('The keychain is not available');
+    return real?.(key);
+  });
+
+  await logInAs('ben@example.com');
+  const seen = await readUnsavedPlan().catch(() => null);
+  if (real) deleteItemAsync.mockImplementation(real);
+
+  expect(seen).toBeNull();
+  expect(app.current.plan.travellers).toHaveLength(1);
 });
