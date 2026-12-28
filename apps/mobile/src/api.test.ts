@@ -10,7 +10,15 @@ import {
   useRequest,
   type ApiResult,
 } from './api';
+import { forgetLogin, secureStorage } from './client';
 import { areas, categories, failures, fiveOutings, priceTooLow } from './fixtures';
+
+const mockItems = new Map<string, string>();
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: jest.fn(async (key: string) => mockItems.get(key) ?? null),
+  setItemAsync: async (key: string, value: string) => void mockItems.set(key, value),
+  deleteItemAsync: async (key: string) => void mockItems.delete(key),
+}));
 
 const request: SuggestOutingsRequest = {
   p_area_ids: fiveOutings.origins.map((origin) => origin.area_id),
@@ -209,4 +217,61 @@ test.each([
   answer(body);
 
   expect(await suggestOutings(request)).toEqual({ ok: false, error: { kind: 'server' } });
+});
+
+const logIn = (minutesLeft: number) =>
+  secureStorage.setItem(
+    'aha-login',
+    JSON.stringify({
+      access_token: 'made-up-access',
+      refresh_token: `made-up-refresh-${minutesLeft}`,
+      token_type: 'bearer',
+      expires_in: minutesLeft * 60,
+      expires_at: Math.floor(Date.now() / 1000) + minutesLeft * 60,
+      user: { id: 'made-up-id', email: 'ana@example.com' },
+    }),
+  );
+
+test('searching goes on without the login when that is refused', async () => {
+  await logIn(60);
+  fetchMock.mockImplementation(async (_url, init) =>
+    new Headers(init?.headers).get('Authorization') === 'Bearer made-up-access'
+      ? new Response(JSON.stringify({ code: 'PGRST303', message: '' }), { status: 401 })
+      : new Response(JSON.stringify(fiveOutings)),
+  );
+
+  expect(await suggestOutings(request)).toEqual({ ok: true, data: fiveOutings });
+  expect(mockItems.size).toBe(0);
+});
+
+test('searching works when the phone cannot read its secure storage', async () => {
+  const { getItemAsync } = jest.requireMock<{ getItemAsync: jest.Mock<() => Promise<null>> }>('expo-secure-store');
+  const real = getItemAsync.getMockImplementation();
+  getItemAsync.mockRejectedValue(new Error('The keychain is not available'));
+  answer(fiveOutings);
+
+  expect(await suggestOutings(request)).toEqual({ ok: true, data: fiveOutings });
+  if (real) getItemAsync.mockImplementation(real);
+});
+
+test('the 10 seconds include renewing an old login, and nothing is sent after them', async () => {
+  jest.useFakeTimers();
+  await logIn(-5);
+  fetchMock.mockRejectedValue(new Error('fetch failed: The Internet connection appears to be offline.'));
+  let result: ApiResult<unknown> | undefined;
+  suggestOutings(request).then((value) => (result = value));
+
+  await jest.advanceTimersByTimeAsync(10_000);
+  expect(result).toEqual({ ok: false, error: { kind: 'timeout' } });
+
+  await jest.advanceTimersByTimeAsync(60_000);
+  const sent = fetchMock.mock.calls.filter(([url]) => String(url).includes('suggest_outings'));
+  expect(sent.every(([, init]) => init?.signal?.aborted)).toBe(true);
+  await forgetLogin();
+});
+
+test('too many requests asks to wait', async () => {
+  answer({ code: 'rate_limited', message: '' }, 429);
+
+  expect(await suggestOutings(request)).toEqual({ ok: false, error: { kind: 'rate_limited' } });
 });

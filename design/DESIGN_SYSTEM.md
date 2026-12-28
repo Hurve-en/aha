@@ -159,10 +159,11 @@ Call a row **far** when it is labelled "Much farther" or "More in total" (see "D
 | Normal | "Fairest means the longest trip is the shortest." With 2 or 3 stops, "travel" replaces "trip" |
 | A shown row has a shorter longest trip than a row above it | "Fairest means the longest trip is the shortest, unless the group travels far more in total." Takes 2 lines |
 | 1 and 2 have the same longest trip | "1 and 2 tie on longest trip. 1 is less in total." If the totals tie too: "1 and 2 are equally fair." |
+| All shown results are within 5 minutes, and none was moved down | "All about equally fair. Pick the one you like." It replaces every other line here except "One result" |
 | Only the organizer is going | "Fairest means your shortest trip." |
 | One result | "Only 1 place fits, so there's nothing to compare." With several stops: "Only 1 starting place fits, so we show its quickest outing." |
 
-Under it, in `inkMuted`, always: "Daytime in the city often takes about twice as long." The full line is in the evidence.
+Under it, in `inkMuted`, always: "By car. Daytime in the city often takes twice as long." This is the only place that says "by car". The full line is in the evidence.
 
 **Column titles:** "Tap to see all times" on the left, and "Longest trip, without traffic" on the right.
 
@@ -171,7 +172,7 @@ Under it, in `inkMuted`, always: "Daytime in the city often takes about twice as
 | Part | Rule |
 |---|---|
 | Number | Same shape, number and colour as its map pin. A chevron under it shows the row opens |
-| Tags | "Fairest" on row 1, unless it is the only result. "Needs a ferry" when anyone needs one. On a far row, one tag says both: "Much farther, ferry" |
+| Tags | "Fairest" on row 1, unless it is the only result or all are about equally fair. "Needs a ferry" when anyone needs one. On a far row, one tag says both: "Much farther, ferry" |
 | Name, 1 stop | 2 lines at most, then "..." |
 | Names, 2 or 3 stops | One line each, in order: category icon, then the name in `support` bold. Cut at the end if needed. The evidence has the full name |
 | Price | See "Prices". With 1 stop: category icon, price, area. The area can be cut, the price can't. In Games and activities, the kind comes first |
@@ -189,7 +190,7 @@ Compare the row's longest trip with row 1's. Check from the top and use the firs
 | Moved down by the API, and someone's trip is shorter than at 1, or the longest trip is at most 15 min longer | "avg +2h 01m": the extra minutes per person, on average. Leave it out at 15 or less | "More in total" |
 | Over 15 min longer | "+20 min" | "Much farther" |
 | 6 to 15 min longer | "+12 min" | None |
-| 0 to 5 min longer | "About the same" | None |
+| 0 to 5 min longer | "About the same". Nothing when all are, because the why line says it once | None |
 
 Keep the 5-minute limit: in the travel time check, 18 of 20 test groups had place 2 within 5 minutes of place 1.
 
@@ -232,6 +233,12 @@ Name one or two people who gain, then use "3 people".
 6. **Last line**, in `inkMuted`, on every row: "Empty-road times. In Metro Cebu, daytime trips often take about twice as long, and rush hour longer."
 
 It never depends on the map.
+
+**Under the evidence**, for the organizer to act on:
+
+- **Each stop:** its name (numbered with 2 or 3 stops), a "Directions" text link with a 44-point touch area, and under them `price_note` in `inkMuted`. Never cut the note, because its end can change the price. Leave it out when there is none.
+- **Directions** opens the phone's own sheet: Waze, Google Maps, Apple Maps, Cancel. If it fails: "Couldn't open Waze", "Try another map app."
+- **"Send to chat"**, a second button, opens the share sheet with plain text. If it fails: "Couldn't open the share sheet", "Try again."
 
 ### Map and pins
 

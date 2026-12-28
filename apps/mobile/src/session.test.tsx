@@ -2,8 +2,8 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 
-import { getClient, readStoredLogin, secureStorage } from './client';
-import { enterCode, loginFailureText, logOut, requestCode, SessionProvider, useSession } from './session';
+import { forgetLogin, getClient, readStoredLogin, secureStorage } from './client';
+import { enterCode, loginFailureText, requestCode, SessionProvider, useSession } from './session';
 
 const mockItems = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
@@ -55,7 +55,7 @@ beforeEach(async () => {
   fetchMock = jest.spyOn(globalThis, 'fetch');
   logs = (['log', 'info', 'warn', 'error'] as const).map((name) => jest.spyOn(console, name).mockImplementation(() => {}));
   answer({});
-  await logOut();
+  await forgetLogin();
   fetchMock.mockClear();
 });
 
@@ -77,7 +77,7 @@ test('logs in with a pasted code that starts with 0, and logs out only on this p
   expect(JSON.parse(String(sentTo('/verify')[0]?.[1]?.body))).toMatchObject({ email: EMAIL, token: '012345', type: 'email' });
   expect(session()).toEqual(SIGNED_IN);
 
-  await act(async () => expect(await logOut()).toEqual({ ok: true }));
+  await act(async () => expect(await forgetLogin()).toBe(true));
   expect(session()).toEqual(SIGNED_OUT);
   expect(mockItems.size).toBe(0);
   expect(sentTo('/logout').map(([url]) => String(url))).toEqual(['http://backend.test/auth/v1/logout?scope=local']);
@@ -144,7 +144,7 @@ test('an old login can be logged out at once while offline', async () => {
 
   const session = await openApp();
   expect(session()).toEqual(SIGNED_IN);
-  await act(async () => expect(await logOut()).toEqual({ ok: true }));
+  await act(async () => expect(await forgetLogin()).toBe(true));
 
   expect(session()).toEqual(SIGNED_OUT);
   expect(mockItems.size).toBe(0);
