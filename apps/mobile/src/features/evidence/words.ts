@@ -80,7 +80,7 @@ export function ferryWords({ stops }: Outing, travels: PersonTravel[]): string |
   const travellers = travels.filter(({ toFirstStop }) => toFirstStop.needs_ferry);
   const [first] = travellers;
   const leaveOut = (times: string) =>
-    `${times} out ferry boarding and waiting, which can add a lot. Ferry fares aren't in the price.`;
+    `${times} out ferry boarding and waiting, which can add a lot.`;
 
   if (stops.some(({ from_previous_stop: leg }) => leg?.needs_ferry)) return leaveOut('These times leave');
   if (!first) return null;

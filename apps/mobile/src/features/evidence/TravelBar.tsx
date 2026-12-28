@@ -9,15 +9,25 @@ type TravelBarProps = {
   travel: PersonTravel;
   /** The longest total of the group, which fills the line. */
   longest: number;
+  /** The same on every bar, so that they start in one line. */
+  nameWidth: number;
   isAlone: boolean;
 };
 
-const NAME_WIDTH = 74;
+const NAME_WIDTH = { min: 74, max: 120, perLetter: 9 };
+
+/** Wide enough for the longest word, so an ordinary name only breaks between words. */
+export function nameWidthFor(travels: PersonTravel[]): number {
+  const words = travels.flatMap(({ person }) => `${person.name} ${person.sharesName ? person.origin.name : ''}`.split(/\s+/));
+  const widest = Math.max(...words.map((word) => word.length)) * NAME_WIDTH.perLetter;
+  return Math.min(NAME_WIDTH.max, Math.max(NAME_WIDTH.min, widest));
+}
+
 const MINUTES_WIDTH = 30;
 const HOURS_WIDTH = 62;
 
 /** How far one person travels. The solid part is their own trip, and the outlined part is shared between stops. */
-export function TravelBar({ travel, longest, isAlone }: TravelBarProps) {
+export function TravelBar({ travel, longest, nameWidth, isAlone }: TravelBarProps) {
   const { fontScale, isStacked } = usePhoneLayout();
   const { person, toFirstStop, betweenMinutes, totalMinutes } = travel;
   const scale = Math.max(fontScale, 1);
@@ -29,7 +39,7 @@ export function TravelBar({ travel, longest, isAlone }: TravelBarProps) {
 
   return (
     <View accessible accessibilityLabel={spokenTravel(travel, isAlone)} style={isStacked ? styles.stacked : styles.row}>
-      <View style={!isStacked && { width: NAME_WIDTH * scale }}>
+      <View style={!isStacked && { width: nameWidth * scale }}>
         <Text variant="support" weight="bold">
           {isStacked ? `${name}, ${tripTime(totalMinutes)}` : name}
         </Text>
