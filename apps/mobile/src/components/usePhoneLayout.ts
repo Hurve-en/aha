@@ -1,6 +1,6 @@
 import { useWindowDimensions } from 'react-native';
 
-import { size } from '../../theme';
+import { size } from '../theme';
 
 const STACKED_FROM = 1.4;
 
@@ -14,6 +14,6 @@ export function usePhoneLayout() {
     /** The page scrolls, and nothing is cut to a number of lines. */
     isLargeText: fontScale > 1,
     /** The time no longer fits beside the name. */
-    isStacked: fontScale > STACKED_FROM,
+    isStacked: fontScale >= STACKED_FROM,
   };
 }

@@ -22,18 +22,27 @@ export function directionsLink(app: MapApp, { lat, lon }: Pick<OutingStop, 'lat'
 }
 
 /** The plan for a group chat. Only facts about the places: never who is coming, from where, or how long it takes them. */
-export function chatText({ stops }: Outing): string {
+export function chatText(outing: Outing): string {
+  const { stops } = outing;
   const isOneStop = stops.length === 1;
   const places = stops.map((stop, index) => `${isOneStop ? '' : `${index + 1}. `}${stop.name}\n${placeLink(stop)}`);
-  return ['How about this?', ...places, chatPrice(stops), 'Planned with AHA. Places © OpenStreetMap contributors'].join('\n\n');
+  return ['How about this?', ...places, chatPrice(outing), 'Planned with AHA. Places © OpenStreetMap contributors'].join('\n\n');
 }
 
-function chatPrice(stops: OutingStop[]): string {
-  // `outing.needs_ferry` would tell the chat that a friend starts on an island.
-  const needsFerry = stops.some(({ from_previous_stop: leg }) => leg?.needs_ferry);
-  const { text } = priceWords({ stops, needs_ferry: needsFerry });
-  return stops.length === 1 && stops[0]?.price_pesos ? `${text} each` : text;
+function chatPrice(outing: Outing): string {
+  const { stops } = outing;
+  const needsFerry = needsFerryForAll(outing) || stops.some(({ from_previous_stop: leg }) => leg?.needs_ferry);
+  if (stops.length > 1) return priceWords({ stops, needs_ferry: needsFerry }).text;
+  const { text } = priceWords({ stops, needs_ferry: false });
+  return `${text}${needsFerry ? ' + ferry fare' : ''}${stops[0]?.price_pesos ? ' each' : ''}`;
 }
+
+/**
+ * Only when it is about the place: it is on an island, and everyone needs a ferry to it.
+ * `outing.needs_ferry` alone would tell the chat that a friend starts on an island.
+ */
+const needsFerryForAll = ({ stops, trips }: Outing) =>
+  Boolean(stops[0]?.island) && trips.length > 0 && trips.every(({ to_first_stop }) => to_first_stop.needs_ferry);
 
 /** By name, so the page that opens is the place's own, with photos and hours. */
 const placeLink = ({ name, municipality }: OutingStop) =>

@@ -12,11 +12,11 @@ type ListEndProps = {
   leftOut: number;
   /** Where there is no map to show it. */
   hasCredit: boolean;
-  onChangeFilters: () => void;
+  onChangeChoice: () => void;
 };
 
 /** Under the last row: why there are no more results, and what the price and times leave out. */
-export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeFilters }: ListEndProps) {
+export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeChoice }: ListEndProps) {
   const isOneStop = stopCount === 1;
   const eachQuickest = resultCount > 1 ? ', each with its quickest outing' : '';
 
@@ -32,7 +32,7 @@ export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeFi
           <Text variant="support" color="inkMuted" style={styles.leftOutWords}>
             {count(leftOut, 'place', 'places')} left out, price unknown
           </Text>
-          <Link label="Change filters" onPress={onChangeFilters} />
+          <Link label="Change what to do" onPress={onChangeChoice} />
         </View>
       ) : null}
       <Text variant="support" color="inkMuted">

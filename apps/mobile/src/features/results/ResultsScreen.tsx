@@ -123,7 +123,7 @@ function Results({ answer, stopCount }: { answer: SuggestOutingsResponse; stopCo
             stopCount={stopCount}
             leftOut={leftOut}
             hasCredit={mapHeight === null}
-            onChangeFilters={toChoose}
+            onChangeChoice={toChoose}
           />
         </ScrollView>
 

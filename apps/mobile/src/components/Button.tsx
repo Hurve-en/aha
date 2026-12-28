@@ -1,6 +1,7 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { color, radius, size, space, type Color } from '../theme';
+import { Icon, type IconName } from './Icon';
 import { PressScale } from './PressScale';
 import { Text } from './Text';
 
@@ -9,6 +10,8 @@ export type ButtonProps = {
   onPress: () => void;
   /** `startDelete` leads to a question, and `delete` is the button that does it. */
   kind?: 'main' | 'second' | 'startDelete' | 'delete';
+  /** Before the words. */
+  icon?: IconName;
   loading?: boolean;
   /** Turns the button off and is shown above it, so a button is never off without a reason. */
   disabledReason?: string | null;
@@ -29,6 +32,7 @@ export function Button({
   label,
   onPress,
   kind = 'main',
+  icon,
   loading = false,
   disabledReason,
   small = false,
@@ -55,7 +59,7 @@ export function Button({
         style={[styles.button, small && styles.small, styles[kind], isOff && styles.off]}
         pressedStyle={pressedStyles[kind]}
       >
-        {loading ? <ActivityIndicator color={color[textColor]} /> : null}
+        {loading ? <ActivityIndicator color={color[textColor]} /> : icon ? <Icon name={icon} color={textColor} /> : null}
         <Text variant={small ? 'support' : 'button'} weight="bold" color={textColor} style={styles.label}>
           {label}
         </Text>

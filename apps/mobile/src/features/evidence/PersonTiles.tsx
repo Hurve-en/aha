@@ -1,10 +1,9 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Icon, Text } from '../../components';
+import { Icon, Text, usePhoneLayout } from '../../components';
 import type { PersonTravel } from '../../outing';
 import { color, radius, space } from '../../theme';
 import { TripTime } from '../results/TripTime';
-import { usePhoneLayout } from '../results/usePhoneLayout';
 import { spokenTravel, sumWords } from './words';
 
 const PER_LINE = 5;

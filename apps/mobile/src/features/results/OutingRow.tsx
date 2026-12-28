@@ -1,12 +1,11 @@
 import type { Outing } from '@aha/api';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { CATEGORIES, Icon, Tag, Text } from '../../components';
+import { CATEGORIES, Icon, Tag, Text, usePhoneLayout } from '../../components';
 import type { Person } from '../../outing';
 import { color, size, space } from '../../theme';
 import { RowNumber, RowShape } from './RowShape';
 import { TripTime } from './TripTime';
-import { usePhoneLayout } from './usePhoneLayout';
 import { rowWords } from './words';
 
 type OutingRowProps = {

@@ -1,9 +1,8 @@
 import type { Outing } from '@aha/api';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, Text, tripTime } from '../../components';
+import { Icon, Text, tripTime, usePhoneLayout } from '../../components';
 import { color, radius, space } from '../../theme';
-import { usePhoneLayout } from '../results/usePhoneLayout';
 import { spokenStop } from './words';
 
 /** The stops in order, with the travel between them, which is the same for everyone. */

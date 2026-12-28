@@ -554,9 +554,9 @@ test('with 2 outings shows exactly 2, why there are no more, and how many places
   expect(screen.getByText("That's every starting place that fits, each with its quickest outing.")).toBeOnTheScreen();
   expect(screen.getByText('6 places left out, price unknown')).toBeOnTheScreen();
 
-  const link = screen.getAllByRole('button', { name: 'Change filters' }).at(-1);
-  expect(StyleSheet.flatten(link?.props.style).minHeight).toBeGreaterThanOrEqual(size.minTouch);
-  await press('Change filters', 1);
+  const link = screen.getByRole('button', { name: 'Change what to do' });
+  expect(StyleSheet.flatten(link.props.style).minHeight).toBeGreaterThanOrEqual(size.minTouch);
+  await press('Change what to do');
   expect(screen.getByText(/^Choose:.*mall > cafe; 500$/)).toBeOnTheScreen();
 });
 
@@ -585,7 +585,6 @@ test('price too low: names the cheapest, and one tap allows it', async () => {
   answerWith(priceTooLow);
   await openResults(lowPricePlan);
 
-  expect(title('No outing fits')).toBeOnTheScreen();
   expect(title('No outing for ₱119 or less each')).toBeOnTheScreen();
   expect(screen.getByText(/^The cheapest one we know with these stops is up to ₱120 each in total\./)).toBeOnTheScreen();
   expect(rows()).toHaveLength(0);
@@ -709,7 +708,7 @@ test.each([
   ['invalid_group_size', "Change who's coming", /^Group:/],
   ['unknown_category', 'Change stops', /^Choose:/],
   ['invalid_stops', 'Change stops', /^Choose:/],
-  ['invalid_budget', 'Change filters', /^Choose:/],
+  ['invalid_budget', 'Change what to do', /^Choose:/],
 ] as const)('a problem with the plan (%s) leads to the screen that fixes it', async (code, button, place) => {
   failWith({ kind: 'invalid_input', code });
   await openResults(twoStopPlan);

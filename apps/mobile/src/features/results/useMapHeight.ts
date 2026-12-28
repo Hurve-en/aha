@@ -1,5 +1,5 @@
 import { size } from '../../theme';
-import { usePhoneLayout } from './usePhoneLayout';
+import { usePhoneLayout } from '../../components';
 
 /** The least the small map takes, home indicator included. Null with very large text, where a button opens the map instead. */
 export function useMapHeight(): number | null {

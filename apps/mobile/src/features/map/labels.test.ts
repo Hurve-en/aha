@@ -12,6 +12,7 @@ const CLOSE_UP = 1_000_000;
 const person = (name: string, area: string, lon: number, lat = 0): Person => ({
   name,
   origin: { area_id: area, name: area, lat, lon },
+  position: 0,
   isOrganizer: name === 'You',
   sharesName: false,
 });

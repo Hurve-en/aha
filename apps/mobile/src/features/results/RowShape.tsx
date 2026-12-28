@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, NumberBadge } from '../../components';
+import { Icon, NumberBadge, usePhoneLayout } from '../../components';
 import { color, maxScale, size, space } from '../../theme';
-import { usePhoneLayout } from './usePhoneLayout';
 
 const TIME_WIDTH = 104;
 const SHORT_ROW = 96;
