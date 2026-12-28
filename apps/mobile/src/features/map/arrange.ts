@@ -36,8 +36,7 @@ type Scene = {
  * and then numbers go above their dot, or to the nearest free side. With no free side, the least covered one wins.
  */
 export function arrange(labels: PersonLabel[], pins: NumberPin[], { toPoint, covered, bounds, faceSize, textScale }: Scene) {
-  const fixed = [
-    ...covered,
+  const spots = [
     ...labels.map((label) => boxAround(toPoint(label), faceSize, faceSize)),
     ...pins.map((pin) => boxAround(toPoint(pin), PIN.dot, PIN.dot)),
   ];
@@ -49,23 +48,27 @@ export function arrange(labels: PersonLabel[], pins: NumberPin[], { toPoint, cov
     return offsetsOf(pin.text).map(({ right, down }) => boxAround({ x: x + right, y: y + down }, width, size.pin + PIN.ring));
   });
 
-  const chosen = settle([...names, ...numbers], fixed, bounds);
+  const chosen = settle([...names, ...numbers], { spots, covered, bounds });
   return {
     labels: labels.map((label): PlacedLabel => ({ ...label, side: SIDES[chosen[byImportance.indexOf(label)]!]! })),
     pins: pins.map((pin, index): PlacedPin => ({ ...pin, offset: offsetsOf(pin.text)[chosen[labels.length + index]!]! })),
   };
 }
 
+type Around = Pick<Scene, 'covered' | 'bounds'> & { spots: Box[] };
+
 const ROUNDS = 4;
+/** Covering another pin a little is better than covering a button or the credit. */
+const KEEP_CLEAR = 100;
 
 /** Picks one box for each item. In the later rounds, an item can make room for the ones placed after it. */
-function settle(items: Box[][], fixed: Box[], bounds: Box | null): number[] {
+function settle(items: Box[][], { spots, covered, bounds }: Around): number[] {
   const chosen: number[] = [];
   for (let round = 0; round < ROUNDS; round += 1) {
     const before = chosen.join();
     items.forEach((choices, index) => {
       const others = chosen.flatMap((choice, other) => (other === index ? [] : items[other]![choice]!));
-      chosen[index] = leastCovered(choices, [...fixed, ...others], bounds);
+      chosen[index] = leastCovered(choices, { spots: [...spots, ...others], covered, bounds });
     });
     if (chosen.join() === before) break;
   }
@@ -73,11 +76,12 @@ function settle(items: Box[][], fixed: Box[], bounds: Box | null): number[] {
 }
 
 /** The first free box, or the one with the smallest part covered or outside the map. */
-function leastCovered(choices: Box[], taken: Box[], bounds: Box | null): number {
+function leastCovered(choices: Box[], { spots, covered, bounds }: Around): number {
   let best = { index: 0, hidden: Infinity };
   for (const [index, box] of choices.entries()) {
     const outside = bounds ? areaOf(box) - overlap(box, bounds) : 0;
-    const hidden = taken.reduce((sum, other) => sum + overlap(box, other), outside);
+    const partOver = (others: Box[]) => others.reduce((sum, other) => sum + overlap(box, other), 0);
+    const hidden = outside + KEEP_CLEAR * partOver(covered) + partOver(spots);
     // A little is allowed, so rounding never moves anything.
     if (hidden < 1) return index;
     if (hidden < best.hidden) best = { index, hidden };

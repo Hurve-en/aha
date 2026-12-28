@@ -17,7 +17,7 @@ import {
 import { TestProviders } from '../../fixtures/TestProviders';
 import { matchPeople } from '../../outing';
 import { animateToRegion } from './__mocks__/react-native-maps';
-import { toNorthing } from './camera';
+import { toNorthing, type MapSize } from './camera';
 import { OutingMap, type OutingMapProps } from './OutingMap';
 
 const HIDDEN = { includeHiddenElements: true };
@@ -156,10 +156,13 @@ const around = (x: number, y: number, width: number, height: number): Drawn => (
 const styleOf = (element: Element) => StyleSheet.flatten(element.props.style);
 
 /** The spot, the face or dot on it, and the name or number near it, in points. A letter is about 6.5 wide in the design. */
-function drawn({ width, height }: typeof SMALL) {
+function drawn({ width, height }: MapSize, safeArea: { top: number; bottom: number }) {
+  // As Apple Maps does it: the region is fitted between the status bar and the home indicator, not in the whole map.
   const { longitude, latitude, longitudeDelta, latitudeDelta } = mapProps().initialRegion!;
-  const scale = width / longitudeDelta;
-  const top = toNorthing(latitude + latitudeDelta / 2);
+  const [north, south] = [toNorthing(latitude + latitudeDelta / 2), toNorthing(latitude - latitudeDelta / 2)];
+  const fitHeight = height - safeArea.top - safeArea.bottom;
+  const scale = Math.min(width / longitudeDelta, fitHeight / (north - south));
+  const top = (north + south) / 2 + (safeArea.top + fitHeight / 2) / scale;
   const faceSize = height > 300 ? 30 : 22;
   return pins().map((pin, index) => {
     const x = (pin.props.coordinate.longitude - longitude) * scale + width / 2;
@@ -192,6 +195,26 @@ const setPhone = (phone: typeof SMALL) => {
   return act(async () => Dimensions.set({ window: screenSize, screen: screenSize }));
 };
 
+/** The small map of an opened outing is far from the edges of the phone. */
+const safeAreaOver = ({ isBig, shown = outings }: Partial<OutingMapProps>) => ({
+  top: isBig || Array.isArray(shown) ? insets.top : 0,
+  bottom: isBig ? insets.bottom : 0,
+});
+
+test.each(maps)(
+  '$name: nothing covers the credit at $layout.width x $layout.height (big: $props.isBig)',
+  async ({ props, phone, layout }) => {
+    await setPhone(phone);
+    await open(props, layout);
+    const { left, bottom } = StyleSheet.flatten(screen.getByTestId('credit').props.style) as { left: number; bottom: number };
+    const lines = props.isBig && !Array.isArray(props.shown ?? outings) ? 3 : 2;
+    const credit = { left, right: left + 207, top: layout.height - bottom - lines * 16 - 4, bottom: layout.height - bottom };
+
+    const over = drawn(layout, safeAreaOver(props)).filter(({ spot, label }) => covers(spot, credit) || covers(label, credit));
+    expect(over.map(({ text }) => text)).toEqual([]);
+  },
+);
+
 test.each(maps)(
   '$name: everyone and every stop is in view at $layout.width x $layout.height (big: $props.isBig)',
   async ({ props, phone, layout }) => {
@@ -199,7 +222,7 @@ test.each(maps)(
     await open(props, layout);
     const sheet = !props.isBig && Array.isArray(props.shown ?? outings) ? 28 : 0;
 
-    for (const { spot } of drawn(layout)) {
+    for (const { spot } of drawn(layout, safeAreaOver(props))) {
       expect(spot.left).toBeGreaterThanOrEqual(0);
       expect(spot.right).toBeLessThanOrEqual(layout.width);
       expect(spot.top).toBeGreaterThanOrEqual(0);
@@ -213,7 +236,7 @@ test.each(maps)(
   async ({ props, phone, layout }) => {
     await setPhone(phone);
     await open(props, layout);
-    const all = drawn(layout);
+    const all = drawn(layout, safeAreaOver(props));
 
     const covered = all.filter((one) =>
       all.some((other) => covers(one.label, other.spot) || (other !== one && covers(one.label, other.label))),
