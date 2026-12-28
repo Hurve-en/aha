@@ -1,12 +1,10 @@
 import { isAuthApiError, isAuthRetryableFetchError } from '@supabase/supabase-js';
-import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { use, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
 import { failureText, type ConnectionFailure } from './api';
 import { getClient, readStoredLogin, TIMED_OUT } from './client';
-
-/** `loading` lasts only until the phone's storage is read, never for the network. */
-export type Session = { status: 'loading' } | { status: 'signed_out' } | { status: 'signed_in'; email: string };
+import { SessionContext, type Session } from './sessionContext';
 
 export type LoginFailure =
   | ConnectionFailure
@@ -15,9 +13,6 @@ export type LoginFailure =
   | { kind: 'code_just_sent'; waitSeconds: number };
 
 export type LoginResult = { ok: true } | { ok: false; error: LoginFailure };
-
-/** Exported for tests and previews only. Screens use `useSession`. */
-export const SessionContext = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({ status: 'loading' });
@@ -55,8 +50,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 }
 
 const toSession = (email: string | undefined): Session => (email ? { status: 'signed_in', email } : { status: 'signed_out' });
-
-export const isSameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 export function useSession(): Session {
   const session = use(SessionContext);

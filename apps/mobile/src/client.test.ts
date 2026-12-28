@@ -1,7 +1,8 @@
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import * as SecureStore from 'expo-secure-store';
+import { Settings } from 'react-native';
 
-import { readStoredLogin, removeStoredLogin, secureStorage } from './client';
+import { readStoredLogin, removeStoredLogin, secureStorage, UNSAVED_PLAN_KEY } from './client';
 
 const mockItems = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
@@ -88,4 +89,20 @@ test('refuses a value it could not read back, and keeps the old one', async () =
 
   await expect(secureStorage.setItem(KEY, 'x'.repeat(100_000))).rejects.toThrow('Too long');
   expect(await secureStorage.getItem(KEY)).toBe(short('o'));
+});
+
+test('what an earlier install left in the secure storage is removed before anything reads it', async () => {
+  await secureStorage.setItem(KEY, long('o'));
+  await secureStorage.setItem(UNSAVED_PLAN_KEY, 'made-up plan');
+  expect(await readStoredLogin()).not.toBeNull();
+  Settings.set({ 'aha-installed': undefined });
+  const restore = stopAt(SecureStore.deleteItemAsync, 1);
+  await expect(readStoredLogin()).rejects.toThrow('Stopped');
+  restore();
+
+  expect(await readStoredLogin()).toBeNull();
+  expect(mockItems.size).toBe(0);
+
+  await secureStorage.setItem(KEY, short('n'));
+  expect(await readStoredLogin()).not.toBeNull();
 });
