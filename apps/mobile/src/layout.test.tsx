@@ -41,8 +41,8 @@ test('shows the first screen with the shared plan and login once the font is rea
   await openApp();
 
   expect(await screen.findByText('1 in the plan, signed_out')).toBeOnTheScreen();
-  expect(jest.mocked(useFonts).mock.calls[0]?.[0]).toHaveProperty('PlusJakartaSans_500Medium');
-  expect(jest.mocked(useFonts).mock.calls[0]?.[0]).toHaveProperty('PlusJakartaSans_700Bold');
+  expect(jest.mocked(useFonts).mock.calls[0]?.[0]).toHaveProperty('Geologica_500Medium');
+  expect(jest.mocked(useFonts).mock.calls[0]?.[0]).toHaveProperty('Geologica_700Bold');
 });
 
 test('waits for the font', async () => {

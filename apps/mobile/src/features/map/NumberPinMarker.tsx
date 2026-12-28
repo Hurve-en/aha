@@ -10,16 +10,15 @@ const { edge: EDGE, dot: DOT, above: ABOVE, height: HEIGHT } = NUMBER_PIN;
 /** A number standing on a dot: square for a result, round for a stop. */
 export function NumberPinMarker({ pin }: { pin: NumberPin }) {
   const { lat, lon, look, text, lowest } = pin;
-  const fill = { backgroundColor: look === 'result' ? color.ink : color.green };
   return (
     <Marker coordinate={{ latitude: lat, longitude: lon }} zIndex={layerOf('number', lowest)}>
       <View collapsable={false} style={styles.box}>
-        <View style={[styles.number, look === 'stop' && styles.round, { width: numberPinWidth(text) }, fill]}>
-          <Text variant="pinNumber" color="onGreen" numberOfLines={1} maxFontSizeMultiplier={MAX_PIN_TEXT_SCALE}>
+        <View style={[styles.number, look === 'stop' && styles.round, { width: numberPinWidth(text) }]}>
+          <Text variant="label" color="onInk" numberOfLines={1} maxFontSizeMultiplier={MAX_PIN_TEXT_SCALE}>
             {text}
           </Text>
         </View>
-        <View style={[styles.dot, fill]} />
+        <View style={styles.dot} />
       </View>
     </Marker>
   );
@@ -32,9 +31,10 @@ const styles = StyleSheet.create({
     height: HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.small + EDGE,
+    borderRadius: radius.badge + EDGE,
     borderWidth: EDGE,
-    borderColor: color.surface,
+    backgroundColor: color.ink,
+    borderColor: color.ground,
   },
   round: { borderRadius: HEIGHT / 2 },
   dot: {
@@ -44,6 +44,7 @@ const styles = StyleSheet.create({
     height: DOT,
     borderRadius: DOT / 2,
     borderWidth: 1.5,
-    borderColor: color.surface,
+    backgroundColor: color.ink,
+    borderColor: color.ground,
   },
 });

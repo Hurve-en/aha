@@ -44,8 +44,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: space.sm,
     paddingHorizontal: space.sm,
-    borderRadius: radius.tag,
-    backgroundColor: color.surface,
+    borderRadius: radius.badge,
+    backgroundColor: color.ground,
   },
   words: { paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.lg, gap: space.md },
 });

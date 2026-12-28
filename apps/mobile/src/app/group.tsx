@@ -34,7 +34,6 @@ export default function GroupScreen() {
         <Button
           label="Choose what to do"
           disabledReason={groupProblemText(groupProblem, travellers)}
-          reasonColor="person"
           onPress={() => {
             Keyboard.dismiss();
             router.navigate('/choose');
@@ -70,8 +69,8 @@ export default function GroupScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel="Add a friend" onPress={addOrFinishFriend} style={styles.add}>
             {({ pressed }) => (
               <>
-                <Icon name="plus" color={pressed ? 'greenPressed' : 'green'} />
-                <Text variant="name" color={pressed ? 'greenPressed' : 'green'}>
+                <Icon name="plus" color={pressed ? 'inkPressed' : 'ink'} />
+                <Text variant="name" color={pressed ? 'inkPressed' : 'ink'}>
                   Add a friend
                 </Text>
               </>
@@ -111,6 +110,6 @@ function areasOfOthers(travellers: Traveller[], person: Traveller): Area[] {
 const styles = StyleSheet.create({
   privacy: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.md },
   grow: { flex: 1 },
-  addRow: { minHeight: size.listRow, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg },
-  add: { flex: 1, minHeight: size.touch, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  addRow: { minHeight: size.personRow, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg },
+  add: { flex: 1, minHeight: size.iconButton, flexDirection: 'row', alignItems: 'center', gap: space.md },
 });

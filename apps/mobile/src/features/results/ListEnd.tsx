@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Credit, Text } from '../../components';
-import { size, space } from '../../theme';
+import { Credit, Link, Text } from '../../components';
+import { space } from '../../theme';
 import { count } from './words';
 
 const MAX_RESULTS = 5;
@@ -32,11 +32,7 @@ export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeFi
           <Text variant="support" color="inkMuted" style={styles.leftOutWords}>
             {count(leftOut, 'place', 'places')} left out, price unknown
           </Text>
-          <Pressable accessibilityRole="button" onPress={onChangeFilters} style={styles.link}>
-            <Text variant="support" weight="bold" color="green" style={styles.linkText}>
-              Change filters
-            </Text>
-          </Pressable>
+          <Link label="Change filters" onPress={onChangeFilters} />
         </View>
       ) : null}
       <Text variant="support" color="inkMuted">
@@ -51,6 +47,4 @@ const styles = StyleSheet.create({
   end: { gap: space.xs, paddingHorizontal: space.lg, paddingVertical: space.md },
   leftOut: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.md },
   leftOutWords: { flexShrink: 1 },
-  link: { minHeight: size.minTouch, justifyContent: 'center' },
-  linkText: { textDecorationLine: 'underline' },
 });

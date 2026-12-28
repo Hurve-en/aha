@@ -9,7 +9,7 @@ export function Message({ icon, title, body }: { icon: IconName; title: string; 
   return (
     <View style={styles.message}>
       <View style={styles.icon}>
-        <Icon name={icon} color="green" />
+        <Icon name={icon} color="ink" />
       </View>
       <Text variant="title" accessibilityRole="header">
         {title}
@@ -26,8 +26,8 @@ const styles = StyleSheet.create({
   icon: {
     width: ICON_BOX,
     height: ICON_BOX,
-    borderRadius: radius.sheet,
-    backgroundColor: color.greenTint,
+    borderRadius: radius.card,
+    backgroundColor: color.paper,
     alignItems: 'center',
     justifyContent: 'center',
   },

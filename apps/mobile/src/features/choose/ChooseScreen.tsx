@@ -7,9 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { failureText, listCategories, useRequest } from '../../api';
 import { Button, CATEGORIES, Header, Message, Screen, Text } from '../../components';
 import { usePlan } from '../../plan';
-import { color, size, space } from '../../theme';
+import { color, space } from '../../theme';
 import { PriceField } from './PriceField';
-import { StopList } from './StopList';
+import { ROW_HEIGHT, StopList } from './StopList';
 
 type ScrollViewRef = ComponentRef<typeof ScrollView>;
 
@@ -67,7 +67,7 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
       footer={
         groupProblem ? (
           <>
-            <Text variant="support" weight="bold" color="person" style={styles.centred}>
+            <Text variant="support" weight="bold" style={styles.centred}>
               Someone in your group still needs a name or an area
             </Text>
             <Button label="Finish your group" onPress={() => router.dismissTo('/group')} />
@@ -96,7 +96,7 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
           <StopList offered={offered} />
         ) : (
           <View style={styles.loading}>
-            <ActivityIndicator color={color.green} />
+            <ActivityIndicator color={color.ink} />
             <Text color="inkMuted">Checking what you can do</Text>
           </View>
         )}
@@ -142,13 +142,13 @@ function findBlockedReason(offered: CategoryId[] | null, stops: CategoryId[]): s
 const LOADING_ROWS = 6;
 
 const styles = StyleSheet.create({
-  frame: { flex: 1, backgroundColor: color.surface },
+  frame: { flex: 1, backgroundColor: color.ground },
   scrollContent: { flexGrow: 1 },
   content: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.lg, gap: space.sm },
   centred: { textAlign: 'center' },
   // About as tall as the usual list, so the price doesn't jump when it arrives.
   loading: {
-    minHeight: LOADING_ROWS * (size.choiceRow + space.sm),
+    minHeight: LOADING_ROWS * (ROW_HEIGHT + space.sm),
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.md,

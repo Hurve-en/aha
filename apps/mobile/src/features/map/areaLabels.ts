@@ -2,7 +2,6 @@ import type { Outing } from '@aha/api';
 import type { Region } from 'react-native-maps';
 
 import type { Person } from '../../outing';
-import { size } from '../../theme';
 import { toNorthing, type Spot } from './camera';
 import { personLabels, type PersonLabel } from './labels';
 import { NUMBER_PIN, numberPinWidth, type NumberPin } from './numberPins';
@@ -15,10 +14,11 @@ type Offset = { right: number; down: number };
 
 export const HALO_RADIUS = 22;
 export const MAX_LABEL_WIDTH = 200;
+export const LABEL_HEIGHT = 24;
 /** The furthest a label's middle can be from its spot. */
 export const REACH = { right: 72, down: 48 } as const;
 
-const JUST_BELOW: Offset = { right: 0, down: 2 + size.personPin / 2 };
+const JUST_BELOW: Offset = { right: 0, down: 2 + LABEL_HEIGHT / 2 };
 const STEP = 6;
 const stepsTo = (reach: number) => Array.from({ length: (2 * reach) / STEP + 1 }, (_, index) => index * STEP - reach);
 const moved = ({ right, down }: Offset) => Math.hypot(right - JUST_BELOW.right, down - JUST_BELOW.down);
@@ -67,10 +67,10 @@ export function arrangeLabels(
   for (const label of [...labels].sort((a, b) => Number(b.isLongest) - Number(a.isLongest))) {
     const { x, y } = toPoint(label);
     const width = labelWidth(label, textScale);
-    const boxAt = ({ right, down }: Offset) => boxAround(x + right, y + down, width, size.personPin);
+    const boxAt = ({ right, down }: Offset) => boxAround(x + right, y + down, width, LABEL_HEIGHT);
     const hiddenAt = (offset: Offset) => {
       const box = boxAt(offset);
-      const outside = frame ? width * size.personPin - overlap(box, frame) : 0;
+      const outside = frame ? width * LABEL_HEIGHT - overlap(box, frame) : 0;
       return taken.reduce((sum, other) => sum + overlap(box, other), outside);
     };
     const isFree = (offset: Offset) => hiddenAt(offset) < 0.01;

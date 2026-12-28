@@ -5,7 +5,7 @@ iPhone first, Android later from the same Expo code. Light mode now, dark mode a
 | File | Holds |
 |---|---|
 | [screens-barkada.html](screens-barkada.html) | Every screen. Add a name to the address to see one alone, such as `#results` |
-| [tokens.barkada.json](tokens.barkada.json) | Every value. It replaces `tokens.json` in build step 1 |
+| [tokens.json](tokens.json) | Every value. `theme.ts` reads this file |
 | [shapes.barkada.json](shapes.barkada.json) | The ten faces and six pictures, ready for `react-native-svg` |
 
 If they differ, the JSON files win for values and this file wins for behaviour. `screens.html`, `screens-1b.html`, `screens-s2.html` and `redesign/` are history. Don't build from them.
@@ -492,7 +492,7 @@ One pull request per step. After each, the app still runs.
 
 | Step | Build | Done when |
 |---|---|---|
-| 1 | Font and tokens: copy `tokens.barkada.json` over `tokens.json`, and rename in the code. Needs a yes to install the font | Theme test passes, ₱ and digits look right on an iPhone |
+| 1 | Font and tokens: `tokens.json`, and rename in the code. Needs a yes to install the font | Theme test passes, ₱ and digits look right on an iPhone |
 | 2 | Text, buttons, icon button, tag, strip, text field, sheet | Each state in the table has a test |
 | 3 | Face and KindPicture | All 10 faces and 6 pictures match the page |
 | 4 | Home, Who's coming, area sheet | Add, remove and choose an area, with 1 and 10 people |

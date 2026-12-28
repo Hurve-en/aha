@@ -14,7 +14,7 @@ export function StopList({ outing }: { outing: Outing }) {
       {outing.stops.map(({ id, name, from_previous_stop: leg }, index) => (
         <View key={id} accessible accessibilityLabel={spokenStop(outing, index)} style={styles.stop}>
           <View style={styles.number}>
-            <Text variant="label" color="onGreen">
+            <Text variant="label" color="onInk">
               {index + 1}
             </Text>
           </View>
@@ -23,11 +23,11 @@ export function StopList({ outing }: { outing: Outing }) {
               {name}
             </Text>
             <View style={[styles.travel, leg?.needs_ferry && styles.ferry]}>
-              {leg?.needs_ferry ? <Icon name="ferry" color="ferry" small /> : null}
+              {leg?.needs_ferry ? <Icon name="ferry" small /> : null}
               <Text
                 variant="support"
                 weight={leg ? 'bold' : 'medium'}
-                color={leg ? (leg.needs_ferry ? 'ferry' : 'ink') : 'inkMuted'}
+                color={leg ? 'ink' : 'inkMuted'}
               >
                 {leg ? `${leg.needs_ferry ? 'Ferry ' : ''}+ ${tripTime(leg.minutes)}` : "each person's own trip"}
               </Text>
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     minHeight: NUMBER,
     paddingHorizontal: space.xs,
     borderRadius: radius.full,
-    backgroundColor: color.green,
+    backgroundColor: color.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
   besideName: { flexDirection: 'row', gap: space.sm },
   name: { flex: 1 },
   travel: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: space.xs },
-  ferry: { paddingHorizontal: 6, borderRadius: radius.tag, backgroundColor: color.ferryTint },
+  ferry: { paddingHorizontal: 6, borderRadius: radius.badge, backgroundColor: color.ground },
 });

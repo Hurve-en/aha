@@ -26,7 +26,7 @@ export function PersonRow({ traveller, nameRef, onRename, onChooseArea, onRemove
   const person = (
     <View style={[styles.row, { width }]}>
       <View style={styles.initial} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text variant="evidenceTitle" color="person" maxFontSizeMultiplier={1.2}>
+        <Text variant="name" maxFontSizeMultiplier={1.2}>
           {isBlank ? '?' : [...name.trim()][0]?.toUpperCase()}
         </Text>
       </View>
@@ -43,7 +43,7 @@ export function PersonRow({ traveller, nameRef, onRename, onChooseArea, onRemove
           onBlur={() => onRename(name.trim())}
           autoFocus={isBlank}
           placeholder="Friend's name"
-          placeholderTextColor={color.person}
+          placeholderTextColor={color.inkMuted}
           maxLength={MAX_NAME_LENGTH}
           autoCapitalize="words"
           autoCorrect={false}
@@ -61,12 +61,11 @@ export function PersonRow({ traveller, nameRef, onRename, onChooseArea, onRemove
         <Text
           variant="support"
           weight={area ? 'medium' : 'bold'}
-          color={area ? 'ink' : 'person'}
           style={styles.areaName}
         >
           {area ? area.name : 'Choose area'}
         </Text>
-        <Icon name="chevron-down" color={area ? 'ink' : 'person'} small />
+        <Icon name="chevron-down" small />
       </Pressable>
     </View>
   );
@@ -90,7 +89,7 @@ export function PersonRow({ traveller, nameRef, onRename, onChooseArea, onRemove
         onPress={onRemove}
         style={({ pressed }) => [styles.remove, pressed && styles.removePressed]}
       >
-        <Text variant="support" weight="bold" color="onGreen">
+        <Text variant="support" weight="bold" color="onInk">
           Remove
         </Text>
       </Pressable>
@@ -107,20 +106,20 @@ const styles = StyleSheet.create({
   // A scroll view grows by default, which would stretch the rows down the screen.
   swipe: { flexGrow: 0, flexShrink: 0 },
   row: {
-    minHeight: size.listRow,
+    minHeight: size.personRow,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
     paddingHorizontal: space.lg,
     paddingVertical: space.xs,
     borderBottomWidth: 1,
-    borderBottomColor: color.line,
+    borderBottomColor: color.divider,
   },
   initial: {
     width: INITIAL_SIZE,
     height: INITIAL_SIZE,
     borderRadius: radius.full,
-    backgroundColor: color.personTint,
+    backgroundColor: color.paper,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -131,16 +130,16 @@ const styles = StyleSheet.create({
     width: AREA_WIDTH,
     minHeight: size.minTouch,
     paddingHorizontal: space.md,
-    borderRadius: radius.small,
+    borderRadius: radius.badge,
     borderWidth: 1.5,
-    borderColor: color.surfaceMuted,
-    backgroundColor: color.surfaceMuted,
+    borderColor: color.paper,
+    backgroundColor: color.paper,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.xs,
   },
-  areaMissing: { borderColor: color.person, backgroundColor: color.surface },
-  areaPressed: { backgroundColor: color.greenTint },
+  areaMissing: { borderColor: color.ink, backgroundColor: color.ground },
+  areaPressed: { backgroundColor: color.off },
   areaName: { flex: 1 },
   remove: { width: REMOVE_WIDTH, alignItems: 'center', justifyContent: 'center', backgroundColor: color.ink },
   removePressed: { backgroundColor: color.inkMuted },

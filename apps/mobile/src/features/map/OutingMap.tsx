@@ -1,12 +1,12 @@
 import type { Outing } from '@aha/api';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Pressable, StyleSheet, useAnimatedValue, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, useAnimatedValue, useWindowDimensions, View } from 'react-native';
 import MapView, { type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Credit, Icon } from '../../components';
+import { Credit, IconButton } from '../../components';
 import type { Person } from '../../outing';
-import { color, motion, radius, size, space } from '../../theme';
+import { color, motion, size, space } from '../../theme';
 import { AreaPin } from './AreaPin';
 import { areaLabels, arrangeLabels, frameOf } from './areaLabels';
 import { pointsPerDegree, regionToFit, type MapSize, type Spot } from './camera';
@@ -47,14 +47,15 @@ export function OutingMap(props: OutingMapProps) {
 
 function SizeButton({ isBig, onPress }: { isBig: boolean; onPress: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={isBig ? 'Back to the list' : 'Show a bigger map'}
-      onPress={onPress}
-      style={({ pressed }) => [styles.sizeButton, pressed && styles.pressed]}
-    >
-      <Icon name={isBig ? 'arrow-collapse' : 'arrow-expand'} />
-    </Pressable>
+    <View style={styles.sizeButton}>
+      <IconButton
+        small
+        background="ground"
+        icon={isBig ? 'arrow-collapse' : 'arrow-expand'}
+        label={isBig ? 'Back to the list' : 'Show a bigger map'}
+        onPress={onPress}
+      />
+    </View>
   );
 }
 
@@ -175,19 +176,6 @@ const styles = StyleSheet.create({
   plain: { backgroundColor: color.mapSea },
   backSwipeEdge: { position: 'absolute', top: 0, bottom: 0, left: 0, width: space.xl },
   creditOver: { position: 'absolute', top: space.xs, left: space.sm, right: BUTTON_ROOM },
-  creditAbove: { minHeight: size.minTouch, justifyContent: 'center', paddingHorizontal: space.sm, backgroundColor: color.surface },
-  sizeButton: {
-    position: 'absolute',
-    top: space.sm,
-    right: space.sm,
-    width: size.minTouch,
-    height: size.minTouch,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: color.lineStrong,
-    backgroundColor: color.surface,
-  },
-  pressed: { backgroundColor: color.surfaceMuted },
+  creditAbove: { minHeight: size.minTouch, justifyContent: 'center', paddingHorizontal: space.sm, backgroundColor: color.ground },
+  sizeButton: { position: 'absolute', top: space.sm, right: space.sm },
 });

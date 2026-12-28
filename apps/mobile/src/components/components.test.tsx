@@ -67,7 +67,7 @@ test('icon buttons are big enough to touch', async () => {
 
   const style = StyleSheet.flatten(screen.getByRole('button', { name: 'Back' }).props.style);
 
-  expect(style).toMatchObject({ width: size.touch, height: size.touch });
+  expect(style).toMatchObject({ width: size.iconButton, height: size.iconButton });
 });
 
 test.each([true, false])('a screen shows its header, content and footer (scroll: %s)', async (scroll) => {
@@ -107,16 +107,16 @@ test('says where the credit leads when the page cannot open', async () => {
   expect(alert).toHaveBeenCalledWith("Couldn't open the page", 'You can find it at openstreetmap.org/copyright.');
 });
 
-test('text grows with the phone setting, and big numbers stop at 1.4 times', async () => {
+test('text grows with the phone setting, and big numbers stop at their limit', async () => {
   await render(
     <>
       <Text>Body</Text>
-      <Text variant="bigNumber">35</Text>
+      <Text variant="cardNumber">35</Text>
     </>,
   );
 
   expect(screen.getByText('Body').props.maxFontSizeMultiplier).toBeUndefined();
-  expect(screen.getByText('35').props.maxFontSizeMultiplier).toBe(1.4);
+  expect(screen.getByText('35').props.maxFontSizeMultiplier).toBe(1.3);
 });
 
 test.each([

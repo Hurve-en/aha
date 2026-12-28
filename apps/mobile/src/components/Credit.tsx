@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   credit: {
     alignSelf: 'flex-start',
     paddingHorizontal: space.sm,
-    borderRadius: radius.tag,
-    backgroundColor: color.surface,
+    borderRadius: radius.badge,
+    backgroundColor: color.ground,
   },
 });
