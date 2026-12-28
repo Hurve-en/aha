@@ -241,3 +241,20 @@ test('the outing request stays the same object when only the look of the price c
 
   expect(plan().outingsRequest).toBe(before);
 });
+
+test('opens another plan over this one, and a friend added next gets an id of their own', async () => {
+  const { plan, change } = await openPlan();
+  const opened = {
+    travellers: [samplePlan.travellers[0], { id: 'added-3', name: 'Ana', area: south }].flatMap((traveller) => traveller ?? []),
+    stops: ['cafe' as const],
+    priceText: '500',
+  };
+
+  await change(() => plan().open(opened));
+  await change(() => plan().addFriend('Ben'));
+  await change(() => plan().addFriend('Carlo'));
+
+  expect(plan()).toMatchObject({ stops: ['cafe'], pricePesos: 500 });
+  expect(plan().travellers.map(({ name }) => name)).toEqual(['You', 'Ana', 'Ben', 'Carlo']);
+  expect(new Set(plan().travellers.map(({ id }) => id)).size).toBe(4);
+});

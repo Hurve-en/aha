@@ -21,6 +21,10 @@ export type PlanState = {
 export type GroupProblem = { travellerId: string; missing: 'name' | 'area' };
 
 export type Plan = Required<PlanState> & {
+  /** Fills the form with another plan, such as an unsaved one. */
+  open: (plan: PlanState) => void;
+  /** Empties the form. */
+  startOver: () => void;
   addFriend: (name: string) => void;
   rename: (id: string, name: string) => void;
   setArea: (id: string, area: Area) => void;
@@ -46,6 +50,7 @@ export type Plan = Required<PlanState> & {
 };
 
 type Action =
+  | { do: 'open'; plan: PlanState }
   | { do: 'addFriend'; name: string }
   | { do: 'updateTraveller'; id: string; change: Partial<Omit<Traveller, 'id'>> }
   | { do: 'removeFriend'; id: string }
@@ -63,13 +68,7 @@ const PlanContext = createContext<Plan | null>(null);
 
 /** `initialPlan` is for tests and previews. */
 export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children: ReactNode; initialPlan?: PlanState }) {
-  const [state, dispatch] = useReducer(reduce, {
-    stops: [],
-    priceText: '',
-    ...initialPlan,
-    friendsAdded: 0,
-    isPriceOverMost: false,
-  });
+  const [state, dispatch] = useReducer(reduce, initialPlan, startWith);
   const { travellers, stops, priceText, isPriceOverMost } = state;
   const { pesos: pricePesos } = readPrice(priceText);
 
@@ -88,6 +87,8 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
       priceText,
       pricePesos,
       isPriceOverMost,
+      open: (opened) => dispatch({ do: 'open', plan: opened }),
+      startOver: () => dispatch({ do: 'open', plan: EMPTY_PLAN }),
       addFriend: (name) => dispatch({ do: 'addFriend', name }),
       rename: (id, name) => dispatch({ do: 'updateTraveller', id, change: { name } }),
       setArea: (id, area) => dispatch({ do: 'updateTraveller', id, change: { area } }),
@@ -112,9 +113,16 @@ export function usePlan(): Plan {
   return plan;
 }
 
+const startWith = (plan: PlanState): State => ({ stops: [], priceText: '', ...plan, friendsAdded: 0, isPriceOverMost: false });
+
 function reduce(state: State, action: Action): State {
   const { travellers, friendsAdded, stops } = state;
   switch (action.do) {
+    case 'open': {
+      // Numbered again, so a friend added later can't get an id that is already used.
+      const opened = action.plan.travellers.map((traveller, index) => (index === 0 ? traveller : { ...traveller, id: `added-${index}` }));
+      return { ...startWith({ ...action.plan, travellers: opened }), friendsAdded: opened.length - 1 };
+    }
     case 'addFriend':
       if (travellers.length >= MAX_PEOPLE) return state;
       return {
@@ -153,7 +161,7 @@ function reduce(state: State, action: Action): State {
 }
 
 /** The only place a typed price becomes a number. It is cut at the first "." before anything else is removed. */
-function readPrice(text: string): { pesos: number | null; centavos: string } {
+export function readPrice(text: string): { pesos: number | null; centavos: string } {
   const [whole = '', ...rest] = text.split('.');
   const digits = onlyDigits(whole);
   return {

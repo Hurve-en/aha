@@ -2,21 +2,22 @@ import { isAuthApiError, isAuthRetryableFetchError } from '@supabase/supabase-js
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { failureText, type ApiFailure } from './api';
-import { getClient, readStoredLogin, removeStoredLogin, TIMED_OUT } from './client';
+import { failureText, type ConnectionFailure } from './api';
+import { getClient, readStoredLogin, TIMED_OUT } from './client';
 
 /** `loading` lasts only until the phone's storage is read, never for the network. */
 export type Session = { status: 'loading' } | { status: 'signed_out' } | { status: 'signed_in'; email: string };
 
 export type LoginFailure =
-  | Exclude<ApiFailure, { kind: 'invalid_input' }>
-  | { kind: 'invalid_email' | 'wrong_code' | 'too_many_tries' | 'phone_storage' }
+  | ConnectionFailure
+  | { kind: 'invalid_email' | 'wrong_code' | 'too_many_tries' }
   /** A code was sent less than 60 seconds ago. */
   | { kind: 'code_just_sent'; waitSeconds: number };
 
 export type LoginResult = { ok: true } | { ok: false; error: LoginFailure };
 
-const SessionContext = createContext<Session | null>(null);
+/** Exported for tests and previews only. Screens use `useSession`. */
+export const SessionContext = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session>({ status: 'loading' });
@@ -73,22 +74,6 @@ export async function enterCode(email: string, code: string): Promise<LoginResul
   return attempt(() => getClient().auth.verifyOtp({ email: email.trim(), token, type: 'email' }));
 }
 
-/** Forgets the login on this phone, also offline. Use it for a 401 too, such as when the account is gone. */
-export async function logOut(): Promise<LoginResult> {
-  const { auth } = getClient();
-  try {
-    const stored = await readStoredLogin();
-    // Before the library's own logout, which first tries to renew an old login and can take 30 seconds offline.
-    await removeStoredLogin();
-    await auth.signOut({ scope: 'local' });
-    // Only tidies up at the server, so nobody waits for it.
-    if (stored) auth.admin.signOut(stored.accessToken, 'local').catch(() => {});
-    return { ok: true };
-  } catch {
-    return { ok: false, error: { kind: 'phone_storage' } };
-  }
-}
-
 /** The library returns the errors of requests, and throws those of the phone's storage. */
 async function attempt(request: () => Promise<{ error: unknown }>): Promise<LoginResult> {
   try {
@@ -130,8 +115,6 @@ export function loginFailureText(failure: LoginFailure, whatFailed: string): { t
       };
     case 'too_many_tries':
       return { title: 'Too many tries', body: 'Wait a few minutes, then try again.' };
-    case 'phone_storage':
-      return { title: whatFailed, body: "Your phone's secure storage didn't work. Try again." };
     default:
       return failureText(failure, whatFailed);
   }
