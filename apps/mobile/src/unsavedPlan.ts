@@ -18,20 +18,27 @@ const inTurn = makeQueue();
 
 type DraftPlan = Pick<Plan, 'travellers' | 'stops' | 'priceText' | 'owner'>;
 /** What the person typed on the way to saving. Never the login code. `plan` can be what `usePlan` returns. */
-export type PlanDraft = { title: string; organizerName: string; email: string; plan: DraftPlan };
+export type PlanDraft = {
+  title: string;
+  organizerName: string;
+  email: string;
+  plan: DraftPlan;
+  /** When the newest login code was sent to `email`. Left out when none was, or when it is used up. */
+  codeSentAt?: number;
+};
 /** `id` becomes the saved plan's id. `savedAt` is when it was last kept on this phone. */
 export type UnsavedPlan = PlanDraft & { id: string; savedAt: number };
 
 /** Keeps it through login, also if iOS closes the app. The id changes only when something that will be saved changes. */
 export const keepUnsavedPlan = (draft: PlanDraft) => inTurn(() => keep(draft));
 
-async function keep({ title, organizerName, email, plan }: PlanDraft): Promise<ApiResult<UnsavedPlan>> {
+async function keep({ title, organizerName, email, codeSentAt, plan }: PlanDraft): Promise<ApiResult<UnsavedPlan>> {
   const { travellers, stops, priceText } = plan;
   try {
     const login = await readStoredLogin();
     const owner = plan.owner ?? login?.email ?? null;
     if (owner && login && !isSameEmail(owner, login.email)) return { ok: false, error: { kind: 'refused', code: 'not_found' } };
-    const draft: PlanDraft = { title, organizerName, email, plan: { travellers, stops, priceText, owner } };
+    const draft: PlanDraft = { title, organizerName, email, codeSentAt, plan: { travellers, stops, priceText, owner } };
     const old = await readKept();
     const id = old && contentOf(old) === contentOf(draft) ? old.id : uuid.v4();
     return { ok: true, data: await write({ ...draft, id, savedAt: Date.now() }) };
@@ -131,6 +138,9 @@ const countCharacters = (text: string) => [...text].length;
 /** Two names with the same key look the same. The same rule as `private.name_key`. */
 const nameKey = (name: string) => name.replace(/[\u200D\uFE0F]/g, '').normalize('NFKC').toLowerCase();
 
+/** For showing everyone who has a repeated name. */
+export const isSameName = (a: string, b: string) => nameKey(cleanText(a)) === nameKey(cleanText(b));
+
 const ODD_SPACES = /[\t-\r\u0085\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]+/g;
 /** The same characters as `private.is_readable`: first the emoji that keep their invisible parts, then what can't be seen. */
 const EMOJI_OR_INVISIBLE =
@@ -153,10 +163,11 @@ async function write(unsaved: UnsavedPlan): Promise<UnsavedPlan> {
 function parse(text: string): UnsavedPlan | null {
   try {
     const saved = JSON.parse(text) as UnsavedPlan;
-    const { id, savedAt, title, organizerName, email, plan } = saved;
+    const { id, savedAt, title, organizerName, email, codeSentAt, plan } = saved;
     const isWhole =
       [id, title, organizerName, email].every((value) => typeof value === 'string') &&
       typeof savedAt === 'number' &&
+      ['number', 'undefined'].includes(typeof codeSentAt) &&
       (plan.owner === null || typeof plan.owner === 'string') &&
       plan.travellers.every(({ id: travellerId, name, area }) =>
         [travellerId, name, area ? area.id : ''].every((value) => typeof value === 'string'),

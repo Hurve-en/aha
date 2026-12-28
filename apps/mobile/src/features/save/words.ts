@@ -1,0 +1,31 @@
+import type { CategoryId } from '@aha/api';
+
+import { failureText, type ApiFailure } from '../../api';
+import type { SaveProblem } from '../../unsavedPlan';
+
+/** "Mall, then cafe". The ids are already the words. */
+export function titleFromStops(stops: CategoryId[]): string {
+  const title = stops.join(', then ');
+  return title.charAt(0).toUpperCase() + title.slice(1);
+}
+
+export function saveFailureText(failure: ApiFailure): { title: string; body: string } {
+  const title = "Your plan isn't saved yet";
+  switch (failure.kind) {
+    case 'offline':
+    case 'unreachable':
+    case 'timeout':
+      return { title, body: "Check your internet, then try again. Trying again won't make two plans." };
+    case 'server':
+      return { title, body: "Something went wrong on our side. Trying again won't make two plans." };
+    default:
+      return failureText(failure, title);
+  }
+}
+
+/** Under the field. A repeated name is explained above the fields instead, because it is about two people. */
+export function fieldErrorText({ field, problem }: SaveProblem): string | null {
+  if (problem === 'repeated') return null;
+  if (field === 'title') return problem === 'missing' ? 'Give the plan a title.' : 'Use 80 characters or fewer.';
+  return problem === 'missing' ? 'Type a name.' : 'Use 40 characters or fewer.';
+}
