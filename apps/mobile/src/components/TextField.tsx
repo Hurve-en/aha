@@ -16,6 +16,8 @@ export type TextFieldProps = Omit<TextInputProps, 'editable' | 'placeholderTextC
   hint?: string;
   /** Takes the place of the hint, and VoiceOver goes to the field. */
   error?: string | null;
+  /** When a box above the fields says what is wrong. */
+  isOutlinedAsWrong?: boolean;
   disabled?: boolean;
   /** Inside the field, before the text, such as "₱" or an icon. */
   prefix?: ReactNode;
@@ -33,6 +35,7 @@ export function TextField({
   isOptional = false,
   hint,
   error,
+  isOutlinedAsWrong = false,
   disabled = false,
   prefix,
   action,
@@ -91,7 +94,7 @@ export function TextField({
         {/* Drawn over the field, so a thicker outline doesn't move the text. */}
         <View
           pointerEvents="none"
-          style={[styles.outline, isTyping && styles.typing, Boolean(error) && styles.error, disabled && styles.noOutline]}
+          style={[styles.outline, isTyping && styles.typing, (Boolean(error) || isOutlinedAsWrong) && styles.error, disabled && styles.noOutline]}
         />
       </View>
       {help ? (
