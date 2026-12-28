@@ -57,6 +57,7 @@ function StopRow({ category, isOffered }: { category: CategoryId; isOffered: boo
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Make ${earlier}, ${label}`}
+        hitSlop={space.sm}
         onPress={() => {
           moveStopEarlier(category);
           AccessibilityInfo.announceForAccessibility(`${label} is now the ${earlier} stop`);
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
   touch: { ...StyleSheet.absoluteFill, borderRadius: radius.control - BORDER },
   touchPressed: { backgroundColor: color.greenTint },
   words: { flex: 1, paddingVertical: space.sm, paddingLeft: space.sm },
-  // Takes the taps that just miss the button, which would otherwise remove the stop.
+  // Room for the button's `hitSlop`, so a tap that just misses it doesn't remove the stop.
   moveSpace: { padding: space.sm },
   moveSpaceUnder: { paddingLeft: 0 },
   move: {

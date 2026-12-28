@@ -129,8 +129,8 @@ function priced(prices: (number | null)[], { needs_ferry = false, category = 'ca
 test.each([
   [[0, 160, 200], 'Up to ₱360 each in total', 'Up to 360 pesos each in total'],
   [[460], 'Up to ₱460', 'Up to 460 pesos each'],
-  [[0, 300, null], 'Up to ₱300 + 1 unknown', 'Up to 300 pesos each, plus 1 price unknown'],
-  [[300, null, null], 'Up to ₱300 + 2 unknown', 'Up to 300 pesos each, plus 2 prices unknown'],
+  [[0, 300, null], 'Up to ₱300 + 1 price unknown', 'Up to 300 pesos each, plus 1 price unknown'],
+  [[300, null, null], 'Up to ₱300 + 2 prices unknown', 'Up to 300 pesos each, plus 2 prices unknown'],
   [[0, null], '1 price unknown', '1 price unknown'],
   [[null, null], '2 prices unknown', '2 prices unknown'],
   [[null], 'Price unknown', 'Price unknown'],
