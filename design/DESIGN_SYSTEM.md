@@ -1,298 +1,190 @@
-# AHA design system
+# AHA design system: the barkada
 
-Light theme only. iPhone first, Android later from the same Expo code. `tokens.json` holds the values, and [screens.html](screens.html), [screens-1b.html](screens-1b.html) and [screens-s2.html](screens-s2.html) are built from them. If they ever differ, `tokens.json` wins. For choosing and results, follow `screens-1b.html`. For Home, login, saved plans and the account, follow `screens-s2.html`. `screens.html` still shows slice 1's three results.
+iPhone first, Android later from the same Expo code. Light mode now, dark mode as the last build step.
 
-**The idea:** a departure board for a night out. One row per place, one big number, everything else quiet. The map is the proof.
+| File | Holds |
+|---|---|
+| [screens-barkada.html](screens-barkada.html) | Every screen. Add a name to the address to see one alone, such as `#results` |
+| [tokens.barkada.json](tokens.barkada.json) | Every value. It replaces `tokens.json` in build step 1 |
+| [shapes.barkada.json](shapes.barkada.json) | The ten faces and six pictures, ready for `react-native-svg` |
 
-## Three colours with a meaning
+If they differ, the JSON files win for values and this file wins for behaviour. `screens.html`, `screens-1b.html`, `screens-s2.html` and `redesign/` are history. Don't build from them.
+
+**The idea:** a group of friends with faces, and one very big number. Flat shapes, no gradients, no shadows.
+
+## Colour rule
+
+**Colour says what kind of stop it is, never how good an outing is.**
+
+All outings in one search have the same kinds in the same order, so all their cards have the same colours. Order and fairness are shown only by the number, the minutes and words such as "Fairest".
 
 | Colour | Means | Never used for |
 |---|---|---|
-| Green | Fairest, chosen, or the main button | Decoration |
-| Clay (`person`) | A person, whoever has the longest trip, and "Much farther" or "More in total" with its icon | Other place details, or errors |
-| Ink | Places and text | |
+| Six kind colours | Mall, restaurant, cafe, games, beach, attraction | Ranking, people, warnings |
+| Lilac | AHA and the group: Home, people, saving, account, messages | A place |
+| Ink | Text, buttons, faces, pins, tags such as "Fairest" and "Final" | |
+| Red | Errors, and the button that deletes | Long trips, ferries, "Much farther" |
 
-Blue is only for ferries. Red is only for "I can't come", errors, and a choice that can't be undone. A word or icon always says the same thing as the colour.
+- **People are told apart by shape and name.** Every face is ink. A shape never appears without a name nearby, except the group line-ups on Home, Who's coming and message screens, and card 1 with over 5 people.
+- "Much farther", "More in total" and "Needs a ferry" are white tags with ink words and an icon. There is no ferry colour.
+- Text on a kind colour or on lilac is always #1D1330, also in dark mode. Never `inkMuted`.
 
 ## Colours
 
-| Token | Value | Use |
-|---|---|---|
-| `surface` | #FFFFFF | Background |
-| `surfaceMuted` | #F3F6F4 | Quiet areas, map error, area field |
-| `line` | #DCE3DF | Dividers, loading shapes, disabled button |
-| `lineStrong` | #74817A | Outline of chips and buttons |
-| `ink` | #14201B | Text, big numbers, place pins |
-| `inkMuted` | #4E5A54 | Support text, place pins not chosen |
-| `green` | #0E5E3F | Main button, "Fairest", chosen pin and row outline |
-| `greenPressed` | #0A4730 | Main button while pressed |
-| `greenTint` | #E6F2EB | Chosen row |
-| `onGreen` | #FFFFFF | Text on any dark fill |
-| `person` / `personTint` | #8F3213 / #FFE4D6 | People on the map, initials, longest trip |
-| `ferry` / `ferryTint` | #184F70 / #E2EFF6 | "Needs a ferry" |
-| `danger` / `dangerTint` | #A3261F / #FBE9E7 | "I can't come", errors, deleting |
-| `mapLand` / `mapSea` / `mapCoast` | #F6F7F2 / #D9E8EC / #B4CAD0 | Plain background behind the map, and the stand-in map in `screens.html`. Apple Maps can't be recoloured |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `ground` | #FFFFFF | #140D20 | Sheets, fields, card 1's faces |
+| `paper` | #F4F1FA | #1C142B | Behind cards, tiles not picked, area buttons |
+| `ink` | #1D1330 | #F7F3FF | Text, main button, faces, pins |
+| `onInk` | #FFFFFF | #1D1330 | Text and faces' features on `ink` |
+| `inkPressed` | #3A2C57 | #DED8EA | Main button while pressed |
+| `inkMuted` | #5D5470 | #B9AECB | Support text |
+| `outline` | #8A8199 | #8D82A3 | Field outline |
+| `divider` | #DED8EA | #3A3050 | Line between rows |
+| `off` | #E4DFED | #3A3050 | Off button, loading shapes, tiles that can't be picked |
+| `lilac` | #C7B5FF | same | See the colour rule |
+| `danger` / `dangerTint` | #B3261E / #FCE9E7 | #FFB4AB / #4A1A1C | Error text, error field, error box |
+| `mall` | #A9CEFF | same | |
+| `restaurant` | #FFC296 | same | |
+| `cafe` | #FFE07A | same | |
+| `games` | #FFB5DA | same | |
+| `beach` | #9DE3DC | same | |
+| `attraction` | #E2D3B4 | same | |
+| `mapLand` / `mapSea` | #F8F7F4 / #E3E8EA | #2B2534 / #19141F | Plain background behind the map. Apple Maps itself can't be recoloured |
+
+The solid delete button is #B3261E with white text in both modes. Icon buttons are white, and #2B2140 in dark mode.
 
 ### Contrast, calculated with the WCAG formula
 
-Targets: 4.5 for text, 7 for big numbers, 3 for control outlines.
+Targets: 4.5 for text, 3 for large text and control outlines.
 
-| Text on background | Ratio |
-|---|---|
-| Big number: `ink` on `surface` | 16.77 |
-| Big number: `ink` on `greenTint` (chosen row) | 14.59 |
-| `inkMuted` on `surface` / `surfaceMuted` / `greenTint` | 7.21 / 6.62 / 6.27 |
-| `inkMuted` on `line` (disabled button) | 5.52, the lowest in the design |
-| `green` on `surface` | 7.80 |
-| `onGreen` on `green` / `greenPressed` | 7.80 / 10.73 |
-| `onGreen` on `ink` / `inkMuted` | 16.77 / 7.21 |
-| `person` on `surface` / `personTint` | 7.97 / 6.58 |
-| `onGreen` on `person` | 7.97 |
-| `ferry` on `ferryTint` | 7.49 |
-| `danger` on `surface` / `dangerTint` | 7.36 / 6.28 |
-| `onGreen` on `danger` | 7.36 |
-| `lineStrong` on `surface` (outline) | 4.07 |
-
-Big numbers stay `ink` when a row is chosen. Green on `greenTint` is 6.79, under the target of 7.
+| Text on background | Light | Dark |
+|---|---|---|
+| Ink on `ground` / `paper` | 17.68 / 15.83 | 17.34 / 16.23 |
+| Muted on `ground` / `paper` / `off` | 7.08 / 6.34 / 5.42 | 9.01 / 8.43 / 5.81 |
+| Danger on `ground` / `dangerTint` | 6.54 / 5.59 | 11.16 / 8.50 |
+| `outline` on `ground` | 3.70 | 5.28 |
+| #1D1330 on mall / restaurant / cafe | 10.91 / 11.29 / 13.63 | same |
+| #1D1330 on games / beach / attraction | 10.84 / 12.17 / 11.96 | same |
+| #1D1330 on lilac | 9.66 | same |
+| White on #3A2C57, #B3261E | 12.52, 6.54 | |
 
 ## Type
 
-**Plus Jakarta Sans**, from `@expo-google-fonts/plus-jakarta-sans`, weights 500 and 700 only. It is friendlier than a transport font. Its font file contains the ₱ sign and equal-width digits. Figtree, Onest, Albert Sans and Instrument Sans have no ₱, and Hanken Grotesk has no equal-width digits.
+**Geologica**, from `@expo-google-fonts/geologica`, weights 500 and 700 only.
 
-| Token | Size / line | Weight | Use |
-|---|---|---|---|
-| `display` | 32 / 38 | 700 | Home headline |
-| `bigNumber` | 32 / 34 | 700, `tabular-nums` | Longest trip |
-| `bigUnit` | 15 / 34 | 700 | "min", "h", "m" |
-| `title` | 22 / 28 | 700 | Sheet, empty screen and web page titles |
-| `tileNumber` | 18 / 22 | 700, `tabular-nums` | One person's trip |
-| `name`, `button` | 16 / 20 | 700 | Place name, person, screen title, button |
-| `evidenceTitle` | 15 / 20 | 700 | Sentence at the top of the evidence |
-| `pinNumber` | 15 / 15 | 700 | Number in a place pin |
-| `body` | 15 / 22 | 500 | Paragraphs |
-| `support` | 13 / 18 | 500 (700 on answer buttons, chips and links) | Price and area, helper text |
-| `label` | 12 / 16 | 700 (500 under a screen title and on map notes) | Column titles, tags, pins. Nothing is smaller |
+| Token | Size / line | Weight | Grows to | Use |
+|---|---|---|---|---|
+| `hero` | 104 / 96, equal-width digits | 700 | 1 | Minutes on an opened outing |
+| `cardHero` | 60 / 60, equal-width digits | 700 | 1.1 | Minutes on card 1 |
+| `cardNumber` | 34 / 34, equal-width digits | 700 | 1.3 | Minutes on other cards |
+| `unit` | 14 / 17 | 700 | 1.6 | "min", "h", "m" |
+| `display` | 36 / 38 | 700 | 1.25 | Screen titles. Home uses 46, or 38 on a small phone. "What do you want to do?" uses 28, or 26. Messages use 32 |
+| `title` | 24 / 28 | 700 | 1.7 | Results title, sheet questions |
+| `name` | 17 / 21 | 700 | 2.4 | Place, person, field label. Card 1's place name is 20 |
+| `button` | 17 / 21 | 700 | 2 | Buttons |
+| `body` | 16 / 22 | 500 | no limit | Paragraphs |
+| `support` | 14 / 19 | 500 or 700 | no limit | Prices, hints, links |
+| `label` | 13 / 16 | 700 | no limit | Tags, small notes. Nothing is smaller |
 
-**Times:** under 60 minutes, "35 min". From 60, "1h 15m". The column title is "Longest trip, without traffic", or "Longest travel, without traffic" with 2 or 3 stops. The word "about" sits in the evidence sentence. These are times on empty roads, so never promise an arrival time.
+"Grows to" is `maxFontSizeMultiplier`. `tracking` in the tokens is `letterSpacing` in points.
 
-- **Say how far off they can be.** In Metro Cebu, daytime trips often take about twice as long, and rush hour longer. This is an estimate from several sources, not a measurement, so keep "often" and "about".
-- Don't write "or less", "at most" or "nobody travels over" about a time. Put "empty roads" or "without traffic" right beside a time in a sentence.
+**Times:** under 60 minutes, "35 min". From 60, "1h 15m". On a card and in the hero, the units are small and the digits big.
+
+- These are times on empty roads. Daytime trips in Metro Cebu often take about twice as long. This is an estimate from several sources, so keep "often" and "about".
+- Never write "or less", "at most" or "nobody travels over" about a time. "Without traffic" or "empty roads" must be on the same screen as every time.
 
 ## Space, shape and size
 
-| Group | Values in points |
+| Group | Points |
 |---|---|
-| Space | `xs` 4, `sm` 8, `md` 12, `lg` 16 (screen edge), `xl` 24, `xxl` 32 |
-| Radius | `tag` 6, `small` 8 (pins, person tiles, area field), `control` 14, `sheet` 20 (top corners), `full` 999 |
-| Touch | 48 normally, never under 44 |
-| Fixed sizes | Button 52, screen bar 48, column titles 24, list row 56, choice row 64, time column 104, person tile 54 |
-| Place row | 96. On screens under 700 tall, 88 |
-| Pins | Place 28, or 22 when another place is chosen. Person 24 tall |
+| Space | 4, 8, 12, 16, 24, 32. Text starts 20 from the screen edge, cards 12 |
+| Radius | Number badge 9, field 18, map 22, card and tile 24, results sheet 28, other sheets 32, buttons and tags full |
+| Touch | 48 normally, never under 44, with 8 between neighbours |
+| Buttons | Main 56. Icon button 48, or 44 on a map. Area, Directions and "Make 1st" 44 |
+| Rows | Person 60, travel bar 32 in a 36 row, field 56 |
+| Between cards | 7 |
 
-**Safe areas:** read them from the device, never hard-code them. The screens show 59 at the top and 34 at the bottom. Backgrounds and the map run under the home indicator. Buttons and text don't.
+Read safe areas from the device. Colour, map and lists run under the home indicator. Buttons don't.
 
-## Icons
+## Shapes
 
-Material Community Icons from `@expo/vector-icons`, 24 in controls and 16 beside text.
+Draw with `react-native-svg`, which is already installed. Everything uses `viewBox="0 0 80 80"`, flat fills only.
+
+- **Face** (`shapes.barkada.json`, `faces`): one path, two eyes and a smile. **The shape is the person's place in the plan:** you are the circle, the 2nd person the square, and so on to 10. Removing someone moves the shapes below up by one. The API doesn't store shapes.
+- **Moods:** awake, or asleep when there is nothing to show (empty, error, offline). A face never looks sad or angry about a long trip.
+- **Colours:** `ink` with `onInk` features on white, dark or map. On lilac, #1D1330 with lilac features. On an ink bar, white with ink features.
+- **Kind picture** (`kinds`): one per kind, on a plate of its kind colour with 4 padding and radius 14. No plate when it already sits on that colour.
+- **Icons** stay Material Community Icons, 24 in controls and 16 beside text:
 
 | Use | Name | Use | Name |
 |---|---|---|---|
-| Restaurants | `silverware-fork-knife` | Back | `chevron-left` |
-| Malls | `shopping-outline` | Price too low, no match | `cash-off` |
-| Games and activities | `bowling` | Filters (gone from slice 2) | `tune-variant` |
-| Bigger map | `arrow-expand` | Smaller map | `arrow-collapse` |
-| Row can open, is open | `chevron-down`, `chevron-up` | Much farther | `alert-circle-outline` |
-| Beaches | `beach` | Close | `close` |
-| Attractions | `binoculars` | Chosen, saved | `check` |
-| Cafes | `coffee-outline` | Needs a ferry | `ferry` |
-| Works for me | `party-popper` | Not this place | `thumb-down-outline` |
-| I can't come | `calendar-remove-outline` | Map failed (later) | `map-marker-off-outline` |
-| Account | `account-circle-outline` | Plan options | `dots-horizontal` |
-| What we store | `lock-outline` | Offline, or a list failed | `wifi-off` |
-| May have closed, deleted soon | `alert-circle-outline` | Opens a plan | `chevron-right` |
+| Back / close | `chevron-left` / `close` | Directions | `directions` |
+| Bigger / smaller map | `arrow-expand` / `arrow-collapse` | Send to chat | `export-variant` |
+| Opens a list / a plan | `chevron-down` / `chevron-right` | Needs a ferry | `ferry` |
+| Much farther, may have closed, deleted soon | `alert-circle-outline` | Final, saved | `check` |
+| Plan options | `dots-horizontal` | Account | `account-circle-outline` |
+| What we store, areas only | `lock-outline` | Search | `magnify` |
 
 ## Motion
 
-All movement uses the curve `easeOut` (0.2, 0, 0, 1). A tap always works during an animation.
+All with React Native's `Animated`. No new package. A tap always works during an animation, and animations can be interrupted.
 
-| Token | ms | What moves |
+| What | How |
+|---|---|
+| Press | Scale to 0.97 in 120 ms. Main button also turns `inkPressed` |
+| Text and map appear | Fade, 150 ms |
+| Card opens to full screen | Grows from the card with a spring (stiffness 260, damping 28), about 400 ms, almost no bounce. Closing goes back to the same card |
+| Travel bars | Grow from the left on opening, 40 ms apart, longest first. Only the first time an outing is opened |
+| New friend | The face hops once (240 ms) and blinks |
+| Loading | The group's faces take turns to hop, one loop in 1200 ms |
+| Map camera | 300 ms |
+| Everything else | No animation. Lists and typing never move for decoration |
+
+**Reduce Motion on:** every item above becomes a 150 ms fade, bars and map jump to their end, and the loading faces stand still.
+
+## Components
+
+Size, then states. "Press" is always the scale above.
+
+| Component | Look | States |
 |---|---|---|
-| `press` | 100 | A button darkens or a row tints |
-| `fade` | 150 | Text changes, map appears |
-| `evidenceIn` / `evidenceOut` | 240 / 180 | The evidence opens or closes under its row |
-| `mapCamera` | 300 | The map moves to fit friends and the chosen place |
-| `reorder` | 300 | Rows slide to a new order after a change |
-| `pulse` | 1200 | Loading shapes, 100% to 55% opacity and back |
+| **Main button** | 56 tall, full round, `ink`, `onInk` text | Press. Busy: spinner before the words, same width. Off: `off` with `inkMuted` text, and the reason in bold above it |
+| **Second button** | 56, 2-point `ink` outline, `ink` text | Pressed: `paper` fill |
+| **Delete button** | Outlined in `danger` to start, solid #B3261E to confirm | Busy: spinner |
+| **Icon button** | 48 circle, white. On white screens, `paper` | Press |
+| **Link** | `support` 700, underlined, 44 tall | Press: 60% opacity |
+| **Text field** | Label above, 56 tall, radius 18, 1.5-point `outline` | Typing: 2.5-point `ink`. Error: 2.5-point `danger`, with the error in place of the hint. Off: `off` fill |
+| **Tag** | Full round, 4 by 11 padding, `label` | White for warnings, ink for "Fairest", "Fairest left" and "Final" |
+| **Number badge** | 28 square, radius 9, ink | Same shape as its map pin |
+| **Strip** | Lilac, radius 18, 48 or more, one message and at most one link | First thing in the list. It scrolls away |
+| **Error box** | `dangerTint`, radius 18, `danger` title, then what is safe and what to do | Above the fields |
+| **Sheet** | `ground`, top corners 32, a question, one sentence, the action, then "Keep it" | Dim behind: rgba(20,13,32,.55). Tapping outside means keep. If it fails, it stays open with an error box |
+| **Person row** | 60 tall: face 38, name, area button | Area missing: 2-point `ink` outline and "Choose area". Swipe left removes, and so does a button in the area sheet. "You" can't be removed |
+| **Kind tile** | 2 columns, 120 tall (108 on a small phone), radius 24, `paper` | Picked: kind colour, 3-point ink outline, and its order in a 34 circle. At 3 picked, the others turn `off` |
+| **Travel bar** | See "Opened outing" | |
+| **Outing card** | See "Results" | |
+| **Plan row** | White card: kind pictures in one stacked plate, title, stops and price, delete date | "Final" tag. 3 days or less: bold with an icon |
+| **Message screen** | Lilac, three sleeping faces at 86 (64 on a small phone), `display` title, `body` text, buttons on a white sheet | See "States" |
 
-With Reduce Motion on, use a `fade` for everything, jump the map camera, and stop the pulse.
+## Home and Who's coming
 
-## Results screen, up to 5
+- **Home:** lilac. "Meet somewhere fair for everyone", one paragraph, seven faces standing on the white sheet, then "Start a plan" and the login link. The faces run off the sides on purpose. On a small phone, four faces.
+- **Who's coming:** lilac top with the group's faces at 48 and a dashed "+" shape, which does the same as "Add a friend". The white sheet has one row per person.
+- Above the rows: "Pick an area, not an address. Friends never see where others start."
+- Main button off: "Dea still needs an area". At 10 people: "A plan can have 10 people".
+- **Area sheet:** search first, then matches, then areas already in this plan. Two areas with one name show their city. No match: "No area called ..., try the town name".
 
-From top to bottom: screen bar, why place 1 is first, column titles, a list that scrolls, then the map. **The map never scrolls away**, so choosing any row shows it on the map at once.
+## Choose screen
 
-| Fixed heights | 390 x 844 | 360 x 640 |
-|---|---|---|
-| Why line | 44 (62 with the longer sentence) | the same |
-| Row, 1 or 2 stops | 96 | 88 |
-| Row, 3 stops | 108 | 108 |
-| Map, at least | 248 | 200 |
-| Rows in view, 1 stop / 3 stops | 4.4 / 3.9 | 3.4 / 2.8 |
-
-- The map's height includes the space under the home indicator. With few results it grows to fill what the rows don't need.
-- These heights cut the last row on purpose, so people see there is more. Don't round them to whole rows.
-- E1 adds `outingRow: 108`, `resultsMap: 248` and `resultsMapCompact: 200` to `tokens.json` and `theme.ts` in one commit, because a test compares them.
-- **Rows don't wait for the map.** Draw them as soon as the results arrive.
-- **Bigger map:** a 44-point button in the map's top right corner. The map then fills the list's space, with only the chosen row above it, if there is one. The same button, or the system back action, returns to the list where it was.
-
-### Title and why line
-
-Call a row **far** when it is labelled "Much farther" or "More in total" (see "Difference label").
-
-| Case | Title |
-|---|---|
-| No far rows | "5 fair places", "3 fair outings" |
-| Some far rows | "3 fair places, 2 much farther", "1 fair place, 4 much farther" |
-| One result | "1 place fits". With several stops: "1 outing found", because only the quickest outing from each first stop is shown |
-
-| Case | Why line, in bold |
-|---|---|
-| Normal | "Fairest means the longest trip is the shortest." With 2 or 3 stops, "travel" replaces "trip" |
-| A shown row has a shorter longest trip than a row above it | "Fairest means the longest trip is the shortest, unless the group travels far more in total." Takes 2 lines |
-| 1 and 2 have the same longest trip | "1 and 2 tie on longest trip. 1 is less in total." If the totals tie too: "1 and 2 are equally fair." |
-| All shown results are within 5 minutes, and none was moved down | "All about equally fair. Pick the one you like." It replaces every other line here except "One result" |
-| Only the organizer is going | "Fairest means your shortest trip." |
-| One result | "Only 1 place fits, so there's nothing to compare." With several stops: "Only 1 starting place fits, so we show its quickest outing." |
-
-Under it, in `inkMuted`, always: "By car. Daytime in the city often takes twice as long." This is the only place that says "by car". The full line is in the evidence.
-
-**Column titles:** "Tap to see all times" on the left, and "Longest trip, without traffic" on the right.
-
-### Row
-
-| Part | Rule |
-|---|---|
-| Number | Same shape, number and colour as its map pin. A chevron under it shows the row opens |
-| Tags | "Fairest" on row 1, unless it is the only result or all are about equally fair. "Needs a ferry" when anyone needs one. On a far row, one tag says both: "Much farther, ferry" |
-| Name, 1 stop | 2 lines at most, then "..." |
-| Names, 2 or 3 stops | One line each, in order: category icon, then the name in `support` bold. Cut at the end if needed. The evidence has the full name |
-| Price | See "Prices". With 1 stop: category icon, price, area. The area can be cut, the price can't. In Games and activities, the kind comes first |
-| Time | The longest trip, still the biggest thing, then "Ben's trip", "Ben's travel" or "Your trip" |
-| Difference label | The third line under the time, on every row except 1 |
-
-A pressed row is `greenTint`. A chosen row is `greenTint` with a 2-point `green` outline and a `green` number.
-
-### Difference label
-
-Compare the row's longest trip with row 1's. Check from the top and use the first match.
-
-| Case | Under the time | Tag |
-|---|---|---|
-| Moved down by the API, and someone's trip is shorter than at 1, or the longest trip is at most 15 min longer | "avg +2h 01m": the extra minutes per person, on average. Leave it out at 15 or less | "More in total" |
-| Over 15 min longer | "+20 min" | "Much farther" |
-| 6 to 15 min longer | "+12 min" | None |
-| 0 to 5 min longer | "About the same". Nothing when all are, because the why line says it once | None |
-
-Keep the 5-minute limit: in the travel time check, 18 of 20 test groups had place 2 within 5 minutes of place 1.
-
-- The tags have an icon and words, in `person` on `personTint`, so they don't rely on colour. The label under the time turns `person` too.
-- **Never show a minus, or "Same", on a row that was moved down.** Its longest trip can be shorter than row 1's.
-- The average is (this row's total minus row 1's total) divided by the number of people, rounded.
-- Don't add a range such as "Everyone: 5–15 min" to the row. It would be a sixth thing to read, and the evidence shows each person.
-
-### Evidence
-
-It opens **under its own row**, inside the list. Rows keep their size, and the ones below move down. Only one is open at a time. The list then scrolls just enough to show the row and all its evidence. If both don't fit, show all of the evidence and let the top of the row be cut.
-
-1. **Title**
-
-| Row | Words |
-|---|---|
-| 1, with 1 stop | "Longest trip: about 35 min on empty roads". One person: "Your trip: about 15 min on empty roads" |
-| 1, with 2 or 3 stops | "Longest travel: about 49 min, empty roads". One person: "Your travel: about 49 min, empty roads" |
-| Others | "About 6 min longer than place 1" |
-| Same longest trip as 1, not moved down | "Same longest trip as place 1, more travel in total" |
-| "More in total", and everyone else is over 15 min longer | "Shorter for Ben, but much longer for everyone else" |
-| "More in total", other cases where someone gains | "Shorter for Ben, but much more travel for the group" |
-| "More in total", nobody gains | "Much more travel for the group than place 1" |
-
-Name one or two people who gain, then use "3 people".
-
-2. **Second line**
-
-| Row | Words |
-|---|---|
-| 1, with 1 stop | "Longest at the others: 41 min to 1h 22m." One time if they are all the same. Never join them with "and" |
-| 1, when a lower row has a shorter longest trip | "Some lower places have a shorter longest trip, but add much more travel for the group." |
-| "More in total" | "About 2h 01m more per person, on average." |
-| Others, with 1 stop | "Ben's trip is the longest, 41 min." |
-| All rows with 2 or 3 stops | "The trip home isn't counted." On a "More in total" row, add the average line under it |
-
-3. **With a ferry**, in `ferry`: "Ben's time leaves out ferry boarding and waiting, which can add a lot. Ferry fares aren't in the price." For several people: "3 people's times leave out". When the ferry is between stops: "These times leave out".
-4. **With 2 or 3 stops:** numbered stops with full names. Stop 1 says "each person's own trip". The others say "+ 5 min". A ferry is marked on its own part, never on one person.
-5. **People:** one tile each, longest first. With several stops, add a sum such as "35 + 14": their own trip is the dark part of the bar, and the travel everyone shares is the lighter part. The sum may take 2 lines, and all tiles stay the same height. With no shared travel, hide the sum. With over 5 people, one line scrolls sideways. With 1 stop on a tall phone, use 2 lines instead.
-6. **Last line**, in `inkMuted`, on every row: "Empty-road times. In Metro Cebu, daytime trips often take about twice as long, and rush hour longer."
-
-It never depends on the map.
-
-**Under the evidence**, for the organizer to act on:
-
-- **Each stop:** its name (numbered with 2 or 3 stops), a "Directions" text link with a 44-point touch area, and under them `price_note` in `inkMuted`. Never cut the note, because its end can change the price. Leave it out when there is none.
-- **Directions** opens the phone's own sheet: Waze, Google Maps, Apple Maps, Cancel. If it fails: "Couldn't open Waze", "Try another map app."
-- **"Send to chat"**, a second button, opens the share sheet with plain text. If it fails: "Couldn't open the share sheet", "Try again."
-
-### Map and pins
-
-- **Place pin:** a square with its number, standing above a dot on the exact spot. With several stops, it marks where the outing starts, so there are at most 5 pins.
-- **Person pin:** a rounded label just below a soft circle. The circle says "around here", not an address. Labels go below and place pins go above, so they cover each other less. A label that would be covered moves to the nearest free space around its circle.
-- **Nothing chosen:** names only. Fit every friend and result.
-- **1 stop chosen:** only its pin stays, in `green`. **2 or 3 stops chosen:** its stops are round `green` numbers. The other results leave the map in both cases.
-- **Trip times on people:** in the small map, only the longest. In the bigger map, everyone's. The evidence lists them all.
-- **Round numbers are stops, square numbers are results.** Never mix them.
-- **Never draw a line** between stops, or between a person and a place. It would look like a route we don't have.
-
-**When pins are close:**
-1. Results closer than 22 points share one pin with every number: "1, 3", or "1–3" for three or more in a row. It stands on the lowest number's spot. Stops of a chosen outing do the same under 26 points.
-2. Pins that only overlap are not moved. Stack them so the lowest number is on top: 1, then 2, down to 5. All of them sit above people. The longest trip's label sits above the other labels.
-3. People in the same area share a label, "Gia + Migs". Areas closer than 22 points (26 when chosen) say "3 people". Never merge the longest trip.
-4. From 7 areas, use initials, two letters if they clash.
-5. Work these out again after zooming. Merged pins separate in the bigger map or when zooming in.
-
-In central Cebu, "1–4" on one pin is normal in the small map. The list tells them apart.
-
-- The top of the map has one `label` line: "Shown by area · © OpenStreetMap contributors". It opens openstreetmap.org/copyright. Keep it clear of the bigger map button. With large text it sits above the map, never over it. Also keep Apple's own logo and legal link visible above the home indicator.
-- The hand-drawn map in the screens is not part of the app.
-
-### States
-
-| State | What changes |
-|---|---|
-| Loading | Row shapes with one grey line per stop, no numbers and no count. "Checking how far everyone travels" takes the why line's place |
-| Map slow | Plain `mapSea` background, then the map fades in |
-| Map failed (not built: the map library reports no tile error) | Rows and evidence still work |
-| Offline during a search | The search failed layout, with "You're offline". Results already on screen stay usable |
-| 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every starting place that fits, each with its quickest outing." With only one result, it ends after "fits". With 1 stop: "That's every place that fits." No warning colour or icon |
-| Some left out | Last in the list: "6 places left out, price unknown", with "Change filters". It counts places, not combinations. In a saved plan, leave out the link |
-| Price too low | "No outing for ₱300 or less each", then "The cheapest one we know with these stops is up to ₱360 each in total." Buttons: "Allow up to ₱360 each", "Remove the price", "Change stops" |
-| A stop has no known prices | "No known prices for Games and activities". Buttons: "Remove the price", "Change stops" |
-| A stop has no places | "No places for Beaches". Button: "Change stops" |
-| Search failed | "We couldn't check the places", "Try again". Everything entered is kept |
-
-Never drop a stop to make something fit.
-
-## Outings: 1 to 3 stops and a typed price
-
-Drawn in [screens-1b.html](screens-1b.html), which replaces the category screen in `screens.html`.
-
-### Choose screen
-
-- **Order:** Malls, Restaurants, Cafes, Games and activities, Beaches, Attractions. The list never moves, so a second tap can't hit the wrong row.
-- **Picking:** each tap gives the next number, shown in a round green badge with "1st stop" under the name. Tap again to remove, and the rest renumber.
-- **Reordering:** the 2nd and 3rd stops have "Make 1st" and "Make 2nd", which swap a stop with the one before it. The button is separate from the row, at least 44 tall, with 8 between them.
-- **At 3:** other rows turn `surfaceMuted` and can't be picked. The top line says "That's 3, the most. Tap one to remove it."
+- **Order of tiles:** Malls, Restaurants, Cafes, Games and activities, Beaches, Attractions. They never move, so a second tap can't hit the wrong one.
+- **Picking:** each tap gives the next number. Tap again to remove, and the rest renumber.
+- **Order list**, from 2 picks: "1. Malls", "2. Cafes" with "Make 1st". The 3rd has "Make 2nd". Each swaps a stop with the one before it.
+- **At 3:** the line under the title becomes "That's 3, the most. Tap one to remove it."
 - **Above the main button:** "Malls, then Cafes". The button says "Find fair places" for one stop and "Find fair outings" for more. Never promise a number.
-- Rows are 64 at least and grow when a name wraps.
+- The old one-line descriptions are gone from the tiles. Keep them as VoiceOver hints.
 
-**Price field:** "Most per person, in total", optional, 52 tall, with ₱ in front. Empty shows "Any price".
+**Price field:** "Most per person, in total", optional, 56 tall, with ₱ in front. Empty shows "Any price".
 
 | Case | What happens |
 |---|---|
@@ -309,7 +201,7 @@ Drawn in [screens-1b.html](screens-1b.html), which replaces the category screen 
 
 Use the number keyboard. It has no close key on iPhone, so show "Done" beside the label while typing. The page scrolls to keep the field and its hint in view, and the main button sits above the keys.
 
-### Prices
+## Prices
 
 `price_pesos` is usually the top of a place's range, so a price is a "most", never an "about".
 
@@ -324,27 +216,140 @@ Use the number keyboard. It has no close key on iPhone, so show "Done" beside th
 
 An unknown price is never ₱0 and never "Free".
 
-### Results with VoiceOver and large text
+## Results, up to 5
 
-| Part | Read as |
+The map is on top and never scrolls away. The sheet of cards scrolls under it.
+
+| Part | 390 x 844 | 375 x 667 |
+|---|---|---|
+| Map | 284 | 196 |
+| Sheet over the map | 28 | 28 |
+| 2-stop cards in view | about 3.5 | about 2.5 |
+
+- **On the map:** Back and "Save" at the top, "Shown by area / © OpenStreetMap contributors" at the bottom left, the bigger map button at the bottom right. The credit opens openstreetmap.org/copyright. Keep Apple's logo and legal link visible.
+- **Heading, in order:** what was picked (`label`), title, why line (`support` 700), then in `inkMuted`: "By car, without traffic. Daytime in the city often takes twice as long." It replaces the old column title, so "without traffic" must stay.
+- **Cards don't wait for the map.** Draw them as soon as the results arrive.
+
+### Outing card
+
+One coloured band per stop, in order, in a card with radius 24. The whole card is one button.
+
+| Band | Card 1 | Other cards |
+|---|---|---|
+| First stop | 94 or more: badge, "Fairest", name at 20 (2 lines), and on the right `cardHero` over "Dea's travel" | 42: badge, name (1 line), `cardNumber` |
+| Middle stop | 34: name | 28: name in `support` 700 |
+| Last stop | Name, then price | 46: name, price, and the difference on the right |
+| Tags | Under the price | Under the price |
+| Faces | White strip: up to 5 people with name and minutes, shortest first. Over 5: faces only | None |
+
+- **One stop:** one band of 66 with price and area under the name, and the difference under the time.
+- A long name is cut with "..." on cards 2 to 5. It is complete in the opened outing. The price is never cut.
+- **All about the same** (all within 5 minutes, none moved down): no "Fairest", and card 1 has the same size as the rest.
+- Nothing stays "chosen" in the list.
+
+### Title and why line
+
+Call a card **far** when it is labelled "Much farther" or "More in total" (see "Difference label").
+
+| Case | Title |
 |---|---|
-| Choice row | "Malls, stop 1 of 3", a checked checkbox. "Make it 1st" is also a VoiceOver action. After a change, announce the new order |
-| Full, not picked | "Beaches, dimmed. 3 is the most." |
-| Price field | "Most per person for the whole outing, in pesos, optional" |
-| Outing row | "1, fairest. Stop 1, Ayala Center Cebu. Stop 2, Coffee Bear. Stop 3, SM Bowling, SM City Cebu. Longest travel, without traffic, about 49 minutes, Dea. Up to 360 pesos each in total." |
-| Other rows | Add the difference after the time: "12 minutes longer than place 1", or "Much farther, 20 minutes longer than place 1" |
-| Moved-down row | "2. Bounty Beach. More travel for the group: about 2 hours 1 minute more per person than place 1, on average. Longest trip, without traffic, about 3 hours 27 minutes, Cai." |
-| Open or closed row | Button, expanded or collapsed. Opening it moves focus to the evidence title |
-| Bigger map button | "Show a bigger map" and "Back to the list" |
-| Unknown price | "Up to 300 pesos each, plus 1 price unknown." |
-| Ferry part | "Stop 2, Santiago Bay. 2 hours 45 minutes from stop 1, by ferry, without boarding or waiting." |
-| Person tile | "Dea, 49 minutes in total, longest. 35 minutes to stop 1, then 14 minutes between stops." |
+| No far cards | "5 fair places", "3 fair outings" |
+| Some far cards | "3 fair places, 2 much farther", "1 fair place, 4 much farther" |
+| One result | "1 place fits". With several stops: "1 outing found", because only the quickest outing from each first stop is shown |
 
-From 1.4 times text size, the time moves under the names, names are never cut, and "Make 1st" moves under the words. The small map gives way to a "Show the map" button at the bottom, which opens the bigger map.
+| Case | Why line, in bold |
+|---|---|
+| Normal | "Fairest means the longest trip is the shortest." With 2 or 3 stops, "travel" replaces "trip" |
+| A shown card has a shorter longest trip than a card above it | "Fairest means the longest trip is the shortest, unless the group travels far more in total." Takes 2 lines |
+| 1 and 2 have the same longest trip | "1 and 2 tie on longest trip. 1 is less in total." If the totals tie too: "1 and 2 are equally fair." |
+| All shown results are within 5 minutes, and none was moved down | "All about equally fair. Pick the one you like." It replaces every other line here except "One result" |
+| Only the organizer is going | "Fairest means your shortest trip." |
+| One result | "Only 1 place fits, so there's nothing to compare." With several stops: "Only 1 starting place fits, so we show its quickest outing." |
+
+### Difference label
+
+Compare the card's longest trip with card 1's. Check from the top and use the first match.
+
+| Case | Difference | Tag |
+|---|---|---|
+| Moved down by the API, and someone's trip is shorter than at 1, or the longest trip is at most 15 min longer | "avg +2h 01m": the extra minutes per person, on average. Leave it out at 15 or less | "More in total" |
+| Over 15 min longer | "+20 min" | "Much farther" |
+| 6 to 15 min longer | "+12 min" | None |
+| 0 to 5 min longer | "About the same". Nothing when all are, because the why line says it once | None |
+
+Keep the 5-minute limit: in the travel time check, 18 of 20 test groups had place 2 within 5 minutes of place 1.
+
+- With a ferry too, one tag says both: "Much farther, ferry". The tags never change the card's colours.
+- **Never show a minus, or "Same", on a card that was moved down.** Its longest trip can be shorter than card 1's.
+- The average is (this card's total minus card 1's total) divided by the number of people, rounded.
+
+## Opened outing
+
+Tapping a card opens it full screen, in its first stop's colour. It replaces the evidence that opened inside the list.
+
+From top to bottom:
+1. Close button (ink circle) and the badge with its tag, such as "1 Fairest".
+2. `hero` minutes, with the sentence beside it.
+3. **One bar per person, longest first:** name (74 wide, wraps), bar, total minutes. With 2 or 3 stops, the sum sits under the name in 13 / 16, weight 500: "35 + 5", their own trip plus the travel between stops. Bar width = 34 + (space − 34) × minutes ÷ longest. The solid part is their own trip, and the face (26) stands at its end. The outlined white part is the travel everyone shares between stops. With one stop, the bar is all solid and there is no sum.
+4. "Outlined part: 5 min between stops, the same for everyone. By car, on empty roads. Daytime trips often take about twice as long, and rush hour longer. The trip home isn't counted." Leave out the first and last sentences with 1 stop.
+5. White sheet: the ferry note if there is one, then one card per stop in its own colour, with its picture, "1. Ayala Center Cebu", "+ 5 min from stop 1", "Directions" and `price_note`. Never cut the note.
+6. "Both stops, fares not included" and the price. Then the map (190), with the stops as round pins.
+7. "Send to chat" stays at the bottom.
+
+| Card | Sentence beside the minutes |
+|---|---|
+| 1 | "minutes is the longest travel. It's Dea's." From 60 minutes: "is the longest travel. It's Gab's." With 1 stop, "trip" replaces "travel". Alone: "minutes is your travel." |
+| Others | The same, then on its own line "About 6 min longer than place 1" |
+| Same longest trip as 1, not moved down | "Same longest trip as place 1, more travel in total" |
+| "More in total", everyone else is over 15 min longer | "Shorter for Ben, but much longer for everyone else" |
+| "More in total", other cases where someone gains | "Shorter for Ben, but much more travel for the group" |
+| "More in total", nobody gains | "Much more travel for the group than place 1" |
+
+- With 2 or 3 stops, say "outing 1" in place of "place 1" in this table and in VoiceOver. The tag on cards without "Fairest" says "Outing 4" or "Place 4".
+- Card 1 no longer lists the longest times at the other places, because the cards show them.
+- Name one or two people who gain, then use "3 people". On "More in total", add "About 2h 01m more per person, on average."
+- **Ferry note:** "Ben's time leaves out ferry boarding and waiting, which can add a lot. Ferry fares aren't in the price." For several people: "3 people's times leave out". When the ferry is between stops: "These times leave out".
+- **Directions** opens the phone's own sheet: Waze, Google Maps, Apple Maps, Cancel. If it fails: "Couldn't open Waze", "Try another map app." It sends only the place, never where anyone starts.
+- **Send to chat** opens the share sheet with plain text, never with names, areas, travel times or who needs a ferry. If it fails: "Couldn't open the share sheet", "Try again."
+
+## Map and pins
+
+- **Square ink pins are outings, round white pins with an ink ring are stops.** Never mix them. An outing's pin marks its first stop.
+- **A person** is their face (22, or 30 in the bigger map) with their name beside it. It means "around here", not an address.
+- **Never draw a line** between stops, or between a person and a place. It would look like a route we don't have.
+- A pin sits 20 above a small dot on the exact spot. If it would cover a face, a name, a button or the status bar, it moves to the nearest free side: below, then right, then left.
+- **Bigger map:** fills the screen, with Back and the smaller map button. From the results it shows all outings and names. From an opened outing it shows its stops and everyone's minutes, with the longest in ink. Both buttons and Android's back return to where it was, and the back swipe is off there.
+
+**When pins are close:**
+1. Outings closer than 22 points share one pin with every number: "1, 3", or "1–3" for three or more in a row. It stands on the lowest number's spot. Stops do the same under 26 points.
+2. The lowest number is on top. All pins sit above people.
+3. People in the same area share a label, "Gia + Migs". Areas closer than 22 points say "3 people". In an opened outing, never merge the longest trip.
+4. From 7 areas, use initials, two letters if they clash.
+5. Work these out again after zooming.
+
+In central Cebu, "1–4" on one pin is normal in the small map. The cards tell them apart.
+
+## States
+
+| State | What changes |
+|---|---|
+| Loading | The group's faces hop on lilac. Below, white card shapes with `off` lines, no numbers and no count. "Finding fair outings", then "Checking how far everyone travels" |
+| Map slow | Plain `mapSea` background, then the map fades in |
+| Map failed (not built: the map library reports no tile error) | Cards and opened outings still work |
+| Offline during a search | A message screen: "You're offline", "Connect to the internet, then try again. Everything you entered is kept." Buttons: "Try again", "Change what to do". Results already on screen stay usable |
+| 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every starting place that fits, each with its quickest outing." With only one result, it ends after "fits". With 1 stop: "That's every place that fits." No warning colour or icon |
+| Some left out | Last in the list: "6 places left out, price unknown", with "Change what to do". It counts places, not combinations. In a saved plan, leave out the link |
+| Price too low | "No outing for ₱300 or less each", then "The cheapest one we know with these stops is up to ₱360 each in total." Buttons: "Allow up to ₱360 each", "Remove the price", "Change stops" |
+| A stop has no known prices | "No known prices for Games and activities". Buttons: "Remove the price", "Change stops" |
+| A stop has no places | "No places for Beaches". Button: "Change stops" |
+| Search failed | "We couldn't check the places". Buttons: "Try again", "Change what to do". Everything entered is kept |
+| Loading the choices | "Checking what you can do", with three faces. The price can already be typed |
+
+Message screens use sleeping faces. Never drop a stop to make something fit.
 
 ## Accounts and saved plans
 
-Drawn in [screens-s2.html](screens-s2.html). No new tokens.
+Forms are lilac with a white sheet. Lists are lilac with a `paper` sheet.
 
 **What needs a confirm:** only what can't be undone. Red is on the button that does it, never on the way there, except "Delete this plan" and "Delete account".
 
@@ -352,16 +357,16 @@ Drawn in [screens-s2.html](screens-s2.html). No new tokens.
 |---|---|
 | Decline, see more, make final, log out | No |
 | Undo final | Only if one of its places may have closed: "You can't pick it again, because Coffee Bear may have closed." |
-| Start again from the fairest | Yes, in green: "Bring back all 5 declined places?" |
+| Start again from the fairest | Yes, with the main button: "Bring back all 5 declined places?" |
 | Delete a plan, delete the account | Yes, in red, ending with "This can't be undone." |
 
 ### Home
 
-A 48-tall green text link under "Start a plan": "Log in to open saved plans", or "Saved plans" when logged in. A plan that isn't saved yet has a card above the button, with "Finish saving". It opens the code screen while the last code can still work (10 minutes), or else the save form.
+A link under "Start a plan": "Log in to open saved plans", or "Saved plans" when logged in. A plan that isn't saved yet has a card above the button, with "Finish saving". It opens the code screen while the last code can still work (10 minutes), or else the save form.
 
 ### Saving
 
-"Save" replaces the filters icon on the results, because that icon did the same as Back. A full "Save this plan" button ends the list. Then: **save form, email, code, saved.** Logged in, the form is the only step.
+"Save" is on the results map, top right. A full "Save this plan" button ends the list. Then: **save form, email, code, saved.** Logged in, the form is the only step.
 
 | Screen | Rules |
 |---|---|
@@ -377,27 +382,27 @@ A 48-tall green text link under "Start a plan": "Log in to open saved plans", or
 
 ### Saved plans
 
-Newest change first. Each row has the title, the stops and price, and "Will be deleted on Jan 27". At 3 days or less: bold with an icon, "Will be deleted in 2 days, on Dec 30". A final plan has a green "Final" tag. Top line: "Plans are deleted 30 days after their last change. Opening one doesn't count." The account icon is on the right.
+Newest change first. Each row has the title, the stops and price, and "Will be deleted on Jan 27". At 3 days or less: bold with an icon, "Will be deleted in 2 days, on Dec 30". A final plan has an ink "Final" tag. Top line: "Plans are deleted 30 days after their last change. Opening one doesn't count." The account icon is on the right.
 
 ### One saved plan
 
-The results screen, with the plan's title in the bar and `dots-horizontal` for the options. The organizer is still called "You". All results rules apply, plus:
+The results screen, with the plan's title in place of what was picked, and `dots-horizontal` for the options. The organizer is still called "You". All results rules apply, plus:
 
 | Part | Rule |
 |---|---|
-| Open row | Ends with "Make this final" and "Decline a place", each 48 tall. With several stops, "Decline a place" asks which one. With 1 stop, the button says "Decline this place" and does it at once |
+| Opened outing | Ends with "Make this final", then "Decline a place" and "Send" (VoiceOver: "Send to chat") side by side. With several stops, "Decline a place" asks which one. With 1 stop, the button says "Decline this place" and does it at once |
 | End of the list | "None of these, see more", with what it does above it: it declines the first place of each. With one result: "Not this one, see more" |
-| After a decline | A strip "5 places declined", with "Start again from the fairest". The tag becomes "Fairest left", and the why line "Fairest of what's left, after your declines." |
-| Nothing left | The rows stay, and the button is off: "No more outings fit. These are the last ones." It turns on again after any change |
+| After a decline | A strip "5 places declined", with "Undo", which brings back only the last ones. Under it, "Start again from the fairest". The tag becomes "Fairest left", and the why line "Fairest of what's left, after your declines." |
+| Nothing left | The cards stay, and the button is off: "No more outings fit. These are the last ones." It turns on again after any change |
 | One place can't be declined | A strip: "Nothing would be left without Coffee Bear, so it stays." |
-| Final | One row, always open, with a check for its number, no "Fairest" and no comparison. The map shows its stops. Strip: "Final outing", "Undo final" |
+| Final | The opened outing itself, with Back, an ink "Final" tag and the options button. No "Fairest" and no comparison. "Send to chat" and "Undo final" at the bottom |
 | A place may have closed | A second strip: "Coffee Bear may have closed. Check before you go." |
-| Outing no longer there | A strip over the new rows: "That outing isn't available any more. Here are the current ones." |
+| Outing no longer there | A strip over the new cards: "That outing isn't available any more. Here are the current ones." |
 | Options | "Change people or stops", "Start again from the fairest" (only after a decline), "Keep 30 more days", "Delete this plan" |
 | Change people or stops | Opens the form, filled in. A strip on every step: "You're changing a copy. The saved plan stays the same." The new title adds "(copy)". If another unsaved plan would be lost, ask first |
 | Plan is gone | "This plan isn't here any more." The same for a deleted plan and someone else's |
 
-While a change is saving, show a spinner on the tapped button and keep the rows. If it fails, keep the rows and use a strip: "Not changed. Try again." For too many changes: "Too many changes. Wait 5 minutes."
+While a change is saving, show a spinner on the tapped button and keep the cards. If it fails, keep the cards and use a strip: "Not changed. Try again." For too many changes: "Too many changes. Wait 5 minutes."
 
 ### Account
 
@@ -405,40 +410,47 @@ The email, "Log out", and "Delete account" alone at the bottom. Say "nothing was
 
 If a login stops working anywhere: "You're logged out", with "Log in", then back to the same place.
 
-### VoiceOver and large text
+## VoiceOver
 
 | Part | Read as |
 |---|---|
+| Kind tile | "Malls, stop 1 of 3", a checked checkbox. "Make it 1st" is also a VoiceOver action. After a change, announce the new order |
+| Full, not picked | "Beaches, dimmed. 3 is the most." |
+| Price field | "Most per person for the whole outing, in pesos, optional" |
+| Outing card 1 | "1, fairest. Stop 1, Ayala Center Cebu. Stop 2, Coffee Bear. Stop 3, SM Bowling, SM City Cebu. Longest travel, without traffic, about 49 minutes, Dea. Up to 360 pesos each in total." |
+| Other cards | Add the difference after the time: "12 minutes longer than place 1", or "Much farther, 20 minutes longer than place 1" |
+| Moved-down card | "2. Bounty Beach. More travel for the group: about 2 hours 1 minute more per person than place 1, on average. Longest trip, without traffic, about 3 hours 27 minutes, Cai." |
+| Opened outing | Focus starts on the minutes and their sentence. Closing returns focus to the card |
+| Bigger map button | "Show a bigger map" and "Back to the list" |
+| Unknown price | "Up to 300 pesos each, plus 1 price unknown." |
+| Ferry part | "Stop 2, Santiago Bay. 2 hours 45 minutes from stop 1, by ferry, without boarding or waiting." |
+| Travel bar | "Dea, 49 minutes in total, longest. 35 minutes to stop 1, then 14 minutes between stops." |
 | Code field | "6-digit code, text field". Don't read the countdown every second. Announce only "You can send a new code" |
 | Errors, strips, "Saved" | Announced when they appear. For a field error, focus moves to the field |
 | Plan row | "Mall, then cafe. Final. Malls, then Cafes, up to 700 pesos each. Will be deleted on January 27." Button |
 | Options icon | "Plan options" |
 | "Decline" in the sheet | "Decline Coffee Bear" |
 | Confirm sheet | Focus starts on the question. The rest of the screen is hidden from VoiceOver |
+| Faces, pictures, map pins | Hidden. The words beside them say the same |
+| Dashed "+" shape | Hidden. "Add a friend" does the same |
 
-With large text, a strip's link goes under its words, the two buttons in an open row stack, and sheets scroll. On small phones the page scrolls to keep the field and its hint above the keys.
+Every swipe also has a button. The back swipe works everywhere except in the bigger map.
 
-## Other components
+## Hard cases
 
-| Component | States |
+| Case | What happens |
 |---|---|
-| Main button | Normal, pressed (`greenPressed`), loading (spinner, same width), disabled (`line` fill, with the reason written above it) |
-| Second button | White, `lineStrong` outline, `green` text. Pressed: `greenTint` |
-| Danger button | Outlined `danger` to start "I can't come" or "Delete account". Solid `danger` only to confirm. Pressed outline: `dangerTint` |
-| Person row | Area chosen, area missing (`person` outline, "Choose area"), swipe left to remove, which is also offered inside the area sheet. "You" can't be removed |
-| Area sheet | Search box, matches, areas already in this plan. No match: "No area called ..., try the town name" |
-| Category choice | Up to 3, numbered. See "Choose screen" |
-| Price field | Empty, typing, filled, low, over the most. See "Choose screen" |
-| Text field | The price field without ₱: label above, 52 tall, hint below. `lineStrong` outline, 2-point `green` while typing, 2-point `danger` with the error in place of the hint. Off: `surfaceMuted` |
-| Error box | `dangerTint`, a `danger` title, then what is safe and what to do. Above the fields |
-| Strip | 44 or more, `surfaceMuted`: an optional icon, one message, at most one link. First thing in the list, and it scrolls away |
-| Confirm sheet | From the bottom: a question, one sentence on what is lost, the action, then "Keep it". Tapping outside or going back means keep. If it fails, it stays open with an error box |
-| Answer button | Normal, chosen (solid with a check), saving, failed ("Not saved. Try again") |
-
-## Not in slice 1
-The place details screen (no photo source or extra facts yet), and the map failed state. The friends' answer page has no design yet for plans with several stops.
+| Text at 1.4 times or more | Everything stacks. Tiles become 1 column, a person's area goes under their name, a card's time goes under its badge, and bars get their name and minutes above. Names are never cut. Decorative faces leave. The small map becomes a "Show the map" button |
+| Text at the largest size (about 3.1 times) | Limits in "Type" stop big text and buttons from breaking words. Screens and sheets scroll. The main button may take 2 lines |
+| 375 x 667 | Map 196, tiles 108, Home with 4 faces. Everything else keeps its size |
+| Keyboard open | The field, its hint and the main button stay above the keys |
+| 10 people | The line-up takes 2 rows. Card 1 shows faces only. The map uses initials from 7 areas. The bars scroll |
+| Long place names | Cut on cards 2 to 5 only |
+| Reduce Motion | See "Motion" |
 
 ## Friends' answer page (web)
+
+Not redrawn yet. These rules still hold, and it needs its own screens before slice 3.
 
 Works on any phone. It never shows areas, trip times, ferry marks, place numbers or "Fairest".
 
@@ -455,10 +467,52 @@ Works on any phone. It never shows areas, trip times, ferry marks, place numbers
 - The page map shows places only, and opens after a tap to save data.
 - Closed plan: the final place, or "This plan is closed". Expired: only "This link has expired".
 
-## Accessibility
+## What changes in the app
 
-- **VoiceOver** reads a row as one button: "1, fairest. Ngohiong Express, Hipodromo. Longest trip, without traffic, about 35 minutes, Ben. Up to 112 pesos each. Cebu City." Map pins are hidden from VoiceOver, because the evidence says the same.
-- **Dynamic Type:** text grows with the phone's setting. Rows grow, and the list scrolls. Limit `bigNumber` to 1.4 times and pin labels to 1.2 times. Tags may wrap.
-- **Back swipe** from the left edge works everywhere except in the bigger map, so the small map leaves its first 24 points to it. Android's back button does the same: it closes the evidence first.
-- **In the bigger map, Back returns to the list,** with the chosen row still open. The header's Back and Android's back button both do this, and the back swipe is off.
-- Every swipe also has a button.
+Paths are in `apps/mobile/src`.
+
+| File | Change |
+|---|---|
+| `theme.ts`, `theme.test.ts`, `app/_layout.tsx` | New tokens and font. The test also checks `letterSpacing` and the growth limits |
+| `components/` Text, Button, IconButton, Header, Icon, Message, Screen, Credit | New looks. Header is only a button row, and titles move into the page |
+| `components/` new: Face, KindPicture, Tag, Strip, TextField, Sheet | |
+| `features/group/` HomePicture, PersonRow, AreaSheet | Faces, new rows, new sheet. HomePicture is redrawn |
+| `features/choose/` StopList, PriceField, ChooseScreen | StopList becomes tiles with an order list. PriceField uses TextField |
+| `features/results/` OutingRow, RowShape, TripTime | Replaced by OutingCard |
+| `features/results/` ListTop, ListEnd, LoadingRows, NothingToList, ResultsHeader, ResultsScreen | Map on top, sheet below |
+| `features/results/` OutingActions | Moves into the opened outing |
+| `features/evidence/` OutingEvidence, PersonTiles, StopList | Become the opened outing: travel bars and stop cards |
+| `features/map/` AreaPin, NumberPinMarker, OutingMap | Faces, square and round pins, no chosen state |
+
+Old colour names to new ones: `surface` ground, `surfaceMuted` paper, `line` divider, `lineStrong` outline, `green` ink, `greenPressed` inkPressed, `greenTint` paper, `onGreen` onInk, `person` and `ferry` ink, `personTint` and `ferryTint` ground. Old type names: `bigNumber` cardNumber, `bigUnit` unit, `tileNumber` and `evidenceTitle` name, `pinNumber` label.
+
+## Build order
+
+One pull request per step. After each, the app still runs.
+
+| Step | Build | Done when |
+|---|---|---|
+| 1 | Font and tokens: copy `tokens.barkada.json` over `tokens.json`, and rename in the code. Needs a yes to install the font | Theme test passes, ₱ and digits look right on an iPhone |
+| 2 | Text, buttons, icon button, tag, strip, text field, sheet | Each state in the table has a test |
+| 3 | Face and KindPicture | All 10 faces and 6 pictures match the page |
+| 4 | Home, Who's coming, area sheet | Add, remove and choose an area, with 1 and 10 people |
+| 5 | Choose screen | Pick, remove, reorder, type a price |
+| 6 | Outing card, results sheet, loading and message screens | 1, 2 and 3 stops, all about the same, far, ferry, price unknown |
+| 7 | Map pins and faces, bigger map | Merging, initials, nothing under a button |
+| 8 | Opened outing, Directions, Send to chat | Every sentence in its table has a test |
+| 9 | Save form, email, code, account | Wrong code, offline, delete with no answer |
+| 10 | Saved plans and one saved plan | Decline, undo, final, keep, delete, logged out |
+| 11 | Motion | Works with Reduce Motion on and off |
+| 12 | Largest text, small phone, VoiceOver, on a real iPhone | Every row in "Hard cases" |
+| 13 | Dark mode, if wanted | Contrast table holds |
+
+Steps 9 and 10 need only steps 1 to 3, so they can run beside 4 to 8.
+
+## Open questions
+
+- Dark mode isn't in the PRD. It is drawn, but build it only after a yes.
+- About 3.5 of the 5 cards are in view, not all 5, because each shows its price and difference and the map stays on screen.
+- A shape follows a person's place in the plan, so removing someone changes the shapes after them. Keeping them fixed needs a new field in the API.
+- "Send to chat" doesn't say what to write when the place itself is on an island and everyone needs a ferry.
+- The friends' answer page isn't redrawn.
+- Not checked yet: a real iPhone, VoiceOver, real Apple Maps under the pins, and real motion.
