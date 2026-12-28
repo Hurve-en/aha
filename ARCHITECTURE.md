@@ -42,7 +42,7 @@ tools/make-seed.ts     Turns data/ into supabase/seed.sql, which is committed
 design/                Design system, tokens and screens
 ```
 
-Use npm workspaces for `apps/*` and `packages/*`. [Expo sets up Metro for this by itself](https://docs.expo.dev/guides/monorepos/). Create `apps/web` in slice 3, not before.
+Use npm workspaces for `apps/*` and `packages/*`. [Expo sets up Metro for this by itself](https://docs.expo.dev/guides/monorepos/). `apps/web` starts with slice 5, the promo website. Slice 3 adds the friend page to the same site.
 
 ## Technical diagrams
 
