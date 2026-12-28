@@ -11,15 +11,33 @@ port = 55322
 shadow_port = 55320
 major_version = 17
 
-# Not needed in slice 1. Turning them off saves memory. Login stays on, because without it
-# `supabase status` doesn't show the publishable key.
+# Catches every email the local Supabase sends. Read them at http://127.0.0.1:55324.
+[local_smtp]
+enabled = true
+port = 55324
+
+# Login is an email with a 6-digit code.
+[auth.email]
+enable_confirmations = true
+max_frequency = "60s"
+otp_length = 6
+otp_expiry = 600
+
+# A new email address gets this one.
+[auth.email.template.confirmation]
+subject = "Your AHA code"
+content_path = "./supabase/templates/confirm-sign-up.html"
+
+# A returning email address gets this one.
+[auth.email.template.magic_link]
+subject = "Your AHA code"
+content_path = "./supabase/templates/magic-link.html"
+
+# Not needed yet. Turning them off saves memory.
 [realtime]
 enabled = false
 
 [studio]
-enabled = false
-
-[local_smtp]
 enabled = false
 
 [storage]
