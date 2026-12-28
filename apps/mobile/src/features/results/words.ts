@@ -27,7 +27,7 @@ export function resultsTitle(outings: Outing[]): string {
 const areAllAboutSame = (outings: Outing[]) =>
   outings.length > 1 && outings.every((_outing, index) => index === 0 || compareWithFirst(outings, index).kind === 'about_same');
 
-export function whyFairest(outings: Outing[]): string {
+export function whyFairest(outings: Outing[], isAfterDecline = false): string {
   const [first, second] = outings;
   const travel = travelNoun(stopCountOf(outings));
   if (!first || !second) {
@@ -36,6 +36,7 @@ export function whyFairest(outings: Outing[]): string {
       : 'Only 1 starting place fits, so we show its quickest outing.';
   }
   if (areAllAboutSame(outings)) return 'All about equally fair. Pick the one you like.';
+  if (isAfterDecline) return "Fairest of what's left, after your declines.";
   if (first.trips.length === 1) return `Fairest means your shortest ${travel}.`;
 
   const isOutOfOrder = outings.some(
@@ -55,9 +56,11 @@ export function whyFairest(outings: Outing[]): string {
 /** The first is only called the fairest when there is something to compare it with. */
 const isFairest = (outings: Outing[], index: number) => index === 0 && outings.length > 1 && !areAllAboutSame(outings);
 
+const fairestWord = (isAfterDecline: boolean) => (isAfterDecline ? 'Fairest left' : 'Fairest');
+
 /** On an opened outing: "1 Fairest", "Outing 4" or "Place 4". */
-export function outingTag(outings: Outing[], index: number): string {
-  if (isFairest(outings, index)) return '1 Fairest';
+export function outingTag(outings: Outing[], index: number, isAfterDecline = false): string {
+  if (isFairest(outings, index)) return `1 ${fairestWord(isAfterDecline)}`;
   return `${stopCountOf(outings) === 1 ? 'Place' : 'Outing'} ${index + 1}`;
 }
 
@@ -74,8 +77,8 @@ export function choiceWords(stops: CategoryId[], pricePesos: number | null): str
 const KINDS_OF_GAMES: Record<string, string> = { games: 'Games', karting: 'Karting', karaoke: 'Karaoke' };
 
 export type CardWords = {
-  /** Shows the "Fairest" tag, and is bigger than the rest. */
-  isFairest: boolean;
+  /** "Fairest", or "Fairest left" after a decline. The card is then bigger than the rest. Null on other cards. */
+  fairestTag: string | null;
   /** "Ben's trip". */
   owner: string;
   /** Under the time: "+12 min". Null on the first card, and on every card when the line above the list says it for all. */
@@ -88,7 +91,7 @@ export type CardWords = {
   spoken: string;
 };
 
-export function cardWords(outings: Outing[], index: number, people: Person[]): CardWords | null {
+export function cardWords(outings: Outing[], index: number, people: Person[], isAfterDecline = false): CardWords | null {
   const outing = outings[index];
   const [firstStop] = outing?.stops ?? [];
   if (!outing || !firstStop) return null;
@@ -97,7 +100,7 @@ export function cardWords(outings: Outing[], index: number, people: Person[]): C
   const isOneStop = stops.length === 1;
   const travel = travelNoun(stops.length);
   const allAboutSame = areAllAboutSame(outings);
-  const isFirst = isFairest(outings, index);
+  const fairestTag = isFairest(outings, index) ? fairestWord(isAfterDecline) : null;
   const comparison = compareWithFirst(outings, index);
   const spokenComparison = allAboutSame ? null : spokenDifference(comparison, `${resultNoun(stops.length)} 1`);
   const travels = personTravels(outing, people);
@@ -106,13 +109,13 @@ export function cardWords(outings: Outing[], index: number, people: Person[]): C
   const longest = `Longest ${travel}, without traffic, about ${spokenTime(outing.longest_total_minutes)}, ${longestOwner(travels)}`;
 
   return {
-    isFairest: isFirst,
+    fairestTag,
     owner: longestOwner(travels, travel),
     difference: allAboutSame ? null : differenceWords(comparison),
     farTag: farWords(comparison, needsFerry),
     price: [kind, price.text].filter(Boolean).join(' · '),
     spoken: [
-      isFirst ? '1, fairest' : index + 1,
+      fairestTag ? `1, ${fairestTag.toLowerCase()}` : index + 1,
       ...stops.map(({ name }, position) => (isOneStop ? name : `Stop ${position + 1}, ${name}`)),
       ...(comparison.kind === 'more_in_total'
         ? [spokenComparison, longest]

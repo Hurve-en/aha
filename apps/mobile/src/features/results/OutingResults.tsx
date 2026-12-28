@@ -28,11 +28,29 @@ type OutingResultsProps = {
   topButtons: ReactNode;
   /** At the bottom of an opened outing. */
   openedButtons: (outing: Outing) => ReactNode;
-  onChangeChoice: () => void;
+  /** Left out for a saved plan, which can't be changed. */
+  onChangeChoice?: () => void;
+  /** Between the heading and the cards. */
+  notice?: ReactNode;
+  /** After everything else in the list. */
+  end?: ReactNode;
+  /** Number 1 is then only the fairest of what is left. */
+  isAfterDecline?: boolean;
 };
 
 /** The map with a sheet of cards over it. A card opens to the whole screen, and so does the map. */
-export function OutingResults({ label, outings, people, leftOut, topButtons, openedButtons, onChangeChoice }: OutingResultsProps) {
+export function OutingResults({
+  label,
+  outings,
+  people,
+  leftOut,
+  topButtons,
+  openedButtons,
+  onChangeChoice,
+  notice,
+  end,
+  isAfterDecline,
+}: OutingResultsProps) {
   const insets = useSafeAreaInsets();
   const { isCompact, isStacked } = usePhoneLayout();
   const { openIndex, open, close, keepCard } = useOpenCard();
@@ -68,12 +86,13 @@ export function OutingResults({ label, outings, people, leftOut, topButtons, ope
               {resultsTitle(outings)}
             </Text>
             <Text variant="support" weight="bold" style={styles.why}>
-              {whyFairest(outings)}
+              {whyFairest(outings, isAfterDecline)}
             </Text>
             <Text variant="support" color="inkMuted">
               By car, without traffic. Daytime in the city often takes twice as long.
             </Text>
           </View>
+          {notice}
           {outings.map((outing, index) => (
             <OutingCard
               key={outing.stops[0]?.id}
@@ -81,6 +100,7 @@ export function OutingResults({ label, outings, people, leftOut, topButtons, ope
               outings={outings}
               index={index}
               people={people}
+              isAfterDecline={isAfterDecline}
               onPress={() => open(index)}
             />
           ))}
@@ -91,6 +111,7 @@ export function OutingResults({ label, outings, people, leftOut, topButtons, ope
             hasCredit={isStacked}
             onChangeChoice={onChangeChoice}
           />
+          {end}
         </ScrollView>
         {isStacked ? (
           <View style={[styles.showMap, { paddingBottom: insets.bottom + space.sm }]}>
@@ -104,7 +125,7 @@ export function OutingResults({ label, outings, people, leftOut, topButtons, ope
             outings={outings}
             index={openIndex}
             people={people}
-            top={<CloseBar tag={outingTag(outings, openIndex)} onClose={close} />}
+            top={<CloseBar tag={outingTag(outings, openIndex, isAfterDecline)} onClose={close} />}
             buttons={openedButtons(opened)}
             onShowMap={toggleMap}
           />

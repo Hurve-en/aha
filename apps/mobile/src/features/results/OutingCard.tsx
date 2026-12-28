@@ -13,22 +13,23 @@ type OutingCardProps = {
   outings: Outing[];
   index: number;
   people: Person[];
+  isAfterDecline?: boolean;
   onPress: () => void;
   ref?: Ref<ComponentRef<typeof Pressable>>;
 };
 
 /** One coloured band for each stop, in order. The whole card is one button. */
-export function OutingCard({ outings, index, people, onPress, ref }: OutingCardProps) {
+export function OutingCard({ outings, index, people, isAfterDecline, onPress, ref }: OutingCardProps) {
   const { isStacked } = usePhoneLayout();
   const outing = outings[index];
-  const words = cardWords(outings, index, people);
+  const words = cardWords(outings, index, people, isAfterDecline);
   if (!outing || !words) return null;
 
-  const Bands = isStacked ? StackedBands : words.isFairest ? FairestBands : PlainBands;
+  const Bands = isStacked ? StackedBands : words.fairestTag ? FairestBands : PlainBands;
   return (
     <PressScale ref={ref} accessibilityRole="button" accessibilityLabel={words.spoken} onPress={onPress} style={styles.card}>
       <Bands outing={outing} number={index + 1} words={words} />
-      {words.isFairest && !isStacked ? <Faces outing={outing} people={people} /> : null}
+      {words.fairestTag && !isStacked ? <Faces outing={outing} people={people} /> : null}
     </PressScale>
   );
 }
@@ -49,7 +50,7 @@ function FairestBands({ outing, number, words }: BandsProps) {
           <View style={[styles.fill, styles.spread]}>
             <View style={styles.badges}>
               <NumberBadge number={number} />
-              <Tag text="Fairest" look="ink" />
+              {words.fairestTag ? <Tag text={words.fairestTag} look="ink" /> : null}
             </View>
             <Text variant="name" numberOfLines={2} style={styles.bigName}>
               {stop.name}
@@ -131,7 +132,7 @@ function StackedBands({ outing, number, words }: BandsProps) {
         <>
           <View style={styles.badges}>
             <NumberBadge number={number} />
-            {words.isFairest ? <Tag text="Fairest" look="ink" /> : null}
+            {words.fairestTag ? <Tag text={words.fairestTag} look="ink" /> : null}
             <TripTime minutes={outing.longest_total_minutes} variant="cardNumber" />
           </View>
           <Text variant="support" weight="bold">

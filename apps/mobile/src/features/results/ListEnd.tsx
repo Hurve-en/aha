@@ -12,7 +12,8 @@ type ListEndProps = {
   leftOut: number;
   /** Where there is no map to show it. */
   hasCredit: boolean;
-  onChangeChoice: () => void;
+  /** Left out for a saved plan, which can't be changed. */
+  onChangeChoice?: () => void;
 };
 
 /** Under the last card: why there are no more results, and what the price and times leave out. */
@@ -32,7 +33,7 @@ export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeCh
           <Text variant="support" color="inkMuted" style={styles.leftOutWords}>
             {count(leftOut, 'place', 'places')} left out, price unknown
           </Text>
-          <Link label="Change what to do" onPress={onChangeChoice} />
+          {onChangeChoice ? <Link label="Change what to do" onPress={onChangeChoice} /> : null}
         </View>
       ) : null}
       <Text variant="support" color="inkMuted">

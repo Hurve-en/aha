@@ -13,7 +13,7 @@ import { FormScreen } from '../login/FormScreen';
 import { useLoginFlow } from '../login/LoginFlow';
 import { useOneTask } from '../login/useOneTask';
 import { useOpenSavedPlan } from './useOpenSavedPlan';
-import { fieldErrorText, saveFailureText, titleFromStops } from './words';
+import { copyTitle, fieldErrorText, saveFailureText, titleFromStops } from './words';
 
 /** A friend whose name must change. The label keeps the old name while a new one is typed. */
 type NameToFix = { id: string; label: string };
@@ -25,8 +25,8 @@ export function SaveScreen() {
   const { draft, email, saveError, setSaveError, startSaving } = useLoginFlow();
   const openSavedPlan = useOpenSavedPlan();
   const lastName = useLastOrganizerName();
-  const [title, setTitle] = useState(draft?.title);
-  const [organizerName, setOrganizerName] = useState(draft?.organizerName);
+  const [title, setTitle] = useState(draft?.title ?? (plan.copyOf ? copyTitle(plan.copyOf.title) : undefined));
+  const [organizerName, setOrganizerName] = useState(draft?.organizerName ?? plan.copyOf?.organizerName);
   const [problem, setProblem] = useState<SaveProblem | null>(null);
   const [namesToFix, setNamesToFix] = useState<NameToFix[]>([]);
   const { isBusy, run } = useOneTask();
