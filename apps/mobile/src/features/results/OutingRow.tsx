@@ -1,9 +1,9 @@
 import type { Outing } from '@aha/api';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { CATEGORIES, Icon, Text, type IconName } from '../../components';
+import { CATEGORIES, Icon, Tag, Text } from '../../components';
 import type { Person } from '../../outing';
-import { color, radius, size, space, type Color } from '../../theme';
+import { color, size, space } from '../../theme';
 import { RowNumber, RowShape } from './RowShape';
 import { TripTime } from './TripTime';
 import { usePhoneLayout } from './usePhoneLayout';
@@ -53,11 +53,11 @@ export function OutingRow({ outings, index, people, isChosen, isOpen, onPress }:
       >
         {words.isFairest || words.farTag || outing.needs_ferry ? (
           <View style={styles.tags}>
-            {words.isFairest ? <Tag text="Fairest" textColor="onInk" background="ink" /> : null}
+            {words.isFairest ? <Tag text="Fairest" look="ink" /> : null}
             {words.farTag ? (
-              <Tag text={words.farTag} icon="alert-circle-outline" textColor="ink" background="ground" />
+              <Tag text={words.farTag} icon="alert-circle-outline" />
             ) : outing.needs_ferry ? (
-              <Tag text="Needs a ferry" icon="ferry" textColor="ink" background="ground" />
+              <Tag text="Needs a ferry" icon="ferry" />
             ) : null}
           </View>
         ) : null}
@@ -65,19 +65,6 @@ export function OutingRow({ outings, index, people, isChosen, isOpen, onPress }:
       </RowShape>
       {isChosen ? <View pointerEvents="none" style={styles.outline} /> : null}
     </Pressable>
-  );
-}
-
-type TagProps = { text: string; textColor: Color; background: Color; icon?: IconName };
-
-function Tag({ text, textColor, background, icon }: TagProps) {
-  return (
-    <View style={[styles.tag, { backgroundColor: color[background] }]}>
-      {icon ? <Icon name={icon} color={textColor} small /> : null}
-      <Text variant="label" color={textColor} style={styles.shrinks}>
-        {text}
-      </Text>
-    </View>
   );
 }
 
@@ -125,13 +112,6 @@ const styles = StyleSheet.create({
   tinted: { backgroundColor: color.paper },
   outline: { ...StyleSheet.absoluteFill, borderWidth: 2, borderColor: color.ink },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  tag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    paddingHorizontal: space.sm,
-    borderRadius: radius.badge,
-  },
   line: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.iconSmall },
   shrinks: { flexShrink: 1 },
   priceAndArea: { flex: 1, flexDirection: 'row', gap: space.xs },

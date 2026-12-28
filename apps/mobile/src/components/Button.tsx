@@ -1,17 +1,28 @@
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { color, radius, size, space } from '../theme';
+import { color, radius, size, space, type Color } from '../theme';
+import { PressScale } from './PressScale';
 import { Text } from './Text';
 
 export type ButtonProps = {
   label: string;
   onPress: () => void;
-  kind?: 'main' | 'second';
+  /** `startDelete` leads to a question, and `delete` is the button that does it. */
+  kind?: 'main' | 'second' | 'startDelete' | 'delete';
   loading?: boolean;
   /** Turns the button off and is shown above it, so a button is never off without a reason. */
   disabledReason?: string | null;
-  /** As wide as its text, for use inside a row. */
-  compact?: boolean;
+  /** For use inside a row. A tap that just misses it still counts. */
+  small?: boolean;
+  /** Only when VoiceOver needs more words than `label`, such as "Decline Coffee Bear". */
+  accessibilityLabel?: string;
+};
+
+const TEXT_COLORS: Record<NonNullable<ButtonProps['kind']>, Color> = {
+  main: 'onInk',
+  second: 'ink',
+  startDelete: 'danger',
+  delete: 'onInk',
 };
 
 export function Button({
@@ -20,65 +31,65 @@ export function Button({
   kind = 'main',
   loading = false,
   disabledReason,
-  compact = false,
+  small = false,
+  accessibilityLabel = label,
 }: ButtonProps) {
   const isOff = Boolean(disabledReason);
-  const textColor = isOff ? 'inkMuted' : kind === 'main' ? 'onInk' : 'ink';
+  const textColor = isOff ? 'inkMuted' : TEXT_COLORS[kind];
 
   return (
     <View style={styles.group}>
       {disabledReason ? (
-        <Text variant="support" weight="bold" style={styles.reason}>
+        <Text variant="support" weight="bold" style={styles.centred}>
           {disabledReason}
         </Text>
       ) : null}
-      <Pressable
+      <PressScale
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={accessibilityLabel}
         accessibilityHint={disabledReason ?? undefined}
         accessibilityState={{ disabled: isOff || loading, busy: loading }}
         disabled={isOff || loading}
+        hitSlop={small ? space.sm : undefined}
         onPress={onPress}
-        style={({ pressed }) => [
-          styles.button,
-          compact && styles.compact,
-          kind === 'main' ? styles.main : styles.second,
-          pressed && (kind === 'main' ? styles.mainPressed : styles.secondPressed),
-          isOff && styles.off,
-        ]}
+        style={[styles.button, small && styles.small, styles[kind], isOff && styles.off]}
+        pressedStyle={pressedStyles[kind]}
       >
-        <Text
-          variant={compact ? 'support' : 'button'}
-          weight="bold"
-          color={textColor}
-          style={[styles.label, loading && styles.hidden]}
-        >
+        {loading ? <ActivityIndicator color={color[textColor]} /> : null}
+        <Text variant={small ? 'support' : 'button'} weight="bold" color={textColor} style={styles.label}>
           {label}
         </Text>
-        {loading ? <ActivityIndicator color={color[textColor]} style={StyleSheet.absoluteFill} /> : null}
-      </Pressable>
+      </PressScale>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   group: { gap: space.sm },
-  reason: { textAlign: 'center' },
+  centred: { textAlign: 'center' },
   button: {
     minHeight: size.button,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.sm,
-    borderRadius: radius.field,
-    borderWidth: 1.5,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.edge,
+    paddingVertical: space.sm,
+    borderRadius: radius.full,
+    borderWidth: 2,
   },
-  compact: { minHeight: size.iconButton, paddingHorizontal: space.md },
+  small: { minHeight: size.minTouch, paddingHorizontal: space.lg, paddingVertical: space.xs },
   main: { backgroundColor: color.ink, borderColor: color.ink },
-  mainPressed: { backgroundColor: color.inkPressed, borderColor: color.inkPressed },
-  second: { backgroundColor: color.ground, borderColor: color.outline },
-  secondPressed: { backgroundColor: color.paper },
+  second: { backgroundColor: color.ground, borderColor: color.ink },
+  startDelete: { backgroundColor: color.ground, borderColor: color.danger },
+  delete: { backgroundColor: color.danger, borderColor: color.danger },
   off: { backgroundColor: color.off, borderColor: color.off },
-  label: { textAlign: 'center' },
-  hidden: { opacity: 0 },
+  label: { flexShrink: 1, textAlign: 'center' },
+});
+
+const pressedStyles = StyleSheet.create({
+  main: { backgroundColor: color.inkPressed, borderColor: color.inkPressed },
+  second: { backgroundColor: color.paper },
+  startDelete: { backgroundColor: color.dangerTint },
+  delete: {},
 });

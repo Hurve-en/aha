@@ -1,7 +1,7 @@
 import type { CategoryId } from '@aha/api';
 import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { CATEGORIES, Icon, Text } from '../../components';
+import { Button, CATEGORIES, Icon, Text } from '../../components';
 import { MAX_STOPS, usePlan } from '../../plan';
 import { color, radius, size, space } from '../../theme';
 
@@ -54,20 +54,16 @@ function StopRow({ category, isOffered }: { category: CategoryId; isOffered: boo
   const isLargeText = fontScale >= LARGE_TEXT;
   const makeEarlier = earlier ? (
     <View style={[styles.moveSpace, isLargeText && styles.moveSpaceUnder]}>
-      <Pressable
-        accessibilityRole="button"
+      <Button
+        small
+        kind="second"
+        label={`Make ${earlier}`}
         accessibilityLabel={`Make ${earlier}, ${label}`}
-        hitSlop={space.sm}
         onPress={() => {
           moveStopEarlier(category);
           AccessibilityInfo.announceForAccessibility(`${label} is now the ${earlier} stop`);
         }}
-        style={({ pressed }) => [styles.move, pressed && styles.movePressed]}
-      >
-        <Text variant="support" weight="bold">
-          Make {earlier}
-        </Text>
-      </Pressable>
+      />
     </View>
   ) : null;
 
@@ -135,20 +131,9 @@ const styles = StyleSheet.create({
   touch: { ...StyleSheet.absoluteFill, borderRadius: radius.field - BORDER },
   touchPressed: { backgroundColor: color.paper },
   words: { flex: 1, paddingVertical: space.sm, paddingLeft: space.sm },
-  // Room for the button's `hitSlop`, so a tap that just misses it doesn't remove the stop.
+  // Room around the button, so a tap that just misses it doesn't remove the stop.
   moveSpace: { padding: space.sm },
-  moveSpaceUnder: { paddingLeft: 0 },
-  move: {
-    alignSelf: 'flex-start',
-    minHeight: size.minTouch,
-    justifyContent: 'center',
-    paddingHorizontal: space.sm,
-    borderRadius: radius.field,
-    borderWidth: 1,
-    borderColor: color.outline,
-    backgroundColor: color.ground,
-  },
-  movePressed: { backgroundColor: color.paper },
+  moveSpaceUnder: { alignSelf: 'flex-start', paddingLeft: 0 },
   badge: {
     width: size.icon,
     height: size.icon,

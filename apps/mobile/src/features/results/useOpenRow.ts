@@ -1,8 +1,8 @@
 import { useRef, type ComponentRef } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView } from 'react-native';
 
+import { useReduceMotion } from '../../components';
 import { scrollToShow } from './scrollToShow';
-import { useReduceMotion } from './useReduceMotion';
 
 /** Scrolls the list to a row whose evidence opened, once the phone knows where both are. */
 export function useOpenRow() {

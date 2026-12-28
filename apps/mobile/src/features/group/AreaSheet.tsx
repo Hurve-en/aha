@@ -1,12 +1,12 @@
 import type { Area } from '@aha/api';
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, SectionList, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, type ApiFailure, type RequestState } from '../../api';
-import { Button, Icon, IconButton, Message, Text } from '../../components';
+import { Button, Icon, IconButton, Link, Message, Text, TextField } from '../../components';
 import type { Traveller } from '../../plan';
-import { color, radius, size, space, type } from '../../theme';
+import { color, size, space } from '../../theme';
 import { areaLocation, searchAreas } from './areaSearch';
 import { isOrganizer, nameInSentence } from './names';
 
@@ -32,11 +32,9 @@ export function AreaSheet({ traveller, areas, areasInPlan, onChoose, onRemove, o
           <IconButton icon="close" label="Close" onPress={onClose} />
         </View>
         {isOrganizer(traveller) ? null : (
-          <Pressable accessibilityRole="button" onPress={onRemove} style={styles.remove}>
-            <Text variant="support" weight="bold" style={styles.link}>
-              Remove {who} from the plan
-            </Text>
-          </Pressable>
+          <View style={styles.remove}>
+            <Link label={`Remove ${who} from the plan`} onPress={onRemove} />
+          </View>
         )}
         {areas.status === 'loading' ? <LoadingAreas /> : null}
         {areas.status === 'failed' ? <FailedAreas error={areas.error} onRetry={areas.retry} /> : null}
@@ -89,20 +87,19 @@ function AreaSearch({ areas, areasInPlan, chosenId, onChoose }: AreaSearchProps)
   return (
     <>
       <View style={styles.field}>
-        <Icon name="magnify" />
-        <TextInput
-          accessibilityLabel="Search areas"
+        <TextField
+          label="Search areas"
+          isLabelHidden
+          prefix={<Icon name="magnify" />}
+          clearLabel="Clear search"
           placeholder="Area, town or island"
-          placeholderTextColor={color.inkMuted}
           value={query}
           onChangeText={setQuery}
           autoFocus
           autoCorrect={false}
           autoComplete="off"
-          clearButtonMode="while-editing"
           returnKeyType="search"
           maxLength={MAX_QUERY_LENGTH}
-          style={styles.input}
         />
       </View>
       <SectionList
@@ -158,25 +155,11 @@ const styles = StyleSheet.create({
   sheet: { flex: 1, paddingTop: space.sm, backgroundColor: color.ground },
   top: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.lg },
   title: { flex: 1 },
-  remove: { minHeight: size.minTouch, justifyContent: 'center', alignSelf: 'flex-start', paddingHorizontal: space.lg },
-  link: { textDecorationLine: 'underline' },
+  remove: { alignSelf: 'flex-start', paddingHorizontal: space.lg },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
   failed: { flexGrow: 1 },
   retry: { paddingHorizontal: space.lg },
-  field: {
-    minHeight: size.button,
-    marginTop: space.xs,
-    marginHorizontal: space.lg,
-    paddingHorizontal: space.md,
-    borderRadius: radius.field,
-    borderWidth: 2,
-    borderColor: color.ink,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-  },
-  // No line height: iOS moves the text in a one-line field off centre when it has one.
-  input: { flex: 1, minHeight: size.iconButton, fontFamily: type.body.fontFamily, fontSize: type.body.fontSize, color: color.ink },
+  field: { marginTop: space.xs, marginHorizontal: space.lg },
   noMatch: { paddingHorizontal: space.lg, paddingTop: space.lg },
   sectionTitle: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm },
   row: {

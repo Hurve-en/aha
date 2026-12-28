@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, Text } from '../../components';
-import { color, maxScale, radius, size, space } from '../../theme';
+import { Icon, NumberBadge } from '../../components';
+import { color, maxScale, size, space } from '../../theme';
 import { usePhoneLayout } from './usePhoneLayout';
 
-const MAX_PIN_SCALE = 1.2;
 const TIME_WIDTH = 104;
 const SHORT_ROW = 96;
 const SHORT_ROW_COMPACT = 88;
@@ -34,11 +33,7 @@ export function RowShape({ stopCount, number, children, time }: RowShapeProps) {
 export function RowNumber({ number, isOpen }: { number: number; isOpen: boolean }) {
   return (
     <View style={styles.numberColumn}>
-      <View style={styles.number}>
-        <Text variant="label" color="onInk" maxFontSizeMultiplier={MAX_PIN_SCALE}>
-          {number}
-        </Text>
-      </View>
+      <NumberBadge number={number} />
       <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} color="inkMuted" small />
     </View>
   );
@@ -60,13 +55,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   time: { alignItems: 'flex-end' },
   timeBelow: { alignItems: 'flex-start' },
-  numberColumn: { width: size.pin, alignItems: 'center', gap: space.xs },
-  number: {
-    width: size.pin,
-    height: size.pin,
-    borderRadius: radius.badge,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: color.ink,
-  },
+  numberColumn: { minWidth: size.badge, alignItems: 'center', gap: space.xs },
 });

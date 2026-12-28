@@ -1,8 +1,8 @@
 import type { Outing } from '@aha/api';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Text } from '../../components';
-import { color, size, space } from '../../theme';
+import { Button, Link, Text } from '../../components';
+import { color, space } from '../../theme';
 import { askForDirections, sendToChat } from './leaveApp';
 
 /** Under the evidence of an opened outing: what we know about each stop, how to get there, and sending the plan. */
@@ -16,16 +16,11 @@ export function OutingActions({ outing }: { outing: Outing }) {
             <Text variant="support" weight="bold" style={styles.name}>
               {isOneStop ? stop.name : `${index + 1}. ${stop.name}`}
             </Text>
-            <Pressable
-              accessibilityRole="button"
+            <Link
+              label="Directions"
               accessibilityLabel={`Directions to ${stop.name}`}
               onPress={() => askForDirections(stop)}
-              style={styles.link}
-            >
-              <Text variant="support" weight="bold" style={styles.linkText}>
-                Directions
-              </Text>
-            </Pressable>
+            />
           </View>
           {stop.price_note ? (
             <Text variant="support" color="inkMuted">
@@ -50,6 +45,4 @@ const styles = StyleSheet.create({
   },
   stop: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   name: { flex: 1 },
-  link: { minHeight: size.minTouch, justifyContent: 'center' },
-  linkText: { textDecorationLine: 'underline' },
 });

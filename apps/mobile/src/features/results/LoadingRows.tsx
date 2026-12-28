@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { Animated, Easing, StyleSheet, useAnimatedValue, View, type ViewStyle } from 'react-native';
 
+import { useReduceMotion } from '../../components';
 import { color, motion, radius, size, space } from '../../theme';
 import { ListTop } from './ListTop';
 import { RowShape } from './RowShape';
 import { useMapHeight } from './useMapHeight';
-import { useReduceMotion } from './useReduceMotion';
 
 const FAINTEST = 0.55;
 const ROWS = [1, 2, 3, 4, 5];
