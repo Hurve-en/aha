@@ -1,10 +1,12 @@
 export { Button, type ButtonProps } from './Button';
 export { Credit } from './Credit';
 export { ErrorBox, type ErrorBoxProps } from './ErrorBox';
+export { Face, type FaceProps } from './Face';
 export { CATEGORIES, groupDigits, pesos, spokenTime, tripTime, tripTimeParts } from './format';
 export { Header, type HeaderProps } from './Header';
 export { Icon, type IconName } from './Icon';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { KindPicture, type KindPictureProps } from './KindPicture';
 export { Link, type LinkProps } from './Link';
 export { Message } from './Message';
 export { NumberBadge } from './NumberBadge';
