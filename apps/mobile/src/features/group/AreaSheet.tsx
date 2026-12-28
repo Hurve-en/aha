@@ -1,17 +1,19 @@
 import type { Area } from '@aha/api';
-import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, SectionList, StyleSheet, View } from 'react-native';
+import { useState, type ReactElement } from 'react';
+import { ActivityIndicator, Modal, ScrollView, SectionList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, type ApiFailure, type RequestState } from '../../api';
-import { Button, Icon, IconButton, Link, Message, Text, TextField } from '../../components';
+import { Button, Face, Icon, IconButton, Link, Message, PressScale, Text, TextField, usePhoneLayout } from '../../components';
 import type { Traveller } from '../../plan';
-import { color, size, space } from '../../theme';
+import { color, radius, size, space } from '../../theme';
 import { areaLocation, searchAreas } from './areaSearch';
 import { isOrganizer, nameInSentence } from './names';
 
 export type AreaSheetProps = {
   traveller: Traveller;
+  /** The person's place in the plan, which picks their face. */
+  index: number;
   areas: RequestState<Area[]>;
   /** Areas the other people in the plan start from. */
   areasInPlan: Area[];
@@ -20,27 +22,42 @@ export type AreaSheetProps = {
   onClose: () => void;
 };
 
-export function AreaSheet({ traveller, areas, areasInPlan, onChoose, onRemove, onClose }: AreaSheetProps) {
+export function AreaSheet({ traveller, index, areas, areasInPlan, onChoose, onRemove, onClose }: AreaSheetProps) {
+  const { isStacked } = usePhoneLayout();
   const who = nameInSentence(traveller);
+  const heading = (
+    <View style={styles.heading}>
+      <View style={styles.top}>
+        {isStacked ? null : <Face index={index} size={FACE_SIZE} />}
+        <Text variant="title" accessibilityRole="header" style={styles.fill}>
+          {isOrganizer(traveller) ? 'Where are you coming from?' : `Where is ${who} coming from?`}
+        </Text>
+        <IconButton icon="close" label="Close" onPress={onClose} />
+      </View>
+      {isOrganizer(traveller) ? null : (
+        <View style={styles.remove}>
+          <Link label={`Remove ${who} from the plan`} onPress={onRemove} />
+        </View>
+      )}
+    </View>
+  );
+
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" allowSwipeDismissal onRequestClose={onClose}>
       <View style={styles.sheet}>
-        <View style={styles.top}>
-          <Text variant="title" accessibilityRole="header" style={styles.title}>
-            {isOrganizer(traveller) ? 'Where are you coming from?' : `Where is ${who} coming from?`}
-          </Text>
-          <IconButton icon="close" label="Close" onPress={onClose} />
-        </View>
-        {isOrganizer(traveller) ? null : (
-          <View style={styles.remove}>
-            <Link label={`Remove ${who} from the plan`} onPress={onRemove} />
-          </View>
+        {areas.status === 'done' ? (
+          <AreaSearch
+            heading={heading}
+            areas={areas.data}
+            areasInPlan={areasInPlan}
+            chosenId={traveller.area?.id}
+            onChoose={onChoose}
+          />
+        ) : (
+          heading
         )}
         {areas.status === 'loading' ? <LoadingAreas /> : null}
         {areas.status === 'failed' ? <FailedAreas error={areas.error} onRetry={areas.retry} /> : null}
-        {areas.status === 'done' ? (
-          <AreaSearch areas={areas.data} areasInPlan={areasInPlan} chosenId={traveller.area?.id} onChoose={onChoose} />
-        ) : null}
       </View>
     </Modal>
   );
@@ -71,10 +88,15 @@ function FailedAreas({ error, onRetry }: { error: ApiFailure; onRetry: () => voi
   );
 }
 
-type AreaSearchProps = Pick<AreaSheetProps, 'areasInPlan' | 'onChoose'> & { areas: Area[]; chosenId?: string };
+type AreaSearchProps = Pick<AreaSheetProps, 'areasInPlan' | 'onChoose'> & {
+  heading: ReactElement;
+  areas: Area[];
+  chosenId?: string;
+};
 
-function AreaSearch({ areas, areasInPlan, chosenId, onChoose }: AreaSearchProps) {
+function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSearchProps) {
   const insets = useSafeAreaInsets();
+  const { isStacked } = usePhoneLayout();
   const [query, setQuery] = useState('');
   const typed = query.trim();
   const matches = searchAreas(areas, typed);
@@ -84,8 +106,9 @@ function AreaSearch({ areas, areasInPlan, chosenId, onChoose }: AreaSearchProps)
     ? [{ title: 'Matching areas', data: matches }, inPlan]
     : [inPlan, { title: 'All areas', data: areas }];
 
-  return (
+  const top = (
     <>
+      {heading}
       <View style={styles.field}>
         <TextField
           label="Search areas"
@@ -102,6 +125,12 @@ function AreaSearch({ areas, areasInPlan, chosenId, onChoose }: AreaSearchProps)
           maxLength={MAX_QUERY_LENGTH}
         />
       </View>
+    </>
+  );
+
+  return (
+    <>
+      {isStacked ? null : top}
       <SectionList
         sections={sections.filter(({ data }) => data.length > 0)}
         keyExtractor={({ id }) => id}
@@ -111,9 +140,13 @@ function AreaSearch({ areas, areasInPlan, chosenId, onChoose }: AreaSearchProps)
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: insets.bottom }}
         ListHeaderComponent={
-          typed && !matches.length ? (
-            <Text style={styles.noMatch}>{`No area called “${typed}”. Try the town name.`}</Text>
-          ) : undefined
+          <>
+            {/* Large text would leave no room for the list, so everything scrolls. */}
+            {isStacked ? top : null}
+            {typed && !matches.length ? (
+              <Text style={styles.noMatch}>{`No area called “${typed}”. Try the town name.`}</Text>
+            ) : null}
+          </>
         }
         renderSectionHeader={({ section }) => (
           <Text variant="label" color="inkMuted" accessibilityRole="header" style={styles.sectionTitle}>
@@ -131,47 +164,51 @@ function AreaSearch({ areas, areasInPlan, chosenId, onChoose }: AreaSearchProps)
 function AreaRow({ area, isChosen, onPress }: { area: Area; isChosen: boolean; onPress: () => void }) {
   const location = areaLocation(area);
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       accessibilityLabel={`${area.name}, ${location}`}
       accessibilityState={{ selected: isChosen }}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, (isChosen || pressed) && styles.rowTinted]}
+      style={[styles.row, isChosen && styles.rowChosen]}
+      pressedStyle={styles.rowChosen}
     >
-      <View style={styles.rowText}>
+      <View style={styles.fill}>
         <Text variant="name">{area.name}</Text>
         <Text variant="support" color="inkMuted">
           {location}
         </Text>
       </View>
       {isChosen ? <Icon name="check" /> : null}
-    </Pressable>
+    </PressScale>
   );
 }
 
+const FACE_SIZE = 44;
+const ROW_PADDING = 10;
 const MAX_QUERY_LENGTH = 60;
 
 const styles = StyleSheet.create({
-  sheet: { flex: 1, paddingTop: space.sm, backgroundColor: color.ground },
-  top: { flexDirection: 'row', alignItems: 'center', paddingLeft: space.lg },
-  title: { flex: 1 },
-  remove: { alignSelf: 'flex-start', paddingHorizontal: space.lg },
+  sheet: { flex: 1, backgroundColor: color.ground },
+  heading: { paddingHorizontal: space.edge, paddingTop: 18, paddingBottom: space.xs },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  fill: { flex: 1 },
+  remove: { alignSelf: 'flex-start' },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md },
   failed: { flexGrow: 1 },
-  retry: { paddingHorizontal: space.lg },
-  field: { marginTop: space.xs, marginHorizontal: space.lg },
-  noMatch: { paddingHorizontal: space.lg, paddingTop: space.lg },
-  sectionTitle: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm },
+  retry: { paddingHorizontal: space.edge },
+  field: { marginTop: space.xs, marginHorizontal: space.edge },
+  noMatch: { paddingHorizontal: space.edge, paddingTop: space.lg },
+  sectionTitle: { paddingHorizontal: space.edge, paddingTop: space.lg, paddingBottom: space.xs },
+  // The chosen row's colour starts 10 outside the words, which stay in line with the rest.
   row: {
     minHeight: size.personRow,
-    paddingHorizontal: space.lg,
+    marginHorizontal: space.edge - ROW_PADDING,
+    paddingHorizontal: ROW_PADDING,
     paddingVertical: space.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: color.divider,
+    borderRadius: radius.field,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
   },
-  rowTinted: { backgroundColor: color.paper },
-  rowText: { flex: 1 },
+  rowChosen: { backgroundColor: color.paper },
 });
