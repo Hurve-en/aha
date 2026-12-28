@@ -452,6 +452,564 @@
     ]
   },
   {
+    "id": "wendys-it-park",
+    "name": "Wendy's Cebu IT Park",
+    "category": "restaurant",
+    "tags": [
+      "burgers",
+      "fast-food",
+      "budget",
+      "indoor"
+    ],
+    "lat": 10.3289,
+    "lon": 123.9052,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 285,
+    "price_note": "Regular burgers and chicken meals ₱135-₱285. Double burgers cost up to ₱485.",
+    "price_checked_on": "2026-12-10",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/wendys-cebu-it-park/",
+        "supports": "Open and serving on 2026-12-10; full price board; coordinates"
+      }
+    ]
+  },
+  {
+    "id": "coles-cansi-escario",
+    "name": "Cole's Cansi",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "soup",
+      "beef",
+      "indoor"
+    ],
+    "lat": 10.3201308,
+    "lon": 123.902803,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 345,
+    "price_note": "Solo cansi (beef soup) ₱295 plus rice ₱40 and 3% service charge. Batchoy is ₱160.",
+    "price_checked_on": "2026-12-23",
+    "osm_id": "node/10948535344",
+    "sources": [
+      {
+        "url": "https://suroy.ph/coles-cansi-cebu/",
+        "supports": "Prices, service charge and operation, December 2026"
+      }
+    ]
+  },
+  {
+    "id": "chika-chon-lahug",
+    "name": "Chika-Chon",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "lechon",
+      "groups"
+    ],
+    "lat": 10.32919,
+    "lon": 123.9024,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 489,
+    "price_note": "Quarter kilo of lechon ₱449 plus rice ₱40, from December 2025. The menu changed in April 2026, so expect a little more.",
+    "price_checked_on": "2025-12-01",
+    "osm_id": "node/4544816496",
+    "sources": [
+      {
+        "url": "https://suroy.ph/chika-chon-cebu/",
+        "supports": "Price board from December 2025; menu updated 2026-04-23"
+      }
+    ]
+  },
+  {
+    "id": "kalye-sugbo-market",
+    "name": "Kalye Sugbo Market",
+    "category": "restaurant",
+    "tags": [
+      "night-market",
+      "street-food",
+      "filipino",
+      "budget",
+      "outdoor-seating"
+    ],
+    "lat": 10.3104,
+    "lon": 123.8964,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 100,
+    "price_note": "Rice meals ₱100 at the Pamies Lechon stall. Opening days are not published.",
+    "price_checked_on": "2026-10-29",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/kalye-sugbo-market-mango-avenue/",
+        "supports": "Trading on 2026-10-29; stall prices; coordinates"
+      },
+      {
+        "url": "https://suroy.ph/cebu-food-budget-500-a-day/",
+        "supports": "Second mention of the ₱100 rice meals, same publisher"
+      }
+    ]
+  },
+  {
+    "id": "yang-hero-malatang-central-bloc",
+    "name": "Yang Hero Malatang",
+    "category": "restaurant",
+    "tags": [
+      "chinese",
+      "noodles",
+      "soup",
+      "mall",
+      "indoor"
+    ],
+    "lat": 10.3306902,
+    "lon": 123.9076427,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 360,
+    "price_note": "₱60 per 100 g, from ₱180 for 300 g to ₱360 for 600 g. Price is from 2024.",
+    "price_checked_on": "2024-11-01",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/yang-hero-malatang-cebu/",
+        "supports": "Price by weight, current to November 2024; branch open, page updated 2026-11-08"
+      }
+    ]
+  },
+  {
+    "id": "amarillo-yello-hotel",
+    "name": "Amarillo",
+    "category": "restaurant",
+    "tags": [
+      "lunch-set",
+      "hotel",
+      "indoor"
+    ],
+    "lat": 10.3316,
+    "lon": 123.89962,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 349,
+    "price_note": "Lunch set with soup and a drink, 11 AM to 2 PM. Other mains start higher. Price is from October 2024.",
+    "price_checked_on": "2024-10-01",
+    "osm_id": "node/13988653560",
+    "sources": [
+      {
+        "url": "https://suroy.ph/amarillo-cafe-yello-hotel-cebu/",
+        "supports": "Lunch set price; open daily, page updated 2026-11-08"
+      }
+    ]
+  },
+  {
+    "id": "boy-tteokbokki-escario",
+    "name": "Boy Tteokbokki",
+    "category": "restaurant",
+    "tags": [
+      "korean",
+      "street-food",
+      "budget"
+    ],
+    "lat": 10.3184492,
+    "lon": 123.8962992,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 245,
+    "price_note": "Dishes ₱180-₱245 on its delivery listing.",
+    "price_checked_on": "2026-10-01",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/discover-the-flavors-of-korean-street-food-in-cebu/",
+        "supports": "Prices checked October 2026; delivery reviews up to January 2026"
+      }
+    ]
+  },
+  {
+    "id": "myeongdong-24-it-park",
+    "name": "Myeongdong 24",
+    "category": "restaurant",
+    "tags": [
+      "korean",
+      "late-night",
+      "indoor"
+    ],
+    "lat": 10.3306978,
+    "lon": 123.9054782,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 3,
+    "price_pesos": 500,
+    "price_note": "Dishes ₱150-₱500.",
+    "price_checked_on": "2026-07-01",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/discover-the-flavors-of-korean-street-food-in-cebu/",
+        "supports": "Branch at eBloc 2 and prices, July 2026"
+      }
+    ]
+  },
+  {
+    "id": "burger-joint-central-bloc",
+    "name": "The Burger Joint",
+    "category": "restaurant",
+    "tags": [
+      "burgers",
+      "mall",
+      "indoor"
+    ],
+    "lat": 10.33085,
+    "lon": 123.90662,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 350,
+    "price_note": "Burgers ₱200-₱350.",
+    "price_checked_on": "2026-04-07",
+    "osm_id": "node/13067924668",
+    "sources": [
+      {
+        "url": "https://sugbo.ph/2026/must-try-burger-spots-in-cebu/",
+        "supports": "Price range and Ayala Central Bloc branch, 2026-04-07"
+      }
+    ]
+  },
+  {
+    "id": "abaseria-deli-cafe",
+    "name": "Abaseria Deli & Cafe",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "cozy",
+      "indoor"
+    ],
+    "lat": 10.32635,
+    "lon": 123.91268,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 3,
+    "price_pesos": 600,
+    "price_note": "Dishes ₱250-₱600.",
+    "price_checked_on": "2026-04-10",
+    "osm_id": "node/13270037991",
+    "sources": [
+      {
+        "url": "https://sugbo.ph/2026/underrated-restaurants-around-cebu/",
+        "supports": "Price range and hours, 2026-04-10"
+      }
+    ]
+  },
+  {
+    "id": "jans-tuslob-buwa-puso-village",
+    "name": "Jan's Tuslob Buwa",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "street-food",
+      "local-favorite",
+      "groups"
+    ],
+    "lat": 10.2914,
+    "lon": 123.9016,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 200,
+    "price_note": "Unlimited tuslob buwa for one person.",
+    "price_checked_on": "2026-08-14",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://sugbo.ph/2026/eat-like-a-cebuano-and-try-these-6-foods-that-are-cebuanos-go-to/",
+        "supports": "Price and location at Puso Village, 2026-08-14"
+      }
+    ]
+  },
+  {
+    "id": "yappari-steak-it-park",
+    "name": "Yappari Steak",
+    "category": "restaurant",
+    "tags": [
+      "steak",
+      "japanese",
+      "indoor"
+    ],
+    "lat": 10.3295675,
+    "lon": 123.9071769,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 390,
+    "price_note": "100 g steak sets and rice dishes ₱225-₱390 with rice and soup. Larger steaks cost up to ₱780. Prices are from November 2024.",
+    "price_checked_on": "2024-11-23",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/yappari-steak-cebu/",
+        "supports": "Prices from November 2024; branch open on 2026-10-29"
+      }
+    ]
+  },
+  {
+    "id": "wu-yang-banilad",
+    "name": "Wu Yang",
+    "category": "restaurant",
+    "tags": [
+      "chinese",
+      "noodles",
+      "dim-sum"
+    ],
+    "lat": 10.32719,
+    "lon": 123.9086,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 368,
+    "price_note": "Noodle and rice dishes ₱180-₱350 plus 5% service charge. Congee is ₱125. Prices are from December 2024.",
+    "price_checked_on": "2024-12-08",
+    "osm_id": "node/13992813248",
+    "sources": [
+      {
+        "url": "https://suroy.ph/wu-yang-cantonese-cuisine-banilad/",
+        "supports": "Price board from December 2024; listed as open, page updated 2026-11-05"
+      }
+    ]
+  },
+  {
+    "id": "new-found-burger",
+    "name": "New Found Burger",
+    "category": "restaurant",
+    "tags": [
+      "burgers",
+      "budget"
+    ],
+    "lat": 10.29277,
+    "lon": 123.86638,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 280,
+    "price_note": "Burgers and sides ₱150-₱280.",
+    "price_checked_on": "2026-04-07",
+    "osm_id": "node/7049445086",
+    "sources": [
+      {
+        "url": "https://sugbo.ph/2026/must-try-burger-spots-in-cebu/",
+        "supports": "Price range and hours, 2026-04-07"
+      }
+    ]
+  },
+  {
+    "id": "cooee-raintree-mall",
+    "name": "Cooee",
+    "category": "restaurant",
+    "tags": [
+      "brunch",
+      "healthy",
+      "late-night",
+      "mall"
+    ],
+    "lat": 10.3096305,
+    "lon": 123.8954058,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 395,
+    "price_note": "Big Breakfast Combo ₱395. Rice bowls are ₱255.",
+    "price_checked_on": "2026-10-01",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/cooee-cebu/",
+        "supports": "Raintree branch hours and menu; prices compared with October 2026 delivery listings"
+      }
+    ]
+  },
+  {
+    "id": "8cuts-burgers-sm-city",
+    "name": "8Cuts Burgers",
+    "category": "restaurant",
+    "tags": [
+      "burgers",
+      "mall",
+      "indoor"
+    ],
+    "lat": 10.31179,
+    "lon": 123.91867,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 450,
+    "price_note": "Burgers ₱275-₱450, no service charge. Sets with a side and iced tea ₱429-₱513.",
+    "price_checked_on": "2026-10-29",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/8cuts-burgers-sm-city-cebu/",
+        "supports": "Prices and operation, checked 2026-10-29"
+      }
+    ]
+  },
+  {
+    "id": "binondos-best-sm-city",
+    "name": "Binondo's Best",
+    "category": "restaurant",
+    "tags": [
+      "chinese",
+      "dim-sum",
+      "budget",
+      "mall",
+      "indoor"
+    ],
+    "lat": 10.31179,
+    "lon": 123.91867,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 150,
+    "price_note": "One serving of xiao long bao ₱85-₱150, a light meal. Price is from March 2025.",
+    "price_checked_on": "2025-03-29",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/binondos-best-cebu-city/",
+        "supports": "Opening prices from March 2025; SM City Cebu branch confirmed October 2026"
+      }
+    ]
+  },
+  {
+    "id": "cnt-lechon-guadalupe",
+    "name": "CnT Lechon",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "lechon",
+      "local-favorite"
+    ],
+    "lat": 10.32629,
+    "lon": 123.8825,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 340,
+    "price_note": "Quarter kilo of lechon. Rice costs extra.",
+    "price_checked_on": "2026-10-01",
+    "osm_id": "node/4682924293",
+    "sources": [
+      {
+        "url": "https://suroy.ph/cebu-lechon/",
+        "supports": "Price from the October 2026 printed menu"
+      },
+      {
+        "url": "https://sugbo.ph/2026/eat-like-a-cebuano-and-try-these-6-foods-that-are-cebuanos-go-to/",
+        "supports": "V. Rama Avenue branch in Guadalupe listed as open, 2026-08-14"
+      }
+    ]
+  },
+  {
+    "id": "mang-inasal-colon",
+    "name": "Mang Inasal Colon",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "grilled-chicken",
+      "fast-food",
+      "budget",
+      "mall"
+    ],
+    "lat": 10.2968667,
+    "lon": 123.8997744,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 205,
+    "price_note": "Chicken with unlimited rice ₱139-₱205, or ₱99 with one rice. National price list.",
+    "price_checked_on": "2026-08-22",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://outoftownblog.com/mang-inasal-philippines-menu/",
+        "supports": "National prices, 2026-08-22"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/3496770/mang-inasal-138-mall",
+        "supports": "Visitor reports for the Colonnade branch up to October 2026"
+      }
+    ]
+  },
+  {
+    "id": "jollibee-lahug",
+    "name": "Jollibee Lahug",
+    "category": "restaurant",
+    "tags": [
+      "fast-food",
+      "fried-chicken",
+      "budget"
+    ],
+    "lat": 10.32989,
+    "lon": 123.89801,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 185,
+    "price_note": "Super Meal with chicken, spaghetti and a burger. National price.",
+    "price_checked_on": "2026-03-17",
+    "osm_id": "node/2126287223",
+    "sources": [
+      {
+        "url": "https://outoftownblog.com/jollibee-super-meals-menu/",
+        "supports": "National price, 2026-03-17"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/3257881/jollibee-lahug",
+        "supports": "Visitor reports for this branch up to August 2026"
+      }
+    ]
+  },
+  {
+    "id": "greenwich-raintree-mall",
+    "name": "Greenwich Raintree Mall",
+    "category": "restaurant",
+    "tags": [
+      "pizza",
+      "pasta",
+      "fast-food",
+      "budget",
+      "mall"
+    ],
+    "lat": 10.30997,
+    "lon": 123.89517,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 239,
+    "price_note": "Pasta and chicken combos ₱167-₱239. National price list.",
+    "price_checked_on": "2026-09-19",
+    "osm_id": "node/1683229465",
+    "sources": [
+      {
+        "url": "https://outoftownblog.com/greenwich-philippines-menu/",
+        "supports": "National prices, 2026-09-19"
+      },
+      {
+        "url": "https://sugbo.ph/2026/top-4-popular-moviehouses-around-cebu-to-chill-this-valentines-day/",
+        "supports": "This branch named as a landmark in Raintree Mall, 2026-02-14"
+      }
+    ]
+  },
+  {
     "id": "commonly-uncommon-crossroads",
     "name": "Commonly Uncommon (Crossroads)",
     "category": "cafe",
@@ -642,6 +1200,160 @@
       {
         "url": "https://wanderlog.com/place/details/866313/smooth-cafe-moalboal",
         "supports": "Visitor reports up to November 2026"
+      }
+    ]
+  },
+  {
+    "id": "unity-coffee-vinyl",
+    "name": "Unity Coffee and Vinyl",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "brunch",
+      "music"
+    ],
+    "lat": 10.3152,
+    "lon": 123.8932,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 490,
+    "price_note": "Breakfast plates mostly ₱275-₱335 plus a drink up to ₱155.",
+    "price_checked_on": "2026-10-01",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/unity-coffee-vinyl-cebu/",
+        "supports": "Prices, operation and coordinates, October 2026"
+      }
+    ]
+  },
+  {
+    "id": "rainbow-bakery",
+    "name": "Rainbow Bakery",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "bakery",
+      "brunch"
+    ],
+    "lat": 10.3101,
+    "lon": 123.9006,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 3,
+    "price_pesos": 564,
+    "price_note": "Plates ₱359-₱369 plus coffee ₱140-₱195. Pastry and coffee is about ₱290.",
+    "price_checked_on": "2026-11-30",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/rainbow-bakery-cebu/",
+        "supports": "Prices, operation and coordinates, November 2026"
+      }
+    ]
+  },
+  {
+    "id": "happy-hippos-banilad",
+    "name": "Happy Hippos",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "brunch",
+      "pet-friendly"
+    ],
+    "lat": 10.34501,
+    "lon": 123.90937,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 3,
+    "price_pesos": 670,
+    "price_note": "Plates ₱330-₱520 plus coffee up to ₱150.",
+    "price_checked_on": "2026-08-21",
+    "osm_id": "node/10708215005",
+    "sources": [
+      {
+        "url": "https://suroy.ph/happy-hippos-cebu/",
+        "supports": "Prices, hours and operation, August 2026"
+      }
+    ]
+  },
+  {
+    "id": "la-creme-holiday-inn",
+    "name": "La Creme",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "desserts",
+      "late-night",
+      "indoor"
+    ],
+    "lat": 10.3167,
+    "lon": 123.90923,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 480,
+    "price_note": "Cake slice up to ₱280 plus a latte up to ₱200. Open 24 hours.",
+    "price_checked_on": "2026-11-13",
+    "osm_id": "node/13108132635",
+    "sources": [
+      {
+        "url": "https://suroy.ph/la-creme-cebu-holiday-inn/",
+        "supports": "Prices, hours and operation, 2026-11-13"
+      }
+    ]
+  },
+  {
+    "id": "starbucks-ayala-center",
+    "name": "Starbucks Ayala Center Cebu",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "mall",
+      "indoor"
+    ],
+    "lat": 10.3181002,
+    "lon": 123.9051635,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 2,
+    "price_pesos": 200,
+    "price_note": "Tall drinks ₱125-₱200. National delivery price list, so the store may charge less.",
+    "price_checked_on": "2026-11-09",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://outoftownblog.com/starbucks-menu-philippines/",
+        "supports": "National delivery prices, 2026-11-09"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/8268710/starbucks",
+        "supports": "Visitor reports for this branch up to November 2026"
+      }
+    ]
+  },
+  {
+    "id": "pickup-coffee-ayala",
+    "name": "PickUp Coffee Ayala Center",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget"
+    ],
+    "lat": 10.31922,
+    "lon": 123.90506,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 99,
+    "price_note": "Drinks ₱50-₱99. A larger size adds about ₱15.",
+    "price_checked_on": "2026-10-28",
+    "osm_id": "node/10779107049",
+    "sources": [
+      {
+        "url": "https://suroy.ph/pickup-coffee-cebu/",
+        "supports": "Prices and Cebu branches, checked 2026-10-28"
       }
     ]
   },
