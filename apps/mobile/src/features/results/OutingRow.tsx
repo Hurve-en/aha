@@ -25,7 +25,6 @@ export function OutingRow({ outings, index, people, isChosen, isOpen, onPress }:
   const outing = outings[index];
   const words = rowWords(outings, index, people);
   if (!outing || !words) return null;
-  const isFairest = index === 0 && outings.length > 1;
 
   return (
     <Pressable
@@ -52,9 +51,9 @@ export function OutingRow({ outings, index, people, isChosen, isOpen, onPress }:
           </>
         }
       >
-        {isFairest || words.farTag || outing.needs_ferry ? (
+        {words.isFairest || words.farTag || outing.needs_ferry ? (
           <View style={styles.tags}>
-            {isFairest ? <Tag text="Fairest" textColor="onGreen" background="green" /> : null}
+            {words.isFairest ? <Tag text="Fairest" textColor="onGreen" background="green" /> : null}
             {words.farTag ? (
               <Tag text={words.farTag} icon="alert-circle-outline" textColor="person" background="personTint" />
             ) : outing.needs_ferry ? (
