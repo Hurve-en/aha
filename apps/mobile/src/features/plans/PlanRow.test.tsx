@@ -11,7 +11,7 @@ import { PlanRow } from './PlanRow';
 
 const [plan] = planSummaries as [PlanSummary];
 const NOW = Date.parse('2026-12-28T12:00:00+08:00');
-const WARNING = String.fromCodePoint(MaterialCommunityIcons.glyphMap['alert-circle-outline']);
+const WARNING = String.fromCodePoint(Number(MaterialCommunityIcons.glyphMap['alert-circle-outline']));
 
 const renderRow = (change: Partial<PlanSummary>) => render(<PlanRow plan={{ ...plan, ...change }} now={NOW} onPress={() => {}} />);
 const drawing = () => JSON.stringify(screen.toJSON());
