@@ -33,6 +33,11 @@ content_path = "./supabase/templates/confirm-sign-up.html"
 subject = "Your AHA code"
 content_path = "./supabase/templates/magic-link.html"
 
+# The app never asks for this one, but anyone can. Without it, Supabase sends its own email with a link.
+[auth.email.template.recovery]
+subject = "AHA has no passwords"
+content_path = "./supabase/templates/no-password.html"
+
 # Not needed yet. Turning them off saves memory.
 [realtime]
 enabled = false

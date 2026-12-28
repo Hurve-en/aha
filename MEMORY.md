@@ -254,7 +254,7 @@ The limits under "Building 1B" still apply: at most 4 agents, one heavy job at a
 - **N8:** names repeat when they are the same after `normalize('NFKC')`, trimming and lowercase. The database compares the same way. Count characters with `[...name].length`, because the database counts an emoji as one.
 - **N8:** every 401 means "log in again". Keep the unsaved plan then.
 - **N8:** after logout, clear the plan, the list and the unsaved plan. Someone else may use the phone next.
-- Never write an email, code, name, area or login key to a log.
+- Never write an email, code, name, area or login key to a log. The login service itself does write email addresses to its own logs. We can't stop that, so `PRIVACY.md` says it.
 
 **Left out on purpose**
 | Left out | Why |
@@ -264,7 +264,6 @@ The limits under "Building 1B" still apply: at most 4 agents, one heavy job at a
 | Renaming a plan | Copy or delete it |
 | Google or Apple login, passwords, changing the email | One way in is enough until people ask |
 | Plans you can open offline | They need the ranking, which runs in the database |
-| A limit on plans per person | Look at it again before going online |
 
 **Going online**
 - The search database: run `supabase db push` only from a branch without slice 2's migrations, because it sends every migration in the folder. Turn off new sign-ups in the online project until slice 2 is there, because anyone with the public key could otherwise make accounts.
