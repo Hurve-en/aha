@@ -15,6 +15,7 @@ import { ListEnd } from './ListEnd';
 import { ListTop } from './ListTop';
 import { LoadingRows } from './LoadingRows';
 import { NothingFits, SearchFailed, UnfinishedPlan } from './NothingToList';
+import { OutingActions } from './OutingActions';
 import { OutingRow } from './OutingRow';
 import { ResultsHeader } from './ResultsHeader';
 import { useBigMap } from './useBigMap';
@@ -67,7 +68,7 @@ function Results({ answer, stopCount }: { answer: SuggestOutingsResponse; stopCo
   const top = (
     <ListTop
       why={whyFairest(outings)}
-      detail="Daytime in the city often takes about twice as long."
+      detail="By car. Daytime in the city often takes twice as long."
       stopCount={stopCount}
     />
   );
@@ -111,6 +112,7 @@ function Results({ answer, stopCount }: { answer: SuggestOutingsResponse; stopCo
                 {isChosen ? (
                   <View testID="evidence" onLayout={onEvidenceLayout}>
                     <OutingEvidence outings={outings} index={index} people={people} onClose={() => choose(null)} />
+                    <OutingActions outing={outing} />
                   </View>
                 ) : null}
               </View>
