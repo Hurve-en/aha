@@ -38,6 +38,8 @@ test.each([
   expect(resultsTitle(outings)).toBe(title);
 });
 
+const ALL_FAIR = 'All about equally fair. Pick the one you like.';
+
 test.each([
   ['1 stop', fivePlaces.outings, 'Fairest means the longest trip is the shortest.'],
   ['several stops', fiveOutings.outings, 'Fairest means the longest travel is the shortest.'],
@@ -46,8 +48,10 @@ test.each([
     farFriendOutings.outings,
     'Fairest means the longest trip is the shortest, unless the group travels far more in total.',
   ],
-  ['a tie, decided by the total', tiedOutings.outings, '1 and 2 tie on longest trip. 1 is less in total.'],
-  ['a full tie', timed([40, 90], [40, 90]), '1 and 2 are equally fair.'],
+  ['a tie, decided by the total', timed([40, 90], [40, 95], [46, 99]), '1 and 2 tie on longest trip. 1 is less in total.'],
+  ['a full tie', timed([40, 90], [40, 90], [46, 99]), '1 and 2 are equally fair.'],
+  ['all within 5 minutes', timed([40, 90], [43, 80], [45, 99]), ALL_FAIR],
+  ['the last 6 minutes longer', timed([40, 90], [43, 80], [46, 99]), 'Fairest means the longest trip is the shortest.'],
   ['1 place', fivePlaces.outings.slice(0, 1), "Only 1 place fits, so there's nothing to compare."],
   ['1 outing', oneOuting.outings, 'Only 1 starting place fits, so we show its quickest outing.'],
 ])('says why number 1 is first: %s', (_case, outings, why) => {
@@ -70,11 +74,19 @@ test.each([
   expect(choiceWords([...stops], pricePesos)).toBe(words);
 });
 
+test('a row moved down keeps "Fairest" on number 1, however close the longest trips are', () => {
+  const [first, second] = timed([40, 100], [38, 220]);
+  if (!first || !second) throw new Error('The sample outings are missing');
+
+  expect(whyFairest([first, { ...second, moved_down: true }])).not.toBe(ALL_FAIR);
+});
+
 test.each([
   ['the first', fivePlaces, 0, null, null],
   ['6 minutes longer', fivePlaces, 1, '+6 min', null],
   ['much farther', fivePlaces, 3, '+20 min', 'Much farther'],
-  ['about the same', twoOutings, 1, 'About the same', null],
+  ['about the same', { ...tiedOutings, outings: timed([40, 90], [44, 95], [46, 99]) }, 1, 'About the same', null],
+  ['all about the same, said once above the list', twoOutings, 1, null, null],
 ])('compares a row with number 1: %s', (_case, answer, index, difference, farTag) => {
   expect(wordsOf(answer, index)).toMatchObject({ difference, farTag });
 });
@@ -117,7 +129,7 @@ test.each([
     'several stops',
     twoOutings,
     1,
-    '2. Stop 1, Test Mall. Stop 2, Test Coffee. Longest travel, without traffic, about 45 minutes, Ana. About the same as place 1. Up to 300 pesos each in total.',
+    '2. Stop 1, Test Mall. Stop 2, Test Coffee. Longest travel, without traffic, about 45 minutes, Ana. Up to 300 pesos each in total.',
   ],
   [
     'the only result, with a ferry between its stops',
