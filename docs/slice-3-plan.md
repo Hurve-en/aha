@@ -108,9 +108,9 @@ Each stop has only `id`, `name`, `category`, `kind`, `municipality` and `price_p
 
 1. The address is `/r/#<token>`. The page reads the token and sends it in the body of a POST request. Never in an address.
 2. The friend picks a name. The page says that the organizer sees the answers, and links to the privacy notice at `/privacy`.
-3. Each tap saves at once and sends only that change. While one is being sent, later taps wait, and only the newest for each place is sent. If saving fails, the page says so and offers a retry. "I can't come" asks once to confirm before anything is sent.
-4. The page keeps the friend's own answers in this browser, separately for each link. It removes that link's answers after "Delete my data" and when that link has expired, and never another link's.
-5. If this browser has no answers for the chosen name, the page can't know if there are earlier ones. It always says: "If you answered before, your answers are still saved. A tap changes only that place." It also offers "I can come after all". It never asks the database.
+3. Each tap saves at once and sends only that change. While one is being sent, later taps wait, and only the newest for each place, and the newest "I can't come" or "I can come after all", is sent. If saving fails, the page says so and offers a retry. "I can't come" asks once to confirm before anything is sent.
+4. The page keeps the friend's own answers in this browser, separately for each link and chosen name, so two friends on one phone never see each other's answers. It removes that link's answers after "Delete my data" and when that link has expired, and never another link's.
+5. If this browser has no answers for the chosen name, the page can't know if there are earlier ones. It always says: "If you answered before, your answers are still saved. A tap changes only that place. If you said you can't come, that stays too." It also offers "I can come after all". It never asks the database.
 6. After `invalid_answer`, the page loads the plan again. If the friend's id is gone, it removes that link's answers, says "That name isn't in this plan anymore" and shows the names.
 7. "© OpenStreetMap contributors" is under every list of places and the final outing, linked to openstreetmap.org/copyright.
 8. The page title, the preview and the text without JavaScript are the same for everyone: no names, no places.
@@ -149,7 +149,6 @@ Fair order for all three: Apple (30), Mango (60). Without Cai: Mango (10), Apple
 | T17 | Finalize, undo, then respond, before and after the start | Saved before the start, `responses_closed` after it |
 | T18 | The time check 1 second before 24 hours after the start, and exactly at it. `get_shared_plan` with a start 23 and 25 hours ago, and with an unknown, a replaced and an empty token | Works, expired. The final outing, then `link_expired`. All the others give the same `link_expired`, with no names |
 | T19 | Ben uses "Delete my data", twice | His name, area and answers are in no table. Places are recalculated. The second time gives no error |
-
 | T31 | Dan, Ana herself and a signed-out person read or change `share_links` and `place_answers` directly | Refused. Row Level Security is on, with no policy |
 | T32 | Ana changes the start from January 10 to January 12, both at 15:00. `get_plan` before and after. Then change it on an expired link | `starts_at` is the new time, the token stays, and deletion moves to February 11 at 15:00. Then `link_expired` |
 | T33 | Two plans. The first has the later start, and the second is changed last | `list_plans` shows the second first |
@@ -174,7 +173,7 @@ Tests move `starts_at`, not the clock. Only the time check itself is tested to t
 | T38 | Empty the browser's storage, open the link, pick Ben and tap Mango | The note about earlier answers and "I can come after all" are there. The request holds only Mango |
 | T39 | `invalid_answer`, and the plan loaded again has no Ben | "That name isn't in this plan anymore", the names, and no saved answers for that link |
 | T40 | Open and closed, with places | The OpenStreetMap credit and its link are there |
-| T41 | Two different links in one browser | Each shows only its own answers |
+| T41 | Two different links in one browser. Then Ben and Cai on one link in one browser | Each link and each name shows only its own answers |
 
 ### App (F7, F8)
 
