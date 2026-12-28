@@ -81,9 +81,9 @@ select is(pg_temp.api_error(query), '401 signed_out', 'a key without a person, r
 -- Listing
 select pg_temp.log_in(1);
 select is(public.list_plans(), jsonb_build_array(
-  jsonb_build_object('id', pg_temp.uid(12), 'title', 'Final', 'categories', '["restaurant"]'::jsonb, 'is_final', true, 'deletes_at', now() + interval '5 days'),
-  jsonb_build_object('id', pg_temp.uid(11), 'title', 'Ends soon', 'categories', '["restaurant"]'::jsonb, 'is_final', false, 'deletes_at', now() + interval '3 days'),
-  jsonb_build_object('id', pg_temp.uid(14), 'title', 'Almost ended', 'categories', '["restaurant", "cafe"]'::jsonb, 'is_final', false, 'deletes_at', now() + interval '1 second')
+  jsonb_build_object('id', pg_temp.uid(12), 'title', 'Final', 'categories', '["restaurant"]'::jsonb, 'budget_pesos', null, 'is_final', true, 'deletes_at', now() + interval '5 days'),
+  jsonb_build_object('id', pg_temp.uid(11), 'title', 'Ends soon', 'categories', '["restaurant"]'::jsonb, 'budget_pesos', 500, 'is_final', false, 'deletes_at', now() + interval '3 days'),
+  jsonb_build_object('id', pg_temp.uid(14), 'title', 'Almost ended', 'categories', '["restaurant", "cafe"]'::jsonb, 'budget_pesos', null, 'is_final', false, 'deletes_at', now() + interval '1 second')
 ), 'my plans, last changed first, with only the agreed fields, and without the one whose time just ended');
 select pg_temp.log_in(2);
 select is(jsonb_path_query_array(public.list_plans(), '$[*].title'), '["Someone else''s"]', 'another person sees only their own');
@@ -93,11 +93,11 @@ select is(public.list_plans(), '[]', 'a new account has an empty list, not an er
 -- Keeping 30 more days
 select pg_temp.log_in(1);
 select is(public.keep_plan(pg_temp.uid(11)),
-  jsonb_build_object('id', pg_temp.uid(11), 'title', 'Ends soon', 'categories', '["restaurant"]'::jsonb, 'is_final', false, 'deletes_at', now() + interval '30 days'),
+  jsonb_build_object('id', pg_temp.uid(11), 'title', 'Ends soon', 'categories', '["restaurant"]'::jsonb, 'budget_pesos', 500, 'is_final', false, 'deletes_at', now() + interval '30 days'),
   'keeping a plan gives it 30 days from now, not 30 on top of the 3 it had');
 select is(public.keep_plan(pg_temp.uid(11)) ->> 'deletes_at', to_jsonb(now() + interval '30 days') #>> '{}', 'keeping it again does not add up');
 select is(public.keep_plan(pg_temp.uid(12)) - 'deletes_at',
-  jsonb_build_object('id', pg_temp.uid(12), 'title', 'Final', 'categories', '["restaurant"]'::jsonb, 'is_final', true), 'a final plan can be kept, and stays final');
+  jsonb_build_object('id', pg_temp.uid(12), 'title', 'Final', 'categories', '["restaurant"]'::jsonb, 'budget_pesos', null, 'is_final', true), 'a final plan can be kept, and stays final');
 select is(pg_temp.api_error(format('select public.keep_plan(%s)', id)), '404 not_found', 'cannot keep ' || description)
 from (values ('pg_temp.uid(13)', 'a plan whose time just ended'), ('pg_temp.uid(21)', 'someone else''s plan'),
   ('pg_temp.uid(99)', 'a plan that does not exist'), ('null', 'null')) as wrong(id, description);

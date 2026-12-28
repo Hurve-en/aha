@@ -358,7 +358,7 @@ A 48-tall green text link under "Start a plan": "Log in to open saved plans", or
 
 | Screen | Rules |
 |---|---|
-| Save form | Title filled in from the stops. "Your name" is filled in after the first time. Always shows: "We store everyone's names and areas with the plan, and delete them 30 days after its last change." Two friends with one name: a field for each of them only, labelled "Ben, from Talisay" |
+| Save form | Title filled in from the stops. "Your name" is filled in after the first time. Always shows: "We store everyone's names and areas with the plan, and delete them 30 days after its last change, or after you last chose to keep it." Two friends with one name: a field for each of them only, labelled "Ben, from Talisay" |
 | Email | The same words for everyone, and the same next screen, so it never shows whether an email has an account. Say "If you're new, this also makes your account." Check the address after the tap, not while typing |
 | Code | **One field, never six boxes.** Number keyboard, `textContentType="oneTimeCode"`, `autoComplete="one-time-code"`. Keep it as text, because a code can start with 0, and remove pasted spaces. The sixth digit sends it, and the plan then saves by itself |
 
@@ -386,7 +386,7 @@ The results screen, with the plan's title in the bar and `dots-horizontal` for t
 | Final | One row, always open, with a check for its number, no "Fairest" and no comparison. The map shows its stops. Strip: "Final outing", "Undo final" |
 | A place may have closed | A second strip: "Coffee Bear may have closed. Check before you go." |
 | Outing no longer there | A strip over the new rows: "That outing isn't available any more. Here are the current ones." |
-| Options | "Change people or stops", "Start again from the fairest" (only after a decline), "Delete this plan" |
+| Options | "Change people or stops", "Start again from the fairest" (only after a decline), "Keep 30 more days", "Delete this plan" |
 | Change people or stops | Opens the form, filled in. A strip on every step: "You're changing a copy. The saved plan stays the same." The new title adds "(copy)". If another unsaved plan would be lost, ask first |
 | Plan is gone | "This plan isn't here any more." The same for a deleted plan and someone else's |
 

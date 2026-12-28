@@ -200,14 +200,14 @@ The limits under "Building 1B" still apply: at most 4 agents, one heavy job at a
 
 | Wave | ID | Task | Agent | Branch | Depends on | Checks | Heavy | State | Tries |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | N0 | API types, tables and errors for saved plans | Architect | `docs/s2-architecture` | - | - | no | checking | 1 |
-| 1 | N1 | Screens: email, code, save, saved plans, one saved plan, account | UI/UX designer | `design/s2` | - | - | no | todo | 0 |
-| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 6-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | todo | 0 |
-| 1 | N3 | Request limits, and the daily job that deletes old IP addresses and unfinished accounts | Backend | `build/s2-limits` | - | S2.13, S2.15 | yes | todo | 0 |
-| 2 | N4 | Plan tables closed to everyone, the shared owner check and lock, listing and deleting plans, deleting accounts, and the 30-day job | Backend | `build/s2-plans` | N0, N3 | S2.1, S2.2, S2.12, S2.14 | yes | todo | 0 |
+| 1 | N0 | API types, tables and errors for saved plans | Architect | `docs/s2-architecture` | - | - | no | done | 1 |
+| 1 | N1 | Screens: email, code, save, saved plans, one saved plan, account | UI/UX designer | `design/s2` | - | - | no | done | 1 |
+| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 6-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | doing | 1 |
+| 1 | N3 | Request limits, and the daily job that deletes old IP addresses and unfinished accounts | Backend | `build/s2-limits` | - | S2.13, S2.15 | yes | done | 1 |
+| 2 | N4 | Plan tables closed to everyone, the shared owner check and lock, listing and deleting plans, deleting accounts, and the 30-day job | Backend | `build/s2-plans` | N0, N3 | S2.1, S2.2, S2.12, S2.14 | yes | done | 1 |
 | 2 | N5 | Login in the app: one shared connection, a safely stored login, code errors, logout | Mobile A | `build/s2-session` | N2 | S2.1, S2.6 to S2.8 | no | todo | 0 |
 | 3 | N6 | Email, code and account screens | Mobile A | `build/s2-account` | N1, N5 | S2.6 to S2.8, S2.14 | no | todo | 0 |
-| 3 | N7 | Plan functions: save, open, decline, start again, finalize and undo | Backend | `build/s2-plan-functions` | N4 | S2.2 to S2.5, S2.9 to S2.11, S2.17 | yes | todo | 0 |
+| 3 | N7 | Plan functions: save, open, decline, start again, finalize and undo | Backend | `build/s2-plan-functions` | N4 | S2.2 to S2.5, S2.9 to S2.11, S2.17 | yes | doing | 1 |
 | 4 | N8 | App base for saved plans: API calls, unsaved plan kept on the phone, login around the whole app, made-up plans for tests | Mobile A | `build/s2-app-base` | N0, N5 | S2.8, S2.9 | no | todo | 0 |
 | 5 | N9 | Home entry and the list of saved plans | Mobile B | `build/s2-list` | N1, N8 | S2.1, S2.3, S2.12 | no | todo | 0 |
 | 5 | N10 | "Save this plan" on the results, and the save screen | Mobile C | `build/s2-save` | N1, N6, N8 | S2.3, S2.8 to S2.10 | no | todo | 0 |
