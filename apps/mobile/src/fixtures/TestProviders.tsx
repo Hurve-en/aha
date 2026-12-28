@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PlanProvider, type PlanState } from '../plan';
-import { SessionContext, type Session } from '../session';
+import { SessionContext, type Session } from '../sessionContext';
 
 const IPHONE = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 59, right: 0, bottom: 34, left: 0 } };
 

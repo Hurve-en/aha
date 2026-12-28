@@ -3,7 +3,7 @@ import type { CreatePlanRequest, PlanRequest, PlanSummary, PlanView, RestorePlac
 import { fitGroup, send, type ApiResult } from './api';
 import { forgetLogin, getClient } from './client';
 import { usePlan } from './plan';
-import { keepUnsavedPlan, readUnsavedPlan, removeUnsavedPlan, renewId, toPlanRequest, type PlanDraft } from './unsavedPlan';
+import { contentOf, keepUnsavedPlan, readUnsavedPlan, removeUnsavedPlan, renewId, toPlanRequest, type PlanDraft } from './unsavedPlan';
 
 // Every call here needs a login. When it is refused, the app logs out by itself and answers `signed_out`.
 
@@ -50,33 +50,52 @@ export function deletePlan(planId: string): Promise<ApiResult<null>> {
   return call('delete_plan', { p_plan_id: planId } satisfies PlanRequest, isNothing);
 }
 
-let saving: Promise<ApiResult<PlanView>> | undefined;
+/** Longer than the screen needs to close after saving, and shorter than making the same plan again on purpose. */
+const SAME_TAP_MS = 5_000;
+
+type Save = { key: string; answer: Promise<ApiResult<PlanView>>; savedAt?: number };
+let lastSave: Save | undefined;
 
 /**
  * Keeps the plan on the phone, then saves it. Trying again after any failure can't make a second plan.
- * A second tap while the first is still saving gets the same answer.
+ * Another tap for the same account and plan gets the same answer, while it is saving and for 5 seconds after.
  */
 export function savePlan(draft: PlanDraft): Promise<ApiResult<PlanView>> {
-  saving ??= save(draft).finally(() => (saving = undefined));
-  return saving;
+  const key = JSON.stringify([draft.plan.owner, contentOf(draft)]);
+  if (lastSave?.key === key && (!lastSave.savedAt || Date.now() - lastSave.savedAt < SAME_TAP_MS)) return lastSave.answer;
+
+  const current: Save = {
+    key,
+    answer: save(draft)
+      .then((result) => {
+        if (result.ok) current.savedAt = Date.now();
+        return result;
+      })
+      .finally(() => {
+        if (lastSave === current && !current.savedAt) lastSave = undefined;
+      }),
+  };
+  lastSave = current;
+  return current.answer;
 }
 
 async function save(draft: PlanDraft): Promise<ApiResult<PlanView>> {
   const kept = await keepUnsavedPlan(draft);
   if (!kept.ok) return kept;
-  const result = await createPlan(toPlanRequest(kept.data));
+  const { owner } = kept.data.plan;
+  const result = await createPlan(toPlanRequest(kept.data), owner);
   if (result.ok) await forgetSaved(result.data.id);
   if (result.ok || result.error.kind !== 'refused' || result.error.code !== 'id_already_used') return result;
 
   const renewed = await renewId(kept.data.id).catch(() => null);
   if (!renewed) return result;
-  const second = await createPlan(toPlanRequest(renewed));
+  const second = await createPlan(toPlanRequest(renewed), owner);
   if (second.ok) await forgetSaved(second.data.id);
   return second;
 }
 
-const createPlan = (request: CreatePlanRequest): Promise<ApiResult<PlanView>> =>
-  call('create_plan', request, isPlan(request.p_id));
+const createPlan = (request: CreatePlanRequest, account: string | null): Promise<ApiResult<PlanView>> =>
+  call('create_plan', request, isPlan(request.p_id), account);
 
 /** If this fails, nothing is lost: saving again gives the same plan, and what is left goes after a day. */
 async function forgetSaved(planId: string) {
@@ -109,9 +128,9 @@ export function useAccountActions() {
   return { logOut, deleteAccount };
 }
 
-function call<T>(name: string, request: object, isValid: (data: unknown) => boolean): Promise<ApiResult<T>> {
+function call<T>(name: string, request: object, isValid: (data: unknown) => boolean, account?: string | null): Promise<ApiResult<T>> {
   const client = getClient();
-  return send(() => client.rpc(name, request), { isValid });
+  return send(() => client.rpc(name, request), { isValid, account });
 }
 
 const changePlan = (name: string, request: RestorePlacesRequest): Promise<ApiResult<PlanView>> =>

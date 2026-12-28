@@ -7,9 +7,11 @@ import type {
   SuggestOutingsRequest,
   SuggestOutingsResponse,
 } from '@aha/api';
-import { useEffect, useState } from 'react';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { use, useEffect, useState } from 'react';
 
-import { forgetLogin, getClient } from './client';
+import { forgetLogin, getClient, readStoredLogin } from './client';
+import { isSameEmail, SessionContext } from './sessionContext';
 
 const TIMEOUT_MS = 10_000;
 
@@ -100,7 +102,13 @@ export type RequestState<T> =
   | { status: 'done'; data: T }
   | { status: 'failed'; error: ApiFailure; retry: () => void };
 
-/** Loads when the screen opens and whenever `load` changes, so wrap an inline `load` in `useCallback`. */
+/** What only the account that asked may see. */
+const accountAnswers = new WeakSet<ApiResult<unknown>>();
+
+/**
+ * Loads when the screen opens and whenever `load` changes, so wrap an inline `load` in `useCallback`. When somebody
+ * logs in or out, an answer for an account is dropped and asked for again.
+ */
 export function useRequest<T>(load: () => Promise<ApiResult<T>>): RequestState<T> {
   const [attempt, setAttempt] = useState(0);
   const [answer, setAnswer] = useState<{
@@ -108,6 +116,16 @@ export function useRequest<T>(load: () => Promise<ApiResult<T>>): RequestState<T
     attempt: number;
     result: ApiResult<T>;
   } | null>(null);
+  const session = use(SessionContext);
+  const account = session?.status === 'signed_in' ? session.email : null;
+  const [shownTo, setShownTo] = useState(account);
+  const isAnswered = answer?.load === load && answer.attempt === attempt;
+
+  // While rendering, so somebody else's answer isn't shown even for a moment.
+  if (shownTo !== account) {
+    setShownTo(account);
+    if (!isAnswered || accountAnswers.has(answer.result)) setAttempt(attempt + 1);
+  }
 
   useEffect(() => {
     let isCurrent = true;
@@ -119,12 +137,13 @@ export function useRequest<T>(load: () => Promise<ApiResult<T>>): RequestState<T
     };
   }, [load, attempt]);
 
-  if (answer?.load !== load || answer.attempt !== attempt) return { status: 'loading' };
+  if (!isAnswered) return { status: 'loading' };
   if (answer.result.ok) return { status: 'done', data: answer.result.data };
   return { status: 'failed', error: answer.result.error, retry: () => setAttempt(attempt + 1) };
 }
 
 type Query = {
+  setHeader(name: string, value: string): Query;
   retry(enabled: boolean): Query;
   abortSignal(signal: AbortSignal): PromiseLike<Answer>;
 };
@@ -134,6 +153,8 @@ type SendOptions = {
   isValid: (data: unknown) => boolean;
   /** For what also works without an account: when the login is refused, it is forgotten and the request is sent again. */
   isPublic?: boolean;
+  /** Sent only while this account is logged in. Null is nobody, so it is never sent. */
+  account?: string | null;
 };
 
 /** The time limit covers everything, because the library may first try to renew an old login for 30 seconds. */
@@ -146,21 +167,38 @@ export async function send<T>(makeQuery: () => Query, options: SendOptions): Pro
       limit.abort();
     }, TIMEOUT_MS);
   });
-  const answer = ask<T>(makeQuery, options, limit.signal);
-  return Promise.race([answer, tooLate]).finally(() => clearTimeout(timer));
+  const result = await Promise.race([ask<T>(makeQuery, options, limit.signal), tooLate]).finally(() => clearTimeout(timer));
+  if (!options.isPublic) accountAnswers.add(result);
+  return result;
 }
 
 async function ask<T>(makeQuery: () => Query, options: SendOptions, signal: AbortSignal): Promise<ApiResult<T>> {
-  // The library's own retries would keep people waiting 7 seconds before hearing that they are offline.
-  const answer = await makeQuery().retry(false).abortSignal(signal);
-  if (!answer.error && options.isValid(answer.data)) return { ok: true, data: answer.data as T };
-  if (answer.status !== 401) return { ok: false, error: toFailure(answer) };
+  const { data, error } = await getClient().auth.getSession();
+  const sender = data.session && { email: data.session.user.email ?? '', accessToken: data.session.access_token };
+  if (!options.isPublic) {
+    // An old login that can't be renewed now is still a login.
+    if (isAuthRetryableFetchError(error)) return { ok: false, error: toFailure({ data: null, error, status: error.status }) };
+    if (!sender || (options.account !== undefined && !isSameEmail(options.account ?? '', sender.email))) return signedOut();
+  }
 
-  // If the phone's storage fails here, the login is still refused, and the next request tries to forget it again.
-  const hadLogin = await forgetLogin().catch(() => false);
-  if (!options.isPublic) return { ok: false, error: { kind: 'signed_out' } };
-  return hadLogin ? ask(makeQuery, options, signal) : { ok: false, error: { kind: 'server' } };
+  // The library would read the login again, and it can be somebody else's by then.
+  const query = sender ? makeQuery().setHeader('Authorization', `Bearer ${sender.accessToken}`) : makeQuery();
+  // The library's own retries would keep people waiting 7 seconds before hearing that they are offline.
+  const answer = await query.retry(false).abortSignal(signal);
+  if (answer.status === 401) {
+    // If the phone's storage fails here, the login is still refused, and the next request tries to forget it again.
+    const hadLogin = sender !== null && (await forgetLogin(sender.accessToken).catch(() => false));
+    if (!options.isPublic) return signedOut();
+    return hadLogin ? ask(makeQuery, options, signal) : { ok: false, error: { kind: 'server' } };
+  }
+  if (!options.isPublic) {
+    const now = await readStoredLogin().catch(() => sender);
+    if (now?.email !== sender?.email) return signedOut();
+  }
+  return !answer.error && options.isValid(answer.data) ? { ok: true, data: answer.data as T } : { ok: false, error: toFailure(answer) };
 }
+
+const signedOut = (): ApiResult<never> => ({ ok: false, error: { kind: 'signed_out' } });
 
 function toFailure({ error, status }: Answer): ApiFailure {
   // Status 0 means no answer came back. iOS explains why only in this message, in the phone's language.
