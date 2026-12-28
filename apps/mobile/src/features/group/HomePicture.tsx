@@ -1,74 +1,55 @@
-import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { StyleSheet, View } from 'react-native';
 
-import { color, font, radius, size, type } from '../../theme';
+import { Face, useReduceMotion } from '../../components';
+import { useBlink } from './useBlink';
 
-const PEOPLE = [
-  { name: 'You', x: 190, y: 174, width: 40 },
-  { name: 'Carlo', x: 286, y: 169, width: 54 },
-  { name: 'Ben', x: 348, y: 282, width: 40 },
-  { name: 'Ana', x: 42, y: 362, width: 40 },
+/** Where each face stands, from the left and above the white sheet. Two run off the sides on purpose. */
+const SEVEN_FACES = [
+  { left: -26, size: 150, bottom: 136 },
+  { left: 102, size: 128, bottom: 110 },
+  { left: 206, size: 162, bottom: 120 },
+  { left: 326, size: 126, bottom: 90 },
+  { left: 24, size: 118, bottom: 12 },
+  { left: 262, size: 104, bottom: 8 },
+  { left: 146, size: 112, bottom: -6 },
 ];
-const PLACE = { x: 199, y: 199 };
-const AREA_RADIUS = 28;
-const NAME_HEIGHT = 24;
+const DRAWN_FOR_WIDTH = 390;
+const SEVEN_FACES_HEIGHT = 330;
+const FOUR_FACES_SIZE = 112;
+const BLINK_AFTER_MS = 600;
 
-/** A drawn example, not a real map, so it needs no internet. It fills its parent and is hidden from VoiceOver. */
-export function HomePicture() {
+/** The group standing on Home's white sheet. They blink once when it opens. */
+export function HomePicture({ width, isCompact }: { width: number; isCompact: boolean }) {
+  const hasClosedEyes = useBlink(BLINK_AFTER_MS, useReduceMotion());
+  const look = { on: 'lilac', hasClosedEyes } as const;
+
+  if (isCompact) {
+    return (
+      <View style={styles.four}>
+        {[0, 1, 2, 3].map((index) => (
+          <View key={index} style={styles.fourFace}>
+            <Face index={index} size={FOUR_FACES_SIZE} {...look} />
+          </View>
+        ))}
+      </View>
+    );
+  }
+
+  const scale = width / DRAWN_FOR_WIDTH;
   return (
-    <Svg
-      width="100%"
-      height="100%"
-      viewBox="0 0 390 520"
-      preserveAspectRatio="xMidYMid slice"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <Rect x={-390} y={-520} width={1170} height={1560} fill={color.mapSea} />
-      <G fill={color.mapLand} stroke={color.divider} strokeWidth={1.5}>
-        <Path d="M-390 -520H780V30C450 60 372 100 351 142C340 165 333 184 318 199C290 222 225 250 196 282C180 300 170 315 153 333C125 360 100 388 70 401C50 408 25 403 -390 403Z" />
-        <Path d="M780 192H390C350 190 315 205 303 232C293 255 293 275 287 300C282 325 279 340 283 372C285 392 292 403 303 402C325 396 365 378 390 362L780 200Z" />
-      </G>
-      {PEOPLE.map(({ name, x, y, width }) => (
-        <G key={name}>
-          <Circle cx={x} cy={y} r={AREA_RADIUS} fill={color.ink} fillOpacity={0.14} />
-          <Rect
-            x={x - width / 2}
-            y={y - NAME_HEIGHT / 2}
-            width={width}
-            height={NAME_HEIGHT}
-            rx={NAME_HEIGHT / 2}
-            fill={color.ground}
-            stroke={color.ground}
-            strokeWidth={1.5}
-          />
-          <SvgText
-            x={x}
-            y={y + type.label.fontSize / 3}
-            textAnchor="middle"
-            fontFamily={font.bold}
-            fontSize={type.label.fontSize}
-            fill={color.ink}
-          >
-            {name}
-          </SvgText>
-        </G>
+    <View style={{ height: SEVEN_FACES_HEIGHT * scale }}>
+      {SEVEN_FACES.map(({ left, size, bottom }, index) => (
+        <View key={index} style={[styles.face, { left: left * scale, bottom: bottom * scale }]}>
+          <Face index={index} size={size * scale} {...look} />
+        </View>
       ))}
-      <Rect
-        x={PLACE.x - size.pin / 2}
-        y={PLACE.y - size.pin / 2}
-        width={size.pin}
-        height={size.pin}
-        rx={radius.badge}
-        fill={color.ink}
-        stroke={color.ground}
-        strokeWidth={2}
-      />
-      <Path
-        d={`M${PLACE.x - 6} ${PLACE.y}l4 4l8 -8`}
-        fill="none"
-        stroke={color.onInk}
-        strokeWidth={2}
-      />
-    </Svg>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  face: { position: 'absolute' },
+  // Their feet are behind the sheet.
+  four: { flexDirection: 'row', justifyContent: 'center', marginBottom: -34 },
+  fourFace: { marginHorizontal: -5 },
+});

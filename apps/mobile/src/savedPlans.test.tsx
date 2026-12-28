@@ -2,7 +2,8 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { forgetLogin, readStoredLogin, secureStorage } from './client';
+import { listCategories, useRequest } from './api';
+import { forgetLogin, getClient, readStoredLogin, secureStorage } from './client';
 import { emptyPlan, finalPlan, openPlan, planSummaries, samplePlan } from './fixtures';
 import { PlanProvider, usePlan } from './plan';
 import {
@@ -38,6 +39,13 @@ const draft: PlanDraft = {
 let fetchMock: jest.SpiedFunction<typeof fetch>;
 let logs: jest.SpiedFunction<typeof console.log>[];
 
+const realNow = Date.now;
+let minutesPassed = 0;
+const passAMinute = () => {
+  minutesPassed += 1;
+  jest.spyOn(Date, 'now').mockImplementation(() => realNow() + minutesPassed * 60_000);
+};
+
 type Sent = { name: string; body: Record<string, unknown> };
 /** Answers each plan function by its name and body. */
 function backend(answerTo: (sent: Sent) => { status?: number; body?: unknown }) {
@@ -53,6 +61,7 @@ const sentTo = (name: string) =>
 const saved = ({ body }: Sent) => ({ body: { ...openPlan, id: body.p_id } });
 
 beforeEach(async () => {
+  passAMinute();
   process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://backend.test';
   process.env.EXPO_PUBLIC_SUPABASE_KEY = 'test-key';
   fetchMock = jest.spyOn(globalThis, 'fetch');
@@ -148,6 +157,7 @@ test('an id that another plan has is replaced once', async () => {
   expect(await savePlan(draft)).toMatchObject({ ok: true });
   expect(await readUnsavedPlan()).toBeNull();
 
+  passAMinute();
   fetchMock.mockClear();
   backend(() => refuse(409, 'id_already_used'));
   expect(await savePlan(draft)).toEqual({ ok: false, error: { kind: 'refused', code: 'id_already_used' } });
@@ -208,16 +218,16 @@ test('an account that could not be deleted stays logged in, with everything', as
   expect(await readUnsavedPlan()).not.toBeNull();
 });
 
+const loginOf = (email: string) => ({
+  access_token: `made-up-access-${email}`,
+  refresh_token: `made-up-refresh-${email}`,
+  token_type: 'bearer',
+  expires_in: 3600,
+  user: { id: `made-up-${email}`, email },
+});
+
 async function logInAs(email: string) {
-  backend(() => ({
-    body: {
-      access_token: `made-up-access-${email}`,
-      refresh_token: `made-up-refresh-${email}`,
-      token_type: 'bearer',
-      expires_in: 3600,
-      user: { id: `made-up-${email}`, email },
-    },
-  }));
+  backend(() => ({ body: loginOf(email) }));
   await act(async () => expect(await enterCode(email, '012345')).toEqual({ ok: true }));
 }
 
@@ -281,4 +291,146 @@ test('a different person never sees the plan when the phone cannot remove it', a
 
   expect(seen).toBeNull();
   expect(app.current.plan.travellers).toHaveLength(1);
+});
+
+test('a tap just after saving gives the same plan, and saving it again later makes another', async () => {
+  backend(saved);
+  const first = await savePlan(draft);
+
+  expect(await savePlan(draft)).toBe(first);
+  expect(await savePlan({ ...draft, title: 'Another title' })).toMatchObject({ ok: true });
+  expect(sentTo('create_plan')).toHaveLength(2);
+
+  passAMinute();
+  await savePlan(draft);
+  expect(new Set(sentTo('create_plan').map(({ p_id }) => p_id)).size).toBe(3);
+});
+
+/** Holds back the first answer to one plan function, until `finish`. */
+function holdFirst(name: string, answerTo: (sent: Sent) => { status?: number; body?: unknown } = saved) {
+  backend(answerTo);
+  const answerNow = fetchMock.getMockImplementation() as typeof fetch;
+  let finish: (answer: { status: number; body?: unknown }) => void = () => {};
+  const held = new Promise<Response>((resolve) => {
+    finish = ({ status, body }) => resolve(new Response(JSON.stringify(body), { status }));
+  });
+  fetchMock.mockImplementation((...request) =>
+    nameOf(request[0]) === name && sentTo(name).length === 1 ? held : answerNow(...request),
+  );
+  return { finish: (answer: Parameters<typeof finish>[0]) => finish(answer), isSent: () => waitFor(() => expect(sentTo(name)).toHaveLength(1)) };
+}
+
+async function switchToBen(app: Awaited<ReturnType<typeof openApp>>) {
+  const whileHeld = fetchMock.getMockImplementation() as typeof fetch;
+  await act(async () => expect(await app.current.account.logOut()).toEqual({ ok: true, data: null }));
+  await logInAs('ben@example.com');
+  fetchMock.mockImplementation(whileHeld);
+}
+const BEN = { status: 'signed_in', email: 'ben@example.com' };
+
+test('a refusal that arrives after somebody else logged in leaves their login alone', async () => {
+  const app = await openApp();
+  const held = holdFirst('list_plans');
+  const list = listPlans();
+  await held.isSent();
+  await switchToBen(app);
+
+  await act(async () => held.finish(refuse(401, 'signed_out')));
+
+  expect(await list).toEqual({ ok: false, error: { kind: 'signed_out' } });
+  expect(app.current.session).toEqual(BEN);
+  expect(await readStoredLogin()).toMatchObject({ email: 'ben@example.com' });
+});
+
+test('a save that began before somebody else logged in is neither their answer nor in the way of theirs', async () => {
+  const app = await openApp();
+  const held = holdFirst('create_plan');
+  const plan = { ...draft.plan, owner: 'ana@example.com' };
+  const anas = savePlan({ ...draft, plan });
+  await held.isSent();
+  await switchToBen(app);
+
+  const bens = await savePlan({ ...draft, plan: { ...plan, owner: 'ben@example.com' } });
+  await act(async () => held.finish({ status: 200, body: { ...openPlan, id: sentTo('create_plan')[0].p_id } }));
+
+  expect(await anas).toEqual({ ok: false, error: { kind: 'signed_out' } });
+  expect(bens).toMatchObject({ ok: true, data: { id: sentTo('create_plan')[1].p_id } });
+  const senders = fetchMock.mock.calls
+    .filter(([url]) => nameOf(url) === 'create_plan')
+    .map(([, init]) => new Headers(init?.headers).get('Authorization'));
+  expect(senders).toEqual(['Bearer made-up-access', 'Bearer made-up-access-ben@example.com']);
+});
+
+test('a save is not sent as somebody who logged in after it began', async () => {
+  const app = await openApp();
+  backend(saved);
+  const { getSession } = getClient().auth;
+  jest.spyOn(getClient().auth, 'getSession').mockImplementationOnce(async () => {
+    await switchToBen(app);
+    return getSession.call(getClient().auth);
+  });
+
+  expect(await savePlan(draft)).toEqual({ ok: false, error: { kind: 'signed_out' } });
+  expect(sentTo('create_plan')).toEqual([]);
+});
+
+test('when somebody else logs in, only the answer for an account is dropped and asked for again', async () => {
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <SessionProvider>
+      <PlanProvider>{children}</PlanProvider>
+    </SessionProvider>
+  );
+  backend(() => ({ body: planSummaries }));
+  const { result: app } = await renderHook(
+    () => ({ list: useRequest(listPlans), stops: useRequest(listCategories), session: useSession(), plan: usePlan(), account: useAccountActions() }),
+    { wrapper },
+  );
+  await waitFor(() => expect(app.current.list).toEqual({ status: 'done', data: planSummaries }));
+
+  await act(async () => void (await app.current.account.logOut()));
+  await waitFor(() => expect(app.current.list).toMatchObject({ status: 'failed', error: { kind: 'signed_out' } }));
+
+  backend(({ name }) => ({ body: name === 'list_plans' ? [] : loginOf('ben@example.com') }));
+  await act(async () => void (await enterCode('ben@example.com', '012345')));
+  await waitFor(() => expect(app.current.list).toEqual({ status: 'done', data: [] }));
+  expect(app.current.stops).toEqual({ status: 'done', data: planSummaries });
+  expect(sentTo('list_categories')).toHaveLength(1);
+});
+
+test('a refusal of an old token leaves a login that was renewed meanwhile', async () => {
+  const held = holdFirst('list_plans');
+  const list = listPlans();
+  await held.isSent();
+  await secureStorage.setItem('aha-login', JSON.stringify({ ...loginOf('ana@example.com'), access_token: 'made-up-renewed' }));
+
+  held.finish(refuse(401, 'signed_out'));
+
+  expect(await list).toMatchObject({ ok: false });
+  expect(await readStoredLogin()).toEqual({ email: 'ana@example.com', accessToken: 'made-up-renewed' });
+});
+
+test('logging out right after tapping save leaves nothing on the phone', async () => {
+  const app = await openApp();
+  backend(saved);
+
+  await act(async () => {
+    const saving = savePlan(draft);
+    expect(await app.current.account.logOut()).toEqual({ ok: true, data: null });
+    await saving;
+  });
+
+  expect(mockItems.size).toBe(0);
+});
+
+test('an old login that cannot be renewed offline is kept, and the save can be tried again', async () => {
+  const login = { ...loginOf('ana@example.com'), expires_at: Math.floor(Date.now() / 1000) - 60 };
+  await secureStorage.setItem('aha-login', JSON.stringify(login));
+  fetchMock.mockRejectedValue(new Error('fetch failed: The Internet connection appears to be offline.'));
+  jest.useFakeTimers({ doNotFake: ['Date'] });
+  const list = listPlans();
+  await jest.advanceTimersByTimeAsync(10_000);
+  jest.useRealTimers();
+
+  expect(await list).toMatchObject({ ok: false, error: { kind: expect.stringMatching(/offline|timeout/) } });
+  expect(await readStoredLogin()).toMatchObject({ email: 'ana@example.com' });
 });

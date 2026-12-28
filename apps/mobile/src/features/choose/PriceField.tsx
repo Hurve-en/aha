@@ -17,7 +17,7 @@ export function PriceField({ onHintResize }: { onHintResize: () => void }) {
       <TextField
         label="Most per person, in total"
         isOptional
-        accessibilityLabel="Most per person, in total, in pesos, optional"
+        accessibilityLabel="Most per person for the whole outing, in pesos, optional"
         prefix={
           <Text variant="name" accessibilityElementsHidden importantForAccessibility="no">
             ₱

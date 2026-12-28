@@ -2,7 +2,7 @@ import type { Area, CategoryId, SuggestOutingsRequest } from '@aha/api';
 import { createContext, use, useMemo, useReducer, type ReactNode } from 'react';
 
 import { groupDigits } from './components/format';
-import { isSameEmail, SessionContext } from './session';
+import { isSameEmail, SessionContext } from './sessionContext';
 
 export const MAX_PEOPLE = 10;
 export const MAX_STOPS = 3;

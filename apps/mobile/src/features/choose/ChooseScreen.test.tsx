@@ -1,12 +1,11 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library';
 import { AccessibilityInfo, Dimensions, Keyboard } from 'react-native';
 
 import ChooseRoute from '../../app/choose';
-import { Text, type IconName } from '../../components';
+import { Text } from '../../components';
 import { samplePlan, categories } from '../../fixtures';
 import { TestProviders } from '../../fixtures/TestProviders';
 import { usePlan, type PlanState } from '../../plan';
@@ -65,11 +64,14 @@ const stop = (name: RegExp) => screen.getByRole('checkbox', { name });
 const button = (name: string) => screen.getByRole('button', { name });
 const pick = (name: RegExp) => userEvent.press(stop(name));
 const press = (name: string) => userEvent.press(button(name));
-const priceField = () => screen.getByLabelText('Most per person, in total, in pesos, optional');
+const priceField = () => screen.getByLabelText('Most per person for the whole outing, in pesos, optional');
 const choicesLoaded = () => screen.findAllByRole('checkbox');
-const glyph = (icon: IconName) => String.fromCodePoint(Number(MaterialCommunityIcons.getRawGlyphMap()[icon]));
+
+const setPhone = ({ fontScale }: { fontScale: number }) =>
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
 
 beforeEach(() => {
+  setPhone({ fontScale: 1 });
   process.env.EXPO_PUBLIC_SUPABASE_URL = 'http://backend.test';
   process.env.EXPO_PUBLIC_SUPABASE_KEY = 'test-key';
   fetchMock = jest.spyOn(globalThis, 'fetch');
@@ -81,18 +83,18 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-test('offers the categories the backend returns, malls first, each with a description', async () => {
+test('offers the categories the backend returns, malls first, each with a hint', async () => {
   answer([...categories].reverse());
   await openFromGroup();
 
-  const labels = (await choicesLoaded()).map((choice) => choice.props.accessibilityLabel);
-  expect(labels).toEqual([
-    'Malls, Shops and food in one building',
-    'Restaurants, From street food to steak',
-    'Cafes, Coffee and something sweet',
-    'Games and activities, Bowling, karting, arcades, karaoke',
-    'Beaches, Some need a ferry',
-    'Attractions, Parks, views and sights',
+  const tiles = (await choicesLoaded()).map(({ props }) => [props.accessibilityLabel, props.accessibilityHint]);
+  expect(tiles).toEqual([
+    ['Malls', 'Shops and food in one building'],
+    ['Restaurants', 'From street food to steak'],
+    ['Cafes', 'Coffee and something sweet'],
+    ['Games and activities', 'Bowling, karting, arcades, karaoke'],
+    ['Beaches', 'Some need a ferry'],
+    ['Attractions', 'Parks, views and sights'],
   ]);
 });
 
@@ -133,8 +135,8 @@ test('numbers the stops in the order they are picked, and sends that order', asy
   await pick(/Cafes/);
   await pick(/Malls/);
 
-  expect(stop(/^Cafes, 1st stop$/)).toBeChecked();
-  expect(stop(/^Malls, 2nd stop$/)).toBeChecked();
+  expect(stop(/^Cafes, stop 1 of 2$/)).toBeChecked();
+  expect(stop(/^Malls, stop 2 of 2$/)).toBeChecked();
   expect(stop(/Beaches/)).not.toBeChecked();
   expect(screen.getByText('Cafes, then Malls')).toBeOnTheScreen();
   await press(FIND_OUTINGS);
@@ -148,15 +150,16 @@ test('removing a stop renumbers the rest', async () => {
   await pick(/Malls/);
 
   expect(stop(/Malls/)).not.toBeChecked();
-  expect(stop(/^Cafes, 1st stop$/)).toBeChecked();
-  expect(stop(/^Games and activities, 2nd stop$/)).toBeChecked();
+  expect(stop(/^Cafes, stop 1 of 2$/)).toBeChecked();
+  expect(stop(/^Games and activities, stop 2 of 2$/)).toBeChecked();
 });
 
 test('at 3 stops the others are off and it says 3 is the most, until one is removed', async () => {
   await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
   await choicesLoaded();
   expect(screen.getByText("That's 3, the most. Tap one to remove it.")).toBeOnTheScreen();
-  expect(stop(/Beaches/)).toBeDisabled();
+  expect(stop(/^Beaches$/)).toBeDisabled();
+  expect(stop(/Beaches/)).toHaveProp('accessibilityHint', '3 is the most');
 
   await pick(/Beaches/);
   expect(stop(/Beaches/)).not.toBeChecked();
@@ -165,7 +168,7 @@ test('at 3 stops the others are off and it says 3 is the most, until one is remo
   expect(stop(/Beaches/)).toBeEnabled();
 });
 
-test('a later stop can be made earlier, and VoiceOver hears where it went', async () => {
+test('a later stop can be made earlier, and VoiceOver hears the new order', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
   await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
   await choicesLoaded();
@@ -173,21 +176,54 @@ test('a later stop can be made earlier, and VoiceOver hears where it went', asyn
 
   await press('Make 2nd, Games and activities');
   expect(screen.getByText('Malls, then Games and activities, then Cafes')).toBeOnTheScreen();
-  expect(announce).toHaveBeenLastCalledWith('Games and activities is now the 2nd stop');
+  expect(announce).toHaveBeenLastCalledWith('Malls, then Games and activities, then Cafes');
 
   await press('Make 1st, Games and activities');
   expect(screen.getByText('Games and activities, then Malls, then Cafes')).toBeOnTheScreen();
 });
 
-test('a tap that just misses "Make 1st" still counts for it, and not for the stop under it', async () => {
+test('the order is listed only when there is one', async () => {
+  await openFromGroup({ ...samplePlan, stops: ['mall'] });
+  await choicesLoaded();
+  expect(screen.queryByText('1. Malls')).toBeNull();
+
+  await pick(/Cafes/);
+
+  expect(screen.getByText('1. Malls')).toBeOnTheScreen();
+  expect(screen.getByText('2. Cafes')).toBeOnTheScreen();
+});
+
+test('VoiceOver can make a later stop earlier from its tile, but not the first', async () => {
+  await openFromGroup(mallThenCafe);
+  await choicesLoaded();
+  expect(stop(/Malls/)).not.toHaveProp('accessibilityActions');
+  expect(stop(/Cafes/)).toHaveProp('accessibilityActions', [{ name: 'makeEarlier', label: 'Make it 1st' }]);
+
+  await fireEvent(stop(/Cafes/), 'accessibilityAction', { nativeEvent: { actionName: 'makeEarlier' } });
+
+  expect(screen.getByText('Cafes, then Malls')).toBeOnTheScreen();
+});
+
+test('VoiceOver hears the order after a change, and not when the screen opens', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
+  await openFromGroup(mallThenCafe);
+  await choicesLoaded();
+  expect(announce).not.toHaveBeenCalled();
+
+  await pick(/Malls/);
+  expect(announce).toHaveBeenLastCalledWith('Cafes');
+  await pick(/Cafes/);
+  expect(announce).toHaveBeenLastCalledWith('Nothing picked');
+});
+
+test('a tap that just misses "Make 1st" still counts for it', async () => {
   await openFromGroup(mallThenCafe);
   await choicesLoaded();
   expect(button('Make 1st, Cafes')).toHaveProp('hitSlop', 8);
 });
 
 test('with large text, a stop can still be made earlier', async () => {
-  const window = { ...Dimensions.get('window'), fontScale: 2 };
-  jest.spyOn(Dimensions, 'get').mockReturnValue(window);
+  setPhone({ fontScale: 3.1 });
   await openFromGroup(mallThenCafe);
   await choicesLoaded();
 
@@ -356,17 +392,16 @@ test('says it is loading, and does not search yet', async () => {
   expect(priceField()).toHaveDisplayValue('1,500');
 });
 
-const failedLoads: [name: string, title: string, icon: IconName, fail: () => void][] = [
-  ['offline', "You're offline", 'wifi-off', () => failToConnect('The Internet connection appears to be offline.')],
-  ['unreachable', "Can't reach AHA", 'wifi-off', () => failToConnect('Could not connect to the server.')],
-  ['a server error', "We couldn't load the choices", 'alert-circle-outline', () => answer({}, 500)],
+const failedLoads: [name: string, title: string, fail: () => void][] = [
+  ['offline', "You're offline", () => failToConnect('The Internet connection appears to be offline.')],
+  ['unreachable', "Can't reach AHA", () => failToConnect('Could not connect to the server.')],
+  ['a server error', "We couldn't load the choices", () => answer({}, 500)],
 ];
 
-test.each(failedLoads)('%s: says so, and trying again shows the choices already made', async (_name, title, icon, fail) => {
+test.each(failedLoads)('%s: says so, and trying again shows the choices already made', async (_name, title, fail) => {
   fail();
   await openFromGroup(mallThenCafe);
   expect(await screen.findByRole('header', { name: title })).toBeOnTheScreen();
-  expect(screen.getByText(glyph(icon), { includeHiddenElements: true })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: FIND_OUTINGS })).toBeNull();
 
   answer(categories);
@@ -395,7 +430,7 @@ test('a picked stop that is no longer offered stays, blocks the search, and is r
   await openFromGroup(mallThenCafe);
   await choicesLoaded();
 
-  expect(stop(/^Malls, 1st stop, not available anymore$/)).toBeChecked();
+  expect(stop(/^Malls, stop 1 of 2, not available anymore$/)).toBeChecked();
   expect(screen.getByText("Malls aren't available anymore. Tap Malls to remove it")).toBeOnTheScreen();
   expect(button(FIND_OUTINGS)).toBeDisabled();
 
