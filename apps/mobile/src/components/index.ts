@@ -2,7 +2,7 @@ export { Button, type ButtonProps } from './Button';
 export { Credit } from './Credit';
 export { ErrorBox, type ErrorBoxProps } from './ErrorBox';
 export { Face, type FaceProps } from './Face';
-export { CATEGORIES, groupDigits, pesos, spokenTime, tripTime, tripTimeParts } from './format';
+export { CATEGORIES, groupDigits, pesos, shortTime, spokenTime, tripTime, tripTimeParts } from './format';
 export { Header, type HeaderProps } from './Header';
 export { Icon, type IconName } from './Icon';
 export { IconButton, type IconButtonProps } from './IconButton';

@@ -9,7 +9,7 @@ export const count = (amount: number, one: string, many: string) => `${amount} $
 export const resultNoun = (stopCount: number) => (stopCount === 1 ? 'place' : 'outing');
 
 /** With one stop it is a trip. With several, the travel between them is added. */
-export const travelNoun = (stopCount: number) => (stopCount === 1 ? 'trip' : 'travel');
+const travelNoun = (stopCount: number) => (stopCount === 1 ? 'trip' : 'travel');
 
 const stopCountOf = (outings: Outing[]) => outings[0]?.stops.length ?? 0;
 
@@ -52,7 +52,16 @@ export function whyFairest(outings: Outing[]): string {
   return `Fairest means the longest ${travel} is the shortest.`;
 }
 
-/** What was picked, for under the title: "Cafes, then Games, up to ₱700 each". */
+/** The first is only called the fairest when there is something to compare it with. */
+const isFairest = (outings: Outing[], index: number) => index === 0 && outings.length > 1 && !areAllAboutSame(outings);
+
+/** On an opened outing: "1 Fairest", "Outing 4" or "Place 4". */
+export function outingTag(outings: Outing[], index: number): string {
+  if (isFairest(outings, index)) return '1 Fairest';
+  return `${stopCountOf(outings) === 1 ? 'Place' : 'Outing'} ${index + 1}`;
+}
+
+/** What was picked, for above the title: "Cafes, then Games, up to ₱700 each". */
 export function choiceWords(stops: CategoryId[], pricePesos: number | null): string {
   const isOneStop = stops.length === 1;
   const names = stops.map((stop) => (stop === 'games' && !isOneStop ? 'Games' : CATEGORIES[stop].label));
@@ -64,23 +73,22 @@ export function choiceWords(stops: CategoryId[], pricePesos: number | null): str
 
 const KINDS_OF_GAMES: Record<string, string> = { games: 'Games', karting: 'Karting', karaoke: 'Karaoke' };
 
-export type RowWords = {
-  /** Shows the "Fairest" tag. */
+export type CardWords = {
+  /** Shows the "Fairest" tag, and is bigger than the rest. */
   isFairest: boolean;
   /** "Ben's trip". */
   owner: string;
-  /** Under the time: "+12 min". Null on the first row, and on every row when the line above the list says it for all. */
+  /** Under the time: "+12 min". Null on the first card, and on every card when the line above the list says it for all. */
   difference: string | null;
-  /** "Much farther, ferry". Null on a row that isn't far. */
+  /** "Much farther, ferry". Null on a card that isn't far. */
   farTag: string | null;
-  /** "Karting", in Games and activities with one stop. */
-  kind: string | undefined;
+  /** "Up to ₱360 each in total", or "Karting · Up to ₱950" in Games and activities with one stop. */
   price: string;
-  /** The whole row, for VoiceOver. */
+  /** The whole card, for VoiceOver. */
   spoken: string;
 };
 
-export function rowWords(outings: Outing[], index: number, people: Person[]): RowWords | null {
+export function cardWords(outings: Outing[], index: number, people: Person[]): CardWords | null {
   const outing = outings[index];
   const [firstStop] = outing?.stops ?? [];
   if (!outing || !firstStop) return null;
@@ -89,23 +97,22 @@ export function rowWords(outings: Outing[], index: number, people: Person[]): Ro
   const isOneStop = stops.length === 1;
   const travel = travelNoun(stops.length);
   const allAboutSame = areAllAboutSame(outings);
-  const isFairest = index === 0 && outings.length > 1 && !allAboutSame;
+  const isFirst = isFairest(outings, index);
   const comparison = compareWithFirst(outings, index);
-  const spokenComparison = allAboutSame ? null : spokenDifference(comparison);
+  const spokenComparison = allAboutSame ? null : spokenDifference(comparison, `${resultNoun(stops.length)} 1`);
   const travels = personTravels(outing, people);
   const price = priceWords(outing);
   const kind = isOneStop && firstStop.category === 'games' ? KINDS_OF_GAMES[firstStop.kind] : undefined;
   const longest = `Longest ${travel}, without traffic, about ${spokenTime(outing.longest_total_minutes)}, ${longestOwner(travels)}`;
 
   return {
-    isFairest,
+    isFairest: isFirst,
     owner: longestOwner(travels, travel),
     difference: allAboutSame ? null : differenceWords(comparison),
     farTag: farWords(comparison, needsFerry),
-    kind,
-    price: price.text,
+    price: [kind, price.text].filter(Boolean).join(' · '),
     spoken: [
-      isFairest ? '1, fairest' : index + 1,
+      isFirst ? '1, fairest' : index + 1,
       ...stops.map(({ name }, position) => (isOneStop ? name : `Stop ${position + 1}, ${name}`)),
       ...(comparison.kind === 'more_in_total'
         ? [spokenComparison, longest]
@@ -141,19 +148,19 @@ function farWords(comparison: Comparison, needsFerry: boolean): string | null {
   return `${comparison.kind === 'more_in_total' ? 'More in total' : 'Much farther'}${needsFerry ? ', ferry' : ''}`;
 }
 
-function spokenDifference(comparison: Comparison): string | null {
+function spokenDifference(comparison: Comparison, first: string): string | null {
   switch (comparison.kind) {
     case 'first':
       return null;
     case 'more_in_total':
       return comparison.extraPerPerson > LITTLE_EXTRA_PER_PERSON
-        ? `More travel for the group: about ${spokenTime(comparison.extraPerPerson)} more per person than place 1, on average`
-        : 'More travel for the group than place 1';
+        ? `More travel for the group: about ${spokenTime(comparison.extraPerPerson)} more per person than ${first}, on average`
+        : `More travel for the group than ${first}`;
     case 'about_same':
-      return 'About the same as place 1';
+      return `About the same as ${first}`;
     case 'longer':
-      return `${spokenTime(comparison.extraMinutes)} longer than place 1`;
+      return `${spokenTime(comparison.extraMinutes)} longer than ${first}`;
     case 'much_farther':
-      return `Much farther, ${spokenTime(comparison.extraMinutes)} longer than place 1`;
+      return `Much farther, ${spokenTime(comparison.extraMinutes)} longer than ${first}`;
   }
 }

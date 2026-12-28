@@ -11,9 +11,7 @@ export function usePhoneLayout() {
     width,
     fontScale,
     isCompact: height < size.compactBelow,
-    /** The page scrolls, and nothing is cut to a number of lines. */
-    isLargeText: fontScale > 1,
-    /** The time no longer fits beside the name. */
+    /** Nothing is side by side any more, and no name is cut to a number of lines. */
     isStacked: fontScale >= STACKED_FROM,
   };
 }

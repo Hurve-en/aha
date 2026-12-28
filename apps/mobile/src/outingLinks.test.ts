@@ -61,8 +61,9 @@ test('special letters keep the link whole, and the name readable', () => {
   expect(new URL(link).searchParams.get('query')).toBe(`${name}, Sample City, Cebu`);
 });
 
-test("nothing about the friends' trips changes the chat text, not even a ferry", () => {
-  for (const { outings } of [fiveOutings, fivePlaces, farFriendOutings]) {
+test("nothing about the friends' trips changes the chat text, not even a ferry that only some of them need", () => {
+  const [cityBeach, , friendsBeach] = farFriendOutings.outings;
+  for (const outings of [fiveOutings.outings, fivePlaces.outings, [cityBeach!, friendsBeach!]]) {
     for (const outing of outings) {
       const withoutFriends = { ...outing, trips: [], longest_total_minutes: 0, group_total_minutes: 0, moved_down: false, needs_ferry: false };
       expect(chatText(outing)).toBe(chatText(withoutFriends));
@@ -73,4 +74,15 @@ test("nothing about the friends' trips changes the chat text, not even a ferry",
 
 test('a ferry between the stops is about the places, so the price still mentions its fare', () => {
   expect(chatText(firstOf(ferryBetweenStops.outings))).toContain('Up to ₱1,350 each + ferry fare');
+});
+
+test('a place on an island that everyone needs a ferry to says so in its price', () => {
+  const island = farFriendOutings.outings[1]!;
+
+  expect(chatText(island)).toContain('\nUp to ₱160 + ferry fare each\n');
+  expect(chatText(withStop(island, { price_pesos: 0 }))).toContain('\nFree + ferry fare\n');
+});
+
+test('friends who all start on an island are not given away by a place in the city', () => {
+  expect(chatText(withStop(farFriendOutings.outings[1]!, { island: null }))).not.toMatch(/ferry/i);
 });

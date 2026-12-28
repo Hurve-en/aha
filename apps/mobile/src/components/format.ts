@@ -28,6 +28,9 @@ export function tripTime(minutes: number): string {
     .join(' ');
 }
 
+/** "35" or "1h 02m", where the words around it say that these are minutes. */
+export const shortTime = (minutes: number) => tripTime(minutes).replace(' min', '');
+
 /** "3 hours 27 minutes", for VoiceOver. */
 export function spokenTime(minutes: number): string {
   const hours = Math.floor(minutes / 60);

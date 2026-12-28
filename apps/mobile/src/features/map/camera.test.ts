@@ -9,6 +9,8 @@ const CREDIT_LINE = 20;
 /** From a place's spot to the top of its pin. */
 const PIN_HEIGHT = 37;
 
+const edgeAbove = (covered: number) => ({ top: CREDIT_LINE + PIN_HEIGHT + 10, bottom: covered + 30, side: 48 });
+
 const city: Spot[] = [
   { lat: 10.32, lon: 123.9 },
   { lat: 10.25, lon: 123.84 },
@@ -33,12 +35,12 @@ function onScreen({ lat, lon }: Spot, region: Region, { width, height }: { width
 
 test.each([
   ['a city group', city, IPHONE, 34],
-  ['a city group above the evidence', city, IPHONE, 216],
+  ['a city group above a tall sheet', city, IPHONE, 216],
   ['far islands', farIslands, IPHONE, 34],
-  ['far islands above the evidence', farIslands, IPHONE, 216],
-  ['far islands on a small phone above the evidence', farIslands, SMALL_PHONE, 124],
+  ['far islands above a tall sheet', farIslands, IPHONE, 216],
+  ['far islands on a small phone above a tall sheet', farIslands, SMALL_PHONE, 124],
 ])('fits %s between the credit line and what covers the map', (_name, spots, size, coveredBottom) => {
-  const region = regionToFit(spots, size, coveredBottom);
+  const region = regionToFit(spots, size, edgeAbove(coveredBottom));
 
   for (const spot of spots) {
     const { x, y } = onScreen(spot, region, size);
@@ -50,7 +52,7 @@ test.each([
 });
 
 test('the region has the shape of the map, so Apple Maps shows exactly that much', () => {
-  const region = regionToFit(city, IPHONE, 158);
+  const region = regionToFit(city, IPHONE, edgeAbove(158));
   const top = onScreen({ lat: region.latitude + region.latitudeDelta / 2, lon: region.longitude }, region, IPHONE);
 
   expect(top.y).toBeCloseTo(0, 0);
@@ -58,15 +60,15 @@ test('the region has the shape of the map, so Apple Maps shows exactly that much
 
 test('stays at the size of a neighbourhood when everyone and the place are at one spot', () => {
   const spot = { lat: 10.32, lon: 123.9 };
-  const region = regionToFit([spot, spot], IPHONE, 0);
+  const region = regionToFit([spot, spot], IPHONE, edgeAbove(0));
 
   expect(region.longitudeDelta).toBeGreaterThan(0.03);
   expect(region.longitudeDelta).toBeLessThan(0.05);
   expect(onScreen(spot, region, IPHONE).x).toBeCloseTo(195);
 });
 
-test('still gives a real region when the evidence covers the whole map', () => {
-  const region = regionToFit(city, SMALL_PHONE, 400);
+test('still gives a real region when the sheet covers the whole map', () => {
+  const region = regionToFit(city, SMALL_PHONE, edgeAbove(400));
 
   expect(Object.values(region).every(Number.isFinite)).toBe(true);
   expect(region.latitudeDelta).toBeGreaterThan(0);

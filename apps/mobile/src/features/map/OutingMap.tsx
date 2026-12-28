@@ -1,75 +1,90 @@
 import type { Outing } from '@aha/api';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, useAnimatedValue, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, useAnimatedValue, View } from 'react-native';
 import MapView, { type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Credit, IconButton } from '../../components';
+import { Credit, IconButton, Text, usePhoneLayout } from '../../components';
 import type { Person } from '../../outing';
 import { color, motion, size, space } from '../../theme';
-import { AreaPin } from './AreaPin';
-import { areaLabels, arrangeLabels, frameOf } from './areaLabels';
-import { pointsPerDegree, regionToFit, type MapSize, type Spot } from './camera';
+import { arrange, type Box } from './arrange';
+import { pointsPerDegree, regionToFit, toNorthing, type MapSize, type Spot } from './camera';
+import { personLabels } from './labels';
+import { creditBox, mapLayout, OPENED_BUTTON, type MapPlace } from './mapLayout';
 import { NumberPinMarker } from './NumberPinMarker';
 import { MAX_PIN_TEXT_SCALE, numberPins } from './numberPins';
+import { PersonMarker } from './PersonMarker';
 
 export type OutingMapProps = {
   /** From `matchPeople`, in the order of the plan. */
   people: Person[];
-  /** Best first. A square pin's number is its position, starting at 1. */
-  outings: Outing[];
-  /** The id of the chosen outing's first stop, which is different in every outing. */
-  chosenId: string | null;
-  /** The bigger map shows everyone's time, the small one only the longest. */
+  /** All results, best first, or the opened one. */
+  shown: Outing[] | Outing;
+  /** The bigger map fills the screen, and shows everyone's time to an opened outing. */
   isBig: boolean;
   onToggleSize: () => void;
 };
 
-/** Fills the space it is given, down to the screen's edge. The list and the evidence say everything the pins say. */
-export function OutingMap(props: OutingMapProps) {
+/** Fills the space it is given. The cards and the opened outing say everything the pins say. */
+export function OutingMap({ people, shown, isBig, onToggleSize }: OutingMapProps) {
+  const insets = useSafeAreaInsets();
+  const { isStacked, isCompact } = usePhoneLayout();
   const [mapSize, setMapSize] = useState<MapSize | null>(null);
-  const isLargeText = useWindowDimensions().fontScale > 1;
-  const canFit = mapSize && mapSize.width > 0 && mapSize.height > 0 && props.people.length + props.outings.length > 0;
+  const canFit = mapSize && mapSize.width > 0 && mapSize.height > 0;
+  const isOpened = !Array.isArray(shown);
+  const hasTimes = isBig && isOpened;
+  const place: MapPlace = isBig ? 'big' : isOpened ? 'opened' : 'results';
+  const notes = (
+    <>
+      {hasTimes ? <Text variant="label">Minutes without traffic</Text> : null}
+      <Credit />
+    </>
+  );
+
   return (
     <View style={styles.whole}>
-      {/* Larger text can wrap, and would then cover pins or run under the button. */}
-      {isLargeText ? <View style={styles.creditAbove}><Credit /></View> : null}
       <View testID="outing-map-space" style={styles.space} onLayout={({ nativeEvent }) => setMapSize(nativeEvent.layout)}>
-        {canFit ? <PinnedMap {...props} mapSize={mapSize} /> : null}
+        {canFit ? <PinnedMap people={people} shown={shown} place={place} mapSize={mapSize} /> : null}
         {/* Without this, Apple Maps takes the back swipe as a drag. */}
-        <View testID="back-swipe-edge" collapsable={false} style={styles.backSwipeEdge} />
-        {isLargeText ? null : <View pointerEvents="box-none" style={styles.creditOver}><Credit /></View>}
-        <SizeButton isBig={props.isBig} onPress={props.onToggleSize} />
+        {isBig ? null : <View testID="back-swipe-edge" collapsable={false} style={styles.backSwipeEdge} />}
+        {canFit && !isStacked ? (
+          <View pointerEvents="box-none" style={[styles.over, mapLayout(place, mapSize, insets, isCompact).credit]}>
+            {notes}
+          </View>
+        ) : null}
+        {isBig ? (
+          <View pointerEvents="box-none" style={[styles.topButtons, { top: insets.top + space.xs }]}>
+            <IconButton icon="chevron-left" label="Back" background="ground" onPress={onToggleSize} />
+            <IconButton icon="arrow-collapse" label={isOpened ? 'Back to the outing' : 'Back to the list'} background="ground" onPress={onToggleSize} />
+          </View>
+        ) : (
+          <View style={isOpened ? styles.openedButton : styles.resultsButton}>
+            <IconButton small icon="arrow-expand" label="Show a bigger map" background="ground" onPress={onToggleSize} />
+          </View>
+        )}
       </View>
-    </View>
-  );
-}
-
-function SizeButton({ isBig, onPress }: { isBig: boolean; onPress: () => void }) {
-  return (
-    <View style={styles.sizeButton}>
-      <IconButton
-        small
-        background="ground"
-        icon={isBig ? 'arrow-collapse' : 'arrow-expand'}
-        label={isBig ? 'Back to the list' : 'Show a bigger map'}
-        onPress={onPress}
-      />
+      {/* Very large text would cover the pins. */}
+      {isStacked ? <View style={[styles.under, { paddingBottom: insets.bottom + space.sm }]}>{notes}</View> : null}
     </View>
   );
 }
 
 /** Smaller changes come from moving the map, not from zooming. */
 const ZOOM_TOLERANCE = 0.01;
+const CREDIT_LINES = 2;
 
-function PinnedMap({ people, outings, chosenId, isBig, mapSize }: OutingMapProps & { mapSize: MapSize }) {
-  const { bottom } = useSafeAreaInsets();
-  const { fontScale } = useWindowDimensions();
-  const chosen = outings.find(({ stops }) => stops[0]?.id === chosenId) ?? null;
-  const stops = chosen ? chosen.stops : outings.flatMap((outing) => outing.stops.slice(0, 1));
-  const target = fitBesideButton([...people.map(({ origin }) => origin), ...stops], mapSize, bottom);
+type PinnedMapProps = Pick<OutingMapProps, 'people' | 'shown'> & { place: MapPlace; mapSize: MapSize };
+
+function PinnedMap({ people, shown, place, mapSize }: PinnedMapProps) {
+  const insets = useSafeAreaInsets();
+  const { fontScale, isStacked, isCompact } = usePhoneLayout();
+  const { edge, covered, credit, legalRight } = mapLayout(place, mapSize, insets, isCompact);
+  const opened = Array.isArray(shown) ? null : shown;
+  const isBig = place === 'big';
+  const stops = opened ? opened.stops : (shown as Outing[]).flatMap((outing) => outing.stops.slice(0, 1));
+  const target = regionToFit([...people.map(({ origin }) => origin), ...stops], mapSize, edge);
   /** Changes only when the map should show something else. */
-  const shot = JSON.stringify([chosenId, target]);
+  const shot = JSON.stringify(target);
 
   const [initialRegion] = useState(target);
   const [isReady, setIsReady] = useState(false);
@@ -86,13 +101,19 @@ function PinnedMap({ people, outings, chosenId, isBig, mapSize }: OutingMapProps
     else if (!isAt(zoom)) setUserZoom({ shot, zoom: next });
   };
 
-  const pins = numberPins(outings, chosen, zoom);
-  const labels = arrangeLabels(areaLabels(people, chosen, isBig, zoom), pins, {
-    pointsPerDegree: zoom,
-    frame: zoom === targetZoom ? frameOf(target, zoom, bottom) : null,
+  const creditLines = CREDIT_LINES + (isBig && opened ? 1 : 0);
+  const creditArea = isStacked ? null : creditBox(credit, mapSize, creditLines, fontScale);
+  // After zooming, nobody knows where the buttons are on the map.
+  const isAtTarget = zoom === targetZoom;
+  const faceSize = isBig ? size.faceMapBig : size.faceMap;
+  const allLabels = personLabels(people, opened, zoom).map((label) => (isBig ? label : { ...label, time: null }));
+  const { labels, pins } = arrange(allLabels, numberPins(shown, zoom), {
+    toPoint: toPointIn(target, zoom),
+    covered: isAtTarget ? [...covered, ...(creditArea ? [creditArea] : [])] : [],
+    bounds: isAtTarget ? edgesOf(mapSize) : null,
+    faceSize,
     textScale: Math.min(Math.max(fontScale, 1), MAX_PIN_TEXT_SCALE),
   });
-  const aboveHomeIndicator = { top: 0, right: 0, bottom: bottom + space.xs, left: 0 };
 
   return (
     <>
@@ -104,15 +125,17 @@ function PinnedMap({ people, outings, chosenId, isBig, mapSize }: OutingMapProps
         showsPointsOfInterests={false}
         rotateEnabled={false}
         pitchEnabled={false}
-        appleLogoInsets={aboveHomeIndicator}
-        legalLabelInsets={aboveHomeIndicator}
+        // In an opened outing, a drag scrolls the page.
+        scrollEnabled={place !== 'opened'}
+        appleLogoInsets={{ top: 0, right: 0, left: credit.left, bottom: creditArea ? mapSize.height - creditArea.top + space.xs : space.xs }}
+        legalLabelInsets={{ top: 0, right: legalRight, left: 0, bottom: isStacked ? space.xs : credit.bottom }}
         onMapReady={() => setIsReady(true)}
         onRegionChangeComplete={updateZoom}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
         {labels.map((label, index) => (
-          <AreaPin key={label.key} label={label} index={index} />
+          <PersonMarker key={label.key} label={label} index={index} faceSize={faceSize} />
         ))}
         {pins.map((pin) => (
           <NumberPinMarker key={pin.key} pin={pin} />
@@ -123,14 +146,14 @@ function PinnedMap({ people, outings, chosenId, isBig, mapSize }: OutingMapProps
   );
 }
 
-/** Extra space at both sides, so a number in the top corner is clear of the size button. */
-const BESIDE_BUTTON = 20;
-
-function fitBesideButton(spots: Spot[], { width, height }: MapSize, coveredBottom: number): Region {
-  const innerWidth = width - 2 * BESIDE_BUTTON;
-  const region = regionToFit(spots, { width: innerWidth, height }, coveredBottom);
-  return { ...region, longitudeDelta: (region.longitudeDelta * width) / innerWidth };
+/** Points from the top left corner of a region. */
+function toPointIn({ latitude, longitude, latitudeDelta, longitudeDelta }: Region, zoom: number) {
+  const top = toNorthing(latitude + latitudeDelta / 2);
+  const left = longitude - longitudeDelta / 2;
+  return ({ lat, lon }: Spot) => ({ x: (lon - left) * zoom, y: (top - toNorthing(lat)) * zoom });
 }
+
+const edgesOf = ({ width, height }: MapSize): Box => ({ left: 0, right: width, top: 0, bottom: height });
 
 /** Moves the map only when the shot changes, so it never pulls back a map the user moved. */
 function useCamera(target: Region, shot: string, isReady: boolean) {
@@ -167,15 +190,15 @@ function PlainCover({ isGone }: { isGone: boolean }) {
   return <Animated.View pointerEvents="none" style={[styles.fill, styles.plain, { opacity }]} />;
 }
 
-const BUTTON_ROOM = size.minTouch + 2 * space.sm;
-
 const styles = StyleSheet.create({
   whole: { flex: 1 },
   space: { flex: 1, backgroundColor: color.mapSea },
   fill: StyleSheet.absoluteFill,
   plain: { backgroundColor: color.mapSea },
   backSwipeEdge: { position: 'absolute', top: 0, bottom: 0, left: 0, width: space.xl },
-  creditOver: { position: 'absolute', top: space.xs, left: space.sm, right: BUTTON_ROOM },
-  creditAbove: { minHeight: size.minTouch, justifyContent: 'center', paddingHorizontal: space.sm, backgroundColor: color.ground },
-  sizeButton: { position: 'absolute', top: space.sm, right: space.sm },
+  over: { position: 'absolute' },
+  under: { gap: space.xs, paddingHorizontal: space.edge, paddingTop: space.sm, backgroundColor: color.ground },
+  topButtons: { position: 'absolute', left: space.lg, right: space.lg, flexDirection: 'row', justifyContent: 'space-between' },
+  resultsButton: { position: 'absolute', right: space.lg, bottom: size.sheetOverlap + space.sm },
+  openedButton: { position: 'absolute', top: OPENED_BUTTON, right: OPENED_BUTTON },
 });
