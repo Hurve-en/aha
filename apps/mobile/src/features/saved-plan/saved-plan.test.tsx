@@ -291,6 +291,18 @@ test('an Anything plan opens, names its kinds, and its copy is still for anythin
   expect(await screen.findByText(/; anything; 1,500$/)).toBeOnTheScreen();
 });
 
+test('a copy that nobody changed is replaced without asking', async () => {
+  await openSaved(openPlan);
+  await press('Plan options');
+  await press('Change people or stops');
+  await act(() => router.back());
+  await press('Plan options');
+  await press('Change people or stops');
+
+  expect(await screen.findByText(/^Form: You Mango/)).toBeOnTheScreen();
+  expect(screen).toHavePathname('/group');
+});
+
 test('a copy never replaces an unsaved plan without asking', async () => {
   await keepUnsavedPlan(unsavedPlan);
   await openSaved(openPlan, { form: samplePlan });

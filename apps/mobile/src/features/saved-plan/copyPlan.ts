@@ -29,3 +29,9 @@ export function copyOf(plan: PlanView, areas: Area[]): PlanState {
 /** Something was typed or picked. */
 export const isStarted = ({ travellers, stops }: Pick<Plan, 'travellers' | 'stops'>) =>
   travellers.length > 1 || stops.length > 0 || travellers.some(({ area }) => area !== null);
+
+/** Without the friends' ids, because the form gives them new ones. */
+const answersOf = ({ travellers, stops, priceText }: PlanState) =>
+  JSON.stringify([travellers.map(({ name, area }) => [name, area?.id]), stops, priceText]);
+/** Then nothing is lost when one replaces the other. */
+export const hasSameAnswers = (a: PlanState, b: PlanState) => answersOf(a) === answersOf(b);
