@@ -122,12 +122,6 @@ test('the site has no JavaScript and loads nothing from outside', () => {
   for (const [name, text] of read(/\.css$/)) assert.deepEqual(cssProblems(text), [], name);
 });
 
-test('no page links to an app store', () => {
-  for (const [name, html] of pages) {
-    assert.doesNotMatch(html, /apps\.apple\.com|itunes\.apple\.com|itms|play\.google\.com|market:\/\//i, name);
-  }
-});
-
 test('every page has its own title and description', () => {
   const seen = new Set();
   for (const [name, html] of pages) {
@@ -149,30 +143,81 @@ test('every page has one h1 and skips no heading level', () => {
   }
 });
 
+const page = (wanted) => pages.find(([name]) => name === wanted)[1];
+
 /** The words of a page without tags or spaces */
 const words = (html) =>
   asAddress(html.replace(/<style[^]*?<\/style>|<[^>]+>/g, '')).replace(/\s/g, '');
 
-test('every page says what is not there yet, and credits OpenStreetMap', () => {
-  for (const [name, html] of pages) {
-    assert.ok(words(html).includes(words('Coming soon to the App Store.')), name);
-    assert.ok(words(html).includes(words("The Android app isn't available yet.")), name);
-    assert.match(html, /<a [^>]*href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>© OpenStreetMap contributors<\/a>/, name);
+/** The sentences that keep the site honest, per part of the page */
+const promises = [
+  ['index.html', /<header[^]*?<\/header>/, ['iPhone first. Coming soon to the App Store.', "The Android app isn't available yet."]],
+  [
+    'index.html',
+    /<section[^>]*="example"[^]*?<\/section>/,
+    [
+      'Example with made-up people and places. By car, without traffic. Daytime in the city often takes twice as long.',
+      "Much farther 58 min, Bea's travel",
+      "Fairest 34 min, Bea's travel",
+    ],
+  ],
+  ['index.html', /<section[^>]*="limits"[^]*?<\/section>/, ["It doesn't know live traffic, opening hours"]],
+  ...['index.html', 'privacy.html'].map((name) => [
+    name,
+    /<footer[^]*?<\/footer>/,
+    [
+      "iPhone first. Coming soon to the App Store. The Android app isn't available yet.",
+      'Place data and travel times: © OpenStreetMap contributors',
+      'This website uses no cookies and no trackers.',
+    ],
+  ]),
+  [
+    'privacy.html',
+    /<main[^]*?<h2/,
+    [
+      'Draft. Not in force. No lawyer has reviewed this notice, and it is not legal advice. AHA is still being built and ' +
+        'nobody outside the project uses it yet. This describes the finished app. Items marked [not decided] must be ' +
+        'filled in before any real person uses AHA.',
+    ],
+  ],
+];
+
+test('each part of a page keeps its key sentences', () => {
+  for (const [name, part, sentences] of promises) {
+    const text = words(page(name).match(part)?.[0] ?? '');
+    for (const sentence of sentences) assert.ok(text.includes(words(sentence)), `${name} ${part}: ${sentence}`);
   }
+});
+
+test('links lead only to files of the site and to the OpenStreetMap credit', () => {
+  for (const [name, html] of pages) {
+    const links = [...html.matchAll(/<(?:a|link)\s[^>]*?href="([^"]*)"/g)].map((match) => match[1]);
+    assert.ok(links.includes('https://www.openstreetmap.org/copyright'), name);
+    for (const link of links.filter((address) => address !== 'https://www.openstreetmap.org/copyright')) {
+      const file = link === '/' ? 'index.html' : link.replace(/^\//, '');
+      assert.ok(link.startsWith('/') && (files.includes(file) || files.includes(`${file}.html`)), `${name}: ${link}`);
+    }
+  }
+});
+
+test('language, table names, focus and reduced motion are there', () => {
+  for (const [name, html] of pages) assert.match(html, /<html lang="en"/, name);
+  assert.equal(page('index.html').match(/<th\s[^>]*scope="row"/g)?.length, 7);
+  const css = read(/\.css$/).map(([, text]) => text).join('');
+  assert.match(css, /a:focus-visible\{[^}]*outline:3px solid/);
+  assert.match(css, /prefers-reduced-motion:reduce\)\{[^}]*animation-name:fade!important/);
 });
 
 test('no bold text or link is glued to the word before it', () => {
   for (const [name, html] of pages) assert.doesNotMatch(html, /[\w.,:]<(?:strong|a)[\s>]/, name);
 });
 
-const page = (wanted) => pages.find(([name]) => name === wanted)[1];
-
 test('only the draft notice asks search engines to stay away', () => {
   assert.match(page('privacy.html'), /<meta name="robots" content="noindex"/);
   assert.doesNotMatch(page('index.html'), /noindex/);
 });
 
-test('the privacy page has the draft box, then the notice word for word, and no notes for the reviewer', () => {
+test('the privacy page has the notice word for word, and no notes for the reviewer', () => {
   const file = readFileSync(new URL('../../../PRIVACY.md', import.meta.url), 'utf8').replaceAll('\r', '');
   const notice = file
     .slice(file.indexOf('## If a friend added you to a plan'), file.indexOf('\n---\n'))
@@ -180,8 +225,7 @@ test('the privacy page has the draft box, then the notice word for word, and no 
     .replace(/^(#+|-|\d+\.) /gm, '')
     .replace(/\*\*|\|/g, '');
   const main = page('privacy.html').match(/<main[^]*<\/main>/)[0];
-  const [box, rest] = words(main).split(words('If a friend added you to a plan'));
-  assert.ok(box.includes(words('Draft. Not in force.')));
+  const [, rest] = words(main).split(words('If a friend added you to a plan'));
   assert.equal(words('If a friend added you to a plan') + rest, words(notice));
 });
 
