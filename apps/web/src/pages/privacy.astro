@@ -40,12 +40,11 @@ const notice = cutNotice(await compiledContent()).replaceAll('<strong>[', '<stro
 
   .draft :global(.open),
   .notice :global(.open) {
+    display: inline-block;
     padding: 0 6px;
     border: 2px solid var(--color-ink);
     border-radius: var(--radius-badge);
     background: var(--color-ground);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
   }
 
   .notice :global(> *) {
@@ -80,6 +79,7 @@ const notice = cutNotice(await compiledContent()).replaceAll('<strong>[', '<stro
   .notice :global(td) {
     padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
     border-bottom: 1.5px solid var(--color-divider);
+    overflow-wrap: anywhere;
     text-align: left;
     vertical-align: top;
   }

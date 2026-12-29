@@ -161,6 +161,10 @@ test('every page says what is not there yet, and credits OpenStreetMap', () => {
   }
 });
 
+test('no bold text or link is glued to the word before it', () => {
+  for (const [name, html] of pages) assert.doesNotMatch(html, /[\w.,:]<(?:strong|a)[\s>]/, name);
+});
+
 const page = (wanted) => pages.find(([name]) => name === wanted)[1];
 
 test('only the draft notice asks search engines to stay away', () => {

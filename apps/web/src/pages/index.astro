@@ -104,7 +104,7 @@ const kinds = [
       </div>
       <div class="reason">
         <p>
-          Kim, Jomar, Aya, Nico and Bea want dinner, then games, for up to ₱500 each.
+          Kim, Jomar, Aya, Nico and Bea want dinner, then games, for up to ₱500 each.{' '}
           <strong>Fairest means the longest travel is the shortest.</strong>
         </p>
         <p>
@@ -242,6 +242,11 @@ const kinds = [
     background: var(--color-lilac);
   }
 
+  /* Room for the focus ring of the link */
+  .private p + p {
+    margin-top: var(--space-sm);
+  }
+
   .muted {
     color: var(--color-ink-muted);
   }
@@ -298,7 +303,8 @@ const kinds = [
   thead :is(.far, .fair) {
     padding-top: var(--space-md);
     border-radius: var(--radius-card) var(--radius-card) 0 0;
-    vertical-align: top;
+    /* Keeps both numbers level when one tag wraps */
+    vertical-align: bottom;
   }
 
   .tag {

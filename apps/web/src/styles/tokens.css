@@ -1,5 +1,5 @@
 /* From design/tokens.json on build/s2 (the barkada look, not on dev yet), same names. Light only.
-   Only the values that the website uses. Pixels of text are written in rem. */
+   Only the values that the website uses. Text, and the badge around a number, are in rem. */
 :root {
   --color-ground: #ffffff;
   --color-paper: #f4f1fa;
@@ -37,7 +37,7 @@
   --radius-full: 999px;
 
   --size-min-touch: 44px;
-  --size-badge: 28px;
+  --size-badge: 1.75rem;
 
   --motion-fade: 150ms;
   --motion-bar-stagger: 40ms;
