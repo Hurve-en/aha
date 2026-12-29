@@ -17,7 +17,7 @@ You don't have an account, but AHA may still hold a little information about you
 - The organizer sees your name, area and answer.
 - Anyone with the plan's link can see the names in the plan, the start time and the places, and can respond or delete a friend's data. **Areas, travel times and answers are never shown there.**
 - The places are chosen to be fair for everyone, so they can hint at where people come from. In a small group, someone who knows the other areas may be able to work out yours.
-- Companies that run AHA for us handle it on our behalf: Supabase (database) and Cloudflare (website). They may also process technical details such as your IP address. We keep IP addresses ourselves for about a day, only to block misuse. The country where data is stored is **[not decided]**.
+- Companies that run AHA for us handle it on our behalf: Supabase (database) and Cloudflare (website). They may also process technical details such as your IP address. We keep IP addresses ourselves for about a day, only to block misuse. The database is in Singapore. Where backups and login emails are handled is **[to check before release]**.
 - We don't send your name or area to Google or YouTube when we look up a place.
 - The organizer's app shows areas on a map from Apple. Apple may see which part of the map is viewed. We don't send it your name. **[to check before release]**
 
@@ -103,4 +103,4 @@ The 30-day and 15-day periods are our proposals. We did not find them in the law
 3. **Must AHA register with the Commission?** Not decided. Rules, Sec. 47 has an exception for fewer than 250 employees, but not when processing isn't occasional, among other cases. Recommended: assume it may apply and ask.
 4. **What about people under 18?** Not decided. Recommended: make organizer accounts 18 and over at first, and get advice on minors added as friends.
 5. **Is it acceptable that places can hint at someone's area, and that anyone with the link can delete a friend's data?** Not decided. Both come from a link without accounts. The numbers are in `ARCHITECTURE.md`, "What a friend sees".
-6. **Where is data stored, and do the agreements with Supabase and Cloudflare meet Sec. 21?** Not decided. Recommended: choose the region, then review both agreements before launch.
+6. **Do the agreements with Supabase and Cloudflare meet Sec. 21?** Not decided. The database is in Supabase's Singapore region (`ap-southeast-1`, checked on 2026-12-30). Recommended: review both agreements before launch.
