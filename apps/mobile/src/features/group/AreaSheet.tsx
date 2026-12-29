@@ -1,13 +1,13 @@
 import type { Area } from '@aha/api';
 import { useState, type ReactElement } from 'react';
-import { ActivityIndicator, Modal, ScrollView, SectionList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, type ApiFailure, type RequestState } from '../../api';
 import { Button, Face, Icon, IconButton, Link, Message, PressScale, Text, TextField, usePhoneLayout } from '../../components';
 import type { Traveller } from '../../plan';
 import { color, radius, size, space } from '../../theme';
-import { areaLocation, searchAreas } from './areaSearch';
+import { areaLocation, areaTitle, searchAreas } from './areaSearch';
 import { isOrganizer, nameInSentence } from './names';
 
 export type AreaSheetProps = {
@@ -98,13 +98,12 @@ function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSea
   const insets = useSafeAreaInsets();
   const { isStacked } = usePhoneLayout();
   const [query, setQuery] = useState('');
+  const [isShowingAll, setIsShowingAll] = useState(false);
   const typed = query.trim();
   const matches = searchAreas(areas, typed);
-  const isMatch = ({ id }: Area) => matches.some((match) => match.id === id);
-  const inPlan = { title: 'Already in this plan', data: areasInPlan.filter((area) => !isMatch(area)) };
-  const sections = typed
-    ? [{ title: 'Matching areas', data: matches }, inPlan]
-    : [inPlan, { title: 'All areas', data: areas }];
+  const hasMatches = matches.length > 0;
+  const suggestions = isShowingAll ? matches : matches.slice(0, MAX_SUGGESTIONS);
+  const [onlyMatch, ...otherMatches] = matches;
 
   const top = (
     <>
@@ -117,7 +116,14 @@ function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSea
           clearLabel="Clear search"
           placeholder="Area, town or island"
           value={query}
-          onChangeText={setQuery}
+          onChangeText={(text) => {
+            setQuery(text);
+            setIsShowingAll(false);
+          }}
+          onSubmitEditing={() => {
+            if (onlyMatch && !otherMatches.length) onChoose(onlyMatch);
+          }}
+          submitBehavior="submit"
           autoFocus
           autoCorrect={false}
           autoComplete="off"
@@ -131,49 +137,56 @@ function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSea
   return (
     <>
       {isStacked ? null : top}
-      <SectionList
-        sections={sections.filter(({ data }) => data.length > 0)}
+      <FlatList
+        data={hasMatches ? suggestions : areasInPlan}
         keyExtractor={({ id }) => id}
-        stickySectionHeadersEnabled={false}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ paddingBottom: insets.bottom }}
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom }]}
         ListHeaderComponent={
           <>
             {/* Large text would leave no room for the list, so everything scrolls. */}
             {isStacked ? top : null}
-            {typed && !matches.length ? (
+            {typed && !hasMatches ? (
               <Text style={styles.noMatch}>{`No area called “${typed}”. Try the town name.`}</Text>
+            ) : null}
+            {!hasMatches && areasInPlan.length > 0 ? (
+              <Text variant="label" color="inkMuted" accessibilityRole="header" style={styles.inPlan}>
+                Already in this plan
+              </Text>
             ) : null}
           </>
         }
-        renderSectionHeader={({ section }) => (
-          <Text variant="label" color="inkMuted" accessibilityRole="header" style={styles.sectionTitle}>
-            {section.title}
-          </Text>
-        )}
         renderItem={({ item }) => (
           <AreaRow area={item} isChosen={item.id === chosenId} onPress={() => onChoose(item)} />
         )}
+        ListFooterComponent={
+          suggestions.length < matches.length ? (
+            <View style={styles.showAll}>
+              <Link label={`Show all ${matches.length}`} onPress={() => setIsShowingAll(true)} />
+            </View>
+          ) : undefined
+        }
       />
     </>
   );
 }
 
 function AreaRow({ area, isChosen, onPress }: { area: Area; isChosen: boolean; onPress: () => void }) {
+  const title = areaTitle(area);
   const location = areaLocation(area);
   return (
     <PressScale
       accessibilityRole="button"
-      accessibilityLabel={`${area.name}, ${location}`}
+      accessibilityLabel={`${title}, ${location}`}
       accessibilityState={{ selected: isChosen }}
       onPress={onPress}
       style={[styles.row, isChosen && styles.rowChosen]}
       pressedStyle={styles.rowChosen}
     >
-      <View style={styles.fill}>
-        <Text variant="name">{area.name}</Text>
+      <View style={styles.words}>
+        <Text variant="name">{title}</Text>
         <Text variant="support" color="inkMuted">
           {location}
         </Text>
@@ -186,6 +199,7 @@ function AreaRow({ area, isChosen, onPress }: { area: Area; isChosen: boolean; o
 const FACE_SIZE = 44;
 const ROW_PADDING = 10;
 const MAX_QUERY_LENGTH = 60;
+const MAX_SUGGESTIONS = 5;
 
 const styles = StyleSheet.create({
   sheet: { flex: 1, backgroundColor: color.ground },
@@ -197,18 +211,30 @@ const styles = StyleSheet.create({
   failed: { flexGrow: 1 },
   retry: { paddingHorizontal: space.edge },
   field: { marginTop: space.xs, marginHorizontal: space.edge },
-  noMatch: { paddingHorizontal: space.edge, paddingTop: space.lg },
-  sectionTitle: { paddingHorizontal: space.edge, paddingTop: space.lg, paddingBottom: space.xs },
+  noMatch: { paddingHorizontal: space.edge, paddingVertical: space.sm },
+  inPlan: { paddingHorizontal: space.edge, paddingVertical: space.sm },
+  list: { paddingTop: space.sm },
+  showAll: { alignSelf: 'flex-start', paddingHorizontal: space.edge },
+  // As low as a touch target can be, so that every suggestion fits above the keyboard.
   // The chosen row's colour starts 10 outside the words, which stay in line with the rest.
   row: {
-    minHeight: size.personRow,
+    minHeight: size.minTouch,
     marginHorizontal: space.edge - ROW_PADDING,
     paddingHorizontal: ROW_PADDING,
-    paddingVertical: space.sm,
+    paddingVertical: 2,
     borderRadius: radius.field,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
+  },
+  // The location goes under the title when both don't fit on one line.
+  words: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: space.md,
   },
   rowChosen: { backgroundColor: color.paper },
 });

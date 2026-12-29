@@ -1,7 +1,7 @@
 import type { Area } from '@aha/api';
 import { expect, test } from '@jest/globals';
 
-import { areaLocation, searchAreas } from './areaSearch';
+import { areaLocation, areaTitle, searchAreas } from './areaSearch';
 
 const area = (name: string, municipality: string, island: string | null = null): Area => ({
   id: name,
@@ -40,8 +40,60 @@ test.each([
   expect(find(query)).toEqual(expected);
 });
 
-test('puts names that start with the search first', () => {
-  expect(find('mango')).toEqual(['Mango', 'Lower Mango, Sample City']);
+const cebu = [
+  area('Alang-alang', 'Mandaue City'),
+  area('Banilad, Mandaue City', 'Mandaue City'),
+  area('Banilad, Cebu City', 'Cebu City'),
+  area('Lahug', 'Cebu City'),
+  area('San Jose', 'Cebu City'),
+  area('Suba', 'Cebu City'),
+  area('Guba', 'Cebu City'),
+];
+const findInCebu = (query: string) => searchAreas(cebu, query).map(({ name }) => name);
+
+test('lists the best match first, and ties by name', () => {
+  const found = searchAreas(
+    [
+      area('Upper Tamango', 'Sample City'),
+      area('Pier', 'Mango Town'),
+      area('Shore', 'Sample City', 'Mango Island'),
+      area('Lower Mango', 'Sample City'),
+      area('Mango Hill', 'Sample City'),
+      area('Mango', 'Mango'),
+    ],
+    'mango',
+  );
+
+  expect(found.map(({ name }) => name)).toEqual(['Mango', 'Mango Hill', 'Lower Mango', 'Pier', 'Shore', 'Upper Tamango']);
+});
+
+test('a city written after the name counts as the city, not as a part of the name', () => {
+  expect(findInCebu('mandaue')).toEqual(['Alang-alang', 'Banilad, Mandaue City']);
+  expect(findInCebu('banilad mandaue')).toEqual(['Banilad, Mandaue City']);
+});
+
+test.each([
+  ['two letters swapped', 'Lahgu', ['Lahug']],
+  ['a missing letter', 'lhug', ['Lahug']],
+  ['a wrong letter', 'lohug', ['Lahug']],
+  ['an extra letter', 'lahhug', ['Lahug']],
+  ['a mistake before the whole name is typed', 'banel', ['Banilad, Cebu City', 'Banilad, Mandaue City']],
+  ['a mistake in a later word', 'jise', ['San Jose']],
+  ['a city spelled by its sound', 'mandawe', ['Alang-alang', 'Banilad, Mandaue City']],
+  ['a city spelled by its sound, with a missing letter', 'Mandwe', ['Alang-alang', 'Banilad, Mandaue City']],
+  ['two mistakes', 'lohgu', []],
+  ['fewer than 4 letters', 'lhg', []],
+])('finds a near miss: %s', (_what, query, expected) => {
+  expect(findInCebu(query)).toEqual(expected);
+});
+
+test('leaves out near misses when something really matches', () => {
+  expect(findInCebu('suba')).toEqual(['Suba']);
+});
+
+test("an area's title leaves out the city under it", () => {
+  expect(areaTitle(area('Banilad, Mandaue City', 'Mandaue City'))).toBe('Banilad');
+  expect(areaTitle(area('Naga City', 'Naga City'))).toBe('Naga City');
 });
 
 test.each([

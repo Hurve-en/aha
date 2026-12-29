@@ -1,6 +1,6 @@
 import type { Area } from '@aha/api';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import { screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { AccessibilityInfo, Dimensions, Keyboard, StyleSheet } from 'react-native';
@@ -76,6 +76,7 @@ test('one person with an area can continue, and a double tap opens the next scre
   await press('Choose an area for you');
   expect(screen.getByRole('header', { name: 'Where are you coming from?' })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
+  await search('coconut');
   await press('Coconut, Cebu province, mainland');
 
   expect(button('Area for you: Coconut')).toBeOnTheScreen();
@@ -116,6 +117,7 @@ test('adds a friend, who needs a name and then an area', async () => {
   expect(screen.getByDisplayValue('Dea')).toBeOnTheScreen();
 
   await press('Choose an area for Dea');
+  await search('guava');
   await press('Guava, Cebu province, mainland');
   expect(continueButton()).toBeEnabled();
 });
@@ -220,37 +222,72 @@ test('stops at 10 people', async () => {
   expect(button('Add a friend')).toBeOnTheScreen();
 });
 
-test('the sheet marks the chosen area and offers the ones already in the plan', async () => {
+/** Seven areas in one city, more than the sheet suggests at once. */
+const cityAreas = ['Atis', 'Balimbing', 'Caimito', 'Durian', 'Guyabano', 'Langka', 'Tambis'].map((name): Area => ({
+  id: name,
+  name: `${name}, Fruit City`,
+  municipality: 'Fruit City',
+  island: null,
+  lat: 10.3,
+  lon: 123.9,
+}));
+const suggestions = () => screen.queryAllByRole('button', { name: /, Fruit City$/ });
+const pressSearchKey = () => fireEvent(screen.getByLabelText('Search areas'), 'submitEditing');
+
+async function searchCity(text: string) {
+  jest.mocked(listAreas).mockResolvedValue({ ok: true, data: cityAreas });
+  await openGroup();
+  await press('Choose an area for you');
+  await search(text);
+}
+
+test('before anything is typed, the sheet offers only the areas already in the plan', async () => {
   await openGroup(samplePlan);
   await press('Area for Ana: Coconut');
 
-  await search('coconut');
-
-  expect(screen.getByText('Matching areas')).toBeOnTheScreen();
-  expect(button('Coconut, Cebu province, mainland')).toBeSelected();
   expect(screen.getByText('Already in this plan')).toBeOnTheScreen();
-  expect(button('Guava, Cebu province, mainland')).not.toBeSelected();
+  expect(button('Guava, Cebu province, mainland')).toBeOnTheScreen();
+  expect(button('Mango, Sample City')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /^Starfruit/ })).toBeNull();
 });
 
-test('an area that matches and is already in the plan is listed once', async () => {
-  jest.mocked(listAreas).mockResolvedValue({ ok: true, data: areas.map((area) => ({ ...area })) });
+test('typing replaces the areas in the plan with suggestions, and marks the chosen one', async () => {
   await openGroup(samplePlan);
   await press('Area for Ana: Coconut');
 
-  await search('guava');
+  await search('c');
 
-  expect(screen.getAllByRole('button', { name: /^Guava/ })).toHaveLength(1);
+  expect(button('Coconut, Cebu province, mainland')).toBeSelected();
+  expect(screen.queryByText('Already in this plan')).toBeNull();
 });
 
-test('lists every area before anything is typed', async () => {
-  await openGroup();
-  await press('Choose an area for you');
+test('suggests 5 areas at most, and shows the rest only when asked, until the text changes', async () => {
+  await searchCity('fruit');
+  expect(suggestions()).toHaveLength(5);
 
-  expect(screen.getByText('All areas')).toBeOnTheScreen();
-  expect(screen.queryByText('Already in this plan')).toBeNull();
-  expect(button('Starfruit, Starfruit Island')).toBeOnTheScreen();
-  expect(button('Mango, Sample City, Sample City')).toBeOnTheScreen();
+  await press('Show all 7');
+  expect(suggestions()).toHaveLength(7);
+  expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull();
+
+  await search(' city');
+  expect(suggestions()).toHaveLength(5);
+});
+
+test('the search key chooses the only suggestion', async () => {
+  await searchCity('durian');
+
+  await pressSearchKey();
+
+  expect(button('Area for you: Durian, Fruit City')).toBeOnTheScreen();
+});
+
+test('the search key never chooses between several suggestions', async () => {
+  await searchCity('fruit');
+
+  await pressSearchKey();
+
+  expect(suggestions()).toHaveLength(5);
+  expect(screen.getByLabelText('Search areas')).toHaveProp('submitBehavior', 'submit');
 });
 
 test('says when no area matches, and still offers the ones in the plan', async () => {
@@ -260,7 +297,6 @@ test('says when no area matches, and still offers the ones in the plan', async (
   await search('zzz');
 
   expect(screen.getByText('No area called “zzz”. Try the town name.')).toBeOnTheScreen();
-  expect(screen.queryByText('Matching areas')).toBeNull();
   await press('Guava, Cebu province, mainland');
   expect(button('Area for Ana: Guava')).toBeOnTheScreen();
 });
@@ -298,6 +334,7 @@ test('offline, then a retry, keeps the names typed', async () => {
 
   expect(screen.getByRole('header', { name: "You're offline" })).toBeOnTheScreen();
   await press('Try again');
+  await search('guava');
   await press('Guava, Cebu province, mainland');
 
   expect(listAreas).toHaveBeenCalledTimes(2);
