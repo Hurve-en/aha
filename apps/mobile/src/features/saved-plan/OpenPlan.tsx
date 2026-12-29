@@ -20,7 +20,7 @@ import { readUnsavedPlan, removeUnsavedPlan } from '../../unsavedPlan';
 import { useGoBack } from '../login/useGoBack';
 import { sendToChat } from '../results/leaveApp';
 import { OutingResults } from '../results/OutingResults';
-import { copyOf, isStarted, peopleOf } from './copyPlan';
+import { copyOf, hasSameAnswers, isStarted, peopleOf } from './copyPlan';
 import { FinalOuting } from './FinalOuting';
 import { OptionRow } from './OptionRow';
 import { PlanGone } from './PlanGone';
@@ -130,8 +130,9 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
     const areas = await listAreas();
     if (!areas.ok) return areas;
     try {
-      const wouldReplace = isStarted(form) || (await readUnsavedPlan()) !== null;
-      return { ok: true, data: { copy: copyOf(plan, areas.data), wouldReplace } };
+      const copy = copyOf(plan, areas.data);
+      const wouldLoseForm = isStarted(form) && !hasSameAnswers(form, copy);
+      return { ok: true, data: { copy, wouldReplace: wouldLoseForm || (await readUnsavedPlan()) !== null } };
     } catch {
       return { ok: false, error: { kind: 'phone_storage' } };
     }
