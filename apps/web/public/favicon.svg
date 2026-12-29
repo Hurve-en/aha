@@ -1,0 +1,10 @@
+<!-- The first face from src/shapes.ts, in the ink and lilac of src/styles/tokens.css -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <rect width="80" height="80" rx="18" fill="#c7b5ff"/>
+  <g transform="translate(4 4) scale(0.9)">
+    <path d="M40 4a36 36 0 1 1 0 72 36 36 0 0 1 0-72z" fill="#1d1330"/>
+    <circle cx="30" cy="36" r="4.5" fill="#fff"/>
+    <circle cx="50" cy="36" r="4.5" fill="#fff"/>
+    <path d="M32 46q8 7 16 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>
