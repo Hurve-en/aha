@@ -723,6 +723,7 @@
     "id": "jans-tuslob-buwa-puso-village",
     "name": "Jan's Tuslob Buwa",
     "category": "restaurant",
+    "is_active": false,
     "tags": [
       "filipino",
       "street-food",
@@ -774,6 +775,7 @@
     "id": "wu-yang-banilad",
     "name": "Wu Yang",
     "category": "restaurant",
+    "is_active": false,
     "tags": [
       "chinese",
       "noodles",
@@ -799,6 +801,7 @@
     "id": "new-found-burger",
     "name": "New Found Burger",
     "category": "restaurant",
+    "is_active": false,
     "tags": [
       "burgers",
       "budget"
@@ -1021,6 +1024,7 @@
     "id": "siomai-sa-tisa",
     "name": "Siomai sa Tisa",
     "category": "restaurant",
+    "is_active": false,
     "tags": [
       "filipino",
       "street-food",
@@ -1109,6 +1113,7 @@
     "id": "punched-coffee",
     "name": "Punched Coffee",
     "category": "cafe",
+    "is_active": false,
     "tags": [
       "coffee",
       "brunch"
@@ -1409,6 +1414,7 @@
     "id": "pickup-coffee-ayala",
     "name": "PickUp Coffee Ayala Center",
     "category": "cafe",
+    "is_active": false,
     "tags": [
       "coffee",
       "budget"

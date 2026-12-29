@@ -1,6 +1,6 @@
 # Place data
 
-`places.json` holds 97 places in Cebu, researched on 2026-12-27 and 2026-12-28.
+`places.json` holds 97 places in Cebu, researched on 2026-12-27 and 2026-12-28. Six of them are hidden.
 
 ## Prices
 
@@ -55,11 +55,13 @@ What counts as one visit:
 5. Check that the position falls in the stated city or town.
 6. Add business information only, never details of private people.
 
+**Hiding a place:** set `"is_active": false` when no source from the last 12 months shows that this branch is open, and remove the field when you add one that does. A map entry or proof for another branch doesn't count. Keep the place's data, `id` and travel times.
+
 `category` is one of: `restaurant`, `cafe`, `games`, `karting`, `karaoke`, `beach`, `attraction`, `mall`.
 
 ## Weakly confirmed
 
-- **PickUp Coffee Ayala Center, New Found Burger, Siomai sa Tisa, Jan's Tuslob Buwa, Wu Yang and Punched Coffee:** the check of 2026-12-29 found no good proof from the last 12 months that they are open. They should be hidden until there is proof, but `places.json` has no field for that yet, so the app still suggests them.
+- **PickUp Coffee Ayala Center, New Found Burger, Siomai sa Tisa, Jan's Tuslob Buwa, Wu Yang and Punched Coffee:** the check of 2026-12-29 found no good proof from the last 12 months that they are open. They are hidden with `"is_active": false` until there is proof (see "Adding a place").
 - **Music One Family KTV:** the only recent proof is visitor reports up to August 2026 on a travel site. Call before relying on it.
 - **Punched Coffee:** its prices are from April 2025.
 - **House of Lechon:** operating, but its prices are from November 2024.

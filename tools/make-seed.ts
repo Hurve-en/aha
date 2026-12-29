@@ -48,6 +48,8 @@ const PLACE_FIELDS: Record<string, Check> = {
   price_checked_on: orNull(isDate),
   osm_id: orNull(isText),
   sources: isSourceList,
+  // Left out means active.
+  is_active: (value) => value === undefined || typeof value === 'boolean',
 };
 
 function stopIfAny(problems: string[]) {
@@ -111,15 +113,15 @@ function readTimes(folder: URL, file: string, columns: string, expectedPairs: st
 // "$" is written as its JSON code, so no text can contain the $seed$ that ends the block.
 const toSqlJson = (row: Row) => JSON.stringify(row).replaceAll("'", "''").replaceAll('$', '\\u0024');
 
-/** Rows that are no longer in the data stay in the table, switched off, because old plans still use them. */
+/** Rows that are hidden or no longer in the data stay in the table, switched off, because old plans still use them. */
 function upsert(table: string, rows: Row[]) {
-  const columns = Object.keys(rows[0]!);
+  const columns = Object.keys(rows[0]!).filter((column) => column !== 'is_active');
   return `update public.${table} set is_active = false where is_active;
 insert into public.${table} (${columns.join(', ')}, is_active)
-select ${columns.join(', ')}, true from jsonb_populate_recordset(null::public.${table}, '[
+select ${columns.join(', ')}, coalesce(is_active, true) from jsonb_populate_recordset(null::public.${table}, '[
 ${rows.map(toSqlJson).join(',\n')}
 ]')
-on conflict (id) do update set ${columns.map((column) => `${column} = excluded.${column}`).join(', ')}, is_active = true;`;
+on conflict (id) do update set ${columns.map((column) => `${column} = excluded.${column}`).join(', ')}, is_active = excluded.is_active;`;
 }
 
 /** Adds or updates travel times. The first two columns are the ids of the two ends. */
