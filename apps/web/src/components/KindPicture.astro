@@ -1,0 +1,13 @@
+---
+// Decoration: always write the kind's name next to it. Give it a size with a class.
+import type { HTMLAttributes } from 'astro/types';
+import { kinds } from '../shapes';
+
+interface Props extends HTMLAttributes<'svg'> {
+  kind: keyof typeof kinds;
+}
+
+const { kind, ...rest } = Astro.props;
+---
+
+<svg viewBox="0 0 80 80" {...rest} aria-hidden="true" set:html={kinds[kind]} />

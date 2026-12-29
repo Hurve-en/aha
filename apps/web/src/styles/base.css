@@ -1,0 +1,103 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font: 500 var(--type-body) / 1.45 Geologica, system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, p, ul, ol, dl, dd {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+h1, h2, h3, strong, dt, th {
+  font-weight: 700;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+h1 {
+  font-size: var(--type-display);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: var(--radius-badge);
+}
+
+@media (hover: hover) {
+  a:hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* A link that stands alone, big enough to tap */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--size-min-touch);
+  min-height: var(--size-min-touch);
+}
+
+.wordmark {
+  font-weight: 700;
+  font-size: var(--type-title);
+  letter-spacing: -0.02em;
+}
+
+.support {
+  font-size: var(--type-support);
+  line-height: 1.4;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* With reduced motion, everything that would move fades in instead */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-name: fade !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}

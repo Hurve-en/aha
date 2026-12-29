@@ -12,6 +12,7 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "maxWorkers": "50%",
     "setupFiles": ["./jest.setup.js"]
   },
   "dependencies": {

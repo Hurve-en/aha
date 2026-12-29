@@ -1010,6 +1010,70 @@
     ]
   },
   {
+    "id": "siomai-sa-tisa",
+    "name": "Siomai sa Tisa",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "street-food",
+      "local-favorite",
+      "budget"
+    ],
+    "lat": 10.3015182,
+    "lon": 123.8706061,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 50,
+    "price_note": "Siomai with rice and a drink ₱50. Price is from March 2025.",
+    "price_checked_on": "2025-03-07",
+    "osm_id": "node/5215580526",
+    "sources": [
+      {
+        "url": "https://proudbisayabai.ph/food/2025/03/07/cebu-famous-shomai.html",
+        "supports": "Meal price and street, 2025-03-07"
+      },
+      {
+        "url": "https://sugbo.ph/2026/sugbo-ph-founders-top-picks/",
+        "supports": "Recommended as a current pick, 2026-10-07"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/1138055/x",
+        "supports": "Visitor reports up to November 2026 for a siomai stall on the same street"
+      }
+    ]
+  },
+  {
+    "id": "lumpia-ni-senyang",
+    "name": "Lumpia ni Senyang",
+    "category": "restaurant",
+    "tags": [
+      "filipino",
+      "street-food",
+      "local-favorite",
+      "budget"
+    ],
+    "lat": 10.3115234,
+    "lon": 123.9483115,
+    "municipality": "Lapu-Lapu City",
+    "island": "Mactan",
+    "price_level": 1,
+    "price_pesos": 100,
+    "price_note": "Lumpia ₱25 each, and a filling meal about ₱100. Price is from May 2025.",
+    "price_checked_on": "2025-05-15",
+    "osm_id": "way/1378389101",
+    "sources": [
+      {
+        "url": "https://cebuinsights.com/food/filipino-food/lumpia-ni-senyang/",
+        "supports": "Prices, address and hours, 2025-05-15"
+      },
+      {
+        "url": "https://wanderlog.com/place/details/8650118/lumpia-ni-senyang",
+        "supports": "Visitor reports up to September 2026"
+      }
+    ]
+  },
+  {
     "id": "commonly-uncommon-crossroads",
     "name": "Commonly Uncommon (Crossroads)",
     "category": "cafe",
@@ -1347,13 +1411,274 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 99,
-    "price_note": "Drinks ₱50-₱99. A larger size adds about ₱15.",
+    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
     "price_checked_on": "2026-10-28",
     "osm_id": "node/10779107049",
     "sources": [
       {
         "url": "https://suroy.ph/pickup-coffee-cebu/",
         "supports": "Prices and Cebu branches, checked 2026-10-28"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/menu",
+        "supports": "Official menu with prices"
+      }
+    ]
+  },
+  {
+    "id": "don-macchiatos-p-del-rosario",
+    "name": "Don Macchiatos P. del Rosario",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget"
+    ],
+    "lat": 10.2996358,
+    "lon": 123.8977464,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 59,
+    "price_note": "Coffee ₱39, or ₱59 for the Vietnamese-style drinks.",
+    "price_checked_on": "2026-10-20",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://proudbisayabai.ph/brand/2026/10/20/don-macchiatos-introduces-four-vietnamese-inspired.html",
+        "supports": "Prices, address and operation, 2026-10-20"
+      },
+      {
+        "url": "https://insiderph.com/three-friends-p39-coffee-and-a-dream-that-keeps-growing",
+        "supports": "The ₱39 coffee price, 2026-11-06"
+      }
+    ]
+  },
+  {
+    "id": "don-lemon-kuku-p-del-rosario",
+    "name": "Don Lemon and KUKU Frozen Yogurt",
+    "category": "cafe",
+    "tags": [
+      "lemonade",
+      "desserts",
+      "budget",
+      "indoor"
+    ],
+    "lat": 10.2996358,
+    "lon": 123.8977464,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 188,
+    "price_note": "Large lemonade ₱39 plus frozen yogurt ₱59-₱149.",
+    "price_checked_on": "2026-07-05",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://proudbisayabai.ph/food/2026/07/05/refresh-relax-and-indulge-at-don-lemon-philippines.html",
+        "supports": "Prices, address, hours and seating, 2026-07-05"
+      },
+      {
+        "url": "https://insiderph.com/three-friends-p39-coffee-and-a-dream-that-keeps-growing",
+        "supports": "Lemonade from ₱29, 2026-11-06"
+      }
+    ]
+  },
+  {
+    "id": "pickup-coffee-tabunok",
+    "name": "PickUp Coffee Tabunok",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget",
+      "mall"
+    ],
+    "lat": 10.2654414,
+    "lon": 123.8422862,
+    "municipality": "Talisay City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 99,
+    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
+    "price_checked_on": "2026-10-28",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/pickup-coffee-cebu/",
+        "supports": "Price range, checked 2026-10-28"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/menu",
+        "supports": "Official menu with prices"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/pickup-store-locations",
+        "supports": "Official store list, April 2026: Gaisano Fiestamall Tabunok"
+      }
+    ]
+  },
+  {
+    "id": "pickup-coffee-parkmall",
+    "name": "PickUp Coffee Parkmall",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget",
+      "mall"
+    ],
+    "lat": 10.32509,
+    "lon": 123.9342371,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 99,
+    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
+    "price_checked_on": "2026-10-28",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/pickup-coffee-cebu/",
+        "supports": "Price range, checked 2026-10-28"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/menu",
+        "supports": "Official menu with prices"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/pickup-store-locations",
+        "supports": "Official store list, April 2026: Parkmall"
+      }
+    ]
+  },
+  {
+    "id": "pickup-coffee-norkis-cyberpark",
+    "name": "PickUp Coffee Norkis Cyberpark",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget",
+      "late-night"
+    ],
+    "lat": 10.3361491,
+    "lon": 123.9335667,
+    "municipality": "Mandaue City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 99,
+    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
+    "price_checked_on": "2026-10-28",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/pickup-coffee-cebu/",
+        "supports": "Price range, checked 2026-10-28"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/menu",
+        "supports": "Official menu with prices"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/pickup-store-locations",
+        "supports": "Official store list, April 2026: Norkis Cyberpark"
+      }
+    ]
+  },
+  {
+    "id": "pickup-coffee-pueblo-verde",
+    "name": "PickUp Coffee Pueblo Verde",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget",
+      "late-night"
+    ],
+    "lat": 10.302505,
+    "lon": 123.9620252,
+    "municipality": "Lapu-Lapu City",
+    "island": "Mactan",
+    "price_level": 1,
+    "price_pesos": 99,
+    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
+    "price_checked_on": "2026-10-28",
+    "osm_id": "node/12333578197",
+    "sources": [
+      {
+        "url": "https://suroy.ph/pickup-coffee-cebu/",
+        "supports": "Price range, checked 2026-10-28"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/menu",
+        "supports": "Official menu with prices"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/pickup-store-locations",
+        "supports": "Official store list, April 2026: Pueblo Verde"
+      }
+    ]
+  },
+  {
+    "id": "pickup-coffee-mactan-newtown",
+    "name": "PickUp Coffee Mactan Newtown",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget",
+      "late-night"
+    ],
+    "lat": 10.3086803,
+    "lon": 124.0115483,
+    "municipality": "Lapu-Lapu City",
+    "island": "Mactan",
+    "price_level": 1,
+    "price_pesos": 99,
+    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
+    "price_checked_on": "2026-10-28",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://suroy.ph/pickup-coffee-cebu/",
+        "supports": "Price range, checked 2026-10-28"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/menu",
+        "supports": "Official menu with prices"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/pickup-store-locations",
+        "supports": "Official store list, April 2026: Mactan Alfresco, Mactan Newtown"
+      }
+    ]
+  },
+  {
+    "id": "pickup-prime-sm-seaside",
+    "name": "PICKUP PRIME SM Seaside",
+    "category": "cafe",
+    "tags": [
+      "coffee",
+      "budget",
+      "mall",
+      "indoor"
+    ],
+    "lat": 10.2818233,
+    "lon": 123.8824099,
+    "municipality": "Cebu City",
+    "island": null,
+    "price_level": 1,
+    "price_pesos": 109,
+    "price_note": "Drinks sold only here were ₱99-₱109 in June 2025. Regular drinks are ₱50-₱99.",
+    "price_checked_on": "2025-06-27",
+    "osm_id": null,
+    "sources": [
+      {
+        "url": "https://keeta.ph/pickup-prime-pours-its-first-cup-in-cebu-and-its-worth-the-hype/",
+        "supports": "Prices and seating, 2025-06-27"
+      },
+      {
+        "url": "https://suroy.ph/pickup-coffee-cebu/",
+        "supports": "Regular prices and this branch, checked 2026-10-28"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/pickup-store-locations",
+        "supports": "Official store list, April 2026: SM Seaside"
       }
     ]
   },
