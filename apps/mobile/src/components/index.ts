@@ -1,8 +1,22 @@
+export { AnythingPicture } from './AnythingPicture';
 export { Button, type ButtonProps } from './Button';
 export { Credit } from './Credit';
 export { ErrorBox, type ErrorBoxProps } from './ErrorBox';
 export { Face, type FaceProps } from './Face';
-export { CATEGORIES, groupDigits, isCategory, pesos, shortTime, spokenTime, tripTime, tripTimeParts } from './format';
+export {
+  CATEGORIES,
+  groupDigits,
+  isAnything,
+  isCategory,
+  pesos,
+  pickedKinds,
+  shortTime,
+  spokenTime,
+  stopLabel,
+  tripTime,
+  tripTimeParts,
+  type Stops,
+} from './format';
 export { Header, type HeaderProps } from './Header';
 export { Icon, type IconName } from './Icon';
 export { IconButton, type IconButtonProps } from './IconButton';

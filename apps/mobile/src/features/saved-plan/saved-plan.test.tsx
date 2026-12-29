@@ -278,6 +278,16 @@ test('changing people or stops fills the form with a copy, and saves it under it
   expect(screen.getByDisplayValue('Dea')).toBeOnTheScreen();
 });
 
+test('an Anything plan opens, names its kinds, and its copy is still for anything', async () => {
+  const outings = openPlan.outings.map((outing) => ({ ...outing, stops: outing.stops.slice(0, 1) }));
+  await openSaved({ ...openPlan, outings, categories: ['anything'] });
+  expect(await screen.findAllByText(/^Mall · /)).toHaveLength(outings.length);
+  await press('Plan options');
+  await press('Change people or stops');
+
+  expect(await screen.findByText(/; anything; 1,500$/)).toBeOnTheScreen();
+});
+
 test('a copy never replaces an unsaved plan without asking', async () => {
   await keepUnsavedPlan(unsavedPlan);
   await openSaved(openPlan, { form: samplePlan });

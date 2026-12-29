@@ -1,6 +1,6 @@
-import type { Outing, CategoryId } from '@aha/api';
+import type { Outing } from '@aha/api';
 
-import { CATEGORIES, pesos, spokenTime, tripTime } from '../../components';
+import { pesos, spokenTime, stopLabel, tripTime, type Stops } from '../../components';
 import { compareWithFirst, isFar, longestOwner, personTravels, priceWords, type Comparison, type Person } from '../../outing';
 
 export const count = (amount: number, one: string, many: string) => `${amount} ${amount === 1 ? one : many}`;
@@ -14,10 +14,10 @@ const travelNoun = (stopCount: number) => (stopCount === 1 ? 'trip' : 'travel');
 const stopCountOf = (outings: Outing[]) => outings[0]?.stops.length ?? 0;
 
 /** "3 fair places, 2 much farther", so a far result is never called fair. */
-export function resultsTitle(outings: Outing[]): string {
+export function resultsTitle(outings: Outing[], isForAnything = false): string {
   const noun = resultNoun(stopCountOf(outings));
-  // Only the quickest outing from each first stop is shown, so others may fit.
-  if (outings.length === 1) return noun === 'place' ? '1 place fits' : '1 outing found';
+  // Only the quickest outing from each first stop is shown, or the fairest place of each kind, so others may fit.
+  if (outings.length === 1) return noun === 'place' && !isForAnything ? '1 place fits' : `1 ${noun} found`;
   const far = outings.filter((_outing, index) => isFar(compareWithFirst(outings, index))).length;
   const fair = count(outings.length - far, `fair ${noun}`, `fair ${noun}s`);
   return far > 0 ? `${fair}, ${far} much farther` : fair;
@@ -27,12 +27,12 @@ export function resultsTitle(outings: Outing[]): string {
 const areAllAboutSame = (outings: Outing[]) =>
   outings.length > 1 && outings.every((_outing, index) => index === 0 || compareWithFirst(outings, index).kind === 'about_same');
 
-export function whyFairest(outings: Outing[], isAfterDecline = false): string {
+export function whyFairest(outings: Outing[], isAfterDecline = false, isForAnything = false): string {
   const [first, second] = outings;
   const travel = travelNoun(stopCountOf(outings));
   if (!first || !second) {
     return stopCountOf(outings) === 1
-      ? "Only 1 place fits, so there's nothing to compare."
+      ? `Only 1 ${isForAnything ? 'kind of ' : ''}place fits, so there's nothing to compare.`
       : 'Only 1 starting place fits, so we show its quickest outing.';
   }
   if (areAllAboutSame(outings)) return 'All about equally fair. Pick the one you like.';
@@ -65,16 +65,25 @@ export function outingTag(outings: Outing[], index: number, isAfterDecline = fal
 }
 
 /** What was picked, for above the title: "Cafes, then Games, up to ₱700 each". */
-export function choiceWords(stops: CategoryId[], pricePesos: number | null): string {
+export function choiceWords(stops: Stops, pricePesos: number | null): string {
   const isOneStop = stops.length === 1;
-  const names = stops.map((stop) => (stop === 'games' && !isOneStop ? 'Games' : CATEGORIES[stop].label));
+  const names = stops.map((stop) => (stop === 'games' && !isOneStop ? 'Games' : stopLabel(stop)));
   const what = stops.length > 2 ? `${stops.length} stops` : names.join(', then ');
   if (pricePesos === null) return what;
   if (pricePesos === 0) return `${what}, free only`;
   return `${what}, up to ${pesos(pricePesos)}${isOneStop ? '' : ' each'}`;
 }
 
-const KINDS_OF_GAMES: Record<string, string> = { games: 'Games', karting: 'Karting', karaoke: 'Karaoke' };
+const KIND_WORDS: Record<string, string> = {
+  mall: 'Mall',
+  restaurant: 'Restaurant',
+  cafe: 'Cafe',
+  games: 'Games',
+  karting: 'Karting',
+  karaoke: 'Karaoke',
+  beach: 'Beach',
+  attraction: 'Attraction',
+};
 
 export type CardWords = {
   /** "Fairest", or "Fairest left" after a decline. The card is then bigger than the rest. Null on other cards. */
@@ -85,13 +94,13 @@ export type CardWords = {
   difference: string | null;
   /** "Much farther, ferry". Null on a card that isn't far. */
   farTag: string | null;
-  /** "Up to ₱360 each in total", or "Karting · Up to ₱950" in Games and activities with one stop. */
+  /** "Up to ₱360 each in total", or "Karting · Up to ₱950" in Games and activities with one stop, and for "anything". */
   price: string;
   /** The whole card, for VoiceOver. */
   spoken: string;
 };
 
-export function cardWords(outings: Outing[], index: number, people: Person[], isAfterDecline = false): CardWords | null {
+export function cardWords(outings: Outing[], index: number, people: Person[], isAfterDecline = false, isForAnything = false): CardWords | null {
   const outing = outings[index];
   const [firstStop] = outing?.stops ?? [];
   if (!outing || !firstStop) return null;
@@ -105,7 +114,7 @@ export function cardWords(outings: Outing[], index: number, people: Person[], is
   const spokenComparison = allAboutSame ? null : spokenDifference(comparison, `${resultNoun(stops.length)} 1`);
   const travels = personTravels(outing, people);
   const price = priceWords(outing);
-  const kind = isOneStop && firstStop.category === 'games' ? KINDS_OF_GAMES[firstStop.kind] : undefined;
+  const kind = isForAnything || (isOneStop && firstStop.category === 'games') ? KIND_WORDS[firstStop.kind] : undefined;
   const longest = `Longest ${travel}, without traffic, about ${spokenTime(outing.longest_total_minutes)}, ${longestOwner(travels)}`;
 
   return {

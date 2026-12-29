@@ -1,7 +1,7 @@
 import type { CategoryId } from '@aha/api';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, CATEGORIES, Face, KindPicture, PressScale, Text, usePhoneLayout } from '../../components';
+import { AnythingPicture, Button, CATEGORIES, Face, isAnything, KindPicture, pickedKinds, PressScale, Text, usePhoneLayout } from '../../components';
 import { MAX_STOPS, usePlan } from '../../plan';
 import { color, radius, size, space } from '../../theme';
 
@@ -16,16 +16,17 @@ const DESCRIPTIONS: Record<CategoryId, string> = {
 
 const ORDINALS = ['1st', '2nd', '3rd'];
 
-/** One tile per kind of stop. They never change places, so a second tap can't hit the wrong one. */
+/** "Anything", then one tile per kind of stop. They never change places, so a second tap can't hit the wrong one. */
 export function StopTiles({ offered }: { offered: CategoryId[] }) {
-  const { stops } = usePlan();
+  const kinds = pickedKinds(usePlan().stops);
   // A picked stop keeps its tile when it is no longer offered, so that only the person removes it.
   const listed = (Object.keys(CATEGORIES) as CategoryId[]).filter(
-    (category) => offered.includes(category) || stops.includes(category),
+    (category) => offered.includes(category) || kinds.includes(category),
   );
 
   return (
     <View style={styles.tiles}>
+      <AnythingTile />
       {listed.map((category) => (
         <StopTile key={category} category={category} isOffered={offered.includes(category)} />
       ))}
@@ -33,23 +34,45 @@ export function StopTiles({ offered }: { offered: CategoryId[] }) {
   );
 }
 
-function StopTile({ category, isOffered }: { category: CategoryId; isOffered: boolean }) {
-  const { stops, toggleStop, moveStopEarlier } = usePlan();
-  const { width, isCompact, isStacked } = usePhoneLayout();
-  const { label } = CATEGORIES[category];
-  const position = stops.indexOf(category);
-  const isPicked = position >= 0;
-  const isOff = !isPicked && stops.length >= MAX_STOPS;
-
-  const shape = isStacked
-    ? styles.tileStacked
-    : { width: (width - 2 * space.lg - space.sm) / 2, minHeight: tileHeight(isCompact) };
-  const pictureSize = isStacked ? 52 : isCompact ? 36 : 42;
+function AnythingTile() {
+  const { stops, toggleStop } = usePlan();
+  const { isCompact, isStacked } = usePhoneLayout();
+  const isPicked = isAnything(stops);
 
   return (
     <PressScale
       accessibilityRole="checkbox"
-      accessibilityLabel={[label, isPicked && `stop ${position + 1} of ${stops.length}`, !isOffered && 'not available anymore']
+      accessibilityLabel="Anything"
+      accessibilityHint="The fairest place of each kind"
+      accessibilityState={{ checked: isPicked }}
+      onPress={() => toggleStop('anything')}
+      style={[styles.tile, styles.wideTile, isStacked && styles.tileStacked, isPicked && styles.anythingPicked]}
+    >
+      <AnythingPicture size={pictureSize(isStacked, isCompact)} />
+      <Text variant="name" maxFontSizeMultiplier={LONGEST_WORD_SCALE} style={styles.fill}>
+        Anything
+      </Text>
+    </PressScale>
+  );
+}
+
+function StopTile({ category, isOffered }: { category: CategoryId; isOffered: boolean }) {
+  const { stops, toggleStop, moveStopEarlier } = usePlan();
+  const kinds = pickedKinds(stops);
+  const { width, isCompact, isStacked } = usePhoneLayout();
+  const { label } = CATEGORIES[category];
+  const position = kinds.indexOf(category);
+  const isPicked = position >= 0;
+  const isOff = !isPicked && kinds.length >= MAX_STOPS;
+
+  const shape = isStacked
+    ? styles.tileStacked
+    : { width: (width - 2 * space.lg - space.sm) / 2, minHeight: tileHeight(isCompact) };
+
+  return (
+    <PressScale
+      accessibilityRole="checkbox"
+      accessibilityLabel={[label, isPicked && `stop ${position + 1} of ${kinds.length}`, !isOffered && 'not available anymore']
         .filter(Boolean)
         .join(', ')}
       accessibilityHint={isOff ? `${MAX_STOPS} is the most` : DESCRIPTIONS[category]}
@@ -61,7 +84,7 @@ function StopTile({ category, isOffered }: { category: CategoryId; isOffered: bo
       style={[styles.tile, shape, isPicked && { backgroundColor: color[category], borderColor: color.ink }, isOff && styles.off]}
     >
       <View style={isOff && styles.pictureOff}>
-        <KindPicture kind={category} size={pictureSize} />
+        <KindPicture kind={category} size={pictureSize(isStacked, isCompact)} />
       </View>
       <Text
         variant="name"
@@ -89,7 +112,7 @@ export function OrderList() {
 
   return (
     <View style={styles.order}>
-      {stops.map((stop, index) => {
+      {pickedKinds(stops).map((stop, index) => {
         const { label } = CATEGORIES[stop];
         const earlier = ORDINALS[index - 1];
         return (
@@ -117,7 +140,7 @@ export function OrderList() {
 export function LoadingTiles() {
   const { isCompact, isStacked } = usePhoneLayout();
   return (
-    <View style={[styles.loading, { minHeight: 3 * tileHeight(isCompact) + 2 * space.sm }]}>
+    <View style={[styles.loading, { minHeight: 3 * tileHeight(isCompact) + wideTileHeight(isCompact) + 3 * space.sm }]}>
       {isStacked ? null : (
         <View style={styles.faces}>
           {[0, 1, 2].map((index) => (
@@ -130,7 +153,11 @@ export function LoadingTiles() {
   );
 }
 
+const pictureSize = (isStacked: boolean, isCompact: boolean) => (isStacked ? 52 : isCompact ? 36 : 42);
 const tileHeight = (isCompact: boolean) => (isCompact ? 108 : 120);
+
+/** The picture with its plate, inside the tile's padding. */
+const wideTileHeight = (isCompact: boolean) => pictureSize(false, isCompact) + 2 * space.xs + 2 * 10;
 
 /** Any larger, and "Restaurants" breaks in two between its picture and its number on a small phone. */
 const LONGEST_WORD_SCALE = 1.9;
@@ -151,7 +178,9 @@ const styles = StyleSheet.create({
     borderColor: color.paper,
     backgroundColor: color.paper,
   },
+  wideTile: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md },
   tileStacked: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md - BORDER },
+  anythingPicked: { backgroundColor: color.lilac, borderColor: color.ink },
   off: { backgroundColor: color.off, borderColor: color.off },
   pictureOff: { opacity: 0.45 },
   number: {

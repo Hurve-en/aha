@@ -20,12 +20,12 @@ Where the drawings and this file differ in words, follow this file.
 
 **Colour says what kind of stop it is, never how good an outing is.**
 
-All outings in one search have the same kinds in the same order, so all their cards have the same colours. Order and fairness are shown only by the number, the minutes and words such as "Fairest".
+All outings in one search have the same kinds in the same order, so all their cards have the same colours. Only Anything mixes kinds, so its cards also name the kind before the price: "Cafe · Up to ₱300". Order and fairness are shown only by the number, the minutes and words such as "Fairest".
 
 | Colour | Means | Never used for |
 |---|---|---|
 | Six kind colours | Mall, restaurant, cafe, games, beach, attraction | Ranking, people, warnings |
-| Lilac | AHA and the group: Home, people, saving, account, messages | A place |
+| Lilac | AHA and the group: Home, people, saving, account, messages, and Anything when picked | A place |
 | Ink | Text, buttons, faces, pins, tags such as "Fairest" and "Final" | |
 | Red | Errors, and the button that deletes | Long trips, ferries, "Much farther" |
 
@@ -169,7 +169,7 @@ Size, then states. "Press" is always the scale above.
 | **Kind tile** | 2 columns, 120 tall (108 on a small phone), radius 24, `paper` | Picked: kind colour, 3-point ink outline, and its order in a 34 circle. At 3 picked, the others turn `off` |
 | **Travel bar** | See "Opened outing" | |
 | **Outing card** | See "Results" | |
-| **Plan row** | White card: kind pictures in one stacked plate, title, stops and price, delete date | "Final" tag. 3 days or less: bold with an icon |
+| **Plan row** | White card: kind pictures in one stacked plate (four small ones for Anything), title, stops and price, delete date | "Final" tag. 3 days or less: bold with an icon |
 | **Message screen** | Lilac, three sleeping faces at 86 (64 on a small phone), `display` title, `body` text, buttons on a white sheet | See "States" |
 
 ## Home and Who's coming
@@ -182,7 +182,8 @@ Size, then states. "Press" is always the scale above.
 
 ## Choose screen
 
-- **Order of tiles:** Malls, Restaurants, Cafes, Games and activities, Beaches, Attractions. They never move, so a second tap can't hit the wrong one.
+- **Anything:** one full-width tile above the others: four small kind pictures and the word, 70 tall (64 on a small phone). Picked: `lilac` with the ink outline, and no number, because there is no order. It is always alone: it replaces picked kinds, and a kind replaces it. No tile turns off. The line under the title becomes "Or pick up to 3, in the order you'll go."
+- **Order of tiles:** Anything, then Malls, Restaurants, Cafes, Games and activities, Beaches, Attractions. They never move, so a second tap can't hit the wrong one.
 - **Picking:** each tap gives the next number. Tap again to remove, and the rest renumber.
 - **Order list**, from 2 picks: "1. Malls", "2. Cafes" with "Make 1st". The 3rd has "Make 2nd". Each swaps a stop with the one before it.
 - **At 3:** the line under the title becomes "That's 3, the most. Tap one to remove it."
@@ -260,7 +261,7 @@ Call a card **far** when it is labelled "Much farther" or "More in total" (see "
 |---|---|
 | No far cards | "5 fair places", "3 fair outings" |
 | Some far cards | "3 fair places, 2 much farther", "1 fair place, 4 much farther" |
-| One result | "1 place fits". With several stops: "1 outing found", because only the quickest outing from each first stop is shown |
+| One result | "1 place fits". For Anything: "1 place found", because each kind shows only its fairest place. With several stops: "1 outing found", because only the quickest outing from each first stop is shown |
 
 | Case | Why line, in bold |
 |---|---|
@@ -269,7 +270,7 @@ Call a card **far** when it is labelled "Much farther" or "More in total" (see "
 | 1 and 2 have the same longest trip | "1 and 2 tie on longest trip. 1 is less in total." If the totals tie too: "1 and 2 are equally fair." |
 | All shown results are within 5 minutes, and none was moved down | "All about equally fair. Pick the one you like." It replaces every other line here except "One result" |
 | Only the organizer is going | "Fairest means your shortest trip." |
-| One result | "Only 1 place fits, so there's nothing to compare." With several stops: "Only 1 starting place fits, so we show its quickest outing." |
+| One result | "Only 1 place fits, so there's nothing to compare." For Anything: "Only 1 kind of place fits, ..." With several stops: "Only 1 starting place fits, so we show its quickest outing." |
 
 ### Difference label
 
@@ -369,11 +370,11 @@ Hurveen approved these on 2026-12-29. Picture: [route-lines.html](route-lines.ht
 | Map slow | Plain `mapSea` background, then the map fades in |
 | Map failed (not built: the map library reports no tile error) | Cards and opened outings still work |
 | Offline during a search | A message screen: "You're offline", "Connect to the internet, then try again. Everything you entered is kept." Buttons: "Try again", "Change what to do". Results already on screen stay usable |
-| 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every starting place that fits, each with its quickest outing." With only one result, it ends after "fits". With 1 stop: "That's every place that fits." No warning colour or icon |
+| 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every starting place that fits, each with its quickest outing." With only one result, it ends after "fits". With 1 stop: "That's every place that fits." For Anything: "That's the fairest place of each kind that fits." No warning colour or icon |
 | Some left out | Last in the list: "6 places left out, price unknown", with "Change what to do". It counts places, not combinations. In a saved plan, leave out the link |
 | Price too low | "No outing for ₱300 or less each", then "The cheapest one we know with these stops is up to ₱360 each in total." Buttons: "Allow up to ₱360 each", "Remove the price", "Change stops" |
 | A stop has no known prices | "No known prices for Games and activities". Buttons: "Remove the price", "Change stops" |
-| A stop has no places | "No places for Beaches". Button: "Change stops" |
+| A stop has no places | "No places for Beaches", or "No places" for Anything. Button: "Change stops" |
 | Search failed | "We couldn't check the places". Buttons: "Try again", "Change what to do". Everything entered is kept |
 | Loading the choices | "Checking what you can do", with three faces. The price can already be typed |
 

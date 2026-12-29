@@ -1,13 +1,11 @@
-import type { CategoryId } from '@aha/api';
-
-import { CATEGORIES, groupDigits, pesos } from '../../components';
+import { groupDigits, pesos, stopLabel, type Stops } from '../../components';
 
 /** `spoken` is the same for VoiceOver, with "pesos" and the month in full. */
 type Words = { text: string; spoken: string };
 
 /** "Malls, then Cafes, up to ₱500 each". A price of 0 is "free only", and null is any price. Without stops, only the price is left. */
-export function stopsWords(stops: CategoryId[], budgetPesos: number | null): Words {
-  const names = stops.map((stop) => (stop === 'games' && stops.length > 1 ? 'Games' : CATEGORIES[stop].label)).join(', then ');
+export function stopsWords(stops: Stops, budgetPesos: number | null): Words {
+  const names = stops.map((stop) => (stop === 'games' && stops.length > 1 ? 'Games' : stopLabel(stop))).join(', then ');
   const wordsWith = (amount: string) => {
     const price = budgetPesos === null ? '' : budgetPesos === 0 ? 'free only' : `up to ${amount} each`;
     const words = [names, price].filter(Boolean).join(', ');

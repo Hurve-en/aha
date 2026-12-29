@@ -83,12 +83,13 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-test('offers the categories the backend returns, malls first, each with a hint', async () => {
+test('offers anything, then the categories the backend returns, malls first, each with a hint', async () => {
   answer([...categories].reverse());
   await openFromGroup();
 
   const tiles = (await choicesLoaded()).map(({ props }) => [props.accessibilityLabel, props.accessibilityHint]);
   expect(tiles).toEqual([
+    ['Anything', 'The fairest place of each kind'],
     ['Malls', 'Shops and food in one building'],
     ['Restaurants', 'From street food to steak'],
     ['Cafes', 'Coffee and something sweet'],
@@ -102,7 +103,7 @@ test('leaves out a category the backend does not offer, and one this version doe
   answer([{ category: 'surprise', place_count: 9 }, ...categories.filter(({ category }) => category !== 'cafe')]);
   await openFromGroup();
 
-  expect(await choicesLoaded()).toHaveLength(5);
+  expect(await choicesLoaded()).toHaveLength(6);
   expect(screen.queryByRole('checkbox', { name: /Cafes|surprise/ })).toBeNull();
 });
 
@@ -141,6 +142,32 @@ test('numbers the stops in the order they are picked, and sends that order', asy
   expect(screen.getByText('Cafes, then Malls')).toBeOnTheScreen();
   await press(FIND_OUTINGS);
   expect(sent()).toMatchObject({ p_categories: ['cafe', 'mall'] });
+});
+
+test('anything takes the place of what was picked, and leaves every other tile on', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  await openFromGroup({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
+  await choicesLoaded();
+
+  await pick(/Anything/);
+
+  expect(stop(/^Anything$/)).toBeChecked();
+  expect(announce).toHaveBeenLastCalledWith('Anything');
+  expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(1);
+  expect(stop(/Beaches/)).toBeEnabled();
+  expect(screen.getByText("Or pick up to 3, in the order you'll go.")).toBeOnTheScreen();
+  await press(FIND_PLACES);
+  expect(sent()).toMatchObject({ p_categories: ['anything'] });
+});
+
+test('a stop takes the place of anything', async () => {
+  await openFromGroup({ ...samplePlan, stops: ['anything'] });
+  await choicesLoaded();
+
+  await pick(/Beaches/);
+
+  expect(stop(/^Anything$/)).not.toBeChecked();
+  expect(stop(/^Beaches, stop 1 of 1$/)).toBeChecked();
 });
 
 test('removing a stop renumbers the rest', async () => {
@@ -422,7 +449,7 @@ test('explains an empty list, and can check again', async () => {
   answer(categories);
   await press('Check again');
 
-  expect(await choicesLoaded()).toHaveLength(6);
+  expect(await choicesLoaded()).toHaveLength(7);
 });
 
 test('a picked stop that is no longer offered stays, blocks the search, and is removed only by a tap', async () => {

@@ -128,6 +128,19 @@ test('ignores a fourth stop, even when tapped at once', async () => {
   expect(plan().stops).toHaveLength(MAX_STOPS);
 });
 
+test('"anything" replaces the picked stops, a stop replaces "anything", and both can be removed', async () => {
+  const { plan, change } = await openPlan({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
+
+  await change(() => plan().toggleStop('anything'));
+  expect(plan().outingsRequest?.p_categories).toEqual(['anything']);
+  await change(() => plan().toggleStop('beach'));
+  expect(plan().stops).toEqual(['beach']);
+
+  await change(() => plan().toggleStop('anything'));
+  await change(() => plan().toggleStop('anything'));
+  expect(plan().stops).toEqual([]);
+});
+
 test('swaps a stop with the one before it', async () => {
   const { plan, change } = await openPlan({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
 

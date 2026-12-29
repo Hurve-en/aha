@@ -1,10 +1,9 @@
-import type { CategoryId } from '@aha/api';
-
 import { failureText, type ApiFailure } from '../../api';
+import type { Stops } from '../../components';
 import type { SaveProblem } from '../../unsavedPlan';
 
 /** "Mall, then cafe". The ids are already the words. */
-export function titleFromStops(stops: CategoryId[]): string {
+export function titleFromStops(stops: Stops): string {
   const title = stops.join(', then ');
   return title.charAt(0).toUpperCase() + title.slice(1);
 }

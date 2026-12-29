@@ -647,6 +647,43 @@ test('no places for a stop: only the stops can change, and the stop is not dropp
   expect(screen.getByText(/^Choose:.*cafe > beach; 300$/)).toBeOnTheScreen();
 });
 
+test('anything: names the kind of each place, and never says these are all the places', async () => {
+  const kinds = [
+    { category: 'cafe', kind: 'cafe' },
+    { category: 'games', kind: 'karaoke' },
+  ] as const;
+  const outings = fivePlaces.outings.slice(0, 2).map((outing, index) => ({
+    ...outing,
+    stops: outing.stops.map((stop) => ({ ...stop, ...kinds[index] })),
+  }));
+  search.mockResolvedValue({ ok: true, data: { ...fivePlaces, outings } });
+  await openResults({ ...samplePlan, stops: ['anything'], priceText: '700' });
+
+  expect(screen.getByText('Anything, up to ₱700 · 4 people')).toBeOnTheScreen();
+  expect(cards().map(({ props }) => props.accessibilityLabel)).toEqual([
+    expect.stringContaining('Cafe.'),
+    expect.stringContaining('Karaoke.'),
+  ]);
+  expect(screen.getByText("That's the fairest place of each kind that fits.")).toBeOnTheScreen();
+  expect(screen.queryByText(/undefined/)).toBeNull();
+});
+
+test('anything: one result is not called the only place', async () => {
+  search.mockResolvedValue({ ok: true, data: { ...fivePlaces, outings: fivePlaces.outings.slice(0, 1) } });
+  await openResults({ ...samplePlan, stops: ['anything'] });
+
+  expect(title('1 place found')).toBeOnTheScreen();
+  expect(screen.getByText("Only 1 kind of place fits, so there's nothing to compare.")).toBeOnTheScreen();
+});
+
+test('anything: an empty answer reads as English', async () => {
+  search.mockResolvedValue({ ok: true, data: { ...noKnownPrice, blocked_stops: [{ category: 'anything', reason: 'no_known_price' }] } });
+  await openResults({ ...samplePlan, stops: ['anything'], priceText: '300' });
+
+  expect(title('No known prices')).toBeOnTheScreen();
+  expect(screen.getByText(/Remove it to see places\.$/)).toBeOnTheScreen();
+});
+
 test('when one stop has no places and another no prices, only the stop without places is named', async () => {
   answerWith({
     ...noMatch,

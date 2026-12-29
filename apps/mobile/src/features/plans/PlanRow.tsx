@@ -1,7 +1,7 @@
 import type { CategoryId, PlanSummary } from '@aha/api';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, isCategory, KindPicture, PressScale, Tag, Text, usePhoneLayout } from '../../components';
+import { AnythingPicture, Icon, isAnything, isCategory, KindPicture, PressScale, Tag, Text, usePhoneLayout } from '../../components';
 import { color, radius, space } from '../../theme';
 import { deletionWords, stopsWords } from './words';
 
@@ -10,8 +10,9 @@ type PlanRowProps = { plan: PlanSummary; now: number; onPress: () => void };
 /** One saved plan. The whole row is one button. */
 export function PlanRow({ plan, now, onPress }: PlanRowProps) {
   const { isStacked } = usePhoneLayout();
-  const kinds = plan.categories.filter(isCategory);
-  const stops = stopsWords(kinds, plan.budget_pesos);
+  const { categories } = plan;
+  const picked = isAnything(categories) ? categories : categories.filter(isCategory);
+  const stops = stopsWords(picked, plan.budget_pesos);
   const deletion = deletionWords(plan.deletes_at, now);
   const spoken = [plan.title, plan.is_final && 'Final', stops.spoken, deletion.spoken].filter(Boolean);
 
@@ -22,7 +23,7 @@ export function PlanRow({ plan, now, onPress }: PlanRowProps) {
       onPress={onPress}
       style={[styles.row, isStacked && styles.stacked]}
     >
-      <KindsPlate kinds={kinds} isStacked={isStacked} />
+      {isAnything(picked) ? <AnythingPicture size={PICTURE} /> : <KindsPlate kinds={picked} isStacked={isStacked} />}
       <View style={[styles.words, !isStacked && styles.fill]}>
         <View style={styles.title}>
           <Text variant="name" style={styles.shrink}>
@@ -48,9 +49,11 @@ export function PlanRow({ plan, now, onPress }: PlanRowProps) {
   );
 }
 
+const PICTURE = 44;
+
 /** The kinds of stops in order, as bands of one plate. They lie side by side when the row is stacked. */
 function KindsPlate({ kinds, isStacked }: { kinds: CategoryId[]; isStacked: boolean }) {
-  const pictureSize = kinds.length > 2 ? 22 : kinds.length > 1 ? 30 : 44;
+  const pictureSize = kinds.length > 2 ? 22 : kinds.length > 1 ? 30 : PICTURE;
   return (
     <View style={[styles.plate, isStacked && styles.flatPlate]}>
       {kinds.map((kind) => (
