@@ -3,9 +3,9 @@ begin;
 select no_plan();
 
 select is_empty('select place_id, area_id from public.travel_times except select place_id, area_id from public.travel_lines',
-  'every trip from an area in the seed has a line');
+  'every trip from an area in the seed has a line. If not, load supabase/route-lines.sql');
 select is_empty('select from_place_id, to_place_id from public.place_travel_times except select from_place_id, to_place_id from public.place_travel_lines',
-  'every trip between places in the seed has a line');
+  'every trip between places in the seed has a line. If not, load supabase/route-lines.sql');
 select diag('Size of the lines in the database: ' || pg_size_pretty(pg_total_relation_size('public.travel_lines') + pg_total_relation_size('public.place_travel_lines')));
 
 truncate public.place_travel_times, public.travel_times, public.places, public.areas cascade;

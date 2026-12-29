@@ -179,7 +179,7 @@ These are the commands that ran, from bash. In zsh, `$OSRM` is not split into wo
 
 `route_lines` takes the areas and the stops of one outing and returns only their lines. A leg without a line is null, never a guess. Its tables are apart from the travel times, so search reads nothing more than before.
 
-**Going online:** its migration, `20261228150000_route_lines.sql`, is dated between 1B's and slice 2's, so it can go online before slice 2 with a plain `supabase db push`. If slice 2 ever goes first, the push needs `--include-all`. A local database that already has slice 2 needs the same for `supabase migration up`. Load `seed.sql` first, then `route-lines.sql`. Until the lines are loaded, `route_lines` answers null for every leg.
+**Going online:** its migration, `20261228150000_route_lines.sql`, is dated between 1B's and slice 2's, so it can go online before slice 2 with a plain `supabase db push`. If slice 2 ever goes first, the push needs `--include-all`. A local database that already has slice 2 needs the same for `supabase migration up`. Load `seed.sql` first, then `route-lines.sql`, both with `supabase db query --file`. `supabase start` doesn't load the lines, also not locally: its seed loader needs 5 minutes for the 1.5 MB `seed.sql` **[Tested in GitHub's checks]**, and `db query` 2 seconds. Until the lines are loaded, `route_lines` answers null for every leg.
 
 
 ### Starting areas: 185
