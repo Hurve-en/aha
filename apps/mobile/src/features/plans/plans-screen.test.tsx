@@ -282,6 +282,12 @@ test('Back returns to the screen before', async () => {
   expect(screen).toHavePathname('/group');
 });
 
+test('opened by a link, it waits for the login and asks once', async () => {
+  await openAt('/plans');
+  expect(await screen.findByText('Sample Birthday')).toBeOnTheScreen();
+  expect(timesAsked()).toBe(1);
+});
+
 test('Back goes Home when a link opened the list', async () => {
   await openAt('/plans');
   await press('Back');

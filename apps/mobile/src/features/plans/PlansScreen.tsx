@@ -15,7 +15,10 @@ import { PlanRow } from './PlanRow';
 
 /** Logging in opens the list anew, so it loads for that account only. */
 export function PlansScreen() {
-  return useSession().status === 'signed_out' ? <LoggedOut /> : <PlansList />;
+  const { status } = useSession();
+  // Only for a moment, when a link opens the list. Asking before the login is known would ask twice.
+  if (status === 'loading') return <View style={styles.wait} />;
+  return status === 'signed_out' ? <LoggedOut /> : <PlansList />;
 }
 
 function PlansList() {
@@ -152,6 +155,7 @@ function LoadingRows() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  wait: { flex: 1, backgroundColor: color.lilac },
   account: { position: 'absolute', right: space.lg },
   title: { paddingHorizontal: space.edge, paddingTop: space.sm, paddingBottom: space.lg },
   sheet: {
