@@ -26,6 +26,8 @@ export function Screen({ children, header, footer, scroll = true, background = '
       {scroll ? (
         <ScrollView
           automaticallyAdjustKeyboardInsets
+          // Content that stands on the sheet must not leave it when there is nothing to scroll.
+          alwaysBounceVertical={!hasFooterSheet}
           contentInsetAdjustmentBehavior="never"
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
