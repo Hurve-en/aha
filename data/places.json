@@ -327,10 +327,10 @@
     "lon": 123.9501966,
     "municipality": "Mandaue City",
     "island": null,
-    "price_level": null,
-    "price_pesos": null,
-    "price_note": "No price found from the last few years.",
-    "price_checked_on": null,
+    "price_level": 4,
+    "price_pesos": 1144,
+    "price_note": "Grilled pork chop ₱920 and rice ₱120, plus 10% service charge. The menu gives no portion sizes. Mains start at ₱285, and dishes that look made for sharing cost up to ₱1,670.",
+    "price_checked_on": "2026-10-01",
     "osm_id": "node/6361726485",
     "sources": [
       {
@@ -340,6 +340,10 @@
       {
         "url": "https://www.sunstar.com.ph/cebu/the-many-flavors-of-cebu-in-the-michelin-guide-2027",
         "supports": "Named in the 2027 Michelin selection, reported 2026-10-30"
+      },
+      {
+        "url": "https://oysterbayseafoodrestaurant.ph/wp-content/uploads/2026/10/Oysterbay_Menu_Oct_2026.pdf",
+        "supports": "Official menu with prices and service charge, October 2026"
       }
     ]
   },
@@ -439,15 +443,15 @@
     "lon": 123.7608645,
     "municipality": "Naga City",
     "island": null,
-    "price_level": null,
-    "price_pesos": null,
-    "price_note": "No recent price for this branch. Crispy pata was ₱560-₱760 in January 2024.",
-    "price_checked_on": null,
+    "price_level": 2,
+    "price_pesos": 445,
+    "price_note": "Kare-kare ₱445 on the October 2026 delivery menu, without rice. Eating there usually costs less. Crispy pata is ₱735-₱935.",
+    "price_checked_on": "2026-10-01",
     "osm_id": "node/11468819021",
     "sources": [
       {
         "url": "https://suroy.ph/savor-the-flavor-and-views-at-parola-seaview-restaurant/",
-        "supports": "Branch trading with delivery reviews into October 2026"
+        "supports": "Branch trading with delivery reviews into October 2026; delivery prices, October 2026"
       }
     ]
   },
@@ -516,10 +520,10 @@
     "lon": 123.9024,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
-    "price_pesos": 489,
-    "price_note": "Quarter kilo of lechon ₱449 plus rice ₱40, from December 2025. The menu changed in April 2026, so expect a little more.",
-    "price_checked_on": "2025-12-01",
+    "price_level": 3,
+    "price_pesos": 539,
+    "price_note": "Quarter kilo of spicy lechon ₱499 plus rice ₱40, or ₱489 with the original. Prices are from December 2025. The menu changed in April 2026.",
+    "price_checked_on": "2025-12-18",
     "osm_id": "node/4544816496",
     "sources": [
       {
@@ -700,14 +704,18 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 3,
-    "price_pesos": 600,
-    "price_note": "Dishes ₱250-₱600.",
-    "price_checked_on": "2026-04-10",
+    "price_pesos": 865,
+    "price_note": "Dishes ₱395-₱865 in February 2026, without rice. The dearest is crispy roast pork, portion size not given. Sugbo.ph gave ₱250-₱600 per dish in April 2026.",
+    "price_checked_on": "2026-02-18",
     "osm_id": "node/13270037991",
     "sources": [
       {
         "url": "https://sugbo.ph/2026/underrated-restaurants-around-cebu/",
-        "supports": "Price range and hours, 2026-04-10"
+        "supports": "Hours, and dishes at ₱250-₱600, 2026-04-10"
+      },
+      {
+        "url": "https://primer.com.ph/food/location/philippines/cebu/abaseria/",
+        "supports": "Dish prices up to ₱865 and hours, 2026-02-18"
       }
     ]
   },
@@ -825,15 +833,15 @@
     "lon": 123.8954058,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
-    "price_pesos": 395,
-    "price_note": "Big Breakfast Combo ₱395. Rice bowls are ₱255.",
-    "price_checked_on": "2026-10-01",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "No dated price found for this branch.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
         "url": "https://suroy.ph/cooee-cebu/",
-        "supports": "Raintree branch hours and menu; prices compared with October 2026 delivery listings"
+        "supports": "Raintree branch hours, checked 2026-10-29. Its October 2026 prices are for the Talisay branch"
       }
     ]
   },
@@ -851,14 +859,14 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 2,
-    "price_pesos": 450,
-    "price_note": "Burgers ₱275-₱450, no service charge. Sets with a side and iced tea ₱429-₱513.",
-    "price_checked_on": "2026-10-29",
+    "price_pesos": 480,
+    "price_note": "Burgers ₱275-₱480, service charge included. Sets with a side and iced tea ₱429-₱513.",
+    "price_checked_on": "2026-08-21",
     "osm_id": null,
     "sources": [
       {
         "url": "https://suroy.ph/8cuts-burgers-sm-city-cebu/",
-        "supports": "Prices and operation, checked 2026-10-29"
+        "supports": "Price board photographed in August 2026; operation checked 2026-10-29"
       }
     ]
   },
@@ -1036,10 +1044,6 @@
       {
         "url": "https://sugbo.ph/2026/sugbo-ph-founders-top-picks/",
         "supports": "Recommended as a current pick, 2026-10-07"
-      },
-      {
-        "url": "https://wanderlog.com/place/details/1138055/x",
-        "supports": "Visitor reports up to November 2026 for a siomai stall on the same street"
       }
     ]
   },
@@ -1166,9 +1170,9 @@
     "lon": 123.9076427,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
-    "price_pesos": 480,
-    "price_note": "Matcha latte ₱270-₱480.",
+    "price_level": 4,
+    "price_pesos": 1270,
+    "price_note": "Matcha latte ₱270-₱480 plus a dish ₱320-₱790, so up to ₱1,270 for both.",
     "price_checked_on": "2026-01-13",
     "osm_id": null,
     "sources": [
@@ -1227,14 +1231,18 @@
     "municipality": "Moalboal",
     "island": null,
     "price_level": 3,
-    "price_pesos": 650,
-    "price_note": "Rice meals ₱380-₱450 and coffee ₱200, so up to ₱650.",
-    "price_checked_on": "2026-12-27",
+    "price_pesos": 720,
+    "price_note": "Meals up to ₱490 and coffee up to ₱230, so up to ₱720 for both. Other drinks cost up to ₱240.",
+    "price_checked_on": "2026-12-28",
     "osm_id": "node/12656535293",
     "sources": [
       {
         "url": "https://kyro.cafe/moalboal/cafe",
         "supports": "Official branch page with prices, hours and location, seen 2026-12-27"
+      },
+      {
+        "url": "https://kyro.cafe/moalboal/cafe/menu",
+        "supports": "Official menu with prices, last changed 2026-12-28"
       }
     ]
   },
@@ -1280,9 +1288,9 @@
     "lon": 123.8932,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
-    "price_pesos": 490,
-    "price_note": "Breakfast plates mostly ₱275-₱335 plus a drink up to ₱155.",
+    "price_level": 4,
+    "price_pesos": 1000,
+    "price_note": "Mains up to ₱750 plus pandan coffee up to ₱250, so up to ₱1,000 for both. Breakfast plates are ₱275-₱490. Ribs for sharing cost more.",
     "price_checked_on": "2026-10-01",
     "osm_id": null,
     "sources": [
@@ -1306,8 +1314,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 3,
-    "price_pesos": 564,
-    "price_note": "Plates ₱359-₱369 plus coffee ₱140-₱195. Pastry and coffee is about ₱290.",
+    "price_pesos": 699,
+    "price_note": "Plates ₱359-₱499 plus coffee ₱140-₱200, so up to ₱699 for both. A smoothie is ₱220.",
     "price_checked_on": "2026-11-30",
     "osm_id": null,
     "sources": [
@@ -1331,8 +1339,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 3,
-    "price_pesos": 670,
-    "price_note": "Plates ₱330-₱520 plus coffee up to ₱150.",
+    "price_pesos": 710,
+    "price_note": "Plates ₱330-₱520 plus coffee ₱150-₱190, so up to ₱710 for both. Smoothies cost up to ₱450.",
     "price_checked_on": "2026-08-21",
     "osm_id": "node/10708215005",
     "sources": [
@@ -1410,9 +1418,9 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Drinks up to ₱155 on the official menu for the whole chain, which has no date. An Americano is ₱50.",
+    "price_checked_on": null,
     "osm_id": "node/10779107049",
     "sources": [
       {
@@ -1421,7 +1429,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       }
     ]
   },
@@ -1497,9 +1505,9 @@
     "municipality": "Talisay City",
     "island": null,
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Drinks up to ₱155 on the official menu for the whole chain, which has no date. An Americano is ₱50.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
@@ -1508,7 +1516,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1530,9 +1538,9 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Drinks up to ₱155 on the official menu for the whole chain, which has no date. An Americano is ₱50.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
@@ -1541,7 +1549,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1563,9 +1571,9 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Drinks up to ₱155 on the official menu for the whole chain, which has no date. An Americano is ₱50.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
@@ -1574,7 +1582,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1596,9 +1604,9 @@
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Drinks up to ₱155 on the official menu for the whole chain, which has no date. An Americano is ₱50.",
+    "price_checked_on": null,
     "osm_id": "node/12333578197",
     "sources": [
       {
@@ -1607,7 +1615,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1629,9 +1637,9 @@
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Drinks up to ₱155 on the official menu for the whole chain, which has no date. An Americano is ₱50.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
@@ -1640,7 +1648,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1664,13 +1672,13 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 109,
-    "price_note": "Drinks sold only here were ₱99-₱109 in June 2025. Regular drinks are ₱50-₱99.",
+    "price_note": "Drinks sold only here were ₱99-₱109 in June 2025. The chain's regular menu goes up to ₱155, with no date.",
     "price_checked_on": "2025-06-27",
     "osm_id": null,
     "sources": [
       {
         "url": "https://keeta.ph/pickup-prime-pours-its-first-cup-in-cebu-and-its-worth-the-hype/",
-        "supports": "Prices and seating, 2025-06-27"
+        "supports": "Prices of the drinks sold only here, and seating, 2025-06-27"
       },
       {
         "url": "https://suroy.ph/pickup-coffee-cebu/",
@@ -1679,6 +1687,10 @@
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
         "supports": "Official store list, April 2026: SM Seaside"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/menu",
+        "supports": "Official menu with prices, no date"
       }
     ]
   },
@@ -1885,10 +1897,10 @@
     "lon": 123.9189771,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 3,
-    "price_pesos": 850,
-    "price_note": "Eight laps: ₱600 single-seater, ₱650 twin-seater, ₱850 SODI RX8.",
-    "price_checked_on": "2025-04-15",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree: ₱600-₱850 for eight laps, or ₱350-₱600 a session. Both are from 2025.",
+    "price_checked_on": null,
     "osm_id": "way/918675823",
     "sources": [
       {
@@ -1898,6 +1910,10 @@
       {
         "url": "https://cebuinsights.com/?p=48944",
         "supports": "Kart rental rates, hours and address, April 2025"
+      },
+      {
+        "url": "https://3d-universal.com/en/blogs/go-kart-racing-in-cebu-speed-fun-and-local-thrill.html",
+        "supports": "Other rental rates \"as of 2025\", updated 2026-07-30"
       }
     ]
   },
@@ -2036,10 +2052,10 @@
     "lon": 124.01929,
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
-    "price_level": 4,
-    "price_pesos": 1300,
-    "price_note": "Walk-in day pass advertised at ₱1,088 in May 2026; a visitor paid ₱1,300 in June.",
-    "price_checked_on": "2026-06-01",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree on the walk-in day pass: ₱1,088 advertised in May 2026, but a visitor paid ₱1,300 in June.",
+    "price_checked_on": null,
     "osm_id": "node/4634503189",
     "sources": [
       {
@@ -2176,19 +2192,19 @@
     "lon": 123.9954765,
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
-    "price_level": 1,
-    "price_pesos": 180,
-    "price_note": "Day entrance ₱180. Cottages and showers cost extra. Rocky shore.",
-    "price_checked_on": "2026-10-31",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree on the entrance. Cottages and showers cost extra. Rocky shore.",
+    "price_checked_on": null,
     "osm_id": "way/46416342",
     "sources": [
       {
         "url": "https://wanderlog.com/place/details/9449168",
-        "supports": "Visitor reports, including the ₱180 day entrance on 2026-10-31"
+        "supports": "Visitor reports up to 2026-10-31"
       },
       {
         "url": "https://www.inmactan.com/guides/mactan-beaches",
-        "supports": "Listed as open to day visitors, updated March 2026"
+        "supports": "Listed as open to day visitors at ₱100, updated March 2026"
       }
     ]
   },
@@ -2293,10 +2309,10 @@
     "lon": 123.96131,
     "municipality": "Carmen",
     "island": null,
-    "price_level": 4,
-    "price_pesos": 1300,
-    "price_note": "Weekend ticket ₱1,300 and weekday ₱1,100 at the gate in June 2025; from ₱1,200 in October 2026. Rides cost extra.",
-    "price_checked_on": "2025-06-01",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree on the ticket: ₱1,100-₱1,300 at the gate in June 2025, and from ₱1,200 in October 2026. Rides cost extra.",
+    "price_checked_on": null,
     "osm_id": "way/614142037",
     "sources": [
       {
@@ -2414,10 +2430,10 @@
     "lon": 123.9058911,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 1,
-    "price_pesos": 50,
-    "price_note": "Adult entrance ₱30 in July 2026; ₱50 in a March 2026 city report.",
-    "price_checked_on": "2026-03-21",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree on the adult entrance: ₱30 or ₱50 in 2026.",
+    "price_checked_on": null,
     "osm_id": "way/332819231",
     "sources": [
       {
