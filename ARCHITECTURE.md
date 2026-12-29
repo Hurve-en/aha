@@ -78,8 +78,8 @@ sequenceDiagram
   O->>F: link sent in the group chat
   F->>D: get_shared_plan(token)
   D-->>F: names and places, no areas or times
-  F->>D: respond(token, friend, cannot_come)
-  D->>D: recalculate without that friend
+  F->>D: respond(token, friend, one answer)
+  D->>D: rank again if someone can or can't come
   O->>D: get_plan, then finalize_plan
 ```
 
@@ -506,17 +506,9 @@ This goes in the same migration, because the review asked for it and these funct
 - `areas` stays readable, because the app lists it directly.
 - In `supabase/tests/access_test.sql`, the tests that places and travel times **can** be read must now say they **can't**. That is a changed rule, not a weaker test.
 
-### What slices 3 and 4 need
+### What slice 4 needs
 
-Change these types when each slice starts, not now.
-
-| Slice | Change |
-|---|---|
-| 3 | One answer per place (`place_id`, `works_for_me`), even if it is in two outings. Each friend then needs an id of their own |
-| 3 | `SharedPlan` gets outings of public stops, A to Z by first place. **Never** the travel between stops or its ferry marks. Add `moved_down`, `from_previous_stop`, `to_first_stop`, `total_minutes`, `longest_total_minutes` and `group_total_minutes` to the forbidden names in the privacy test |
-| 4 | Every stop must be trending, and there are 5 outings to fill instead of 3, so one search uses more of the free lookups. 5 outings of 3 stops can need 15 lookups, more than today's stop after 10. Decide the new limit then |
-
-**A friend can't come (slice 3).** Leave them out and rank again without the declined places. If they change their answer, or the organizer undoes it, do the same. If every friend drops out, rank for the organizer alone.
+Every stop must be trending, and there are 5 outings to fill instead of 3, so one search uses more of the free lookups. 5 outings of 3 stops can need 15 lookups, more than today's stop after 10. Decide the new limit when slice 4 starts.
 
 ### What was tested for 1B
 
@@ -665,6 +657,145 @@ Supabase Auth also takes extra data from anyone who asks for a code, and puts it
 
 **Not tried:** login, emails, the phone's storage, anything over HTTP, and the app. The test database has only a simple stand-in for Supabase Auth, so **deleting an account must be tried again with the real one.**
 
+## Slice 3: the friend link and answers
+
+**Not built yet.** This is the contract. The tasks and the tests (T1 to T47) are in [docs/slice-3-plan.md](docs/slice-3-plan.md).
+
+**The hard rule:** the friend's page never receives areas, travel times (also between stops), ferry marks, route lines, the fair order or other people's answers. Hiding them on the page is not enough.
+
+### What is saved
+
+| Where | What |
+|---|---|
+| `plans.starts_at` | When the first stop starts. Null until the plan is shared |
+| `plans.share_token` | The link's token. Set together with `starts_at`, never one without the other |
+| `plans.changed_at` | The organizer's last change. `list_plans` sorts by it. For plans that exist already, the migration sets it to `deletes_at` minus 30 days |
+| `travellers.id` | A random UUID, so a friend can be named in a request. `plan_id` + `position` stays the key |
+| `travellers.cannot_come` | False until a friend, or the organizer for them, says so |
+| `travellers.answer_changed` | See "Answers" |
+| `place_answers` | One row for each friend and place |
+
+There is no table for links: a plan has at most one, so it is a column.
+
+### What each function does
+
+All five lock the plan's row before they change anything, so changes to one plan run one after the other. Rules 1 to 5 of slice 2 also hold for the organizer's two.
+
+| Function | Allows | Refuses | Returns |
+|---|---|---|---|
+| `create_share_link` | The owner. Also when the plan is final: friends then see the final outing | In this order: `not_found`, `link_expired` (this plan's link has ended; copy the plan), `friend_required` (nobody but the organizer in the plan), `start_time_required` | `ShareLink` |
+| `set_attendance` | The owner, while no outing is final, in both directions, also after the start time | `not_found`, `plan_final`, `invalid_answer` (a friend who isn't in the plan anymore, or the organizer) | `PlanView` |
+| `get_shared_plan` | Anyone with the token, until the link expires | `link_expired` | `SharedPlan` |
+| `respond` | Anyone with the token, while the link is open | In this order: `link_expired`, `responses_closed`, `invalid_answer` | `SharedPlan` |
+| `delete_friend_data` | Anyone with the token, until the link expires, also when it is closed | `link_expired`, `invalid_answer` (the organizer) | Nothing. A friend who is already gone is not an error |
+
+The three friend functions are granted to `anon` only. The other two are granted to `authenticated` only.
+
+### Sharing and the start time
+
+- **`p_starts_at`** must be in the future and at most 90 days ahead. Otherwise the answer is `start_time_required`, also when the plan never had one and none is sent.
+- **Without `p_starts_at`,** or with the time the plan already has, nothing changes and the same token comes back. This is how the app sends the link again. `get_plan` never returns the token.
+- **Another start time** keeps the token. Closing, expiry and deletion follow the new time, so a link that closed because of the time opens again.
+- **`p_replace: true`** makes a new token. The old one is overwritten and works like a wrong one.
+- The app and the page both show the start in Philippine time (`Asia/Manila`), whatever the phone is set to.
+- **The message** is one general sentence and the link: "Which of these works for you?" No names, places, areas or times.
+
+### Open, closed and expired
+
+| State | When | What still works |
+|---|---|---|
+| Open | No outing is final, and it is before the start | Everything |
+| Closed | An outing is final, or it is the start time or later | Reading the plan, and "Delete my data" |
+| Expired | 24 hours after the start, or later | Nothing. Everything answers `link_expired` |
+
+- `undo_final` opens the answers again, but only before the start time.
+- One small function in `private` decides this from the start time, whether the plan is final, and a time it is given. So a test can ask about the exact second.
+- Give it `clock_timestamp()`, read **after** the lock. `now()` is the [start of the transaction](https://www.postgresql.org/docs/17/functions-datetime.html), so a request that waited for the lock could still save after closing.
+- An unknown, replaced, empty and expired token all give the same `link_expired`, with no names or places.
+
+### Answers
+
+- **Each tap sends one change:** one place with `works`, `not_this` or `clear`, or `cannot_come` or `can_come` for the whole plan. What isn't sent stays as it was, so a page that lost its saved answers can't erase the earlier ones. Repeating a request is safe.
+- **One answer for each place,** also when it is in two outings.
+- **A real place that isn't shown now** is not saved, without an error. The reply holds the new list, so the page must not mark a place that isn't in it. An unknown place, a place answer without a place, or any other `p_answer` is `invalid_answer`.
+- **`p_friend_id` is text, not a UUID.** Postgres would refuse a wrong UUID with its own error instead of `invalid_answer`.
+- **A place answer from someone who can't come** is saved, and they still can't come.
+- **`answer_changed`** becomes true when a saved place answer is changed or cleared, or when a friend says `can_come` after "I can't come". A first answer and the organizer's own `set_attendance` never set it. It stays true.
+- **Answers to places that aren't shown now** stay, in case the place comes back.
+- **"No response"** is a friend who can come and has no saved answer.
+- **Answers never choose or remove a place.** Only the organizer declines and finalizes.
+- **Answers don't change `changed_at` or `deletes_at`,** so the organizer's list doesn't jump.
+
+### Someone can't come
+
+- `outings`, `origins`, `trips`, `names` and `final_outing` cover only the people who can come, so they still match by position. The organizer is always first. `friends` lists every friend, with their answers.
+- The outings are ranked again without that person. Declined places stay out. If no friend can come, they are ranked for the organizer alone.
+- A copy of the plan has only the people who can come.
+- **Trap 1:** `private.area_ids` is also used by `create_plan`, which compares a repeated save with the whole group. Leave it, and add a second helper for the people who can come. `plan_view` (areas and names), `decline_places` and `finalize_plan` use the new one.
+- **"Delete my data"** removes the friend's row, and with it the name, area and answers. The places are ranked again. A final outing stays final. A plan can then have only the organizer left, and its link still works, with no names.
+
+### When a shared plan is deleted
+
+- **30 days after the start time.** `PRIVACY.md` promises friends that date, so only a new start time moves it.
+- **Trap 2:** `decline_places`, `restore_places`, `finalize_plan`, `undo_final` and `keep_plan` all set `deletes_at = default`, 30 days from now. Use one `private` function in all of them, and in `create_share_link`: 30 days after the start time, or after now when there is none.
+- So `keep_plan` changes nothing on a shared plan, not even `changed_at`. The app hides "Keep 30 more days" when `starts_at` is set.
+- The same five functions, `create_share_link` and `set_attendance` set `changed_at`, only for a real change.
+
+### What a friend sees
+
+`SharedPlan` is the full list of allowed fields.
+
+- **Build it from nothing.** Never take `private.outing_json` and remove fields: it holds trips, ferry marks and `from_previous_stop`. A new field there would leak by itself.
+- **Outings are A to Z by the name of their first stop,** ignoring capitals, then by its id. Friends are A to Z too, and always all of them, so nobody sees who can't come.
+- **"Anything" plans** need nothing extra. Each outing is one place with its real category. They are mixed A to Z, not grouped by kind, and nothing says that the organizer asked for anything.
+- **Left out on purpose:** `lat` and `lon` (there is no map), `island` (it hints at a ferry), the title, the price limit, and `moved_down`.
+- **A final place that closed since** stays in `final_stops`. Only the organizer is told, and can undo it.
+- **Route lines never reach the page.** They start at someone's area. The page calls only its three functions, never `route_lines` or `suggest_outings`.
+
+**The test that must exist:** the keys of `get_shared_plan` and `respond`, at every depth, are exactly those in `SharedPlan`. One more key fails. A list of forbidden names gets old, a list of allowed ones doesn't. A second test gives every area a unique name and every time an odd number, and finds none of them in the answer.
+
+**What stays possible: guessing an area from the places.** The search is public, so someone who knows their own area can try every other area and see which ones give the same places. Calculated from today's travel times, 60 random groups for each row:
+
+| Search | Group | Areas that still fit, of 185 (median) | 5 or fewer left |
+|---|---|---|---|
+| Restaurants | 2 people | 16 | 14 of 60 |
+| Restaurants | 3 people, 1 unknown | 58.5 | 16 of 60 |
+| Anything | 2 people | 6.5 | 26 of 60 |
+| Anything | 3 people, 1 unknown | 30 | 16 of 60 |
+
+It is worst for 2 people and for "Anything", and every change of the list tells a little more. Any list of fair places does this, so A to Z only makes it harder. `PRIVACY.md` must say so, and the owner and the lawyer must accept it before real friends get a link.
+
+### The page
+
+- **Address:** `https://<site>/r#<token>`, without a slash after `r`. The site builds one file per page (`r.html`), so `/r/` would need a redirect. Browsers don't send the part after `#`, so Cloudflare never receives the token. Check that it survives Messenger's built-in browser **[Not verified]**.
+- The page sends the token only in the body of a POST request, never in an address.
+- **It keeps the friend's own answers in this browser,** separately for each link and chosen name. The database never sends any answer back, not even their own, because anyone with the link can pick any name. It removes them after "Delete my data" and after `link_expired`.
+- **After `invalid_answer` or `responses_closed`** it loads the plan again.
+- **When the plan is closed,** the final outing comes first. The names appear only after a tap on "Delete my data".
+- **Headers** for `/r`: `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` in a [`_headers` file](https://developers.cloudflare.com/workers/static-assets/headers/), and the same two in the page itself. No analytics, and nothing from another company.
+- The website's test refuses every script today. The friend's page needs one, so allow only its own script, on that page only.
+
+### Settings
+
+| Name | Where | Holds |
+|---|---|---|
+| `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_KEY` | `apps/web` | The backend's address and the publishable key. Astro only gives the browser names that [start with `PUBLIC_`](https://docs.astro.build/en/guides/environment-variables/) |
+| `EXPO_PUBLIC_WEB_URL` | `apps/mobile` | The website's address, without a slash at the end |
+
+### What the app and the page do with each new error
+
+| `code` | Where | What happens |
+|---|---|---|
+| `start_time_required` | App | Asks for a start time, at most 90 days ahead. The app checks first, so this is rare |
+| `friend_required` | App | Says that sharing needs at least one friend, and offers to copy the plan |
+| `link_expired` | App | Says that the link ended, and offers to copy the plan |
+| `link_expired` | Page | Only "This link has expired" |
+| `responses_closed` | Page | Loads again: the final outing, or "This plan is closed" |
+| `invalid_answer` | App | Loads the plan again and says that it changed |
+| `invalid_answer` | Page | Loads again. If the name is gone: "That name isn't in this plan anymore" |
+
+**Order for going online:** the migrations first, then the app, then the page. A new app on an old database gets no `friends`.
+
 ## Data model
 
 `places` holds the fields of `data/places.json`, except that its `category` is stored as `kind` (see "Categories"). `is_active` is optional in the file: left out means active, `false` hides the place, and the seed tool refuses anything but `true` or `false`. For areas it exists only in the database.
@@ -675,16 +806,15 @@ Supabase Auth also takes extra data from anyone who asks for a code, and puts it
 | `places` | the place shape with `kind`, `category` (generated), `is_active`. From 1B also `price_pesos` and the kind `mall` | |
 | `travel_times` | `place_id` + `area_id` (key), `minutes`, `needs_ferry` | `places`, `areas` |
 | `place_travel_times` (1B) | `from_place_id` + `to_place_id` (key), `minutes`, `needs_ferry` | `places` twice |
-| `plans` (slice 2) | `id` (made by the app), `organizer_id`, `title` (1–80), `categories` (1–3, in order), `budget_pesos`, `final_place_ids` (in stop order, null while open), `deletes_at` | `auth.users`, deleted with the account |
-| `travellers` (slice 2) | `plan_id` + `position` (key; 1 is the organizer), `name` (1–40, unique in the plan ignoring capitals and outer spaces), `area_id` | `plans`, deleted with it |
+| `plans` (slice 2) | `id` (made by the app), `organizer_id`, `title` (1–80), `categories` (1–3, in order), `budget_pesos`, `final_place_ids` (in stop order, null while open), `deletes_at`. From slice 3 `starts_at`, `share_token` (unique) and `changed_at` | `auth.users`, deleted with the account |
+| `travellers` (slice 2) | `plan_id` + `position` (key; 1 is the organizer), `name` (1–40, unique in the plan ignoring capitals and outer spaces), `area_id`. From slice 3 `id` (random, unique), `cannot_come` and `answer_changed` | `plans`, deleted with it |
 | `declined_places` (slice 2) | `plan_id` + `place_id` (key) | `plans`, deleted with it |
-| `place_answers` (slice 3) | traveller + `place_id` (key), `works_for_me` (true: "Works for me", false: "Not this place") | `travellers`, deleted with it |
-| `share_links` (slice 3) | `plan_id` (key), `token` (unique), `created_at` | `plans`, deleted with it |
+| `place_answers` (slice 3) | `traveller_id` + `place_id` (key), `works_for_me` (true: "Works for me", false: "Not this place") | `travellers`, deleted with it |
 | `private.rate_limits` (before going online) | `ip`, `request_at` | |
 
 - A plan is **open** until `final_place_ids` is set. There is no status column to get out of step.
 - **The suggested outings are not stored.** They are calculated from the plan each time, so they always follow the current places.
-- **`deletes_at`** is 30 days after the last change, or after the last tap on "Keep 30 more days". It replaces a "last changed" column, because it is the date the app shows and every check needs. Slice 3 can set it from the start time instead.
+- **`deletes_at`** is 30 days after the last change, or after the last tap on "Keep 30 more days". It is the date the app shows and every check needs. From slice 3, a shared plan is deleted 30 days after its start time instead, so `changed_at` keeps the order of the list.
 - `final_place_ids` is a list, so the database can't check it against `places`. That is safe because places are switched off, never deleted.
 
 ## API
@@ -707,15 +837,15 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 | `keep_plan` | "Keep 30 more days". Takes `PlanRequest`, returns `PlanSummary` | Owner | 2 |
 | `delete_plan` | Deletes the plan and everything in it | Owner | 2 |
 | `delete_account` | Deletes the login, and every plan with it | Signed in | 2 |
-| `create_share_link` | Makes the link, or returns the same one | Owner | 3 |
-| `set_attendance` | Organizer removes a friend or undoes "I can't come" | Owner | 3 |
+| `create_share_link` | Makes the link, or returns the same one. Sets or changes the start time. `p_replace: true` makes a new link | Owner | 3 |
+| `set_attendance` | Marks a friend as not coming, or undoes it. The name stays | Owner | 3 |
 | `get_shared_plan` | What a friend sees | Anyone with the token | 3 |
-| `respond` | A friend's answer | Anyone with the token | 3 |
+| `respond` | One change to a friend's answers | Anyone with the token | 3 |
 | `delete_friend_data` | "Delete my data" | Anyone with the token | 3 |
 
 ### Request and response types
 
-These are in `packages/api/index.ts`. The slice 3 types are written when slice 3 starts: the old guesses had one category and one final place, nothing used them, and they are removed.
+These are in `packages/api/index.ts`.
 
 ```ts
 export type Area = { id: string; name: string; municipality: string; island: string | null; lat: number; lon: number };
@@ -800,13 +930,15 @@ export type CreatePlanRequest = SuggestOutingsRequest & {
 /** The search answer for a saved plan, calculated again each time, plus the plan itself. */
 export type PlanView = SuggestOutingsResponse & {
   id: string; title: string;
-  names: string[];             // names[i] belongs to origins[i] and to trips[i]. names[0] is the organizer
+  names: string[];             // names[i] belongs to origins[i] and to trips[i]. names[0] is the organizer. Only people who can come
+  friends: PlanFriend[];       // everyone but the organizer, also those who can't come. In the order they were typed
+  starts_at: string | null;    // ISO 8601. null: not shared yet. Set: hide "Keep 30 more days"
   categories: CategoryId[] | ["anything"]; // in visiting order
   budget_pesos: number | null;
   declined_count: number;      // declined places. Above 0: offer "Start again from the fairest"
   final_outing: Outing | null; // null: still open. Its moved_down is always false
   closed_place_ids: string[];  // stops of final_outing that closed since
-  deletes_at: string;          // ISO 8601. From this moment the plan is gone. Every change moves it 30 days ahead
+  deletes_at: string;          // ISO 8601. From this moment the plan is gone. 30 days after the last change, or after starts_at
 };
 export type PlanSummary = Pick<PlanView, "id" | "title" | "categories" | "budget_pesos" | "deletes_at"> & { is_final: boolean };
 
@@ -821,6 +953,49 @@ export type RestorePlacesRequest = PlanRequest & { p_place_ids?: string[] };
 export type FinalizePlanRequest = PlanRequest & { p_place_ids: string[] };  // every stop of one shown outing, in order
 // delete_account takes {} and returns nothing
 
+// ---- Slice 3: the friend link ----
+
+export type PlaceAnswer = { place_id: string; works_for_me: boolean }; // false: "Not this place"
+/** ORGANIZER ONLY, like all of PlanView. */
+export type PlanFriend = {
+  id: string; name: string;
+  cannot_come: boolean;
+  answer_changed: boolean; // a saved answer was changed or taken back
+  answers: PlaceAnswer[];  // also for places that aren't shown now. Empty, and cannot_come false: "no response"
+};
+
+// create_share_link
+export type ShareLinkRequest = PlanRequest & {
+  p_starts_at?: string; // ISO 8601 with time zone, at most 90 days ahead. Needed the first time. Leave it out to get the same link again
+  p_replace?: boolean;  // true: a new link, and the old one stops working
+};
+export type ShareLink = { token: string; starts_at: string; deletes_at: string };
+// set_attendance returns PlanView
+export type SetAttendanceRequest = PlanRequest & { p_friend_id: string; p_cannot_come: boolean };
+
+/** PUBLIC: SharedPlan is everything a friend's browser ever receives. ARCHITECTURE.md, "What a friend sees", before adding a field. */
+export type SharedStop = Pick<PublicPlace, "id" | "name" | "category" | "kind" | "municipality" | "price_pesos">;
+export type SharedPlan = {
+  status: "open" | "closed";
+  organizer_name: string;
+  starts_at: string;                       // ISO 8601. Show it in Philippine time
+  friends: { id: string; name: string }[]; // A to Z, without the organizer. Also those who can't come
+  outings: { stops: SharedStop[] }[];      // A to Z by the first stop, never the fair order. Stops in visiting order. [] when closed
+  final_stops: SharedStop[] | null;        // null: nothing is final
+};
+// get_shared_plan returns SharedPlan
+export type SharedPlanRequest = { p_token: string };
+// respond returns SharedPlan. One change for each request. What isn't sent stays as it was
+export type RespondRequest = SharedPlanRequest & { p_friend_id: string } & (
+  | { p_answer: "works" | "not_this" | "clear"; p_place_id: string }
+  | { p_answer: "cannot_come" | "can_come" }
+);
+// delete_friend_data returns nothing, also when the friend was already gone
+export type DeleteFriendDataRequest = SharedPlanRequest & { p_friend_id: string };
+
+export type ShareErrorCode = "friend_required" | "start_time_required" | "link_expired" | "invalid_answer"; // for the organizer
+export type FriendErrorCode = "link_expired" | "responses_closed" | "invalid_answer" | "rate_limited";      // for the friend's page
+
 /** What the slice 2 functions add to suggest_outings' errors. ARCHITECTURE.md says what the app does with each. */
 export type PlanErrorCode =
   | "signed_out" | "not_found" | "invalid_title" | "invalid_names" | "id_already_used"
@@ -829,20 +1004,15 @@ export type PlanErrorCode =
 export type ApiError = { code: string; message: string };
 ```
 
-**Friend's page rules (slice 3) [Changed since the prototype]:**
-- Every tap sends the whole answer again, so repeating a request is safe. Clearing "Works for me" leaves that place out of the list.
-- The page keeps this friend's own answers in the browser. The database never sends any answer back, not even their own, because anyone with the link can pick any name.
-- Places come A to Z, because the fair order would hint at where people live.
-
 ### Errors
 
 | Status | `code` |
 |---|---|
 | 400 | `invalid_group_size`, `unknown_area`, `unknown_category`, `invalid_stops` (1B), `invalid_budget`. Slice 2: `invalid_title`, `invalid_names`, `unknown_place`. Slice 3: `invalid_answer` |
 | 401 | `signed_out`, and any other 401, such as an expired login |
-| 404 | `not_found` (also for someone else's plan, and one past its deletion time). Slice 3: `link_expired` (also for a wrong token) |
+| 404 | `not_found` (also for someone else's plan, and one past its deletion time). Slice 3: `link_expired` (also for a wrong or replaced token) |
 | 405 | `use_post`: a function was called with GET or HEAD. The app always uses POST |
-| 409 | Slice 2: `id_already_used`, `too_many_plans`, `nothing_left`, `outing_not_suggested`, `plan_final`. Slice 3: `responses_closed`, `start_time_required` |
+| 409 | Slice 2: `id_already_used`, `too_many_plans`, `nothing_left`, `outing_not_suggested`, `plan_final`. Slice 3: `responses_closed`, `start_time_required`, `friend_required` |
 | 429 | `rate_limited` |
 
 Functions raise these with `sqlstate 'PGRST'`, a JSON `message` holding `code` and `message`, and a JSON `detail` holding `status` and `headers`. The app shows its own text for each code, and one general message for any other.
@@ -853,15 +1023,15 @@ In the app, `api.ts` gives up after 10 seconds, never retries by itself, and rep
 
 | | Organizer | Friend link |
 |---|---|---|
-| Places on a map or in a list | Yes | Yes |
+| Places | On a map and in a list | In a list, with the town. No map |
+| Start time | Yes | Yes |
 | Friends' names | Yes | Yes, to pick their own |
 | Areas and their map points | Yes | **Never** |
-| Trip minutes, totals, ferry flags | Yes | **Never** |
+| Trip minutes, totals, ferry flags, route lines | Yes | **Never** |
+| The fair order | Yes | **Never** |
 | Other people's answers | Yes | **Never** |
 
-**The test that must exist:** collect every key, at every depth, in the responses of `get_shared_plan` and `respond`. Fail if any of these appears: `area`, `area_id`, `origins`, `trips`, `minutes`, `longest_trip_minutes`, `total_trip_minutes`, `needs_ferry`, `answer`, `place_answers`, `trip_traveller_ids`. Also check that places are A to Z, and that no area name appears in the friends list. The prototype passed this before the friend's page rules changed.
-
-One limit we accept: if a friend drops out and the places change, someone could guess roughly where that friend was coming from.
+The rules, the test and what can still be guessed are in "What a friend sees".
 
 ## The map
 
@@ -928,26 +1098,23 @@ Enabled on every table. "Own" means `plans.organizer_id` is the caller, and the 
 |---|---|---|
 | `areas` | Read | Read |
 | `places`, `travel_times`, `place_travel_times` | Nothing, from 1B. Only through the functions | Nothing, from 1B |
-| `plans`, `travellers`, `declined_places`, `place_answers`, `share_links` | Nothing | Nothing. Only through the functions |
+| `plans`, `travellers`, `declined_places`, `place_answers` | Nothing | Nothing. Only through the functions |
 | `private.rate_limits` | Nothing | Nothing |
 
 - The plan tables have no policy and no grant, so nobody reads or writes them directly, not even their owner.
 - `suggest_outings`, `list_categories` and `route_lines` are `security definer`, because the tables they read are closed. They return only public facts.
 - All slice 2 and 3 functions are `security definer`. They skip Row Level Security, so each one checks the owner or token itself.
-- Slice 2's functions are granted to `authenticated` only, never to `anon`.
+- Slice 2's functions, `create_share_link` and `set_attendance` are granted to `authenticated` only. The three friend functions are granted to `anon` only.
 - Every function sets `search_path = ''`. Revoke the default execute right, then [grant each function only to the roles that need it](https://supabase.com/docs/guides/database/functions).
 - Helper functions live in the `private` schema, which the API doesn't expose.
 - Leave public functions `volatile`, even those that only read. PostgREST runs `stable` ones in a read-only transaction, and the rate limiter then fails with error 25006 **[Tested]**.
 
 ### The friend link
 
-- **Address:** `https://<site>/r/#<token>`. Browsers don't send the part after `#` to the server, so Cloudflare never receives the token. Check that it survives Messenger's built-in browser **[Not verified]**.
-- **Token:** 16 random bytes from `gen_random_bytes`, written as 32 characters. Too many to guess. It is stored readable so the organizer can share it again; someone who can read our database can already read the plans.
-- **Sharing needs a start time** in the future.
-- **Responses close** when the place is final or the start time arrives.
-- **The link expires 24 hours after the start.** A wrong, replaced or expired token gives the same `link_expired`, with no names or places.
-- **Identity:** friends pick their name, and the latest answer counts. Anyone with the link can answer or delete for someone else. The organizer sees "answer changed" and can undo an absence. If the link leaks, `p_replace: true` makes a new one.
-- **Page headers:** set `Referrer-Policy: no-referrer` and `X-Robots-Tag: noindex` for `/r/*` in a [`_headers` file](https://developers.cloudflare.com/workers/static-assets/headers/). Load no analytics there.
+How it works is in "Slice 3". What protects it:
+
+- **Token:** 16 random bytes from `gen_random_bytes`, written as 32 characters. Too many to guess, and that is the only protection against guessing, because failed requests aren't counted by the request limit. It is stored readable so the organizer can share it again; someone who can read our database can already read the plans.
+- **Identity:** friends pick their name, and the latest answer counts. Anyone with the link can answer or delete for someone else. The organizer sees "answer changed" and can undo an absence, but not a deletion. If the link leaks, `p_replace: true` makes a new one.
 
 ### Rate limits
 
@@ -959,7 +1126,7 @@ Supabase's [documented check](https://supabase.com/docs/guides/api/securing-your
 
 | Data | Deleted |
 |---|---|
-| Plan, with its names, areas, answers and link | 30 days after the last change or the last tap on "Keep 30 more days" (slice 2), or after the start time (slice 3). From that moment nobody can open it. The daily job then removes it, within a day |
+| Plan, with its names, areas, answers and link | 30 days after the last change or the last tap on "Keep 30 more days", or after the start time once the plan is shared (slice 3). From that moment nobody can open it. The daily job then removes it, within a day |
 | A login that never entered its code | Older than 1 day, removed by the daily job |
 | Emails in Supabase Auth's own log, `auth.audit_log_entries` | At once with the account, and otherwise older than 1 day, removed by the daily job |
 | Emails in the login service's own server logs | Not by us. AHA's code never logs an email, but Supabase Auth does. How long they are kept online is **not known yet** |
@@ -1053,7 +1220,7 @@ This is our reading, not legal advice.
 | Nothing matches | What the cheapest outing costs, or which stop has no places or known prices | Change the stops or the price |
 | A travel time is missing | That place is left out | The import stops before this can happen |
 | A friend answers as the wrong person | The organizer sees "answer changed" | The organizer undoes it, or the friend answers again |
-| Plan becomes final while a friend's page is open | "Responses are closed" | The page reloads |
+| Plan becomes final while a friend's page is open | The final outing, after the next tap | The database refuses the answer, and the page loads again |
 | Google fails or hits its limit | "Rating unavailable", never 0 stars | Works again later; the fair order is unaffected |
 | Map doesn't load | A blank map; the list still works | Nothing to do |
 | Expo Go moves to a newer SDK | The project won't open on the iPhone | Upgrade, or install with Xcode |
