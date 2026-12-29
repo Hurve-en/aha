@@ -1,0 +1,28 @@
+name: iPhone screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [laptop/cloud-iphone]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    # A standard runner, free for public repos. Never use a label that ends in -large or -xlarge: those cost money.
+    # https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Show the installed Xcode and simulators
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
