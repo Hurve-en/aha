@@ -49,38 +49,37 @@ const kinds = [
       <p id="example-note" class="support">
         Example with made-up people and places. By car, without traffic. Daytime in the city often takes twice as long.
       </p>
-      <div class="scroller">
-        <table aria-labelledby="example" aria-describedby="example-note">
-          <thead>
-            <tr>
-              <th class="far" scope="col">
+      <table role="table" aria-labelledby="example" aria-describedby="example-note">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th class="far" scope="col" role="columnheader">
                 <span class="tag">Much farther</span>
                 <span class="longest">{longest.far}</span>
                 <span class="unit">min, Bea's travel</span>
               </th>
-              <th class="middle" scope="col"><span class="visually-hidden">Friend</span></th>
-              <th class="fair" scope="col">
+              <th class="middle" scope="col" role="columnheader"><span class="visually-hidden">Friend</span></th>
+              <th class="fair" scope="col" role="columnheader">
                 <span class="tag fairest">Fairest</span>
                 <span class="longest">{longest.fair}</span>
                 <span class="unit">min, Bea's travel</span>
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {
               friends.map(({ name, person, far, fair }, row) => (
-                <tr>
-                  <td class="far">
+                <tr role="row">
+                  <td role="cell" class="far">
                     <span class="travel">
                       <span class="bar" style={barStyle(far, row)} />
                       <b>{far}<span class="visually-hidden"> minutes</span></b>
                     </span>
                   </td>
-                  <th class="middle" scope="row">
+                  <th class="middle" scope="row" role="rowheader">
                     <Face person={person} class="face" />
                     {name}
                   </th>
-                  <td class="fair">
+                  <td role="cell" class="fair">
                     <span class="travel">
                       <span class="bar" style={barStyle(fair, row)} />
                       <b>{fair}<span class="visually-hidden"> minutes</span></b>
@@ -89,19 +88,18 @@ const kinds = [
                 </tr>
               ))
             }
-            <tr class="stop">
-              <td class="far">Puso Diner</td>
-              <th class="middle" scope="row">Dinner</th>
-              <td class="fair">Tatlong Kanto Grill</td>
+            <tr role="row" class="stop">
+              <td role="cell" class="far">Puso Diner</td>
+              <th class="middle" scope="row" role="rowheader">Dinner</th>
+              <td role="cell" class="fair">Tatlong Kanto Grill</td>
             </tr>
-            <tr class="stop games">
-              <td class="far">Kwadrado Karaoke<span class="price">Up to ₱300 each in total</span></td>
-              <th class="middle" scope="row">Games</th>
-              <td class="fair">Bilog Bowling<span class="price">Up to ₱450 each in total</span></td>
+            <tr role="row" class="stop games">
+              <td role="cell" class="far">Kwadrado Karaoke<span class="price">Up to ₱300 each in total</span></td>
+              <th class="middle" scope="row" role="rowheader">Games</th>
+              <td role="cell" class="fair">Bilog Bowling<span class="price">Up to ₱450 each in total</span></td>
             </tr>
           </tbody>
-        </table>
-      </div>
+      </table>
       <div class="reason">
         <p>
           Kim, Jomar, Aya, Nico and Bea want dinner, then games, for up to ₱500 each.{' '}
@@ -261,16 +259,12 @@ const kinds = [
   }
 
   /* The comparison: two outings, with the friends in the middle.
-     With very large text on a phone it scrolls sideways instead of breaking words. */
-  .scroller {
-    position: relative;
-    margin-top: var(--space-md);
-    overflow-x: auto;
-  }
-
+     The roles in the HTML repeat what a table already says, because the layout for large text
+     changes "display", and some browsers then stop treating it as a table. */
   table {
+    position: relative;
     width: 100%;
-    min-width: 18rem;
+    margin-top: var(--space-md);
     border-spacing: 0;
     table-layout: fixed;
   }
@@ -437,7 +431,7 @@ const kinds = [
   }
 
   .badge {
-    display: grid;
+    display: inline-grid;
     place-items: center;
     min-width: var(--size-badge);
     height: var(--size-badge);
@@ -482,6 +476,91 @@ const kinds = [
   dl > div {
     padding-block: var(--space-md);
     border-top: 1.5px solid var(--color-divider);
+  }
+
+  /* Large text or zoom on a phone (19em is 304 px at normal size).
+     Each friend's name goes above the two bars, so both outings stay in view. */
+  @media (max-width: 19em) {
+    h2 {
+      font-size: min(1.75rem, 11vw);
+    }
+
+    .sheet {
+      padding-inline: var(--space-md);
+    }
+
+    table,
+    thead,
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .far,
+    .fair {
+      padding-inline: var(--space-xs);
+    }
+
+    thead .middle {
+      position: absolute;
+    }
+
+    tbody .middle {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      width: auto;
+      background: var(--color-restaurant);
+    }
+
+    thead .far {
+      border-radius: var(--radius-card) 0 0;
+    }
+
+    thead .fair {
+      border-radius: 0 var(--radius-card) 0 0;
+    }
+
+    .tag {
+      padding-inline: 6px;
+    }
+
+    .longest {
+      font-size: min(4.75rem, 30vw);
+    }
+
+    .stop .middle {
+      padding-bottom: 0;
+      color: inherit;
+    }
+
+    .stop :is(.far, .fair) {
+      padding-top: var(--space-xs);
+      font-size: min(1rem, 7.2vw);
+    }
+
+    .games .middle {
+      background: var(--color-games);
+    }
+
+    .games .far {
+      border-radius: 0 0 0 var(--radius-card);
+    }
+
+    .games .fair {
+      border-radius: 0 0 var(--radius-card);
+    }
+
+    .steps > li {
+      display: block;
+    }
+
+    .kinds li {
+      flex-wrap: wrap;
+    }
   }
 
   /* In em, so that a visitor's larger text gets the narrower layout */
