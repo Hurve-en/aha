@@ -117,10 +117,40 @@ test('home and privacy are built', () => {
   assert.ok(names.includes('privacy.html'));
 });
 
-test('the site has no JavaScript and loads nothing from outside', () => {
-  assert.deepEqual(read(/\.[cm]?js$/), []);
-  for (const [name, text] of read(/\.(html|svg)$/)) assert.deepEqual(htmlProblems(text), [], name);
+const FRIEND_PAGE = 'r.html';
+
+/** The one backend that the friend's page may call. It says so itself, and the browser refuses every other address. */
+const backendOf = (html) => html.match(/connect-src (https:\/\/[^\s;"\/]+|http:\/\/(?:localhost|127\.0\.0\.1):\d+)[;"]/)?.[1] ?? 'no backend';
+
+test('only the friend page runs a script, its own, and no page loads anything from outside', () => {
+  const [[, friendPage]] = read(/^r\.html$/);
+  const scripts = read(/\.[cm]?js$/);
+  assert.equal(scripts.length, 1);
+  const [[scriptName, script]] = scripts;
+  const ownScript = `<script type="module" src="/${scriptName}"></script>`;
+  assert.equal(friendPage.split(ownScript).length, 2, `${FRIEND_PAGE} has its own script once`);
+  assert.match(friendPage, /http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self';/);
+
+  const backend = backendOf(friendPage);
+  assert.ok(!isOutside(script.replaceAll(backend, '')), 'the script has an outside address');
+  for (const [name, text] of read(/\.(html|svg)$/)) {
+    const allowed = name === FRIEND_PAGE ? text.replace(ownScript, '').replaceAll(backend, '') : text;
+    assert.deepEqual(htmlProblems(allowed), [], name);
+  }
   for (const [name, text] of read(/\.css$/)) assert.deepEqual(cssProblems(text), [], name);
+});
+
+test("T20: the friend's page is the same for everyone, and search engines and referrers get nothing", () => {
+  const [[, html]] = read(/^r\.html$/);
+  assert.match(html, /<title>Which places work for you\? AHA<\/title>/);
+  assert.match(html, /<meta name="robots" content="noindex"/);
+  assert.match(html, /<meta name="referrer" content="no-referrer"/);
+  assert.match(readFileSync(new URL('_headers', dist), 'utf8'), /^\/r\n {2}Referrer-Policy: no-referrer\n {2}X-Robots-Tag: noindex\n/);
+});
+
+test('T40: the friend page has the OpenStreetMap credit with its link', () => {
+  const [[, html]] = read(/^r\.html$/);
+  assert.match(html, /<a[^>]* href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>© OpenStreetMap contributors<\/a>/);
 });
 
 test('no page links to an app store', () => {
