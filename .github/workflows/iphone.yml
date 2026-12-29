@@ -1,0 +1,122 @@
+name: iPhone screenshots
+
+# Opens the app in an iPhone Simulator, goes through the main screens with made-up friends and saves a picture of each.
+# The pictures are in the "screenshots" file at the bottom of a finished run. See tools/iphone/.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    # A standard runner, free for public repos. Never use a label that ends in -large or -xlarge: those cost money.
+    # https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        # Also fails when a command before a "|" fails.
+        shell: bash
+    env:
+      # tools/iphone/server.ts, not a real project. The key is made up.
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:55321
+      EXPO_PUBLIC_SUPABASE_KEY: made-up-key
+      EXPO_NO_TELEMETRY: 1
+      SCREENSHOTS: ${{ github.workspace }}/out/screenshots
+      LOGS: ${{ github.workspace }}/out/logs
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Start the made-up server
+        run: |
+          mkdir -p "$SCREENSHOTS" "$LOGS"
+          nohup node tools/iphone/server.ts > "$LOGS/server.log" 2>&1 &
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null "$EXPO_PUBLIC_SUPABASE_URL/rest/v1/areas"
+
+      - name: Start a new iPhone
+        timeout-minutes: 10
+        run: |
+          { xcodebuild -version; xcrun simctl list devices available; } | tee "$LOGS/versions.txt"
+          # A connected keyboard keeps the one on the screen, and its first-time tips, out of the pictures.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool true
+          iphone=$(xcrun simctl create aha com.apple.CoreSimulator.SimDeviceType.iPhone-17)
+          echo "IPHONE=$iphone" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$iphone" -b
+
+      # Expo installs its own Expo Go. "--no-dev" leaves out the developer messages that can cover a screen.
+      - name: Open the app in Expo Go
+        working-directory: apps/mobile
+        run: nohup npx expo start --ios --localhost --no-dev > "$LOGS/expo.log" 2>&1 &
+
+      - name: Build the walk through the screens
+        timeout-minutes: 10
+        run: >
+          xcodebuild build-for-testing -project tools/iphone/WalkThrough.xcodeproj -scheme WalkThrough
+          -destination "id=$IPHONE" -derivedDataPath "$RUNNER_TEMP/walk" > "$LOGS/build.log" 2>&1
+          || { grep -E "error:|FAILED" "$LOGS/build.log"; exit 1; }
+      - run: cp "$RUNNER_TEMP"/walk/Build/Products/*.xctestrun "$LOGS/"
+
+      - name: Wait until Expo has sent the app
+        if: ${{ !cancelled() && env.IPHONE }}
+        timeout-minutes: 12
+        run: |
+          until grep -q "Bundled" "$LOGS/expo.log"; do
+            if grep -qE "Bundling failed|CommandError" "$LOGS/expo.log" || ! pgrep -f "expo start" > /dev/null; then
+              cat "$LOGS/expo.log"
+              exit 1
+            fi
+            sleep 3
+          done
+          cat "$LOGS/expo.log"
+
+      # A new iPhone is busy for its first minutes, and then apps open too slowly for the test.
+      # The load starts above 200 and was about 100 when the app opened well.
+      - name: Wait until the Mac is less busy
+        run: |
+          for _ in {1..24}; do
+            load=$(sysctl -n vm.loadavg | awk '{ print $2 }')
+            echo "$load" | tee -a "$LOGS/load.txt"
+            if awk "BEGIN { exit !($load < 110) }"; then break; fi
+            sleep 10
+          done
+
+      - name: Go through the screens
+        timeout-minutes: 15
+        run: >
+          TEST_RUNNER_SCREENSHOTS="$SCREENSHOTS"
+          xcodebuild test-without-building -project tools/iphone/WalkThrough.xcodeproj -scheme WalkThrough
+          -destination "id=$IPHONE" -derivedDataPath "$RUNNER_TEMP/walk" -resultBundlePath "$LOGS/walk.xcresult"
+          2>&1 | tee "$LOGS/walk.log"
+
+      - name: Save what the iPhone shows and says
+        if: ${{ always() && env.IPHONE }}
+        run: |
+          xcrun simctl io "$IPHONE" screenshot "$LOGS/end.png" || true
+          xcrun simctl spawn "$IPHONE" log show --last 20m --style compact --predicate 'process == "Expo Go"' | tail -n 5000 > "$LOGS/iphone.log" || true
+          cp -R ~/Library/Logs/DiagnosticReports "$LOGS/crashes" || true
+          cat "$LOGS/server.log" "$LOGS/expo.log"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: out/screenshots
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: logs
+          path: out/logs
+          retention-days: 14

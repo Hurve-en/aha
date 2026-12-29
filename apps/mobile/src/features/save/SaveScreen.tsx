@@ -25,7 +25,7 @@ export function SaveScreen() {
   const { draft, email, saveError, setSaveError, startSaving } = useLoginFlow();
   const openSavedPlan = useOpenSavedPlan();
   const lastName = useLastOrganizerName();
-  const [title, setTitle] = useState(draft?.title ?? (plan.copyOf ? copyTitle(plan.copyOf.title) : undefined));
+  const [title, setTitle] = useState(draft?.title ?? (plan.copyOf ? copyTitle(plan.copyOf, plan.stops) : undefined));
   const [organizerName, setOrganizerName] = useState(draft?.organizerName ?? plan.copyOf?.organizerName);
   const [problem, setProblem] = useState<SaveProblem | null>(null);
   const [namesToFix, setNamesToFix] = useState<NameToFix[]>([]);

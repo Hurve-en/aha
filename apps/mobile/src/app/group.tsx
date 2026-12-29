@@ -9,11 +9,13 @@ import { AreaSheet } from '../features/group/AreaSheet';
 import { GroupLineUp } from '../features/group/GroupLineUp';
 import { groupProblemText } from '../features/group/names';
 import { PersonRow, type NameField } from '../features/group/PersonRow';
+import { useGoBack } from '../features/login/useGoBack';
 import { MAX_PEOPLE, usePlan, type Traveller } from '../plan';
 import { color, radius, size, space } from '../theme';
 
 export default function GroupScreen() {
   const router = useRouter();
+  const goBack = useGoBack();
   const { travellers, copyOf, isFull, groupProblem, addFriend, rename, setArea, removeFriend } = usePlan();
   const areas = useRequest(listAreas);
   const { isStacked } = usePhoneLayout();
@@ -36,7 +38,7 @@ export default function GroupScreen() {
   return (
     <Screen
       background="lilac"
-      header={<Header backBackground="ground" onBack={() => router.dismissTo('/')} />}
+      header={<Header backBackground="ground" onBack={goBack} />}
       footer={
         <Button
           label="Choose what to do"
