@@ -769,6 +769,8 @@ No paid Apple account is needed for slices 1 to 4.
 
 **The iPhone simulator is where slice 1 is checked.** It needs no Expo account or Wi-Fi setup, and reaches the Mac at `127.0.0.1`. The owner's iPhone comes after: it needs him to sign in to Expo, and Expo Go reaching the Mac over plain HTTP is **[Not verified]**. No slice 1 task waits for it.
 
+**Without a Mac:** the "iPhone screenshots" workflow on GitHub (`.github/workflows/iphone.yml`) opens the app in an iPhone simulator, goes through the slice 1 screens with made-up friends and places from `tools/iphone/server.ts`, and saves a picture of each. It is started by hand, and GitHub shows its button only once the file is on `main`. It doesn't check the database, sign-in or a real iPhone.
+
 **If Expo Go stops working:** SDK 59 is in beta, and the App Store version will follow it. Either upgrade the project, or install with Xcode and a free Apple account. [Free installs expire after 7 days](https://developer.apple.com/support/compare-memberships/). Xcode 26.5 and an iPhone simulator are on this Mac. So use only packages marked "Included in Expo Go".
 
 ## Security
