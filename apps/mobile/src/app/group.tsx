@@ -11,7 +11,7 @@ import { groupProblemText } from '../features/group/names';
 import { PersonRow, type NameField } from '../features/group/PersonRow';
 import { useGoBack } from '../features/login/useGoBack';
 import { MAX_PEOPLE, usePlan, type Traveller } from '../plan';
-import { color, radius, size, space } from '../theme';
+import { color, HELPER_MAX_SCALE, radius, size, space } from '../theme';
 
 export default function GroupScreen() {
   const router = useRouter();
@@ -64,13 +64,13 @@ export default function GroupScreen() {
       <View style={styles.sheet}>
         {copyOf ? (
           <View style={styles.copy}>
-            <Strip text="You're changing a copy. The saved plan stays the same." />
+            <Strip text="Changing a copy, not the saved plan." />
           </View>
         ) : null}
         <View style={styles.privacy}>
           <Icon name="lock-outline" color="inkMuted" small />
-          <Text variant="support" color="inkMuted" style={styles.fill}>
-            Pick an area, not an address. Friends never see where others start.
+          <Text variant="support" color="inkMuted" maxFontSizeMultiplier={HELPER_MAX_SCALE} style={styles.fill}>
+            Pick an area, not an address. Friends never see it.
           </Text>
         </View>
         {travellers.map((traveller, index) => (
@@ -93,14 +93,14 @@ export default function GroupScreen() {
             onRemove={() => removeFriend(traveller.id)}
           />
         ))}
-        <View style={styles.addRow}>
+        <View style={[styles.addRow, isStacked && styles.addRowStacked]}>
           {isFull ? (
             <Text variant="support" color="inkMuted">
               A plan can have {MAX_PEOPLE} people
             </Text>
           ) : (
             <>
-              <PressScale accessibilityRole="button" accessibilityLabel="Add a friend" onPress={addOrFinishFriend} style={styles.add}>
+              <PressScale accessibilityRole="button" accessibilityLabel="Add a friend" onPress={addOrFinishFriend} style={[styles.add, !isStacked && styles.fill]}>
                 <View style={styles.plus}>
                   <Icon name="plus" />
                 </View>
@@ -159,6 +159,7 @@ const styles = StyleSheet.create({
   privacy: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.edge, paddingBottom: 6 },
   fill: { flex: 1 },
   addRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.edge },
-  add: { flex: 1, minHeight: size.iconButton, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  addRowStacked: { flexDirection: 'column', alignItems: 'stretch', gap: space.xs },
+  add: { minHeight: size.iconButton, flexDirection: 'row', alignItems: 'center', gap: space.md },
   plus: { width: size.faceRow, alignItems: 'center' },
 });

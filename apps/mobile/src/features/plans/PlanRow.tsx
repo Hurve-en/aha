@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AnythingPicture, Icon, isAnything, isCategory, KindPicture, PressScale, Tag, Text, usePhoneLayout } from '../../components';
 import { color, radius, space } from '../../theme';
+import { isTitleOfStops } from '../save/words';
 import { deletionWords, stopsWords } from './words';
 
 type PlanRowProps = { plan: PlanSummary; now: number; onPress: () => void };
@@ -12,7 +13,8 @@ export function PlanRow({ plan, now, onPress }: PlanRowProps) {
   const { isStacked } = usePhoneLayout();
   const { categories } = plan;
   const picked = isAnything(categories) ? categories : categories.filter(isCategory);
-  const stops = stopsWords(picked, plan.budget_pesos);
+  // Under a title that already names the stops, only the price is new.
+  const stops = stopsWords(isTitleOfStops({ title: plan.title, stops: picked }) ? [] : picked, plan.budget_pesos);
   const deletion = deletionWords(plan.deletes_at, now);
   const spoken = [plan.title, plan.is_final && 'Final', stops.spoken, deletion.spoken].filter(Boolean);
 
@@ -31,7 +33,7 @@ export function PlanRow({ plan, now, onPress }: PlanRowProps) {
           </Text>
           {plan.is_final ? <Tag text="Final" icon="check" look="ink" /> : null}
         </View>
-        <Text variant="support">{stops.text}</Text>
+        {stops.text ? <Text variant="support">{stops.text}</Text> : null}
         <View style={styles.deletion}>
           {deletion.isSoon ? <Icon name="alert-circle-outline" small /> : null}
           <Text

@@ -55,9 +55,7 @@ export default function HomeScreen() {
         <Text variant="display" accessibilityRole="header" style={isCompact ? styles.compactTitle : styles.title}>
           Meet somewhere fair for everyone
         </Text>
-        <Text>
-          Add who&apos;s coming and pick what to do. AHA finds up to 5 outings in Cebu and compares everyone&apos;s travel.
-        </Text>
+        <Text>Up to 5 outings in Cebu, with everyone&apos;s travel compared.</Text>
       </View>
       {isStacked ? null : <HomePicture width={width} isCompact={isCompact || deletedNews !== null || unsaved !== null} />}
     </Screen>

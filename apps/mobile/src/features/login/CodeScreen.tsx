@@ -101,7 +101,7 @@ export function CodeScreen() {
   return (
     <FormScreen
       title="Check your email"
-      intro={`We sent a 6-digit code to ${email}. It works once, for 10 minutes.`}
+      intro={`Sent to ${email}. Works once, for 10 minutes.`}
       footer={
         isBusy || canRetry ? (
           <Button label={isBusy ? busyWords : 'Try again'} loading={isBusy} onPress={() => submit(digits)} />

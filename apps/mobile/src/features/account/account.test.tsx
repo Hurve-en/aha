@@ -48,7 +48,7 @@ const press = async (name: string) => userEvent.press(await screen.findByRole('b
 async function askToDelete() {
   await openAccount();
   await press('Delete account');
-  await screen.findByText(/^Your login, 3 saved plans/);
+  await screen.findByText(/^Deletes your login, 3 saved plans/);
 }
 /** The button in the sheet comes after the one that opened it. */
 const confirm = () => userEvent.press(screen.getAllByRole('button', { name: 'Delete account' }).at(-1)!);
@@ -133,7 +133,7 @@ test('the next account is never told that it was deleted', async () => {
   await act(async () => void (await enterCode('ben@example.com', '123456')));
   expect(await screen.findByText('ben@example.com')).toBeOnTheScreen();
   await press('Delete account');
-  await screen.findByText(/^Your login, 3 saved plans/);
+  await screen.findByText(/^Deletes your login, 3 saved plans/);
   backend.answers.delete_account = () => 'offline';
   await confirm();
   expect(await screen.findByText(/^Nothing was deleted\./)).toBeOnTheScreen();

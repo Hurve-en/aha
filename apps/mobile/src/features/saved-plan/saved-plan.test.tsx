@@ -165,10 +165,10 @@ test('one place of an outing can be declined, and the last one that fits stays',
 test('starting again asks first, then brings back every place', async () => {
   backend.answers.restore_places = () => ({ body: { ...openPlan, declined_count: 0 } });
   await openSaved(openPlan);
-  await press('Start again from the fairest');
+  await press('Start again');
   expect(await screen.findByText('Bring back all 5 declined places?')).toBeOnTheScreen();
   expect(backend.sentTo('restore_places')).toEqual([]);
-  await pressLast('Start again from the fairest');
+  await pressLast('Start again');
 
   await waitFor(() => expect(screen.queryByText('5 places declined')).toBeNull());
   expect(backend.sentTo('restore_places')).toEqual([{ p_plan_id: openPlan.id }]);
@@ -221,7 +221,7 @@ test('keeping the plan shows the new day', async () => {
   await press('Plan options');
   await press('Keep 30 more days');
 
-  expect(await screen.findByText('Kept. It will be deleted on Feb 20.')).toBeOnTheScreen();
+  expect(await screen.findByText('Kept until Feb 20.')).toBeOnTheScreen();
 });
 
 test('deleting asks first, stays open when it fails, and then goes back', async () => {
@@ -321,7 +321,7 @@ test('a copy never replaces an unsaved plan without asking', async () => {
 test('a plan that was just saved says until when, and empties the form', async () => {
   await openSaved(openPlan, { form: samplePlan, isJustSaved: true });
 
-  expect(await screen.findByText('Saved. It will be deleted on Jan 27.')).toBeOnTheScreen();
+  expect(await screen.findByText('Saved until Jan 27.')).toBeOnTheScreen();
   expect(celebration()).not.toBeNull();
   await act(() => router.back());
   expect(await screen.findByText(/^Form: You undefined; /)).toBeOnTheScreen();
@@ -330,7 +330,7 @@ test('a plan that was just saved says until when, and empties the form', async (
 test('the faces are glad only until the first change to the plan', async () => {
   backend.answers.decline_places = () => ({ body: onlySecond });
   await openSaved(openPlan, { form: samplePlan, isJustSaved: true });
-  await screen.findByText(/^Saved\./);
+  await screen.findByText(/^Saved until/);
 
   await press('None of these, see more');
 

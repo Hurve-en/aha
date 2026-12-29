@@ -76,7 +76,7 @@ function RemoveSheet({ unsaved, onRemoved, onKeep }: { unsaved: UnsavedPlan; onR
   return (
     <Sheet
       question={`Remove “${unsaved.title}”?`}
-      body="It isn't saved, so it will be gone from this phone. This can't be undone."
+      body="It isn't saved, so you can't get it back."
       onKeep={onKeep}
       busy={isBusy}
       error={hasFailed ? failureText({ kind: 'phone_storage' }, "We couldn't remove the plan") : null}

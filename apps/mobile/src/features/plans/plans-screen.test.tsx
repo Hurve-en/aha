@@ -22,7 +22,6 @@ jest.mock('expo-secure-store', () => ({
 }));
 
 const NOW = Date.parse('2026-12-28T12:00:00+08:00');
-const TOP_LINE = "Plans are deleted 30 days after their last change. Opening one doesn't count.";
 const FAILED = "We couldn't get your saved plans";
 const LOADING = 'Loading your saved plans';
 
@@ -105,9 +104,8 @@ test('lists the plans in the order the backend gives, asking once', async () => 
   answer(titles.map((title) => planOf({ id: title, title })));
   await openPlans();
 
-  expect(await screen.findByText(TOP_LINE)).toBeOnTheScreen();
   expect(screen.getByRole('header', { name: 'Saved plans' })).toBeOnTheScreen();
-  const rows = await screen.findAllByRole('button', { name: /Will be deleted/ });
+  const rows = await screen.findAllByRole('button', { name: /Saved until/ });
   expect(rows.map(({ props }) => props.accessibilityLabel.split('.')[0])).toEqual(titles);
   expect(timesAsked()).toBe(1);
 });
@@ -116,12 +114,12 @@ test('a row shows and says the title, stops, price and date, and Final only on a
   await openPlans();
 
   const final = await screen.findByRole('button', {
-    name: 'Sample Birthday. Final. Malls, then Cafes, then Games, up to 1,500 pesos each. Will be deleted on January 27.',
+    name: 'Sample Birthday. Final. Malls, then Cafes, then Games, up to 1,500 pesos each. Saved until January 27.',
   });
   expect(within(final).getByText('Sample Birthday')).toBeOnTheScreen();
   expect(within(final).getByText('Final')).toBeOnTheScreen();
   expect(within(final).getByText('Malls, then Cafes, then Games, up to ₱1,500 each')).toBeOnTheScreen();
-  expect(within(final).getByText('Will be deleted on Jan 27')).toBeOnTheScreen();
+  expect(within(final).getByText('Saved until Jan 27')).toBeOnTheScreen();
   expect(within(button(/^Sample Saturday\. Malls/)).queryByText('Final')).toBeNull();
 });
 
@@ -131,20 +129,20 @@ test('only a plan with 3 days or less left has a bold date', async () => {
 
   const fontOf = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style).fontFamily;
   await screen.findByText('Beaches, free only');
-  expect(fontOf('Will be deleted in 2 days, on Dec 30')).toMatch(/Bold/);
-  expect(fontOf('Will be deleted on Jan 27')).not.toMatch(/Bold/);
+  expect(fontOf('Saved 2 more days, until Dec 30')).toMatch(/Bold/);
+  expect(fontOf('Saved until Jan 27')).not.toMatch(/Bold/);
 });
 
 test('a plan whose time ends while the list is open is not promised any more days', async () => {
   answer([planOf({ title: 'Short trip', deletes_at: '2026-12-28T12:00:30+08:00' })]);
   jest.useFakeTimers({ now: NOW });
   await openPlans();
-  expect(await screen.findByText('Will be deleted today, on Dec 28')).toBeOnTheScreen();
+  expect(await screen.findByText('Saved until today, Dec 28')).toBeOnTheScreen();
 
   await act(async () => jest.advanceTimersByTime(60_000));
 
   expect(screen.getByText('Deleted on Dec 28')).toBeOnTheScreen();
-  expect(screen.queryByText(/Will be deleted/)).toBeNull();
+  expect(screen.queryByText(/Saved until/)).toBeNull();
 });
 
 test('a kind of stop from a newer backend does not break the list', async () => {
@@ -195,7 +193,6 @@ test('says that it is loading, without rows to tap', async () => {
   await openPlans();
 
   expect(screen.getByLabelText(LOADING)).toBeOnTheScreen();
-  expect(screen.getByText(TOP_LINE)).toBeOnTheScreen();
   expect(screen.getAllByRole('button')).toHaveLength(2);
 });
 
@@ -417,7 +414,7 @@ test.each([
   await openPlans();
 
   await screen.findByText(title);
-  for (const words of [title, 'Final', /^Malls, then/, /^Will be deleted/, TOP_LINE]) {
+  for (const words of [title, 'Final', /^Malls, then/, /^Saved 2 more days/]) {
     expect(screen.getByText(words).props.numberOfLines).toBeUndefined();
   }
 });

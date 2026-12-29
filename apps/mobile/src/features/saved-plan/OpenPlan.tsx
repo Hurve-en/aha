@@ -40,7 +40,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
   const [isLast, setIsLast] = useState(false);
   const { plan, setPlan, version, notice, setNotice, running, failure, setFailure, isGone, show, start } = usePlanChanges(
     opened,
-    isJustSaved ? { text: `Saved. It will be deleted on ${deletionDay(opened)}.`, icon: 'check' } : null,
+    isJustSaved ? { text: `Saved until ${deletionDay(opened)}.`, icon: 'check' } : null,
     () => {
       setAsking(null);
       setIsLast(false);
@@ -103,7 +103,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
       onDone: (kept) => {
         ask(null);
         setPlan({ ...plan, deletes_at: kept.deletes_at });
-        setNotice({ text: `Kept. It will be deleted on ${deletionDay(kept)}.`, icon: 'check' });
+        setNotice({ text: `Kept until ${deletionDay(kept)}.`, icon: 'check' });
       },
     });
 
@@ -162,14 +162,14 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
             <>
               <OptionRow
                 label="Change people or stops"
-                detail="Makes a copy. This plan stays as it is."
+                detail="Makes a copy. This plan stays."
                 busy={running === 'copy'}
                 disabled={base.busy}
                 onPress={makeCopy}
               />
               {declinedCount > 0 && !final ? (
                 <OptionRow
-                  label="Start again from the fairest"
+                  label="Start again"
                   detail={`Brings back ${declinedCount === 1 ? 'the declined place' : `all ${declinedCount} declined places`}.`}
                   disabled={base.busy}
                   onPress={() => ask({ about: 'startAgain' })}
@@ -177,7 +177,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
               ) : null}
               <OptionRow
                 label="Keep 30 more days"
-                detail={`Now it will be deleted on ${deletionDay(plan)}.`}
+                detail={`Saved until ${deletionDay(plan)}.`}
                 busy={running === 'keep'}
                 disabled={base.busy}
                 onPress={keep}
@@ -198,7 +198,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
           question: startAgainQuestion(declinedCount),
           body: "You'd have to decline them again.",
           keepLabel: 'Keep my list',
-          children: <Button label="Start again from the fairest" loading={base.busy} onPress={startAgain} />,
+          children: <Button label="Start again" loading={base.busy} onPress={startAgain} />,
         };
       case 'delete':
         return {
@@ -226,7 +226,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
         return {
           ...base,
           question: "Which place doesn't work?",
-          body: "It won't come back in this plan, unless you undo it or start again from the fairest.",
+          body: "You can bring it back later.",
           keepLabel: asking.outing.stops.length === 2 ? 'Keep both' : `Keep all ${asking.outing.stops.length}`,
           children: asking.outing.stops.map((stop, index) => (
             <View key={stop.id} style={[styles.place, isStacked && styles.stackedPlace, { backgroundColor: color[stop.category] }]}>
@@ -295,7 +295,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
           title="Nothing fits any more"
           body={failure && !asking ? `${failure.words.title}. ${failure.words.body}` : 'Places may have closed or changed their price.'}
           onBack={goBack}
-          buttons={declinedCount > 0 ? [{ label: 'Start again from the fairest', onPress: () => ask({ about: 'startAgain' }) }, ...otherWays] : otherWays}
+          buttons={declinedCount > 0 ? [{ label: 'Start again', onPress: () => ask({ about: 'startAgain' }) }, ...otherWays] : otherWays}
         />
         {questions}
       </>
@@ -331,7 +331,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
                 />
                 {failureOf('undo')}
                 <View style={styles.centred}>
-                  <Link label="Start again from the fairest" onPress={() => ask({ about: 'startAgain' })} />
+                  <Link label="Start again" onPress={() => ask({ about: 'startAgain' })} />
                 </View>
               </>
             ) : null}

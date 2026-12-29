@@ -32,7 +32,6 @@ export function EmailScreen() {
   return (
     <FormScreen
       title="Your email"
-      intro="Where should we send your code?"
       footer={<Button label={failure && !isInvalid ? 'Try again' : 'Send code'} loading={isBusy} onPress={() => submit(typed)} />}
     >
       {failure && !isInvalid ? <ErrorBox {...loginErrorText(failure, "We couldn't send your code", draft !== null)} /> : null}
@@ -56,7 +55,7 @@ export function EmailScreen() {
         onSubmitEditing={({ nativeEvent }) => submit(nativeEvent.text)}
       />
       <Text variant="support" color="inkMuted">
-        We&apos;ll email you a 6-digit code. If you&apos;re new, this also makes your account.
+        New here? This also makes your account.
       </Text>
     </FormScreen>
   );

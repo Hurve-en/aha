@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { color, radius, size, space, type Color } from '../theme';
+import { color, HELPER_MAX_SCALE, radius, size, space, type Color } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { PressScale } from './PressScale';
 import { Text } from './Text';
@@ -44,7 +44,7 @@ export function Button({
   return (
     <View style={styles.group}>
       {disabledReason ? (
-        <Text variant="support" weight="bold" style={styles.centred}>
+        <Text variant="support" weight="bold" maxFontSizeMultiplier={HELPER_MAX_SCALE} style={styles.centred}>
           {disabledReason}
         </Text>
       ) : null}

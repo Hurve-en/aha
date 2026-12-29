@@ -129,7 +129,7 @@ test('lists 5 places in the order of the answer, honest about traffic without a 
   expect(title('3 fair places, 2 much farther')).toBeOnTheScreen();
   expect(screen.getByText('Restaurants · 4 people')).toBeOnTheScreen();
   expect(screen.getByText('Fairest means the longest trip is the shortest.')).toBeOnTheScreen();
-  expect(screen.getByText('By car, without traffic. Daytime in the city often takes twice as long.')).toBeOnTheScreen();
+  expect(screen.getByText('By car, without traffic. Daytime is often double.')).toBeOnTheScreen();
   expect(cards()).toHaveLength(5);
   expect(within(card(0)).getByText('Sample Grill')).toBeOnTheScreen();
   expect(within(card(4)).getByText('Hill View')).toBeOnTheScreen();
@@ -181,14 +181,14 @@ test('says what the price and the times leave out', async () => {
   answerWith(fiveOutings);
   await openResults(threeStopPlan);
 
-  expect(screen.getByText("Fares and ferries aren't in the price. The trip home isn't counted.")).toBeOnTheScreen();
+  expect(screen.getByText("Fares, ferries and the trip home aren't counted.")).toBeOnTheScreen();
 });
 
 test('with one stop there is no trip home to mention', async () => {
   answerWith(fivePlaces);
   await openResults(placePlan);
 
-  expect(screen.getByText("Fares and ferries aren't in the price.")).toBeOnTheScreen();
+  expect(screen.getByText('Fares and ferries not included.')).toBeOnTheScreen();
 });
 
 test('Games and activities say which kind each place is', async () => {
@@ -603,7 +603,7 @@ test('with 2 outings shows exactly 2, why there are no more, and how many places
   expect(title('2 fair outings')).toBeOnTheScreen();
   expect(screen.getByText('Malls, then Cafes, up to ₱500 each · 4 people')).toBeOnTheScreen();
   expect(cards()).toHaveLength(2);
-  expect(screen.getByText("That's every starting place that fits, each with its quickest outing.")).toBeOnTheScreen();
+  expect(screen.getByText('Quickest outing from each starting place that fits.')).toBeOnTheScreen();
   expect(screen.getByText('6 places left out, price unknown')).toBeOnTheScreen();
 
   const link = screen.getByRole('button', { name: 'Change what to do' });
@@ -617,8 +617,8 @@ test('with 1 outing, says there is nothing to compare and calls nothing fairest'
   await openResults(twoStopPlan);
 
   expect(title('1 outing found')).toBeOnTheScreen();
-  expect(screen.getByText('Only 1 starting place fits, so we show its quickest outing.')).toBeOnTheScreen();
-  expect(screen.getByText("That's every starting place that fits.")).toBeOnTheScreen();
+  expect(screen.getByText('The quickest outing that fits.')).toBeOnTheScreen();
+  expect(screen.queryByText(/each starting place/)).toBeNull();
   expect(screen.queryByText('Fairest')).toBeNull();
   expect(screen.queryByText(/left out/)).toBeNull();
 });
@@ -638,7 +638,7 @@ test('price too low: names the cheapest, and one tap allows it', async () => {
   await openResults(lowPricePlan);
 
   expect(title('No outing for ₱119 or less each')).toBeOnTheScreen();
-  expect(screen.getByText(/^The cheapest one we know with these stops is up to ₱120 each in total\./)).toBeOnTheScreen();
+  expect(screen.getByText('The cheapest we know is up to ₱120 each in total.')).toBeOnTheScreen();
   expect(cards()).toHaveLength(0);
 
   answerWith(fiveOutings);
@@ -673,7 +673,7 @@ test('free only, with one stop, has its own words', async () => {
   await openResults({ ...placePlan, priceText: '0' });
 
   expect(title('No free place')).toBeOnTheScreen();
-  expect(screen.getByText(/^The cheapest one we know is up to ₱120\./)).toBeOnTheScreen();
+  expect(screen.getByText('The cheapest we know is up to ₱120.')).toBeOnTheScreen();
 });
 
 test('no known price: names the stop, and removing the price searches again', async () => {
@@ -716,7 +716,7 @@ test('anything: names the kind of each place, and never says these are all the p
     expect.stringContaining('Cafe.'),
     expect.stringContaining('Karaoke.'),
   ]);
-  expect(screen.getByText("That's the fairest place of each kind that fits.")).toBeOnTheScreen();
+  expect(screen.getByText('The fairest place of each kind.')).toBeOnTheScreen();
   expect(screen.queryByText(/undefined/)).toBeNull();
 });
 
@@ -725,7 +725,7 @@ test('anything: one result is not called the only place', async () => {
   await openResults({ ...samplePlan, stops: ['anything'] });
 
   expect(title('1 place found')).toBeOnTheScreen();
-  expect(screen.getByText("Only 1 kind of place fits, so there's nothing to compare.")).toBeOnTheScreen();
+  expect(screen.getByText('Only 1 kind of place fits.')).toBeOnTheScreen();
 });
 
 test('anything: an empty answer reads as English', async () => {
@@ -733,7 +733,7 @@ test('anything: an empty answer reads as English', async () => {
   await openResults({ ...samplePlan, stops: ['anything'], priceText: '300' });
 
   expect(title('No known prices')).toBeOnTheScreen();
-  expect(screen.getByText(/Remove it to see places\.$/)).toBeOnTheScreen();
+  expect(screen.getByText('Unknown prices are left out. Remove your price to see them.')).toBeOnTheScreen();
 });
 
 test('when one stop has no places and another no prices, only the stop without places is named', async () => {
@@ -758,7 +758,6 @@ test.each([
   await openResults(plan);
 
   expect(title(`Finding fair ${what}`)).toBeOnTheScreen();
-  expect(screen.getByText('Checking how far everyone travels')).toBeOnTheScreen();
   expect(cards()).toHaveLength(0);
   expect(screen.queryByText(/^\d$/, { includeHiddenElements: true })).toBeNull();
 

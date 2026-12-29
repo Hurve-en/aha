@@ -24,9 +24,6 @@ export function Loading({ title, peopleCount, onBack }: { title: string; peopleC
         <Text variant="title" accessibilityRole="header">
           {title}
         </Text>
-        <Text variant="support" weight="bold" accessibilityLiveRegion="polite">
-          Checking how far everyone travels
-        </Text>
         <View style={styles.cards} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           {CARDS.map((height, index) => (
             <View key={index} style={[styles.card, { height }]}>

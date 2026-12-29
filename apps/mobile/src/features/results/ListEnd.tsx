@@ -20,15 +20,13 @@ type ListEndProps = {
 /** Under the last card: why there are no more results, and what the price and times leave out. */
 export function ListEnd({ resultCount, stopCount, leftOut, isForAnything, hasCredit, onChangeChoice }: ListEndProps) {
   const isOneStop = stopCount === 1;
-  const eachQuickest = resultCount > 1 ? ', each with its quickest outing' : '';
-
-  const everyPlace = isForAnything ? "That's the fairest place of each kind that fits." : "That's every place that fits.";
+  const everyPlace = isForAnything ? "The fairest place of each kind." : "That's every place that fits.";
 
   return (
     <View style={styles.end}>
-      {resultCount < MAX_RESULTS ? (
+      {resultCount > 1 && resultCount < MAX_RESULTS ? (
         <Text variant="support" color="inkMuted">
-          {isOneStop ? everyPlace : `That's every starting place that fits${eachQuickest}.`}
+          {isOneStop ? everyPlace : 'Quickest outing from each starting place that fits.'}
         </Text>
       ) : null}
       {leftOut > 0 ? (
@@ -40,7 +38,7 @@ export function ListEnd({ resultCount, stopCount, leftOut, isForAnything, hasCre
         </View>
       ) : null}
       <Text variant="support" color="inkMuted">
-        {`Fares and ferries aren't in the price.${isOneStop ? '' : " The trip home isn't counted."}`}
+        {isOneStop ? 'Fares and ferries not included.' : "Fares, ferries and the trip home aren't counted."}
       </Text>
       {hasCredit ? <Credit /> : null}
     </View>
