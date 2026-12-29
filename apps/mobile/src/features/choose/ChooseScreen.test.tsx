@@ -502,19 +502,23 @@ test('Back works even when a link opened this screen first', async () => {
 });
 
 test.each([
-  [false, 1],
-  [true, 0],
-])('with Reduce Motion %s, picking a stop makes its picture pop %s times, and putting it back never does', async (isReduced, pops) => {
+  [false, /^Malls/, 1],
+  [false, /^Anything$/, 1],
+  [true, /^Malls/, 0],
+  [true, /^Anything$/, 0],
+])('with Reduce Motion %s, picking %s makes its picture hop %s times, and putting it back never does', async (isReduced, name, hops) => {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(isReduced);
   answer(categories);
-  await openAt('/choose', { ...samplePlan, stops: [] });
+  const app = await openAt('/choose', { ...samplePlan, stops: [] });
   await choicesLoaded();
-  const spring = jest.spyOn(Animated, 'spring');
+  const halfWayUp = (value: Animated.Value) => ({ start: () => value.setValue(0.5) }) as Animated.CompositeAnimation;
+  const spring = jest.spyOn(Animated, 'spring').mockImplementation((value) => halfWayUp(value as Animated.Value));
 
-  await userEvent.press(stop(/^Malls/));
-  expect(stop(/^Malls/)).toBeChecked();
-  expect(spring).toHaveBeenCalledTimes(pops);
+  await userEvent.press(stop(name));
+  expect(stop(name)).toBeChecked();
+  expect(spring).toHaveBeenCalledTimes(hops);
+  expect(JSON.stringify(app.toJSON()).split('"translateY":-4').length - 1).toBe(hops);
 
-  await userEvent.press(stop(/^Malls/));
-  expect(spring).toHaveBeenCalledTimes(pops);
+  await userEvent.press(stop(name));
+  expect(spring).toHaveBeenCalledTimes(hops);
 });

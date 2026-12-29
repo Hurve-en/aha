@@ -49,10 +49,11 @@ test('a plan with only kinds this version does not know still reads well', async
   expect(screen.getByText('Up to ₱500 each')).toBeOnTheScreen();
 });
 
-test('an Anything plan says so, and draws a picture that is not one kind', async () => {
+test('an Anything plan says so, and draws its own picture instead of a kind', async () => {
   await renderRow({ title: 'Sample', categories: ['anything'], budget_pesos: 500 });
   expect(screen.getByText('Anything, up to ₱500 each')).toBeOnTheScreen();
-  expect(kindsDrawn((kind) => shapes.kinds[kind].svg).length).toBeGreaterThan(1);
+  expect(drawing()).toContain(JSON.stringify(shapes.kinds.anything.svg).slice(1, -1));
+  expect(kindsDrawn((kind) => shapes.kinds[kind].svg)).toEqual([]);
 });
 
 test.each<[title: string, categories: PlanSummary['categories'], budget: number | null, text: string | null, spoken: string]>([
