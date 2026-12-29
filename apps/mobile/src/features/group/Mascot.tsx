@@ -22,8 +22,8 @@ type BodyProps = {
   reaction: Reaction;
   /** Kept outside, so that a neighbour can make it lean too. */
   tilt: Animated.Value;
-  /** The first frame of the screen is drawn, so it can pop up. */
-  isDrawn: boolean;
+  /** It stays hidden until then. */
+  canRise: boolean;
   isIdling: boolean;
   isReduced: boolean;
   onLean: (middle: number) => void;
@@ -75,7 +75,7 @@ function FaceInMood({ index, size }: { index: number; size: number }) {
 
 /** Everything that moves. A new mood doesn't draw it again, because that could put it back for a frame in the middle of a hop. */
 const Body = memo(function Body(props: BodyProps) {
-  const { index, left, bottom, size, middle, reaction, tilt, isDrawn, isIdling, isReduced, onLean, onTouch } = props;
+  const { index, left, bottom, size, middle, reaction, tilt, canRise, isIdling, isReduced, onLean, onTouch } = props;
   const arrival = useAnimatedValue(0);
   const breath = useAnimatedValue(0);
   const lift = useAnimatedValue(0);
@@ -90,7 +90,7 @@ const Body = memo(function Body(props: BodyProps) {
       arrival.setValue(1);
       return;
     }
-    if (!isDrawn) return;
+    if (!canRise) return;
     const popUp = Animated.timing(arrival, {
       toValue: 1,
       ...inTurn(index * RISE_STEP_MS, RISE_MS, RISE),
@@ -98,7 +98,7 @@ const Body = memo(function Body(props: BodyProps) {
     });
     popUp.start();
     return () => popUp.stop();
-  }, [arrival, index, isDrawn, isReduced]);
+  }, [arrival, index, canRise, isReduced]);
 
   useEffect(() => {
     if (!isIdling) return;

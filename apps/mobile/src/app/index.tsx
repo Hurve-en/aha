@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Link, Screen, Strip, Text, usePhoneLayout, type StripProps } from '../components';
 import { takeDeletedNews, type DeletedNews } from '../features/account/deletedNews';
 import { HomePicture } from '../features/group/HomePicture';
+import { useOpening } from '../features/opening/Opening';
 import { UnsavedCard, useUnsaved } from '../features/save/UnsavedCard';
 import { useSession } from '../session';
 import { space } from '../theme';
@@ -19,6 +20,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, isCompact, isStacked } = usePhoneLayout();
+  const { sheet } = useOpening();
   const { status } = useSession();
   const { unsaved, forget } = useUnsaved();
   const [deletedNews, setDeletedNews] = useState<DeletedNews | null>(null);
@@ -34,7 +36,7 @@ export default function HomeScreen() {
   return (
     <Screen
       background="lilac"
-      hasFooterSheet
+      footerSheet={sheet}
       footer={
         <>
           {deletedNews ? <Strip {...DELETED_STRIPS[deletedNews]} /> : null}

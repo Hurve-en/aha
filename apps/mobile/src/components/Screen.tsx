@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import type { ComponentProps, ReactNode } from 'react';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { color, radius, space, type Color } from '../theme';
+
+/** Moves the sheet when the app opens. */
+export type FooterSheet = Pick<ComponentProps<typeof Animated.View>, 'style' | 'onLayout'>;
 
 export type ScreenProps = {
   children: ReactNode;
@@ -14,11 +17,11 @@ export type ScreenProps = {
   /** `lilac` is for the group, such as Home and Who's coming. The footer stays white. */
   background?: Extract<Color, 'ground' | 'lilac'>;
   /** Rounds the footer's top corners and lays it over the end of the content. */
-  hasFooterSheet?: boolean;
+  footerSheet?: FooterSheet;
 };
 
 /** Keeps the header and footer inside the phone's safe areas. */
-export function Screen({ children, header, footer, scroll = true, background = 'ground', hasFooterSheet = false }: ScreenProps) {
+export function Screen({ children, header, footer, scroll = true, background = 'ground', footerSheet }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.screen, { backgroundColor: color[background] }]}>
@@ -27,24 +30,32 @@ export function Screen({ children, header, footer, scroll = true, background = '
         <ScrollView
           automaticallyAdjustKeyboardInsets
           // Content that stands on the sheet must not leave it when there is nothing to scroll.
-          alwaysBounceVertical={!hasFooterSheet}
+          alwaysBounceVertical={!footerSheet}
           contentInsetAdjustmentBehavior="never"
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[
             styles.scrollContent,
             !footer && { paddingBottom: insets.bottom },
-            hasFooterSheet && styles.underFooterSheet,
+            footerSheet && styles.underFooterSheet,
           ]}
         >
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, hasFooterSheet && styles.underFooterSheet]}>{children}</View>
+        <View style={[styles.content, footerSheet && styles.underFooterSheet]}>{children}</View>
       )}
       {footer ? (
-        <View style={[styles.footer, hasFooterSheet && styles.footerSheet, { paddingBottom: insets.bottom + space.sm }]}>
+        <Animated.View
+          onLayout={footerSheet?.onLayout}
+          style={[
+            styles.footer,
+            footerSheet && styles.footerSheet,
+            { paddingBottom: insets.bottom + space.sm },
+            footerSheet?.style,
+          ]}
+        >
           {footer}
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );
