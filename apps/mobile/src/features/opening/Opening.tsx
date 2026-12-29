@@ -79,11 +79,11 @@ export function Opening({ isReady, children }: { isReady: boolean; children: Rea
           onStartShouldSetResponder={() => true}
           onResponderGrant={() => isReady && setStage('over')}
         >
-          {/* Ends where Home's sheet starts, so the friends disappear behind it. */}
+          {/* While the friends move it ends where Home's sheet starts, so that they disappear behind it. */}
           <Animated.View
             style={[
               styles.cover,
-              { bottom: isSheetMoving ? (sheetHeight ?? 0) : 0 },
+              { bottom: stage === 'moving' ? (sheetHeight ?? 0) : 0 },
               { opacity: stage === 'fading' ? opacity : track(clock, OPENING_MS, [[0, 1], [860, 1], [OPENING_MS, 0]]) },
             ]}
           >

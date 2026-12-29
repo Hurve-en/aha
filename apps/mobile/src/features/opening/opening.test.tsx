@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import { act, screen, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
 import { router, Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
-import { AccessibilityInfo, Animated, AppState, Dimensions, type AppStateStatus } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Dimensions, StyleSheet, type AppStateStatus } from 'react-native';
 
 import HomeScreen from '../../app/index';
 import { Text } from '../../components';
@@ -74,6 +74,23 @@ test('Home is there under the logo from the start, and its faces rise only when 
   await wait(200);
   expect(opening()).toBeNull();
   expect(facesRising()).toBe(7);
+});
+
+test('the still logo covers all of Home, and its sheet shows only once the friends move', async () => {
+  const uncovered = () => {
+    const cover = opening()?.children[0];
+    if (!cover || typeof cover === 'string') throw new Error('The app opened without its opening');
+    return StyleSheet.flatten(cover.props.style).bottom;
+  };
+  await openApp();
+  let sheet = screen.getByRole('button', { name: 'Start a plan' });
+  while (!sheet.props.onLayout && sheet.parent) sheet = sheet.parent;
+  await fireEvent(sheet, 'layout', { nativeEvent: { layout: { height: 160 } } });
+  expect(uncovered()).toBe(0);
+
+  await wait(50);
+
+  expect(uncovered()).toBe(160);
 });
 
 test('a tap goes to Home at once', async () => {
