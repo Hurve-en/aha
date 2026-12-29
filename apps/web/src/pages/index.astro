@@ -1,5 +1,31 @@
 ---
+import Face from '../components/Face.astro';
+import KindPicture from '../components/KindPicture.astro';
 import Layout from '../layouts/Layout.astro';
+
+// The example. Made-up people and places.
+const friends = [
+  { name: 'Kim', person: 0, far: 9, fair: 21 },
+  { name: 'Jomar', person: 1, far: 12, fair: 24 },
+  { name: 'Aya', person: 2, far: 14, fair: 26 },
+  { name: 'Nico', person: 3, far: 18, fair: 17 },
+  { name: 'Bea', person: 4, far: 58, fair: 34 },
+] as const;
+const longest = {
+  far: Math.max(...friends.map((friend) => friend.far)),
+  fair: Math.max(...friends.map((friend) => friend.fair)),
+};
+const barStyle = (minutes: number, row: number) =>
+  `--share: ${(minutes / Math.max(longest.far, longest.fair)).toFixed(3)}; --row: ${row}`;
+
+const kinds = [
+  { kind: 'mall', name: 'Malls' },
+  { kind: 'restaurant', name: 'Restaurants' },
+  { kind: 'cafe', name: 'Cafes' },
+  { kind: 'games', name: 'Games and activities' },
+  { kind: 'beach', name: 'Beaches' },
+  { kind: 'attraction', name: 'Attractions' },
+] as const;
 ---
 
 <Layout
@@ -8,5 +34,525 @@ import Layout from '../layouts/Layout.astro';
 >
   <Fragment slot="intro">
     <h1>Meet somewhere fair for everyone</h1>
+    <p class="lead">
+      AHA is an app for friend groups in Cebu. Add who's coming and pick what to do. It suggests up to 5 outings and shows
+      everyone's travel time.
+    </p>
+    <p class="status">
+      <strong>iPhone first. Coming soon to the App Store.</strong> The Android app isn't available yet.
+    </p>
   </Fragment>
+
+  <div class="sections">
+    <section aria-labelledby="example">
+      <h2 id="example">Close for four isn't fair for five</h2>
+      <p id="example-note" class="support">
+        Example with made-up people and places. By car, without traffic. Daytime in the city often takes twice as long.
+      </p>
+      <div class="scroller">
+        <table aria-labelledby="example" aria-describedby="example-note">
+          <thead>
+            <tr>
+              <th class="far" scope="col">
+                <span class="tag">Much farther</span>
+                <span class="longest">{longest.far}</span>
+                <span class="unit">min, Bea's travel</span>
+              </th>
+              <th class="middle" scope="col"><span class="visually-hidden">Friend</span></th>
+              <th class="fair" scope="col">
+                <span class="tag fairest">Fairest</span>
+                <span class="longest">{longest.fair}</span>
+                <span class="unit">min, Bea's travel</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              friends.map(({ name, person, far, fair }, row) => (
+                <tr>
+                  <td class="far">
+                    <span class="travel">
+                      <span class="bar" style={barStyle(far, row)} />
+                      <b>{far}<span class="visually-hidden"> minutes</span></b>
+                    </span>
+                  </td>
+                  <th class="middle" scope="row">
+                    <Face person={person} class="face" />
+                    {name}
+                  </th>
+                  <td class="fair">
+                    <span class="travel">
+                      <span class="bar" style={barStyle(fair, row)} />
+                      <b>{fair}<span class="visually-hidden"> minutes</span></b>
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+            <tr class="stop">
+              <td class="far">Puso Diner</td>
+              <th class="middle" scope="row">Dinner</th>
+              <td class="fair">Tatlong Kanto Grill</td>
+            </tr>
+            <tr class="stop games">
+              <td class="far">Kwadrado Karaoke<span class="price">Up to ₱300 each in total</span></td>
+              <th class="middle" scope="row">Games</th>
+              <td class="fair">Bilog Bowling<span class="price">Up to ₱450 each in total</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="reason">
+        <p>
+          Kim, Jomar, Aya, Nico and Bea want dinner, then games, for up to ₱500 each.
+          <strong>Fairest means the longest travel is the shortest.</strong>
+        </p>
+        <p>
+          At Puso Diner, four friends travel 9 to 18 minutes, but Bea travels 58. At Tatlong Kanto Grill the longest travel
+          is 34 minutes, so AHA lists it first.
+        </p>
+        <p class="support muted">
+          Travel is the trip to the first stop and on to the second. The trip home isn't counted.
+        </p>
+      </div>
+    </section>
+
+    <section class="sheet" aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <ol role="list" class="steps">
+        <li>
+          <span class="badge" aria-hidden="true">1</span>
+          <h3>Add who's coming</h3>
+          <p>Type a name or nickname for each friend and pick their starting area from a list.</p>
+        </li>
+        <li>
+          <span class="badge" aria-hidden="true">2</span>
+          <h3>Pick what to do</h3>
+          <p>
+            Choose 1 to 3 kinds of stops, in the order you want them. You can also type the most each person can spend.
+          </p>
+          <ul role="list" class="kinds" aria-label="Kinds of stops">
+            {
+              kinds.map(({ kind, name }) => (
+                <li style={`background: var(--color-${kind})`}>
+                  <KindPicture kind={kind} class="picture" />
+                  {name}
+                </li>
+              ))
+            }
+          </ul>
+        </li>
+        <li>
+          <span class="badge" aria-hidden="true">3</span>
+          <h3>Compare up to 5 outings</h3>
+          <p>
+            See them on a map, with everyone's travel time. Open one to get directions, or send the stops and price to your
+            group chat.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="sheet private" aria-labelledby="private">
+      <h2 id="private">Your friends' areas stay private</h2>
+      <p>
+        You pick a general area for each friend, never an address or GPS location. You don't need an account to get
+        suggestions, and the names stay on your phone. Only the areas, the kinds of stops and your price limit are sent to
+        AHA, and they aren't saved.
+      </p>
+      <p><a class="tap" href="/privacy">Read the draft privacy notice</a></p>
+    </section>
+
+    <section class="sheet" aria-labelledby="now">
+      <h2 id="now">Where AHA is now</h2>
+      <p>AHA is still being built, so you can't download it yet. The Android app isn't available yet.</p>
+      <dl>
+        <div>
+          <dt>Works in our test version</dt>
+          <dd>Suggestions, everyone's travel time, the map, a price limit, directions and Send to chat.</dd>
+        </div>
+        <div>
+          <dt>Being built</dt>
+          <dd>Accounts and saved plans.</dd>
+        </div>
+        <div>
+          <dt>Planned</dt>
+          <dd>A link where friends can answer without an account.</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">What it won't do</h2>
+      <p>
+        AHA covers Cebu province only. It doesn't know live traffic, opening hours or how long you'll stay at each stop. It
+        doesn't book or pay for anything.
+      </p>
+    </section>
+  </div>
 </Layout>
+
+<style>
+  .lead {
+    margin-top: var(--space-sm);
+  }
+
+  .status {
+    margin-top: 10px;
+  }
+
+  .status strong {
+    display: block;
+  }
+
+  /* Keeps the bold line on one line on a 375 px phone */
+  @media (max-width: 389px) {
+    .status strong {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  h2 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  h2 + p {
+    margin-top: var(--space-sm);
+  }
+
+  section:not(.sheet) > :is(h2, p) {
+    margin-inline: var(--space-sm);
+  }
+
+  .sheet {
+    padding: 22px var(--space-edge);
+    border-radius: var(--radius-sheet);
+    background: var(--color-ground);
+  }
+
+  .private {
+    background: var(--color-lilac);
+  }
+
+  .muted {
+    color: var(--color-ink-muted);
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The comparison: two outings, with the friends in the middle.
+     With very large text on a phone it scrolls sideways instead of breaking words. */
+  .scroller {
+    position: relative;
+    margin-top: var(--space-md);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 18rem;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  .far,
+  .fair {
+    padding: var(--space-xs) 10px;
+    background: var(--color-restaurant);
+    text-align: left;
+  }
+
+  .far {
+    text-align: right;
+  }
+
+  .middle {
+    width: 4.125rem;
+    padding: var(--space-xs) 0;
+    font-size: var(--type-support);
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .face {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 2px;
+  }
+
+  thead :is(.far, .fair) {
+    padding-top: var(--space-md);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    vertical-align: top;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 5px var(--space-md);
+    border-radius: var(--radius-full);
+    background: var(--color-ground);
+    font-size: var(--type-label);
+    line-height: 1.25;
+  }
+
+  .fairest {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+
+  .longest {
+    display: block;
+    margin: var(--space-sm) 0 var(--space-xs);
+    font-size: clamp(4.75rem, 22vw, 6.5rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+  }
+
+  .unit {
+    display: block;
+    font-size: var(--type-support);
+    line-height: 1.25;
+  }
+
+  .travel {
+    --number-width: 1.875rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+  }
+
+  .far .travel {
+    flex-direction: row-reverse;
+  }
+
+  .travel b {
+    font-size: var(--type-name);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bar {
+    --hidden: inset(0 100% 0 0);
+    width: calc((100% - var(--number-width)) * var(--share));
+    min-width: var(--space-md);
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--color-ink);
+    animation: grow 500ms var(--motion-ease-out) calc(150ms + var(--row) * var(--motion-bar-stagger)) backwards;
+  }
+
+  .far .bar {
+    --hidden: inset(0 0 0 100%);
+  }
+
+  @keyframes grow {
+    from {
+      clip-path: var(--hidden);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      animation-duration: var(--motion-fade);
+      animation-timing-function: linear;
+    }
+  }
+
+  .stop :is(.far, .fair) {
+    padding-block: 10px;
+    font-weight: 700;
+    line-height: 1.24;
+    vertical-align: top;
+  }
+
+  .stop .middle {
+    padding-top: var(--space-md);
+    color: var(--color-ink-muted);
+    font-size: var(--type-label);
+    font-weight: 500;
+    vertical-align: top;
+  }
+
+  .games :is(.far, .fair) {
+    padding-bottom: 14px;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    background: var(--color-games);
+  }
+
+  .price {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--type-support);
+    font-weight: 500;
+  }
+
+  .reason {
+    display: grid;
+    gap: 10px;
+    max-width: 45em;
+    margin: 14px var(--space-sm) 0;
+  }
+
+  .steps {
+    margin-top: var(--space-sm);
+  }
+
+  .steps > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-xs) var(--space-md);
+    padding-block: var(--space-lg);
+    border-top: 1.5px solid var(--color-divider);
+  }
+
+  .steps > li:first-child {
+    border-top: 0;
+  }
+
+  .steps > li > :is(p, ul) {
+    grid-column: 2;
+  }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    min-width: var(--size-badge);
+    height: var(--size-badge);
+    border-radius: var(--radius-badge);
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  h3 {
+    font-size: var(--type-name);
+    line-height: 1.65;
+  }
+
+  .kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: var(--space-sm);
+  }
+
+  .kinds li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 6px 14px 6px var(--space-sm);
+    border-radius: 14px;
+    font-size: var(--type-support);
+    font-weight: 700;
+  }
+
+  .picture {
+    width: 32px;
+    height: 32px;
+  }
+
+  dl {
+    margin-top: var(--space-md);
+  }
+
+  dl > div {
+    padding-block: var(--space-md);
+    border-top: 1.5px solid var(--color-divider);
+  }
+
+  /* In em, so that a visitor's larger text gets the narrower layout */
+  @media (min-width: 37.5em) {
+    .middle {
+      width: 6rem;
+    }
+
+    .face {
+      width: 44px;
+      height: 44px;
+    }
+
+    .far,
+    .fair {
+      padding-inline: var(--space-edge);
+    }
+
+    thead :is(.far, .fair) {
+      padding-top: 18px;
+    }
+
+    .longest {
+      font-size: 8.5rem;
+    }
+
+    .unit,
+    .stop :is(.far, .fair) {
+      font-size: var(--type-name);
+    }
+
+    .travel {
+      --number-width: 2.25rem;
+      height: 48px;
+    }
+
+    .travel b {
+      font-size: 1.25rem;
+    }
+
+    .bar {
+      height: 34px;
+    }
+  }
+
+  @media (min-width: 62.5em) {
+    h1 {
+      margin-top: var(--space-edge);
+      font-size: clamp(3rem, 4.4vw, 4rem);
+    }
+
+    .lead {
+      margin-top: var(--space-lg);
+      font-size: var(--type-name);
+    }
+
+    .status {
+      margin-top: auto;
+      padding-top: var(--space-xl);
+    }
+
+    .sections {
+      gap: 56px;
+    }
+
+    h2 {
+      font-size: 2.5rem;
+    }
+
+    .sheet {
+      padding: var(--space-xxl) 36px;
+    }
+
+    dl > div {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: var(--space-edge);
+    }
+  }
+</style>

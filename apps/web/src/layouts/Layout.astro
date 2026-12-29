@@ -83,7 +83,12 @@ const hasIntro = Astro.slots.has('intro');
     padding: var(--space-xl) var(--space-md) 0;
   }
 
-  @media (min-width: 1000px) {
+  .with-intro .content :global(footer) {
+    margin-inline: var(--space-sm);
+  }
+
+  /* In em, so that a visitor's larger text gets the narrow layout: 1000 px and 620 px */
+  @media (min-width: 62.5em) {
     .with-intro {
       display: grid;
       grid-template-columns: minmax(360px, 34%) minmax(0, 1fr);
@@ -108,7 +113,7 @@ const hasIntro = Astro.slots.has('intro');
   }
 
   /* A panel taller than the window must not stick, or its end can't be reached */
-  @media (min-width: 1000px) and (min-height: 620px) {
+  @media (min-width: 62.5em) and (min-height: 38.75em) {
     .panel {
       position: sticky;
       top: var(--space-edge);

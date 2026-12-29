@@ -37,8 +37,9 @@ p {
   text-wrap: pretty;
 }
 
+/* The limit keeps long words whole when a visitor's text is much larger */
 h1 {
-  font-size: var(--type-display);
+  font-size: min(var(--type-display), 12vw);
   line-height: 1.05;
   letter-spacing: -0.03em;
 }
