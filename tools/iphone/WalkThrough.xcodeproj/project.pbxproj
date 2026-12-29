@@ -1,0 +1,111 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		A1A000000000000000000001 /* WalkThrough.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A000000000000000000002 /* WalkThrough.swift */; };
+		A1A000000000000000000002 /* WalkThrough.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalkThrough.swift; sourceTree = "<group>"; };
+		A1A000000000000000000003 /* WalkThrough.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WalkThrough.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1A000000000000000000004 /* Main group */ = {
+			isa = PBXGroup;
+			children = (
+				A1A000000000000000000002 /* WalkThrough.swift */,
+				A1A000000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1A000000000000000000005 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1A000000000000000000003 /* WalkThrough.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1A000000000000000000006 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A1A000000000000000000001 /* WalkThrough.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1A000000000000000000007 /* WalkThrough */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1A000000000000000000009 /* Target configurations */;
+			buildPhases = (
+				A1A000000000000000000006 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WalkThrough;
+			productName = WalkThrough;
+			productReference = A1A000000000000000000003 /* WalkThrough.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A1A000000000000000000008 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = A1A00000000000000000000A /* Project configurations */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A1A000000000000000000004 /* Main group */;
+			productRefGroup = A1A000000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1A000000000000000000007 /* WalkThrough */,
+			);
+		};
+		A1A00000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+			};
+			name = Debug;
+		};
+		A1A00000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.walkthrough;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A1A000000000000000000009 /* Target configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1A00000000000000000000C /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A1A00000000000000000000A /* Project configurations */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1A00000000000000000000B /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+	};
+	rootObject = A1A000000000000000000008 /* Project object */;
+}

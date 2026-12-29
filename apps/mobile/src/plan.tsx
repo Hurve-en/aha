@@ -21,7 +21,7 @@ export type PlanState = {
   /** The account whose plan this is, by email. Null when nobody was logged in while it was open. */
   owner?: string | null;
   /** The saved plan that this one was copied from. Null for a new plan. */
-  copyOf?: { title: string; organizerName: string } | null;
+  copyOf?: { title: string; organizerName: string; stops: Stops } | null;
   /** The saved plan that this form became just now. Never from a link, because it empties the form. */
   savedAs?: string | null;
 };

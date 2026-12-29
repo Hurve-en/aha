@@ -17,11 +17,12 @@ export const peopleOf = (plan: PlanView): Person[] => matchPeople(travellersOf(p
 /** For the form. An area that is no longer on the list is empty, so the form asks for it. */
 export function copyOf(plan: PlanView, areas: Area[]): PlanState {
   const { title, names, origins, categories, budget_pesos: budget } = plan;
+  const stops = isAnything(categories) ? categories : categories.filter(isCategory);
   return {
     travellers: travellersOf(plan, (index) => areas.find(({ id }) => id === origins[index]?.area_id) ?? null),
-    stops: isAnything(categories) ? categories : categories.filter(isCategory),
+    stops,
     priceText: budget === null ? '' : groupDigits(budget),
-    copyOf: { title, organizerName: names[0] ?? '' },
+    copyOf: { title, organizerName: names[0] ?? '', stops },
   };
 }
 

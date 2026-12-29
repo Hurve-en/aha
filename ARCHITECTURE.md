@@ -200,7 +200,7 @@ Why not every barangay? OpenStreetMap has usable boundaries for only 14 of the 5
 
 ### When a place is added
 
-Add it to `places.json`, start OSRM, run `travel-times.ts`, `make-seed.ts` and `route-lines.ts`, and commit the CSV files, `seed.sql` and `route-lines.sql`. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`, then the same with `supabase/route-lines.sql`. Refresh the map extract about twice a year.
+Add it to `places.json`, start OSRM, run `travel-times.ts`, `make-seed.ts` and `route-lines.ts`, and commit the CSV files, `seed.sql` and `route-lines.sql`. A new area works the same way. To hide a place that may still be open, set `"is_active": false` on it in `places.json` and run only `make-seed.ts`: its data, travel times and lines stay, and it comes back when the field is removed. If a place closes for good, remove it from `places.json`. Both ways the database gets `is_active = false`, so the app stops suggesting the place and old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`, then the same with `supabase/route-lines.sql`. Refresh the map extract about twice a year.
 
 ## Categories
 
@@ -654,7 +654,7 @@ AHA only uses codes sent by email. Supabase Auth also accepts a password from an
 
 ## Data model
 
-`places` holds the fields of `data/places.json`, except that its `category` is stored as `kind` (see "Categories"). `is_active` exists only in the database.
+`places` holds the fields of `data/places.json`, except that its `category` is stored as `kind` (see "Categories"). `is_active` is optional in the file: left out means active, `false` hides the place, and the seed tool refuses anything but `true` or `false`. For areas it exists only in the database.
 
 | Table | Important fields | Related to |
 |---|---|---|
@@ -895,6 +895,8 @@ No paid Apple account is needed for slices 1 to 4.
 5. To save memory in slice 1, start only what is needed: `supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor`. The names come from the CLI's help; this command has not been run.
 
 **The iPhone simulator is where slice 1 is checked.** It needs no Expo account or Wi-Fi setup, and reaches the Mac at `127.0.0.1`. The owner's iPhone comes after: it needs him to sign in to Expo, and Expo Go reaching the Mac over plain HTTP is **[Not verified]**. No slice 1 task waits for it.
+
+**Without a Mac:** the "iPhone screenshots" workflow on GitHub (`.github/workflows/iphone.yml`) opens the app in an iPhone simulator, goes through the slice 1 screens with made-up friends and places from `tools/iphone/server.ts`, and saves a picture of each. It is started by hand, and GitHub shows its button only once the file is on `main`. It doesn't check the database, sign-in or a real iPhone.
 
 **If Expo Go stops working:** SDK 59 is in beta, and the App Store version will follow it. Either upgrade the project, or install with Xcode and a free Apple account. [Free installs expire after 7 days](https://developer.apple.com/support/compare-memberships/). Xcode 26.5 and an iPhone simulator are on this Mac. So use only packages marked "Included in Expo Go".
 

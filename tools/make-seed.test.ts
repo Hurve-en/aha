@@ -110,6 +110,28 @@ test('a price can be 99,999, the most the database takes', () => {
   assert.match(sql, /"price_pesos":99999\b/);
 });
 
+test('a place is hidden only when is_active is false, and keeps its data and travel times', () => {
+  const sql = makeSeed(madeUpFolder({
+    ...withPlaces(place('diner', { is_active: false }), place('grill'), place('kiosk', { is_active: true })),
+    'travel-times.csv': `${GOOD['travel-times.csv']}kiosk,north,10,false\nkiosk,south,20,false\n`,
+    'place-travel-times.csv': `${GOOD['place-travel-times.csv']}${
+      ['diner,kiosk', 'kiosk,diner', 'grill,kiosk', 'kiosk,grill'].map((pair) => `${pair},5,false\n`).join('')}`,
+  }));
+  assert.match(sql, /^\{"id":"diner","name":"Place diner",.*"price_pesos":100,.*"is_active":false/m);
+  assert.doesNotMatch(sql, /^\{"id":"grill".*is_active/m);
+  assert.match(sql, /^\{"id":"kiosk".*"is_active":true/m);
+  assert.match(sql, /^\('diner','south',20,true\)/m);
+  assert.match(sql, /^\('diner','grill',50,true\)/m);
+});
+
+test('loading the seed again hides a place that was active before', () => {
+  const sql = makeSeed(madeUpFolder(withPlaces(place('diner', { is_active: false }), place('grill'))));
+  const places = sql.slice(sql.indexOf('insert into public.places '), sql.indexOf('insert into public.travel_times '));
+  assert.match(places, /^select .*, coalesce\(is_active, true\) from jsonb_populate_recordset\(null::public\.places,/m);
+  assert.match(places, /^on conflict \(id\) do update set .*, is_active = excluded\.is_active;$/m);
+  assert.equal(places.match(/is_active = /g)?.length, 1);
+});
+
 test('nothing is ever deleted', () => {
   assert.doesNotMatch(makeSeed(madeUpFolder()), /\b(delete|truncate|drop)\b/i);
 });
@@ -129,6 +151,9 @@ const BAD_DATA: Record<string, [Partial<typeof GOOD>, RegExp]> = {
   'only the price is unknown': [withPlaces(place('diner', { price_pesos: null }), place('grill')), /diner.*price_level.*1/],
   'only the level is unknown': [withPlaces(place('diner', { price_level: null }), place('grill')), /diner.*price_level.*null/],
   'a date does not exist': [withPlaces(place('diner', { price_checked_on: '2026-02-30' }), place('grill')), /2026-02-30/],
+  'is_active is text': [withPlaces(place('diner', { is_active: 'false' }), place('grill')), /diner.*is_active.*"false"/],
+  'is_active is null': [withPlaces(place('diner', { is_active: null }), place('grill')), /diner.*is_active.*null/],
+  'is_active is a number': [withPlaces(place('diner', { is_active: 0 }), place('grill')), /diner.*is_active.*0/],
   'a name is blank': [withPlaces(place('diner', { name: ' ' }), place('grill')), /diner.*name/],
   'an id has a capital': [withPlaces(place('Diner'), place('grill')), /id.*"Diner"/],
   'latitude and longitude are swapped': [withAreas(area('north', { lat: 123.9, lon: 10.3 }), area('south')), /north.*lat/],

@@ -1,7 +1,7 @@
 import type { Area } from '@aha/api';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import { fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { Stack } from 'expo-router';
+import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
+import { router, Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import { AccessibilityInfo, Dimensions, Keyboard, StyleSheet } from 'react-native';
 
@@ -74,9 +74,25 @@ test('starts with the organizer, counted as a traveller, who still needs an area
 });
 
 test('says when this is a copy of a saved plan', async () => {
-  await openGroup({ ...samplePlan, copyOf: { title: 'Friday', organizerName: 'Sam' } });
+  await openGroup({ ...samplePlan, copyOf: { title: 'Friday', organizerName: 'Sam', stops: ['mall'] } });
 
   expect(await screen.findByText("You're changing a copy. The saved plan stays the same.")).toBeOnTheScreen();
+});
+
+test('Back returns to the screen that opened the form, such as the plan being copied', async () => {
+  await openGroup();
+  await act(() => router.replace('/choose'));
+  await act(() => router.push('/group'));
+  await press('Back');
+
+  expect(screen).toHavePathname('/choose');
+});
+
+test('Back goes Home when a link opened the form', async () => {
+  await openGroup();
+  await press('Back');
+
+  expect(screen).toHavePathname('/');
 });
 
 test('one person with an area can continue, and a double tap opens the next screen once', async () => {

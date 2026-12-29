@@ -11,5 +11,6 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "types": ["node"]
-  }
+  },
+  "exclude": ["iphone", "node_modules"]
 }
