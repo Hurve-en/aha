@@ -20,10 +20,10 @@ export function EmailScreen() {
   const { isBusy, run } = useOneTask();
   const isInvalid = failure?.kind === 'invalid_email';
 
-  const submit = () =>
+  const submit = (address: string) =>
     run(async (isOpen) => {
       setFailure(null);
-      const problem: LoginFailure | null = LOOKS_LIKE_EMAIL.test(typed.trim()) ? await sendCode(typed) : { kind: 'invalid_email' };
+      const problem: LoginFailure | null = LOOKS_LIKE_EMAIL.test(address.trim()) ? await sendCode(address) : { kind: 'invalid_email' };
       setFailure(problem);
       if (!problem && isOpen()) router.push({ pathname: '/code', params });
       return 'stay';
@@ -33,7 +33,7 @@ export function EmailScreen() {
     <FormScreen
       title="Your email"
       intro="Where should we send your code?"
-      footer={<Button label={failure && !isInvalid ? 'Try again' : 'Send code'} loading={isBusy} onPress={submit} />}
+      footer={<Button label={failure && !isInvalid ? 'Try again' : 'Send code'} loading={isBusy} onPress={() => submit(typed)} />}
     >
       {failure && !isInvalid ? <ErrorBox {...loginErrorText(failure, "We couldn't send your code", draft !== null)} /> : null}
       <TextField
@@ -52,7 +52,8 @@ export function EmailScreen() {
         keyboardType="email-address"
         returnKeyType="send"
         submitBehavior="submit"
-        onSubmitEditing={submit}
+        // The field's own text, because `typed` is still an older one when the phone is busy.
+        onSubmitEditing={({ nativeEvent }) => submit(nativeEvent.text)}
       />
       <Text variant="support" color="inkMuted">
         We&apos;ll email you a 6-digit code. If you&apos;re new, this also makes your account.
