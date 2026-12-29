@@ -7,8 +7,7 @@ final class WalkThrough: XCTestCase {
   @MainActor private var app: XCUIApplication { XCUIApplication(bundleIdentifier: "host.exp.Exponent") }
 
   @MainActor func testMainScreens() throws {
-    continueAfterFailure = false
-    app.activate()
+    openExpoGo()
 
     // The first screen waits for Expo Go to load the whole app.
     find("Meet somewhere fair for everyone", wait: 240)
@@ -21,7 +20,7 @@ final class WalkThrough: XCTestCase {
     for (index, (name, area)) in friends.enumerated() {
       button("Add a friend").tap()
       let field = app.textFields.matching(NSPredicate(format: "label == %@", "Friend's name")).element(boundBy: index)
-      check(field, "the name field of \(name)", wait: 30)
+      check(field, "the name field of \(name)", wait: 60)
       field.tap()
       field.typeText("\(name)\n")
       chooseArea(area, for: name)
@@ -51,10 +50,20 @@ final class WalkThrough: XCTestCase {
     try save("6-map", mapFrom: 0.4)
   }
 
+  /// GitHub's Mac can be too busy to bring the app to the front in the time Xcode gives it. Only that may be tried again.
+  @MainActor private func openExpoGo() {
+    let end = Date().addingTimeInterval(240)
+    XCTExpectFailure("Expo Go was slow to open", strict: false) {
+      repeat { app.activate() } while !app.wait(for: .runningForeground, timeout: 20) && Date() < end
+    }
+    continueAfterFailure = false
+    XCTAssertEqual(app.state, .runningForeground, "Expo Go didn't open")
+  }
+
   @MainActor private func chooseArea(_ area: String, for person: String) {
     button("Choose an area for \(person)").tap()
     let search = app.textFields["Search areas"]
-    check(search, "the area search", wait: 30)
+    check(search, "the area search", wait: 60)
     search.tap()
     search.typeText(area)
     button("\(area), ").tap()
@@ -62,7 +71,7 @@ final class WalkThrough: XCTestCase {
   }
 
   /// The first thing whose VoiceOver words start with `words`.
-  @MainActor @discardableResult private func find(_ words: String, wait: TimeInterval = 30) -> XCUIElement {
+  @MainActor @discardableResult private func find(_ words: String, wait: TimeInterval = 60) -> XCUIElement {
     let element = app.descendants(matching: .any).matching(startsWith(words)).firstMatch
     check(element, "“\(words)”", wait: wait)
     return element
@@ -71,7 +80,7 @@ final class WalkThrough: XCTestCase {
   /// Use this for a tap: the box around a button can have the same words, and its middle can be elsewhere.
   @MainActor @discardableResult private func button(_ words: String) -> XCUIElement {
     let element = app.buttons.matching(startsWith(words)).firstMatch
-    check(element, "the button “\(words)”", wait: 30)
+    check(element, "the button “\(words)”", wait: 60)
     return element
   }
 

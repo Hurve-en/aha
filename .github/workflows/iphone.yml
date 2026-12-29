@@ -69,6 +69,7 @@ jobs:
           xcodebuild build-for-testing -project tools/iphone/WalkThrough.xcodeproj -scheme WalkThrough
           -destination "id=$IPHONE" -derivedDataPath "$RUNNER_TEMP/walk" > "$LOGS/build.log" 2>&1
           || { grep -E "error:|FAILED" "$LOGS/build.log"; exit 1; }
+      - run: cp "$RUNNER_TEMP"/walk/Build/Products/*.xctestrun "$LOGS/"
 
       - name: Wait until Expo has sent the app
         if: ${{ !cancelled() && env.IPHONE }}
@@ -82,6 +83,16 @@ jobs:
             sleep 3
           done
           cat "$LOGS/expo.log"
+
+      # A new iPhone is busy for its first minutes, and then apps open too slowly for the test.
+      - name: Wait until the Mac is less busy
+        run: |
+          for _ in {1..24}; do
+            load=$(sysctl -n vm.loadavg | awk '{ print $2 }')
+            echo "$load" | tee -a "$LOGS/load.txt"
+            if awk "BEGIN { exit !($load < 6) }"; then break; fi
+            sleep 10
+          done
 
       - name: Go through the screens
         timeout-minutes: 15
