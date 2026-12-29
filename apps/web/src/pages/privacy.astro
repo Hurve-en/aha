@@ -1,5 +1,10 @@
 ---
+import { compiledContent } from '../../../../PRIVACY.md';
 import Layout from '../layouts/Layout.astro';
+import { cutNotice } from '../privacy';
+
+// Open questions look the same as in the draft box
+const notice = cutNotice(await compiledContent()).replaceAll('<strong>[', '<strong class="open">[');
 ---
 
 <Layout
@@ -8,4 +13,81 @@ import Layout from '../layouts/Layout.astro';
   noindex
 >
   <h1>Privacy notice</h1>
+  <div class="draft">
+    <p><strong>Draft. Not in force.</strong></p>
+    <p>
+      No lawyer has reviewed this notice, and it is not legal advice. AHA is still being built and nobody outside the
+      project uses it yet. This describes the finished app. Items marked <strong class="open">[not decided]</strong> must be
+      filled in before any real person uses AHA.
+    </p>
+  </div>
+  <div class="notice" set:html={notice} />
 </Layout>
+
+<style>
+  h1 {
+    margin-top: var(--space-lg);
+  }
+
+  .draft {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+    padding: 18px var(--space-edge);
+    border-radius: var(--radius-card);
+    background: var(--color-lilac);
+  }
+
+  .draft :global(.open),
+  .notice :global(.open) {
+    padding: 0 6px;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-badge);
+    background: var(--color-ground);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .notice :global(> *) {
+    margin-top: 14px;
+  }
+
+  .notice :global(h2) {
+    margin-top: var(--space-xxl);
+    font-size: var(--type-title);
+    line-height: 1.17;
+    letter-spacing: -0.02em;
+  }
+
+  .notice :global(ul),
+  .notice :global(ol) {
+    display: grid;
+    gap: 6px;
+    padding-left: 1.4em;
+    list-style: disc;
+  }
+
+  .notice :global(ol) {
+    list-style: decimal;
+  }
+
+  .notice :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .notice :global(th),
+  .notice :global(td) {
+    padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+    border-bottom: 1.5px solid var(--color-divider);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  /* In em, so that a visitor's larger text gets the narrow layout */
+  @media (min-width: 37.5em) {
+    h1 {
+      font-size: clamp(var(--type-display), 6vw, 3.5rem);
+    }
+  }
+</style>

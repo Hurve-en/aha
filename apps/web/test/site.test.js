@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { cutNotice } from '../src/privacy.ts';
 
 const dist = new URL('../dist/', import.meta.url);
 const files = readdirSync(dist, { recursive: true }).map((name) => name.replaceAll('\\', '/'));
@@ -112,9 +113,7 @@ test('the check allows plain links, a canonical link and files of the site itsel
 });
 
 test('home and privacy are built', () => {
-  const names = pages.map(([name]) => name);
-  assert.ok(names.includes('index.html'));
-  assert.ok(names.includes('privacy.html'));
+  assert.deepEqual(pages.map(([name]) => name).sort(), ['index.html', 'privacy.html']);
 });
 
 test('the site has no JavaScript and loads nothing from outside', () => {
@@ -139,4 +138,57 @@ test('every page has its own title and description', () => {
       seen.add(text);
     }
   }
+});
+
+test('every page has one h1 and skips no heading level', () => {
+  for (const [name, html] of pages) {
+    const levels = [...html.matchAll(/<h([1-6])/g)].map((match) => Number(match[1]));
+    assert.equal(levels.filter((level) => level === 1).length, 1, name);
+    assert.equal(levels[0], 1, name);
+    levels.forEach((level, i) => assert.ok(i === 0 || level <= levels[i - 1] + 1, `${name}: ${levels}`));
+  }
+});
+
+/** The words of a page without tags or spaces */
+const words = (html) =>
+  asAddress(html.replace(/<style[^]*?<\/style>|<[^>]+>/g, '')).replace(/\s/g, '');
+
+test('every page says what is not there yet, and credits OpenStreetMap', () => {
+  for (const [name, html] of pages) {
+    assert.ok(words(html).includes(words('Coming soon to the App Store.')), name);
+    assert.ok(words(html).includes(words("The Android app isn't available yet.")), name);
+    assert.match(html, /<a [^>]*href="https:\/\/www\.openstreetmap\.org\/copyright"[^>]*>© OpenStreetMap contributors<\/a>/, name);
+  }
+});
+
+const page = (wanted) => pages.find(([name]) => name === wanted)[1];
+
+test('only the draft notice asks search engines to stay away', () => {
+  assert.match(page('privacy.html'), /<meta name="robots" content="noindex"/);
+  assert.doesNotMatch(page('index.html'), /noindex/);
+});
+
+test('the privacy page has the draft box, then the notice word for word, and no notes for the reviewer', () => {
+  const file = readFileSync(new URL('../../../PRIVACY.md', import.meta.url), 'utf8').replaceAll('\r', '');
+  const notice = file
+    .slice(file.indexOf('## If a friend added you to a plan'), file.indexOf('\n---\n'))
+    .replace(/^\|[-| ]+\|$/gm, '')
+    .replace(/^(#+|-|\d+\.) /gm, '')
+    .replace(/\*\*|\|/g, '');
+  const main = page('privacy.html').match(/<main[^]*<\/main>/)[0];
+  const [box, rest] = words(main).split(words('If a friend added you to a plan'));
+  assert.ok(box.includes(words('Draft. Not in force.')));
+  assert.equal(words('If a friend added you to a plan') + rest, words(notice));
+});
+
+test('the notice is cut only when all its edges are there', () => {
+  const start = '<h2 id="a">If a friend added you to a plan</h2>';
+  const last = '<h2>Who is responsible</h2><p>Nobody yet</p>';
+  const notes = '<h2>Notes for the legal reviewer (not part of the notice)</h2><p>Secret</p>';
+  assert.equal(cutNotice(`<h1>Title</h1>${start}${last}<hr>${notes}`), start + last);
+
+  assert.throws(() => cutNotice(`<h1>Title</h1>${last}<hr>${notes}`), /If a friend/);
+  assert.throws(() => cutNotice(`${start}${last}${notes}`), /---/);
+  assert.throws(() => cutNotice(`${start}${last}${notes}<hr><p>More</p>`), /Notes for the legal reviewer/);
+  assert.throws(() => cutNotice(`${start}<hr>${last}<hr>${notes}`), /Who is responsible/);
 });
