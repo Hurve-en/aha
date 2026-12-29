@@ -2,6 +2,7 @@
   "expo": {
     "name": "AHA",
     "slug": "aha",
+    "owner": "aha-development",
     "scheme": "aha",
     "version": "1.0.0",
     "platforms": ["ios"],
@@ -16,6 +17,9 @@
       "expo-status-bar",
       "expo-font",
       ["expo-secure-store", { "faceIDPermission": false }]
-    ]
+    ],
+    "runtimeVersion": { "policy": "sdkVersion" },
+    "updates": { "url": "https://u.expo.dev/a8c5c580-64eb-43b0-955c-a01d705c3bdb" },
+    "extra": { "eas": { "projectId": "a8c5c580-64eb-43b0-955c-a01d705c3bdb" } }
   }
 }

@@ -11,6 +11,7 @@ The shared task board. The Orchestrator updates it at every handoff. After a cra
 - **Online:** the search side only. **Saved plans and sign-ups are not online.** What must be true first is in `ARCHITECTURE.md`, "Going online"
 - **Next action:** the new category icons (AHA-127), then sharing AHA with friends for free (AHA-128) and slice 3
 - **Blocked by:** nothing
+- **Sharing with friends:** AHA is published to the Expo organization `aha-development`, for Expo Go (AHA-128). Only members can open it there, so a friend needs an Expo account and the Viewer role. To publish: in `apps/mobile`, with the online `EXPO_PUBLIC_` values set, run `npx expo export --platform ios`, check that `dist` holds no local address or secret key, then `npx eas-cli update --branch preview --environment preview --platform ios --skip-bundler`. Publishing puts it on friends' phones, so ask Hurveen first
 - **Newest plan:** Jira project AHA. The task board below covers slice 1 and is history
 
 ## Two computers
