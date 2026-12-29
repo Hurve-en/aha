@@ -3,12 +3,13 @@
 The shared task board. The Orchestrator updates it at every handoff. After a crash or restart, read this first, then run `git worktree list`.
 
 ## Now
-*Updated 2026-12-28.*
+*Updated 2026-12-30.*
 
 - **Live:** the version with a typed price, 1 to 3 stops, up to 5 outings, Directions and Send to chat. It is on `main`, uses the online database, and runs on Hurveen's iPhone. There are 97 places
-- **Being built on `build/s2`:** slice 2 (accounts and saved plans) and the new look, "The barkada". The rules are in `design/DESIGN_SYSTEM.md` on that branch
-- **Also running:** a second batch of places that fit ₱200, on `data/cheap-places-2`
-- **Next action:** build the screens in the new look, test everything, then put slice 2 online after its security checks
+- **On `build/s2`, in its last checks:** slice 2 (accounts and saved plans), the look "The barkada", route lines, area search with well-known places, "Anything", the logo and the opening. The rules are in `design/DESIGN_SYSTEM.md`
+- **Final check on 2026-12-30:** 14 of the 17 checks passed on the small iPhone and over HTTP. S2.7, S2.9 and S2.13 passed in part there; tests cover the rest. Three faults in texts and layout are fixed in pull request 88
+- **Next action:** the security retest, then `build/s2` goes into `dev` and `main`. After that the new category icons (AHA-127), then slice 3
+- **Online:** the search side of slice 2 is online. Saved plans and sign-ups are not
 - **Blocked by:** nothing
 - **Newest plan:** Jira project AHA. The task board below covers slice 1 and is history
 
@@ -219,20 +220,20 @@ The limits under "Building 1B" still apply: at most 4 agents, one heavy job at a
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | N0 | API types, tables and errors for saved plans | Architect | `docs/s2-architecture` | - | - | no | done | 1 |
 | 1 | N1 | Screens: email, code, save, saved plans, one saved plan, account | UI/UX designer | `design/s2` | - | - | no | done | 1 |
-| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 6-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | doing | 1 |
+| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 6-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | done | 1 |
 | 1 | N3 | Request limits, and the daily job that deletes old IP addresses and unfinished accounts | Backend | `build/s2-limits` | - | S2.13, S2.15 | yes | done | 1 |
 | 2 | N4 | Plan tables closed to everyone, the shared owner check and lock, listing and deleting plans, deleting accounts, and the 30-day job | Backend | `build/s2-plans` | N0, N3 | S2.1, S2.2, S2.12, S2.14 | yes | done | 1 |
-| 2 | N5 | Login in the app: one shared connection, a safely stored login, code errors, logout | Mobile A | `build/s2-session` | N2 | S2.1, S2.6 to S2.8 | no | todo | 0 |
-| 3 | N6 | Email, code and account screens | Mobile A | `build/s2-account` | N1, N5 | S2.6 to S2.8, S2.14 | no | todo | 0 |
-| 3 | N7 | Plan functions: save, open, decline, start again, finalize and undo | Backend | `build/s2-plan-functions` | N4 | S2.2 to S2.5, S2.9 to S2.11, S2.17 | yes | doing | 1 |
-| 4 | N8 | App base for saved plans: API calls, unsaved plan kept on the phone, login around the whole app, made-up plans for tests | Mobile A | `build/s2-app-base` | N0, N5 | S2.8, S2.9 | no | todo | 0 |
-| 5 | N9 | Home entry and the list of saved plans | Mobile B | `build/s2-list` | N1, N8 | S2.1, S2.3, S2.12 | no | todo | 0 |
-| 5 | N10 | "Save this plan" on the results, and the save screen | Mobile C | `build/s2-save` | N1, N6, N8 | S2.3, S2.8 to S2.10 | no | todo | 0 |
-| 5 | N11 | One saved plan: see more, decline, start again, finalize, copy, delete | Mobile D | `build/s2-plan` | N1, N8 | S2.3 to S2.5, S2.11, S2.12, S2.16, S2.17 | no | todo | 0 |
-| 5 | N12 | Attack test over HTTP: two real local accounts and a signed-out caller try every table and function with each other's ids | Checker, not N3, N4 or N7 | - | N2, N7 | S2.1, S2.2, S2.6, S2.7, S2.9, S2.13, S2.14 | yes | todo | 0 |
+| 2 | N5 | Login in the app: one shared connection, a safely stored login, code errors, logout | Mobile A | `build/s2-session` | N2 | S2.1, S2.6 to S2.8 | no | done | 1 |
+| 3 | N6 | Email, code and account screens | Mobile A | `build/s2-account` | N1, N5 | S2.6 to S2.8, S2.14 | no | done | 1 |
+| 3 | N7 | Plan functions: save, open, decline, start again, finalize and undo | Backend | `build/s2-plan-functions` | N4 | S2.2 to S2.5, S2.9 to S2.11, S2.17 | yes | done | 1 |
+| 4 | N8 | App base for saved plans: API calls, unsaved plan kept on the phone, login around the whole app, made-up plans for tests | Mobile A | `build/s2-app-base` | N0, N5 | S2.8, S2.9 | no | done | 1 |
+| 5 | N9 | Home entry and the list of saved plans | Mobile B | `build/s2-list` | N1, N8 | S2.1, S2.3, S2.12 | no | done | 1 |
+| 5 | N10 | "Save this plan" on the results, and the save screen | Mobile C | `build/s2-save` | N1, N6, N8 | S2.3, S2.8 to S2.10 | no | done | 1 |
+| 5 | N11 | One saved plan: see more, decline, start again, finalize, copy, delete | Mobile D | `build/s2-plan` | N1, N8 | S2.3 to S2.5, S2.11, S2.12, S2.16, S2.17 | no | done | 1 |
+| 5 | N12 | Attack test over HTTP: two real local accounts and a signed-out caller try every table and function with each other's ids | Checker, not N3, N4 or N7 | - | N2, N7 | S2.1, S2.2, S2.6, S2.7, S2.9, S2.13, S2.14 | yes | done | 1 |
 | 5 | N13 | **Independent security review, database:** permissions, functions, limits, deletion | Security reviewer, not a builder | - | N7 | - | no | todo | 0 |
 | 6 | N14 | **Independent security review, app:** stored login and names, logs, shared phone, and what each screen sends | Security reviewer, not a builder | - | N9, N10, N11 | - | no | todo | 0 |
-| 6 | N15 | Every S2 check in the simulator, and the S1 and S1B checks again without an account | Checker, not a builder | - | N9 to N12, V1, T2 | S2.1 to S2.17 | yes | todo | 0 |
+| 6 | N15 | Every S2 check in the simulator, and the S1 and S1B checks again without an account | Checker, not a builder | - | N9 to N12, V1, T2 | S2.1 to S2.17 | yes | done | 1 |
 | 7 | N16 | Fix what N12 to N15 find, split by the owned files | Builders | `build/s2-fixes` | N12 to N15 | the failed checks | - | todo | 0 |
 
 **Order:** N1, N2 and N3 start first and don't wait for each other. N4 needs N0 and N3. N15 waits for 1B's simulator test (T2), because a 1B bug would look like a slice 2 bug.

@@ -56,13 +56,13 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
   - **Was too much:** the start time, renaming, and storing the suggested outings.
 - **Biggest risk:** permissions. This is the first slice that stores people's names and areas. It gets an attack test and an independent security review.
 - **Steps:**
-  - [ ] Request limits and the daily clean-up
-  - [ ] Login and logout by email code
-  - [ ] Plan tables and permissions
-  - [ ] Save, open, copy and delete a plan
-  - [ ] See more, decline one place, start again, finalize and undo
-  - [ ] Delete old plans automatically
-  - [ ] Let an organizer delete their account and its plans
+  - [x] Request limits and the daily clean-up
+  - [x] Login and logout by email code
+  - [x] Plan tables and permissions
+  - [x] Save, open, copy and delete a plan
+  - [x] See more, decline one place, start again, finalize and undo
+  - [x] Delete old plans automatically
+  - [x] Let an organizer delete their account and its plans
 - **Test plan:**
   - Permission: signed out, owner and another organizer, for every table and function, sent straight to the backend.
   - Codes: correct, wrong, used, expired, replaced by a newer one, too many tries, no internet, and an email with a typo.

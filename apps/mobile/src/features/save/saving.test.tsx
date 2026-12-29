@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import { renderRouter, testRouter } from 'expo-router/testing-library';
+import { ScrollView } from 'react-native';
 
 import SaveLayout from '../../app/(save)/_layout';
 import CodeRoute from '../../app/(save)/code';
@@ -258,12 +259,40 @@ test('only friends with the same name get a field, until every name is different
   await press('Continue');
 
   expect(await screen.findByText('Two friends are called ben')).toBeOnTheScreen();
+  // Also true for three people, where two of them must change.
+  expect(screen.getByText('Each needs a different name, such as ben R.')).toBeOnTheScreen();
   expect(screen.queryByLabelText(/^Carlo, from/)).toBeNull();
   await type('ben, from Coconut', 'Bea');
   await press('Continue');
 
   await field('Email');
   expect((await readUnsavedPlan())?.plan.travellers.map(({ name }) => name)).toEqual(['You', 'Bea', 'Ben', 'Carlo']);
+});
+
+test('every message at the top is scrolled into view, also when the same one comes back', async () => {
+  const scrollTo = jest.mocked(ScrollView.prototype.scrollTo);
+  const toTop = () => scrollTo.mock.calls.filter((args: unknown[]) => JSON.stringify(args) === '[{"y":0,"animated":false}]').length;
+  const [you, ana, ben] = samplePlan.travellers;
+  if (!you || !ana || !ben) throw new Error('The sample plan needs 3 people');
+  scrollTo.mockClear();
+  await storeLogin(EMAIL);
+  await openApp('/save', { ...madePlan, travellers: [you, { ...ana, name: 'Ben' }, ben] });
+  await type('Your name', 'Dea');
+  expect(toTop()).toBe(0);
+
+  await press('Save plan');
+  await screen.findByText('Two friends are called Ben');
+  expect(toTop()).toBe(1);
+  // A field that opens the keyboard would scroll the message away again.
+  expect(screen.getByLabelText('Ben, from Coconut').props.autoFocus).toBeFalsy();
+  await press('Save plan');
+  expect(toTop()).toBe(2);
+
+  await type('Ben, from Coconut', 'Bea');
+  backend.answers.create_plan = () => 'lost';
+  await press('Save plan');
+  await screen.findByText("Your plan isn't saved yet");
+  expect(toTop()).toBe(3);
 });
 
 test.each([
