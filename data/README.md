@@ -107,6 +107,24 @@ What counts as one visit:
 - **Oyster Bay and Abaseria:** the dearest main may be for sharing, because no source gives portion sizes.
 - **Unity Coffee:** the source shows only the pandan coffees, up to ₱250, and doesn't say if the ₱750 osso buco comes with rice.
 
+Details left out of `price_note` to keep it short:
+
+- **House of Lechon:** sharing 3/4 kg among four is about ₱335 each.
+- **Tatang's Lechon:** a quarter kilo alone is ₱265.
+- **Talisay Litson Food Park:** a quarter kilo was ₱225 in July 2026, at ₱900 a kilo, and ₱125 in September, at ₱500.
+- **Oyster Bay:** mains start at ₱285, and dishes that look made for sharing cost up to ₱1,670.
+- **Parola Seaview:** crispy pata is ₱735 to ₱935.
+- **Cole's Cansi:** batchoy is ₱160.
+- **Wu Yang:** congee is ₱125.
+- **Chika-Chon:** the original lechon is ₱489 with rice.
+- **Unity Coffee:** ribs for sharing cost more than ₱750.
+- **SM Bowling Seaside:** the ₱160 game is from a deal page valid from December 2026 to February 2027.
+- **Music One:** the ₱298 an hour was for a room for 6 to 8 people, in April 2019.
+- **Kartzone:** both prices are from 2025.
+- **Basdaku:** the fees are from visitor reports up to May 2025.
+- **Mactan Newtown Beach:** ₱1,088 was advertised in May 2026, and a visitor paid ₱1,300 in June.
+- **Hadsan Beach:** the shore is rocky.
+
 33 of the 97 places have only one publisher as a source. Check these before launch:
 
 - **Suroy.ph only (27):** Ngohiong Express, Sugbo Mercado, Hamakaze Ramen, Parola Seaview, Coffee Bear, Kota Beach, Mactan Newtown Beach, Tingko Beach, Anjo World, Danao City Boardwalk, Wendy's, Cole's Cansi, Chika-Chon, Kalye Sugbo Market, Yang Hero, Amarillo, Boy Tteokbokki, Myeongdong 24, Unity Coffee, Rainbow Bakery, Happy Hippos, La Creme, Yappari Steak, Wu Yang, Cooee, 8Cuts and Binondo's Best.
