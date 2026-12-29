@@ -2,12 +2,13 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import { listCategories, useRequest } from './api';
+import { failureText, listCategories, useRequest } from './api';
 import { isCategory } from './components';
 import { forgetLogin, getClient, readStoredLogin, secureStorage } from './client';
-import { emptyPlan, finalPlan, openPlan, planSummaries, samplePlan } from './fixtures';
+import { emptyPlan, finalPlan, openPlan, planSummaries, samplePlan, shareLink, sharedPlan, someoneOutPlan } from './fixtures';
 import { PlanProvider, usePlan } from './plan';
 import {
+  createShareLink,
   declinePlaces,
   deletePlan,
   finalizePlan,
@@ -17,6 +18,7 @@ import {
   restoreAllPlaces,
   restorePlaces,
   savePlan,
+  setAttendance,
   undoFinal,
   useAccountActions,
 } from './savedPlans';
@@ -100,6 +102,28 @@ test.each<[string, () => Promise<unknown>, string, object, unknown]>([
   ['a final outing', () => finalizePlan(finalPlan.id, ['a', 'b']), 'finalize_plan', { p_plan_id: finalPlan.id, p_place_ids: ['a', 'b'] }, finalPlan],
   ['undoing it', () => undoFinal(openPlan.id), 'undo_final', { p_plan_id: openPlan.id }, openPlan],
   ['30 more days', () => keepPlan(openPlan.id), 'keep_plan', { p_plan_id: openPlan.id }, planSummaries[0]],
+  ['the same link again', () => createShareLink(sharedPlan.id), 'create_share_link', { p_plan_id: sharedPlan.id }, shareLink],
+  [
+    'a first link, or another start time',
+    () => createShareLink(sharedPlan.id, { p_starts_at: shareLink.starts_at }),
+    'create_share_link',
+    { p_plan_id: sharedPlan.id, p_starts_at: shareLink.starts_at },
+    shareLink,
+  ],
+  [
+    'a new link in place of the old one',
+    () => createShareLink(sharedPlan.id, { p_replace: true }),
+    'create_share_link',
+    { p_plan_id: sharedPlan.id, p_replace: true },
+    shareLink,
+  ],
+  [
+    "a friend who can't come",
+    () => setAttendance(sharedPlan.id, 'ben', true),
+    'set_attendance',
+    { p_plan_id: sharedPlan.id, p_friend_id: 'ben', p_cannot_come: true },
+    someoneOutPlan,
+  ],
 ])('%s', async (_case, call, name, sent, answer) => {
   backend(() => ({ body: answer }));
 
@@ -113,12 +137,39 @@ test('deleting a plan has no answer to check', async () => {
 
 test.each([
   ['another plan', { ...openPlan, id: finalPlan.id }],
+  ['a plan without its friends', { ...openPlan, friends: undefined }],
   ['a missing name', { ...openPlan, names: openPlan.names.slice(1) }],
   ['a final outing with a missing trip', { ...finalPlan, id: openPlan.id, final_outing: { ...openPlan.outings[0], trips: [] } }],
 ])('refuses %s, so nothing wrong is shown', async (_case, body) => {
   backend(() => ({ body }));
 
   expect(await getPlan(openPlan.id)).toEqual({ ok: false, error: { kind: 'server' } });
+});
+
+test.each([
+  ['nothing', null],
+  ['a link without a start time', { ...shareLink, starts_at: null }],
+  ['a link without a deletion date', { ...shareLink, deletes_at: undefined }],
+  ['an empty token', { ...shareLink, token: '' }],
+  ['a token that would break the address', { ...shareLink, token: `${shareLink.token.slice(0, 31)}#` }],
+])('refuses %s, so no broken link is sent to friends', async (_case, body) => {
+  backend(() => ({ body }));
+
+  expect(await createShareLink(sharedPlan.id)).toEqual({ ok: false, error: { kind: 'server' } });
+});
+
+test.each([
+  ['friend_required', "There's nobody to ask"],
+  ['start_time_required', 'Check the start time'],
+  ['link_expired', 'This link has expired'],
+  ['invalid_answer', 'This plan changed'],
+])('the refusal %s says "%s"', async (code, title) => {
+  backend(() => refuse(400, code));
+
+  const result = await createShareLink(sharedPlan.id);
+
+  expect(result).toEqual({ ok: false, error: { kind: 'refused', code } });
+  expect(!result.ok && failureText(result.error, "We couldn't make the link").title).toBe(title);
 });
 
 test.each([

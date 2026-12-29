@@ -5,6 +5,7 @@ import type {
   PlanErrorCode,
   RouteLinesRequest,
   RouteLinesResponse,
+  ShareErrorCode,
   SuggestOutingsRequest,
   SuggestOutingsResponse,
 } from '@aha/api';
@@ -25,7 +26,7 @@ const INVALID_INPUT_TEXT = {
 };
 
 type InvalidInputCode = keyof typeof INVALID_INPUT_TEXT;
-type RefusedCode = Exclude<PlanErrorCode, 'signed_out' | 'rate_limited'>;
+type RefusedCode = Exclude<PlanErrorCode, 'signed_out' | 'rate_limited'> | ShareErrorCode;
 
 const PLAN_CHANGED = { title: 'This plan changed', body: 'Open it again to see the newest version.' };
 
@@ -40,6 +41,10 @@ const REFUSED_TEXT: Record<RefusedCode, { title: string; body: string }> = {
   outing_not_suggested: PLAN_CHANGED,
   plan_final: PLAN_CHANGED,
   unknown_place: PLAN_CHANGED,
+  friend_required: { title: "There's nobody to ask", body: 'To add a friend, make a copy with Change people or stops.' },
+  start_time_required: { title: 'Check the start time', body: 'Pick a time from now to 90 days ahead.' },
+  link_expired: { title: 'This link has expired', body: 'To ask again, make a copy with Change people or stops.' },
+  invalid_answer: PLAN_CHANGED,
 };
 
 /** These can also happen while logging in. */

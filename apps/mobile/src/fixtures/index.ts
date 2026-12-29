@@ -5,9 +5,11 @@ import type {
   Origin,
   Outing,
   OutingStop,
+  PlanFriend,
   PlanSummary,
   PlanView,
   PublicPlace,
+  ShareLink,
   SuggestOutingsResponse,
   Trip,
 } from '@aha/api';
@@ -76,6 +78,10 @@ export const failures: ApiFailure[] = [
   { kind: 'refused', code: 'outing_not_suggested' },
   { kind: 'refused', code: 'plan_final' },
   { kind: 'refused', code: 'unknown_place' },
+  { kind: 'refused', code: 'friend_required' },
+  { kind: 'refused', code: 'start_time_required' },
+  { kind: 'refused', code: 'link_expired' },
+  { kind: 'refused', code: 'invalid_answer' },
 ];
 
 type StopDetails = Partial<PublicPlace> & Pick<PublicPlace, 'id' | 'name' | 'category' | 'price_pesos'>;
@@ -252,6 +258,17 @@ export const tenPeoplePlan: PlanState = {
   stops: ['restaurant'],
 };
 
+const FRIEND_ANSWERS: Record<string, Partial<PlanFriend>> = {
+  Ana: {
+    answer_changed: true,
+    answers: [
+      { place_id: 'sample-mall', works_for_me: true },
+      { place_id: 'sample-cafe', works_for_me: false },
+    ],
+  },
+  Ben: { answers: [{ place_id: 'sample-mall', works_for_me: true }] },
+};
+
 /** A saved plan for `samplePlan`'s people that is still open, after one "See more". */
 export const openPlan: PlanView = {
   ...fiveOutings,
@@ -287,6 +304,33 @@ export const finalPlan: PlanView = {
 
 /** Every place that fits was closed, and the backend has no reason to give. */
 export const emptyPlan: PlanView = { ...openPlan, id: '00000000-0000-4000-8000-000000000003', title: 'Sample Empty', outings: [], declined_count: 0 };
+
+export const shareLink: ShareLink = {
+  token: 'a'.repeat(32),
+  starts_at: '2027-01-09T07:00:00+00:00',
+  deletes_at: '2027-02-08T07:00:00+00:00',
+};
+
+/** Ana answered and changed an answer, Ben answered, and Carlo didn't. */
+export const sharedPlan: PlanView = {
+  ...openPlan,
+  id: '00000000-0000-4000-8000-000000000004',
+  title: 'Sample Shared',
+  starts_at: shareLink.starts_at,
+  deletes_at: shareLink.deletes_at,
+  friends: openPlan.friends.map((friend) => ({ ...friend, ...FRIEND_ANSWERS[friend.name] })),
+};
+
+/** The same plan after Ben can't come. The answers stay, and Ben's trips are gone. */
+export const someoneOutPlan: PlanView = {
+  ...sharedPlan,
+  names: sharedPlan.names.filter((name) => name !== 'Ben'),
+  friends: sharedPlan.friends.map((friend) => ({ ...friend, cannot_come: friend.name === 'Ben' })),
+  origins: sharedPlan.origins.filter((_, index) => index !== sharedPlan.names.indexOf('Ben')),
+  outings: sharedPlan.outings.map(({ stops, trips }) =>
+    outing(stops, trips.filter((_, index) => index !== sharedPlan.names.indexOf('Ben')).map((trip) => trip.to_first_stop)),
+  ),
+};
 
 export const planSummaries: PlanSummary[] = [openPlan, finalPlan, emptyPlan].map(
   ({ id, title, categories, budget_pesos, deletes_at, final_outing }) => ({ id, title, categories, budget_pesos, deletes_at, is_final: final_outing !== null }),

@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals';
-import type { SuggestOutingsResponse } from '@aha/api';
+import type { PlanView, SuggestOutingsResponse } from '@aha/api';
 
 import * as fixtures from './index';
 
@@ -53,4 +53,20 @@ test.each(outingAnswers)('%s follows the rules of the backend', (_name, answer) 
   if (answer === fixtures.emptyPlan) return;
   const explanations = Number(cheapest_pesos !== null) + Number(blocked_stops.length > 0);
   expect(explanations).toBe(outings.length === 0 ? 1 : 0);
+});
+
+const plans = outingAnswers.filter((entry): entry is [string, PlanView] => 'friends' in entry[1]);
+
+test('covers a friend who answered, changed an answer, gave none, and one who cannot come', () => {
+  const friends = plans.flatMap(([, plan]) => plan.friends);
+  expect(friends.some(({ answer_changed, answers }) => answers.length > 0 && !answer_changed)).toBe(true);
+  expect(friends.some(({ answer_changed }) => answer_changed)).toBe(true);
+  expect(plans.some(([, { starts_at, friends: all }]) => starts_at && all.some(({ cannot_come, answers }) => !cannot_come && answers.length === 0))).toBe(true);
+  expect(friends.some(({ cannot_come }) => cannot_come)).toBe(true);
+});
+
+test.each(plans)('%s names the organizer, then the friends who can come', (_name, { names, origins, friends, starts_at, deletes_at }) => {
+  expect(names.slice(1)).toEqual(friends.filter(({ cannot_come }) => !cannot_come).map(({ name }) => name));
+  expect(origins).toHaveLength(names.length);
+  if (starts_at) expect(Date.parse(deletes_at) - Date.parse(starts_at)).toBe(30 * 24 * 60 * 60 * 1000);
 });
