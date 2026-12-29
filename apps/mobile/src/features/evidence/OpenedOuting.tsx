@@ -3,11 +3,12 @@ import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Credit, Icon, IconButton, Tag, Text, usePhoneLayout } from '../../components';
+import { Button, Credit, Icon, IconButton, Link, Tag, Text, usePhoneLayout } from '../../components';
 import { personTravels, priceWords, type Person } from '../../outing';
 import { color, radius, size, space } from '../../theme';
 import { OutingMap } from '../map/OutingMap';
 import { TripTime } from '../results/TripTime';
+import { changeMapApp, useMapApp } from './directions';
 import { StopCard } from './StopCard';
 import { nameWidthFor, TravelBar } from './TravelBar';
 import { fairnessWords, ferryWords } from './words';
@@ -83,6 +84,7 @@ export function OpenedOuting({ outings, index, people, top, buttons, onShowMap }
           {stops.map((stop, position) => (
             <StopCard key={stop.id} outing={outing} index={position} />
           ))}
+          <MapAppLine />
           <View style={styles.price}>
             <Text variant="support" color="inkMuted">
               Fares not included
@@ -104,6 +106,20 @@ export function OpenedOuting({ outings, index, people, top, buttons, onShowMap }
         </View>
       </ScrollView>
       <View style={[styles.buttons, { paddingBottom: insets.bottom + space.sm }]}>{buttons}</View>
+    </View>
+  );
+}
+
+/** Which app Directions opens, once for all the stops. Nothing until an app is chosen. */
+function MapAppLine() {
+  const mapApp = useMapApp();
+  if (!mapApp) return null;
+  return (
+    <View style={styles.mapApp}>
+      <Text variant="support" color="inkMuted">
+        Opens in {mapApp}
+      </Text>
+      <Link label="Change" accessibilityLabel="Change the map app" onPress={changeMapApp} />
     </View>
   );
 }
@@ -148,6 +164,7 @@ const styles = StyleSheet.create({
   },
   ferry: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.xs, paddingBottom: space.xs },
   fill: { flex: 1 },
+  mapApp: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.sm, paddingHorizontal: space.xs },
   price: {
     flexDirection: 'row',
     flexWrap: 'wrap',
