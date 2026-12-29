@@ -505,6 +505,22 @@ const kinds = [
       padding-inline: var(--space-xs);
     }
 
+    .fair {
+      border-left: 2px solid var(--color-paper);
+    }
+
+    /* Keeps both numbers level when one tag wraps */
+    thead :is(.far, .fair) {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+    }
+
+    thead .far {
+      align-items: flex-end;
+    }
+
     thead .middle {
       position: absolute;
     }
