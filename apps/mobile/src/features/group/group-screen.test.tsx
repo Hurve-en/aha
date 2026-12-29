@@ -17,6 +17,8 @@ jest.mock('../../api', () => ({
   listAreas: jest.fn(),
 }));
 
+jest.mock('./landmarks', () => ({ LANDMARKS: [{ name: 'Sample Mall', areaIds: ['Durian'] }] }));
+
 const emptyPlan: PlanState = { travellers: [{ id: 'you', name: 'You', area: null }] };
 const fullPlan: PlanState = {
   ...emptyPlan,
@@ -285,6 +287,15 @@ test('the search key chooses the only suggestion', async () => {
   await pressSearchKey();
 
   expect(button('Area for you: Durian, Fruit City')).toBeOnTheScreen();
+});
+
+test('a landmark leads to its area, and the plan keeps only the area', async () => {
+  await searchCity('sample mall');
+
+  await press('Sample Mall, Durian, Fruit City');
+
+  expect(button('Area for you: Durian, Fruit City')).toBeOnTheScreen();
+  expect(screen.queryByText(/Sample Mall/)).toBeNull();
 });
 
 test('the search key never chooses between several suggestions', async () => {
