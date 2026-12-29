@@ -115,18 +115,18 @@ final class WalkThrough: XCTestCase {
     let start = CGFloat(whole.height) * top
     let area = CGRect(x: 0, y: start, width: CGFloat(whole.width), height: CGFloat(whole.height) - start)
     let side = 60
-    var pixels = [UInt32](repeating: 0, count: side * side)
     guard let part = whole.cropping(to: area),
       let context = CGContext(
-        data: &pixels, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
-        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+      let pixels = context.data?.bindMemory(to: UInt32.self, capacity: side * side)
     else { return true }
     context.interpolationQuality = .none
     context.draw(part, in: CGRect(x: 0, y: 0, width: side, height: side))
 
     // Without the last bits, so that nearly the same colour counts as the same.
     var counts: [UInt32: Int] = [:]
-    for pixel in pixels { counts[pixel & 0xF8F8_F8F8, default: 0] += 1 }
+    for pixel in UnsafeBufferPointer(start: pixels, count: side * side) { counts[pixel & 0xF8F8_F8F8, default: 0] += 1 }
     return (counts.values.max() ?? 0) > side * side * 9 / 10
   }
 
