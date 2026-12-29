@@ -141,12 +141,15 @@ All with React Native's `Animated`. No new package. A tap always works during an
 | Card opens to full screen | Grows from the card with a spring (stiffness 260, damping 28), about 400 ms, almost no bounce. Closing goes back to the same card |
 | Travel bars | Grow from the left on opening, 40 ms apart, longest first. Only the first time an outing is opened |
 | New friend | The face hops once (240 ms) and blinks |
+| Home's faces, opening | They pop up from behind the white sheet, 40 ms apart, with a spring. Everyone stands in under 700 ms |
+| Home's faces, waiting | Each breathes and sways a little at its own pace, about 3 s. Every 1 to 3 s one of them blinks. Stops when Home isn't shown |
+| Home's faces, touched | Squashes in 120 ms, then does its own move: turns around, wobbles, winks, jumps, hops, stretches or ducks. Neighbours lean away. Dragged, it follows at most 36 points and springs back. A new tap starts at once from where the face is |
 | Loading | The group's faces take turns to hop, one loop in 1200 ms |
 | Route lines | Fade in together, 150 ms. A change of picked friend is a 150 ms fade (not built: the map library can only take a line away and add it again, so a fade would flicker) |
 | Map camera | 300 ms |
 | Everything else | No animation. Lists and typing never move for decoration |
 
-**Reduce Motion on:** every item above becomes a 150 ms fade, bars and map jump to their end, and the loading faces stand still.
+**Reduce Motion on:** every item above becomes a 150 ms fade, bars and map jump to their end, and the loading faces stand still. Home's faces stand still from the start, and a tap makes one blink.
 
 ## Components
 

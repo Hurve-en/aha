@@ -2,7 +2,7 @@ export { AnythingPicture } from './AnythingPicture';
 export { Button, type ButtonProps } from './Button';
 export { Credit } from './Credit';
 export { ErrorBox, type ErrorBoxProps } from './ErrorBox';
-export { Face, type FaceProps } from './Face';
+export { Face, type FaceMood, type FaceProps } from './Face';
 export {
   CATEGORIES,
   groupDigits,

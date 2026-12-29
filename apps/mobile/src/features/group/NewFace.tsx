@@ -29,7 +29,7 @@ export function NewFace({ isReduced, ...face }: FaceProps & { isReduced: boolean
   });
   return (
     <Animated.View testID="new-face" style={isReduced ? { opacity: arrival } : { transform: [{ translateY: hop }] }}>
-      <Face {...face} hasClosedEyes={isBlinking} />
+      <Face {...face} mood={isBlinking ? 'blink' : undefined} />
     </Animated.View>
   );
 }
