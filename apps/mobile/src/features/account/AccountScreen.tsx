@@ -10,9 +10,19 @@ import { color, space } from '../../theme';
 import { FormScreen } from '../login/FormScreen';
 import { LoggedOut } from '../login/LoggedOut';
 import { useOneTask } from '../login/useOneTask';
-import { deleteBody, deleteFailureText, mayBeDeleted } from './words';
+import { leaveDeletedNews, type DeletedNews } from './deletedNews';
+import { deleteBody, deleteFailureText, mayBeDeleted, type Certainty } from './words';
 
+/** Starts over at every login, so what happened to one account is never said about the next. */
 export function AccountScreen() {
+  const session = useSession();
+  const email = session.status === 'signed_in' ? session.email : null;
+  const [login, setLogin] = useState({ email, count: 0 });
+  if (email !== login.email) setLogin({ email, count: login.count + (email ? 1 : 0) });
+  return <Account key={login.count} />;
+}
+
+function Account() {
   const router = useRouter();
   const session = useSession();
   const { isStacked } = usePhoneLayout();
@@ -20,7 +30,7 @@ export function AccountScreen() {
   const [logOutError, setLogOutError] = useState<ApiFailure | null>(null);
   const [isAsking, setIsAsking] = useState(false);
   /** A try to delete had no clear answer. Kept here, so closing the sheet doesn't forget it. */
-  const [isMaybeDeleted, setIsMaybeDeleted] = useState(false);
+  const [certainty, setCertainty] = useState<Certainty>('kept');
   const { isBusy, run } = useOneTask();
 
   // The sheet stays while it works, because deleting also logs out.
@@ -62,8 +72,8 @@ export function AccountScreen() {
       <Button label="Delete account" kind="startDelete" onPress={() => setIsAsking(true)} />
       {isAsking ? (
         <DeleteSheet
-          isMaybeDeleted={isMaybeDeleted}
-          onMaybeDeleted={() => setIsMaybeDeleted(true)}
+          certainty={certainty}
+          onCertainty={setCertainty}
           onClose={() => setIsAsking(false)}
         />
       ) : null}
@@ -71,9 +81,9 @@ export function AccountScreen() {
   );
 }
 
-type DeleteSheetProps = { isMaybeDeleted: boolean; onMaybeDeleted: () => void; onClose: () => void };
+type DeleteSheetProps = { certainty: Certainty; onCertainty: (certainty: Certainty) => void; onClose: () => void };
 
-function DeleteSheet({ isMaybeDeleted, onMaybeDeleted, onClose }: DeleteSheetProps) {
+function DeleteSheet({ certainty, onCertainty, onClose }: DeleteSheetProps) {
   const router = useRouter();
   const { deleteAccount, logOut } = useAccountActions();
   const plans = useRequest(listPlans);
@@ -81,32 +91,38 @@ function DeleteSheet({ isMaybeDeleted, onMaybeDeleted, onClose }: DeleteSheetPro
   const { isBusy, run } = useOneTask();
 
   const confirm = () =>
-    run(async () => {
+    run(async (isOpen) => {
+      let news: DeletedNews = certainty === 'deleted' ? 'deleted' : 'maybe';
       let result = await deleteAccount();
       if (!result.ok && result.error.kind === 'signed_out') {
-        if (!isMaybeDeleted) {
+        // Closed by another login, which must stay.
+        if (!isOpen()) return 'leave';
+        if (certainty === 'kept') {
           onClose();
           return 'leave';
         }
-        // The first try did work. Its answer got lost, so this phone still has to forget the rest.
+        // Probably the first try did work, and its answer got lost. This phone still has to forget the rest.
         result = await logOut();
+      } else if (result.ok || result.error.kind === 'phone_storage') {
+        news = 'deleted';
       }
       if (!result.ok) {
         setError(result.error);
-        if (mayBeDeleted(result.error)) onMaybeDeleted();
+        if (mayBeDeleted(result.error)) onCertainty(news);
         return 'stay';
       }
-      router.dismissTo({ pathname: '/', params: { deleted: '1' } });
+      leaveDeletedNews(news);
+      router.dismissTo('/');
       return 'leave';
     });
 
   return (
     <Sheet
       question="Delete your account?"
-      body={deleteBody(plans.status === 'done' && !isMaybeDeleted ? plans.data.length : null)}
+      body={deleteBody(plans.status === 'done' && certainty === 'kept' ? plans.data.length : null)}
       onKeep={onClose}
       busy={isBusy}
-      error={error ? deleteFailureText(error, isMaybeDeleted) : null}
+      error={error ? deleteFailureText(error, certainty) : null}
     >
       <Button label={error ? 'Try again' : 'Delete account'} kind="delete" loading={isBusy} onPress={confirm} />
     </Sheet>

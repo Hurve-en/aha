@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { color, radius, space } from '../theme';
 import { Button } from './Button';
 import { ErrorBox, type ErrorBoxProps } from './ErrorBox';
+import { PrivacyCover } from './PrivacyCover';
 import { Text } from './Text';
 
 export type SheetProps = {
@@ -62,6 +63,7 @@ export function Sheet({ question, body, children, keepLabel = 'Keep it', onKeep,
           {busy ? null : <Button label={keepLabel} kind="second" onPress={onKeep} />}
         </ScrollView>
       </View>
+      <PrivacyCover />
     </Modal>
   );
 }

@@ -395,7 +395,7 @@ Forms are lilac with a white sheet. Lists are lilac with a `paper` sheet.
 
 ### Home
 
-A link under "Start a plan": "Log in to open saved plans", or "Saved plans" when logged in. A plan that isn't saved yet has a card above the button, with "Finish saving". It opens the code screen while the last code can still work (10 minutes), or else the save form.
+A link under "Start a plan": "Log in to open saved plans", or "Saved plans" when logged in. A plan that isn't saved yet has a card above the button, with "Finish saving". It opens the code screen while the last code can still work (10 minutes), or else the save form. If the form holds another plan, it first asks "Replace the plan you're making?" "Remove" deletes the unsaved plan from the phone, after one question.
 
 ### Saving
 
@@ -439,7 +439,7 @@ While a change is saving, show a spinner on the tapped button and keep the cards
 
 ### Account
 
-The email, "Log out", and "Delete account" alone at the bottom. Say "nothing was deleted" only when the phone is offline before sending. If the answer never came: "We couldn't tell if it was deleted. Try again." An answer of `signed_out` on that retry means it worked. Home then says "Your account and saved plans are deleted."
+The email, "Log out", and "Delete account" alone at the bottom. Say "nothing was deleted" only when the phone is offline before sending. If the answer never came: "We couldn't tell if it was deleted. Try again." Home then says "Your account and saved plans are deleted." An answer of `signed_out` on that retry probably means it worked, so Home says "Your account may be deleted, but we couldn't check."
 
 If a login stops working anywhere: "You're logged out", with "Log in", then back to the same place.
 

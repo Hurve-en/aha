@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useEffectEvent } from 'react';
+import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 
 import { useRequest } from '../../api';
 import { MessageScreen } from '../../components';
@@ -16,14 +16,14 @@ import { openFailureText } from './words';
 const FACES_WHILE_LOADING = 3;
 
 export function SavedPlanScreen() {
-  const { id, saved } = useLocalSearchParams<{ id: string; saved?: string }>();
+  const { id } = useLocalSearchParams<{ id: string }>();
   const { status } = useSession();
   const goBack = useGoBack();
   const request = useRequest(useCallback(() => getPlan(id), [id]));
-  const isJustSaved = saved === '1';
+  const { savedAs, startOver } = usePlan();
+  const [isJustSaved] = useState(savedAs === id);
 
   // The form is saved now. Here and not while saving, because the save form closes itself when it is empty.
-  const { startOver } = usePlan();
   const clearForm = useEffectEvent(startOver);
   useEffect(() => {
     if (isJustSaved) clearForm();

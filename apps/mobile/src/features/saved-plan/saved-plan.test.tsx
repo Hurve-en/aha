@@ -1,7 +1,7 @@
 import type { PlanView } from '@aha/api';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
-import { router, Stack } from 'expo-router';
+import { router, Stack, type Href } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
 import SaveLayout from '../../app/(save)/_layout';
@@ -32,15 +32,17 @@ const unsavedPlan = { title: 'Unsaved', organizerName: 'Dea', email: EMAIL, plan
 let backend: Awaited<ReturnType<typeof startBackend>>;
 
 function Form() {
-  const { travellers, stops, priceText } = usePlan();
+  const { travellers, stops, priceText, markSaved } = usePlan();
   return (
-    <Text>
+    <Text onPress={() => markSaved(openPlan.id)}>
       Form: {travellers.map(({ name, area }) => `${name} ${area?.name}`).join(', ')}; {stops.join(' > ')}; {priceText || 'any price'}
     </Text>
   );
 }
 
-async function openSaved(plan: PlanView, { form, params = '' }: { form?: PlanState; params?: string } = {}) {
+type Opening = { form?: PlanState; params?: string; isJustSaved?: boolean };
+
+async function openSaved(plan: PlanView, { form, params = '', isJustSaved = false }: Opening = {}) {
   backend.answers.get_plan ??= () => ({ body: plan });
   await renderRouter(
     {
@@ -60,7 +62,8 @@ async function openSaved(plan: PlanView, { form, params = '' }: { form?: PlanSta
     },
     { initialUrl: '/' },
   );
-  await act(() => router.push(`/plan/${plan.id}${params}`));
+  if (isJustSaved) await fireEvent.press(screen.getByText(/^Form: /));
+  await act(() => router.push(`/plan/${plan.id}${params}` as Href));
 }
 
 const user = () => userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
@@ -303,9 +306,18 @@ test('a copy never replaces an unsaved plan without asking', async () => {
 });
 
 test('a plan that was just saved says until when, and empties the form', async () => {
-  await openSaved(openPlan, { form: samplePlan, params: '?saved=1' });
+  await openSaved(openPlan, { form: samplePlan, isJustSaved: true });
 
   expect(await screen.findByText('Saved. It will be deleted on Jan 27.')).toBeOnTheScreen();
   await act(() => router.back());
   expect(await screen.findByText(/^Form: You undefined; /)).toBeOnTheScreen();
+});
+
+test('a link can never empty the form', async () => {
+  await openSaved(openPlan, { form: samplePlan, params: '?saved=1' });
+
+  await screen.findByText('Sample Saturday');
+  expect(screen.queryByText(/^Saved\./)).toBeNull();
+  await act(() => router.back());
+  expect(await screen.findByText(/^Form: You Mango, Sample City, Ana Coconut/)).toBeOnTheScreen();
 });

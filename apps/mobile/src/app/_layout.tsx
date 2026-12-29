@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
+import { PrivacyCover } from '../components';
 import { PlanProvider } from '../plan';
 import { SessionProvider } from '../session';
 import { color } from '../theme';
@@ -19,6 +20,7 @@ export default function RootLayout() {
       <PlanProvider>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground } }} />
+        <PrivacyCover />
       </PlanProvider>
     </SessionProvider>
   );

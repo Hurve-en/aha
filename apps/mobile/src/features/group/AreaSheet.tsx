@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, Modal, ScrollView, StyleSheet, View } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, type ApiFailure, type RequestState } from '../../api';
-import { Button, Face, Icon, IconButton, Link, Message, PressScale, Text, TextField, usePhoneLayout } from '../../components';
+import { Button, Face, Icon, IconButton, Link, Message, PressScale, PrivacyCover, Text, TextField, usePhoneLayout } from '../../components';
 import type { Traveller } from '../../plan';
 import { color, radius, size, space } from '../../theme';
 import { searchAreas, suggestionLocation, suggestionTitle, type Suggestion } from './areaSearch';
@@ -60,6 +60,7 @@ export function AreaSheet({ traveller, index, areas, areasInPlan, onChoose, onRe
         {areas.status === 'loading' ? <LoadingAreas /> : null}
         {areas.status === 'failed' ? <FailedAreas error={areas.error} onRetry={areas.retry} /> : null}
       </View>
+      <PrivacyCover />
     </Modal>
   );
 }

@@ -22,6 +22,8 @@ export type PlanState = {
   owner?: string | null;
   /** The saved plan that this one was copied from. Null for a new plan. */
   copyOf?: { title: string; organizerName: string } | null;
+  /** The saved plan that this form became just now. Never from a link, because it empties the form. */
+  savedAs?: string | null;
 };
 export type GroupProblem = { travellerId: string; missing: 'name' | 'area' };
 
@@ -30,6 +32,8 @@ export type Plan = Required<PlanState> & {
   open: (plan: PlanState) => void;
   /** Empties the form. */
   startOver: () => void;
+  /** The form is saved as this plan. It stays filled in until that plan is shown. */
+  markSaved: (planId: string) => void;
   addFriend: (name: string) => void;
   rename: (id: string, name: string) => void;
   setArea: (id: string, area: Area) => void;
@@ -57,6 +61,7 @@ export type Plan = Required<PlanState> & {
 type Action =
   | { do: 'open'; plan: PlanState }
   | { do: 'logIn'; email: string }
+  | { do: 'markSaved'; planId: string }
   | { do: 'addFriend'; name: string }
   | { do: 'updateTraveller'; id: string; change: Partial<Omit<Traveller, 'id'>> }
   | { do: 'removeFriend'; id: string }
@@ -76,7 +81,7 @@ const PlanContext = createContext<Plan | null>(null);
 /** `initialPlan` is for tests and previews. */
 export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children: ReactNode; initialPlan?: PlanState }) {
   const [state, dispatch] = useReducer(reduce, initialPlan, startWith);
-  const { travellers, stops, priceText, owner, copyOf, isPriceOverMost } = state;
+  const { travellers, stops, priceText, owner, copyOf, savedAs, isPriceOverMost } = state;
   const session = use(SessionContext);
   // While rendering, so somebody else's plan isn't shown even for a moment.
   if (session?.status === 'signed_in' && owner !== session.email) dispatch({ do: 'logIn', email: session.email });
@@ -97,10 +102,12 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
       priceText,
       owner,
       copyOf,
+      savedAs,
       pricePesos,
       isPriceOverMost,
       open: (opened) => dispatch({ do: 'open', plan: opened }),
       startOver: () => dispatch({ do: 'open', plan: EMPTY_PLAN }),
+      markSaved: (planId) => dispatch({ do: 'markSaved', planId }),
       addFriend: (name) => dispatch({ do: 'addFriend', name }),
       rename: (id, name) => dispatch({ do: 'updateTraveller', id, change: { name } }),
       setArea: (id, area) => dispatch({ do: 'updateTraveller', id, change: { area } }),
@@ -113,7 +120,7 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
       groupProblem: findGroupProblem(travellers),
       outingsRequest,
     }),
-    [travellers, stops, priceText, owner, copyOf, pricePesos, isPriceOverMost, outingsRequest],
+    [travellers, stops, priceText, owner, copyOf, savedAs, pricePesos, isPriceOverMost, outingsRequest],
   );
 
   return <PlanContext value={plan}>{children}</PlanContext>;
@@ -125,7 +132,7 @@ export function usePlan(): Plan {
   return plan;
 }
 
-const startWith = (plan: PlanState): State => ({ stops: [], priceText: '', owner: null, copyOf: null, ...plan, friendsAdded: 0, isPriceOverMost: false });
+const startWith = (plan: PlanState): State => ({ stops: [], priceText: '', owner: null, copyOf: null, savedAs: null, ...plan, friendsAdded: 0, isPriceOverMost: false });
 
 function reduce(state: State, action: Action): State {
   const { travellers, friendsAdded } = state;
@@ -140,6 +147,8 @@ function reduce(state: State, action: Action): State {
       const isTheirs = state.owner === null || isSameEmail(state.owner, action.email);
       return { ...(isTheirs ? state : startWith(EMPTY_PLAN)), owner: action.email };
     }
+    case 'markSaved':
+      return { ...state, savedAs: action.planId };
     case 'addFriend':
       if (travellers.length >= MAX_PEOPLE) return state;
       return {

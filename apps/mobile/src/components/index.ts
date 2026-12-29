@@ -25,6 +25,7 @@ export { Link, type LinkProps } from './Link';
 export { Message, MessageScreen, type MessageScreenProps } from './Message';
 export { NumberBadge } from './NumberBadge';
 export { PressScale, type PressScaleProps } from './PressScale';
+export { PrivacyCover } from './PrivacyCover';
 export { Screen, type ScreenProps } from './Screen';
 export { Sheet, type SheetProps } from './Sheet';
 export { Strip, type StripProps } from './Strip';
