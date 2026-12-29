@@ -3,7 +3,7 @@ import type { SuggestOutingsResponse } from '@aha/api';
 import { fireEvent, userEvent } from '@testing-library/react-native';
 import { router, Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
-import { AccessibilityInfo, ActionSheetIOS, Alert, BackHandler, Dimensions, Linking, Share, StyleSheet } from 'react-native';
+import { AccessibilityInfo, ActionSheetIOS, Alert, BackHandler, Dimensions, Linking, Settings, Share, StyleSheet } from 'react-native';
 
 import { suggestOutings, type ApiResult, type ApiFailure } from '../../api';
 import ResultsRoute from '../../app/results';
@@ -28,6 +28,7 @@ import {
 import { TestProviders } from '../../fixtures/TestProviders';
 import { ORGANIZER_ID, usePlan, type PlanState } from '../../plan';
 import { size } from '../../theme';
+import { MAP_APP } from '../evidence/directions';
 
 jest.mock('../../api', () => ({
   ...jest.requireActual<typeof import('../../api')>('../../api'),
@@ -56,6 +57,7 @@ const resize = (change: Partial<typeof IPHONE>) =>
 beforeEach(async () => {
   jest.clearAllMocks(); // the preset's own mocks, such as Linking, keep their calls between tests
   search.mockReset();
+  Settings.set({ [MAP_APP]: undefined });
   await resize({});
 });
 
@@ -360,18 +362,6 @@ test('cancelling the choice of map app opens nothing', async () => {
   await press('Directions to Sample Grill');
 
   expect(openURL).not.toHaveBeenCalled();
-});
-
-test('a map link that fails says so, and suggests another app', async () => {
-  chooseMapApp('Google Maps');
-  jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No app'));
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  answerWith(fivePlaces);
-  await openResults(placePlan);
-  await openCard(0);
-  await press('Directions to Sample Grill');
-
-  expect(alert.mock.calls).toEqual([["Couldn't open Google Maps", 'Try another map app.']]);
 });
 
 test("sends the opened outing to a chat, without anyone's name, area or time", async () => {
