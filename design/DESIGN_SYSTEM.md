@@ -7,6 +7,7 @@ iPhone first, Android later from the same Expo code. Light mode only. Dark mode 
 | [screens-barkada.html](screens-barkada.html) | Every screen. Add a name to the address to see one alone, such as `#results` |
 | [tokens.json](tokens.json) | Every value. `theme.ts` reads this file |
 | [shapes.barkada.json](shapes.barkada.json) | The ten faces and six pictures, ready for `react-native-svg` |
+| [logo/](logo/) | The logo, the app icon, the launch picture, and `logo.json` with the letters the opening moves |
 
 If they differ, the JSON files win for values and this file wins for behaviour. `screens.html`, `screens-1b.html`, `screens-s2.html` and `redesign/` are history. Don't build from them.
 
@@ -130,6 +131,13 @@ Draw with `react-native-svg`, which is already installed. Everything uses `viewB
 | Plan options | `dots-horizontal` | Account | `account-circle-outline` |
 | What we store, areas only | `lock-outline` | Search | `magnify` |
 
+## Logo
+
+**Three friends:** A, H and A, each with a face. Ink on lilac, with lilac faces. In one colour, the faces take the background's colour. Never a gradient, an outline or another font for the word.
+
+- `logo/icon.svg` is the app icon, and `apps/mobile/assets/icon.png` is made from it: 1024 square, without transparency.
+- `logo/logo.svg` is the word. `logo/launch.png` is the same picture for the launch screen, 260 points wide in the middle of a lilac screen, which is exactly the opening's first frame. **Not connected yet:** that needs the `expo-splash-screen` plugin, which comes with AHA's first own build. Until then the phone shows its own launch screen first.
+
 ## Motion
 
 All with React Native's `Animated`. No new package. A tap always works during an animation, and animations can be interrupted.
@@ -141,7 +149,8 @@ All with React Native's `Animated`. No new package. A tap always works during an
 | Card opens to full screen | A plain box in the card's colour grows from the card with a spring (stiffness 260, damping 28), about 400 ms, almost no bounce, and the outing fades in on it. Closing shrinks the box back to the same card, and the list can be used at once |
 | Travel bars | Slide out from the left on opening, face first, 300 ms each, 40 ms apart, longest first. Only the first time an outing is opened |
 | New friend | The face hops once (240 ms) and blinks |
-| Home's faces, opening | Once the screen is drawn, they pop up from behind the white sheet one after another, 75 ms apart, a little too high and back. Everyone stands in under 900 ms |
+| Opening the app | From the still logo, in just under a second: all three duck with closed eyes, the H jumps with "aha!" lines while the A's lean away, the A's jump as it lands, and they dive behind Home's sheet, which comes up in time. Each squashes and stretches, a little after the others. Home is under it from the start, and a tap goes there at once. Only when the app starts on Home, never when it comes back or opens from a link to another screen |
+| Home's faces, opening | Once the opening is over, they pop up from behind the white sheet one after another, 75 ms apart, a little too high and back. Everyone stands in under 900 ms |
 | Home's faces, waiting | Each breathes and sways a little at its own pace, about 3 s. Every 1 to 3 s one of them blinks. Stops when Home isn't shown |
 | Home's faces, touched | Squashes in 120 ms, then does its own move: turns around, wobbles, winks, jumps, hops, stretches or ducks. Neighbours lean away. Dragged, it follows at most 36 points and springs back. A new tap starts at once from where the face is |
 | Loading | The group's faces take turns to hop, one loop in 1200 ms |
@@ -152,7 +161,7 @@ All with React Native's `Animated`. No new package. A tap always works during an
 | Plan saved | Everyone's faces above "Saved" hop and smile for about a second, then stand still |
 | Everything else | No animation. Lists and typing never move for decoration |
 
-**Reduce Motion on:** every item above becomes a 150 ms fade, bars and map jump to their end, and the loading faces stand still. Home's faces stand still from the start, and a tap makes one blink. A picked tile and a closing card don't move. The faces of a saved plan only smile.
+**Reduce Motion on:** every item above becomes a 150 ms fade, bars and map jump to their end, and the loading faces stand still. The logo stands still for a moment, then fades away. Home's faces stand still from the start, and a tap makes one blink. A picked tile and a closing card don't move. The faces of a saved plan only smile.
 
 ## Components
 

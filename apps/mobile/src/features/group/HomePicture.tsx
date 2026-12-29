@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Animated, View } from 'react-native';
 
-import { kick, useReduceMotion } from '../../components';
+import { afterDrawing, kick, useReduceMotion } from '../../components';
+import { useOpening } from '../opening/Opening';
 import { Mascot, type Reaction } from './Mascot';
 import { useTurnsToBlink } from './useBlink';
 import { useIsShown } from './useIsShown';
@@ -33,24 +34,18 @@ const LEAN = 0.35;
 const withTilts = (faces: Standing[]) =>
   faces.map((face) => ({ ...face, middle: face.left + face.size / 2, tilt: new Animated.Value(0) }));
 
-/** True once the first frame is on the screen: the first callback comes just before it, and the second just after. */
-function useIsDrawn(): boolean {
+/** True once the first frame is on the screen and the opening of the app is over. */
+function useCanRise(): boolean {
+  const { isOver } = useOpening();
   const [isDrawn, setIsDrawn] = useState(false);
-
-  useEffect(() => {
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => setIsDrawn(true));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  return isDrawn;
+  useEffect(() => afterDrawing(() => setIsDrawn(true)), []);
+  return isDrawn && isOver;
 }
 
 /** The group standing on Home's white sheet. They pop up, breathe, blink in turns and react to a finger. */
 export function HomePicture({ width, isCompact }: { width: number; isCompact: boolean }) {
   const isReduced = useReduceMotion();
-  const isDrawn = useIsDrawn();
+  const canRise = useCanRise();
   const isIdling = useIsShown() && !isReduced;
   const [{ four, seven }] = useState(() => ({ four: withTilts(FOUR_FACES), seven: withTilts(SEVEN_FACES) }));
   const faces = isCompact ? four : seven;
@@ -86,7 +81,7 @@ export function HomePicture({ width, isCompact }: { width: number; isCompact: bo
           reaction={reaction}
           tilt={tilt}
           isBlinking={blinking === index}
-          isDrawn={isDrawn}
+          canRise={canRise}
           isIdling={isIdling}
           isReduced={isReduced}
           onLean={leanAwayFrom}

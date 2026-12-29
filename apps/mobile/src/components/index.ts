@@ -1,3 +1,4 @@
+export { afterDrawing } from './afterDrawing';
 export { AnythingPicture } from './AnythingPicture';
 export { Button, type ButtonProps } from './Button';
 export { Credit } from './Credit';
@@ -28,7 +29,7 @@ export { Message, MessageScreen, type MessageScreenProps } from './Message';
 export { NumberBadge } from './NumberBadge';
 export { PressScale, type PressScaleProps } from './PressScale';
 export { PrivacyCover } from './PrivacyCover';
-export { Screen, type ScreenProps } from './Screen';
+export { Screen, type FooterSheet, type ScreenProps } from './Screen';
 export { Sheet, type SheetProps } from './Sheet';
 export { Strip, type StripProps } from './Strip';
 export { Tag, type TagProps } from './Tag';
