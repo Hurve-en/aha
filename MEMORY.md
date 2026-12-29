@@ -3,10 +3,27 @@
 The shared task board. The Orchestrator updates it at every handoff. After a crash or restart, read this first, then run `git worktree list`.
 
 ## Now
-- **Current phase:** change 1B is built, reviewed and tested in the simulator. Slice 2 is being built on `build/s2`
-- **Last thing that ran:** 8,214 searches matched a separate calculation (V1), and the app was tried in the iPhone simulator (T2), except for what is listed below
-- **Next action:** merge `build/1b` into `dev` and `main`, set up the online database, then update the iPhone
-- **Blocked by:** nothing. Gmail tools don't load in the Claude session, so Hurveen reviews on private pages until they do
+*Updated 2026-12-28.*
+
+- **Live:** the version with a typed price, 1 to 3 stops, up to 5 outings, Directions and Send to chat. It is on `main`, uses the online database, and runs on Hurveen's iPhone. There are 97 places
+- **Being built on `build/s2`:** slice 2 (accounts and saved plans) and the new look, "The barkada". The rules are in `design/DESIGN_SYSTEM.md` on that branch
+- **Also running:** a second batch of places that fit ₱200, on `data/cheap-places-2`
+- **Next action:** build the screens in the new look, test everything, then put slice 2 online after its security checks
+- **Blocked by:** nothing
+- **Newest plan:** Jira project AHA. The task board below covers slice 1 and is history
+
+## Two computers
+Agents on Hurveen's Mac build AHA. A Windows laptop may work at the same time. They share work only through GitHub.
+
+| | Mac | Laptop |
+|---|---|---|
+| Branches | Every branch not listed for the laptop | `laptop/...` only |
+| Merging into `main`, `dev` or `build/s2` | Yes, after the checks pass | No. It opens a pull request into `dev` |
+| Online database and Supabase commands | Yes | No |
+
+- Before starting, run `git fetch` and look at the open pull requests. If one changes the same files, pick something else.
+- Open a draft pull request early that says what you are working on.
+- Push when you stop. The other computer can't see work that isn't pushed.
 
 **Known small issues in 1B, for later**
 - With very large text, the typed price can hide under the header, and stop numbers become tall ovals.

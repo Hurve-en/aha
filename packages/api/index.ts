@@ -38,11 +38,11 @@ export type Outing = {
 // suggest_outings
 export type SuggestOutingsRequest = {
   p_area_ids: string[];           // 1 to 10
-  p_categories: CategoryId[];     // 1 to 3 different ones, in visiting order
+  p_categories: CategoryId[] | ["anything"]; // 1 to 3 different ones, in visiting order. "anything" is always alone
   p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
 };
 export type BlockedStop = {
-  category: CategoryId;
+  category: CategoryId | "anything";
   reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
 };
 export type SuggestOutingsResponse = {
@@ -51,6 +51,21 @@ export type SuggestOutingsResponse = {
   left_out_unknown_price: number; // places in the chosen categories without a price. 0 when there is no budget
   cheapest_pesos: number | null;  // only when the budget is too low for any outing: what the cheapest one costs
   blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
+};
+
+// route_lines, asked for when an outing is opened. The lists and the times work without it
+export type RouteLinesRequest = {
+  p_area_ids: string[];  // 1 to 10, as in the search
+  p_place_ids: string[]; // the outing's stops in order, 1 to 3
+};
+/** Only a road line may look like a route. A ferry or walk line goes straight from end to end: draw it dashed. */
+export type RoutePart = {
+  kind: "road" | "ferry" | "walk";
+  line: string;          // points as an encoded polyline with 4 decimals, not the usual 5. decodeLine in tools/route-lines.test.ts reads it
+};
+export type RouteLinesResponse = {
+  to_first_stop: (RoutePart[] | null)[]; // one per p_area_ids item, same order. null: no line is known, so draw nothing
+  between_stops: (RoutePart[] | null)[]; // from each stop to the next. [] with one stop
 };
 
 // ---- Slice 2: saved plans. Signed in only, and only the organizer's own ----
@@ -66,7 +81,7 @@ export type CreatePlanRequest = SuggestOutingsRequest & {
 export type PlanView = SuggestOutingsResponse & {
   id: string; title: string;
   names: string[];             // names[i] belongs to origins[i] and to trips[i]. names[0] is the organizer
-  categories: CategoryId[];    // in visiting order
+  categories: CategoryId[] | ["anything"]; // in visiting order
   budget_pesos: number | null;
   declined_count: number;      // declined places. Above 0: offer "Start again from the fairest"
   final_outing: Outing | null; // null: still open. Its moved_down is always false

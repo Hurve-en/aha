@@ -1,7 +1,6 @@
 import type {
   Area,
   Category,
-  CategoryId,
   Outing,
   PlanErrorCode,
   SuggestOutingsRequest,
@@ -229,14 +228,18 @@ function matchesRequest(data: unknown, { p_area_ids: areaIds, p_categories: cate
 }
 
 /** Trips are matched to people by position, so a missing or moved item would show someone else's time or area. */
-export function fitGroup(outings: Outing[] | undefined, peopleCount: number, categories: CategoryId[]): outings is Outing[] {
+export function fitGroup(
+  outings: Outing[] | undefined,
+  peopleCount: number,
+  categories: SuggestOutingsRequest['p_categories'],
+): outings is Outing[] {
   return (
     Array.isArray(outings) &&
     outings.every(
       ({ trips, stops }) =>
         trips?.length === peopleCount &&
         stops?.length === categories.length &&
-        categories.every((category, index) => stops[index]?.category === category),
+        categories.every((category, index) => category === 'anything' || stops[index]?.category === category),
     )
   );
 }
