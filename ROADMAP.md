@@ -76,7 +76,9 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
 
 ## Slice 3: friend link and response page
 - **Goal:** friends respond in a browser without an account.
-- **Needs first:** a legal review of the privacy notice, and the paid Supabase plan, before real friends use it. Building can start without them.
+- **Needs first:** its own screens, drawn and approved, before the page and the app parts are built. The text of the privacy notice on the website: `/privacy` has only a heading today. Before real friends use it: a legal review of that notice, and the paid Supabase plan.
+- **Merges into:** `dev`. `dev` goes to `main` only when S3.1 to S3.5 pass.
+- **Tasks:** [docs/slice-3-plan.md](docs/slice-3-plan.md). The contract is in `ARCHITECTURE.md`, "Slice 3".
 - **Steps:**
   - [ ] Ask for the start time when sharing, with a date picker
   - [ ] Create a link that can't be guessed
