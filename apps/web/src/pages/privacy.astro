@@ -79,9 +79,37 @@ const notice = cutNotice(await compiledContent()).replaceAll('<strong>[', '<stro
   .notice :global(td) {
     padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
     border-bottom: 1.5px solid var(--color-divider);
-    overflow-wrap: anywhere;
     text-align: left;
     vertical-align: top;
+  }
+
+  /* Large text or zoom on a phone: each row becomes a short block, so no word is cut */
+  @media (max-width: 19em) {
+    .draft {
+      padding-inline: var(--space-md);
+    }
+
+    .notice :global(h2) {
+      font-size: min(var(--type-title), 10vw);
+    }
+
+    .notice :global(:is(table, thead, tbody, tr, th, td)) {
+      display: block;
+    }
+
+    .notice :global(tr) {
+      padding-block: var(--space-sm);
+      border-bottom: 1.5px solid var(--color-divider);
+    }
+
+    .notice :global(:is(th, td)) {
+      padding: 0;
+      border: 0;
+    }
+
+    .notice :global(td:first-child) {
+      font-weight: 700;
+    }
   }
 
   /* In em, so that a visitor's larger text gets the narrow layout */
