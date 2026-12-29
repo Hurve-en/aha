@@ -229,7 +229,7 @@ const loginOf = (email: string) => ({
 
 async function logInAs(email: string) {
   backend(() => ({ body: loginOf(email) }));
-  await act(async () => expect(await enterCode(email, '012345')).toEqual({ ok: true }));
+  await act(async () => expect(await enterCode(email, '01234567')).toEqual({ ok: true }));
 }
 
 /** Ana was logged in and typed no email. Then the login is refused while saving. */
@@ -392,7 +392,7 @@ test('when somebody else logs in, only the answer for an account is dropped and 
   await waitFor(() => expect(app.current.list).toMatchObject({ status: 'failed', error: { kind: 'signed_out' } }));
 
   backend(({ name }) => ({ body: name === 'list_plans' ? [] : loginOf('ben@example.com') }));
-  await act(async () => void (await enterCode('ben@example.com', '012345')));
+  await act(async () => void (await enterCode('ben@example.com', '01234567')));
   await waitFor(() => expect(app.current.list).toEqual({ status: 'done', data: [] }));
   expect(app.current.stops).toEqual({ status: 'done', data: planSummaries });
   expect(sentTo('list_categories')).toHaveLength(1);

@@ -63,7 +63,7 @@ afterEach(() => {
   const logged = logs.flatMap(({ mock }) => mock.calls).map((call) => call.map(String).join(' ')).join('\n');
   jest.useRealTimers();
   jest.restoreAllMocks();
-  expect(logged).not.toMatch(/ana@example|made-up|012345/);
+  expect(logged).not.toMatch(/ana@example|made-up|01234567/);
 });
 
 test('logs in with a pasted code that starts with 0, and logs out only on this phone', async () => {
@@ -73,8 +73,8 @@ test('logs in with a pasted code that starts with 0, and logs out only on this p
   expect(JSON.parse(String(sentTo('/otp')[0]?.[1]?.body))).toMatchObject({ email: EMAIL });
 
   answer(madeUpLogin());
-  await act(async () => expect(await enterCode(EMAIL, ' 012 345\n')).toEqual({ ok: true }));
-  expect(JSON.parse(String(sentTo('/verify')[0]?.[1]?.body))).toMatchObject({ email: EMAIL, token: '012345', type: 'email' });
+  await act(async () => expect(await enterCode(EMAIL, ' 0123 4567\n')).toEqual({ ok: true }));
+  expect(JSON.parse(String(sentTo('/verify')[0]?.[1]?.body))).toMatchObject({ email: EMAIL, token: '01234567', type: 'email' });
   expect(session()).toEqual(SIGNED_IN);
 
   await act(async () => expect(await forgetLogin()).toBe(true));
@@ -94,7 +94,7 @@ test.each([
   refuse(status, code, message);
 
   expect(await requestCode(EMAIL)).toEqual({ ok: false, error });
-  expect(await enterCode(EMAIL, '012345')).toEqual({ ok: false, error });
+  expect(await enterCode(EMAIL, '01234567')).toEqual({ ok: false, error });
 });
 
 test('offline, unreachable and too slow are told apart', async () => {
@@ -112,7 +112,7 @@ test('offline, unreachable and too slow are told apart', async () => {
   expect(await slow).toEqual({ ok: false, error: { kind: 'timeout' } });
 });
 
-test('a code without 6 digits never uses up a try', async () => {
+test('a code without 8 digits never uses up a try', async () => {
   expect(await enterCode(EMAIL, '1234')).toEqual({ ok: false, error: { kind: 'wrong_code' } });
   expect(fetchMock).not.toHaveBeenCalled();
 });
@@ -122,7 +122,7 @@ test('says so when the phone cannot keep the login', async () => {
   setItemAsync.mockRejectedValueOnce(new Error('The keychain is not available'));
   answer(madeUpLogin());
 
-  expect(await enterCode(EMAIL, '012345')).toEqual({ ok: false, error: { kind: 'phone_storage' } });
+  expect(await enterCode(EMAIL, '01234567')).toEqual({ ok: false, error: { kind: 'phone_storage' } });
   expect(await readStoredLogin()).toBeNull();
 });
 

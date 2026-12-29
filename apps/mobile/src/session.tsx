@@ -57,7 +57,10 @@ export function useSession(): Session {
   return session;
 }
 
-/** Emails a 6-digit code. The answer is the same whether or not the email has an account. */
+/** The same as `otp_length` in `supabase/config.toml`. With 6, somebody with many addresses could guess a code. */
+export const CODE_LENGTH = 8;
+
+/** Emails a code. The answer is the same whether or not the email has an account. */
 export function requestCode(email: string): Promise<LoginResult> {
   return attempt(() => getClient().auth.signInWithOtp({ email: email.trim() }));
 }
@@ -65,7 +68,7 @@ export function requestCode(email: string): Promise<LoginResult> {
 /** Logs in. Spaces in a pasted code are fine. `useSession` changes by itself. */
 export async function enterCode(email: string, code: string): Promise<LoginResult> {
   const token = code.replace(/\s/g, '');
-  if (!/^\d{6}$/.test(token)) return { ok: false, error: { kind: 'wrong_code' } };
+  if (token.length !== CODE_LENGTH || /\D/.test(token)) return { ok: false, error: { kind: 'wrong_code' } };
   return attempt(() => getClient().auth.verifyOtp({ email: email.trim(), token, type: 'email' }));
 }
 

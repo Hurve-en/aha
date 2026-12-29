@@ -261,7 +261,7 @@ test('when another account logs in, nothing of the plan stays', async () => {
   await screen.findByText('Sample Saturday');
   backend.answers.get_plan = () => refuse(404, 'not_found');
   backend.answers.verify = () => ({ body: loginOf('ben@example.com') });
-  await act(async () => void (await enterCode('ben@example.com', '123456')));
+  await act(async () => void (await enterCode('ben@example.com', '12345678')));
 
   expect(await screen.findByText("This plan isn't here any more")).toBeOnTheScreen();
   expect(screen.queryByText('Sample Saturday')).toBeNull();

@@ -546,7 +546,7 @@ sequenceDiagram
   participant D as Database
   P->>P: keep the unsaved plan and its new id
   P->>A: signInWithOtp(email)
-  A-->>P: always the same answer, then an email with a 6-digit code
+  A-->>P: always the same answer, then an email with an 8-digit code
   P->>A: verifyOtp(email, code, type "email")
   A-->>P: login, valid for 1 hour, and a key to renew it
   P->>P: keep the login in the phone's encrypted storage
@@ -630,17 +630,30 @@ sequenceDiagram
 
 AHA only uses codes sent by email. Supabase Auth also accepts a password from anyone who types an email address, before the owner of that address ever logs in, and we found no setting that turns this off. So a trigger on `auth.users` empties every password before it is saved. Signing up with a password still answers as if it worked, but the password never opens an account. **Never remove this trigger while email login is on.** The password reset email says that AHA has no passwords, and has no link.
 
+### No extra login data
+
+Supabase Auth also takes extra data from anyone who asks for a code, and puts it in every login token of that account. With 100,000 letters of it, a stranger made every request of a new account fail (security check, 2026-12-30). So a second trigger, `remove_login_data`, keeps that field empty. AHA uses none of it.
+
 ### Going online
 
 - The search database goes online first, in the owner's project. **Saved plans go online only after the security checks N13 to N15.** `supabase db push` sends every migration in the folder, so run it only from a branch without slice 2's migrations until then.
 - Until then, **turn off new sign-ups in the online project.** Supabase Auth is there from the start, and anyone with the public key could otherwise make accounts we don't expect.
 - **Before saved plans go online,** in the online project:
-  1. Switch off the database copy of Auth's log (`auth.audit_log_entries`). It holds email addresses.
-  2. Repeat the password check: sign up with a password for an address, log in there with a code, and confirm that the password is refused. Do the same with a password set while logged in.
-  3. Check that repeated wrong codes get blocked. Locally, 40 in a row were not.
-  4. Confirm which address header can be trusted for the request limit.
-  5. Set our own texts for the two code emails and the password reset email. `config.toml` only covers the local one.
-  6. Find out how long Supabase keeps Auth's logs, and write it in `PRIVACY.md`.
+  1. Sign-ups are still off, every migration is applied, and Supabase's security and performance advice is read.
+  2. Find out which address header can be trusted, from two networks and with a faked one. Then switch on the request limit in a new migration: request 301 within 5 minutes is refused, also with a faked header.
+  3. The daily job runs once without an error.
+  4. Login settings: email confirmation on, 8-digit codes for 10 minutes, 60 seconds between emails. Anonymous, phone and social logins off.
+  5. Our own email sender and domain. Codes reach two email providers and not the spam folder. Set our own texts, without a login link, for the two code emails, the password reset and the email change. `config.toml` only covers the local ones.
+  6. Switch off the database copy of Auth's log (`auth.audit_log_entries`). It holds email addresses. Find out how long Supabase keeps Auth's logs, and write it in `PRIVACY.md`.
+  7. Switch sign-ups on for a short test with made-up accounts:
+     - Wrong codes are refused after about 30 in 5 minutes. Locally they never are, because the login server skips this limit when no address header is set.
+     - A password set before or after the first login is refused.
+     - Extra login data stays empty, and that person can use every function.
+     - One account can't open the other's plan. A deleted account leaves nothing.
+  8. In our own iPhone build, not Expo Go: `Cache.db` and its `-wal` file hold no token or names after a login and a save.
+  9. `PRIVACY.md` has a contact, the email company, and a lawyer's review.
+
+**Why 8 digits:** the hosted limit is 30 tries per 5 minutes for each address. With 1,000 addresses, a 6-digit code could be guessed within its 10 minutes about 9 times in 100, an 8-digit code about 9 times in 10,000.
 
 ### What was tried for slice 2
 
@@ -902,7 +915,7 @@ No paid Apple account is needed for slices 1 to 4.
 
 ## Security
 
-- **Login and permissions:** email with a 6-digit code (`signInWithOtp`, `verifyOtp`). It works in Expo Go and needs no other account. Google login on an iPhone app would also require [a second, private login option](https://developer.apple.com/app-store/review/guidelines/#login-services). Hosted Supabase sends [only 2 emails an hour](https://supabase.com/docs/guides/auth/rate-limits) until we add an email service. Locally, Mailpit catches the emails.
+- **Login and permissions:** email with an 8-digit code (`signInWithOtp`, `verifyOtp`). It works in Expo Go and needs no other account. Google login on an iPhone app would also require [a second, private login option](https://developer.apple.com/app-store/review/guidelines/#login-services). Hosted Supabase sends [only 2 emails an hour](https://supabase.com/docs/guides/auth/rate-limits) until we add an email service. Locally, Mailpit catches the emails.
 - **Private data, and who can see it:** see "Organizer view and friend view".
 - **Input checks:** inside each database function, plus table constraints. The app's checks are only for convenience.
 - **Where secrets are kept:** the [publishable key](https://supabase.com/docs/guides/api/api-keys) may be in the app and website. The secret key and Google key live only in Supabase secrets. `EXPO_PUBLIC_` values are [readable by anyone with the app](https://docs.expo.dev/guides/environment-variables/).

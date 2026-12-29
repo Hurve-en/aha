@@ -6,7 +6,7 @@ import { Button, ErrorBox, Link, Text, TextField } from '../../components';
 import { useAnnouncement } from '../../components/useAnnouncement';
 import { usePlan } from '../../plan';
 import { savePlan } from '../../savedPlans';
-import { enterCode, type LoginFailure } from '../../session';
+import { CODE_LENGTH, enterCode, type LoginFailure } from '../../session';
 import { space } from '../../theme';
 import { useOpenSavedPlan } from '../save/useOpenSavedPlan';
 import { CODE_WAIT_SECONDS, secondsUntil, secondsUntilNewCode, useNow } from './codeTimes';
@@ -15,7 +15,6 @@ import { useLoginFlow } from './LoginFlow';
 import { useOneTask } from './useOneTask';
 import { loginErrorText } from './words';
 
-const CODE_LENGTH = 6;
 const BLOCKED_MS = 5 * 60_000;
 
 export function CodeScreen() {
@@ -110,7 +109,7 @@ export function CodeScreen() {
     >
       {isBoxShown ? <ErrorBox {...loginErrorText(failure.error, failure.whatFailed, draft !== null)} /> : null}
       <TextField
-        label="6-digit code"
+        label={`${CODE_LENGTH}-digit code`}
         value={digits}
         onChangeText={change}
         error={isWrong ? 'That code is wrong or has expired. Only the newest code works.' : null}

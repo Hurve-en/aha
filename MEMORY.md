@@ -196,7 +196,7 @@ D1 and D2 take turns: D1 first, while D2 writes code. Wave 2 only needs E1, so E
 Hurveen approved it on 2026-12-27. Slice 2 is built and tested on the local Supabase. **Its saved plans go online only after N13 to N15 pass.** 1B's search database goes online first, in his Supabase project. All slice 2 work merges into **`build/s2`**, which has all of 1B. When `build/1b` changes, merge it into `build/s2`. 1B reaches `dev` first, then slice 2.
 
 **Rules** (checks S2.1 to S2.17 in `PRD.md`)
-1. **Login:** email and a 6-digit code, only when saving a plan or opening saved plans. A new email makes an account by itself. A code works once, for 10 minutes. A new one can be asked for after 60 seconds.
+1. **Login:** email and an 8-digit code, only when saving a plan or opening saved plans. A new email makes an account by itself. A code works once, for 10 minutes. A new one can be asked for after 60 seconds.
 2. **Wrong and expired codes get the same message,** because the login service gives the same answer for both. The app never says whether an email already has an account.
 3. **Nothing is lost while logging in.** iOS may close the app while someone reads the email. So the unsaved plan is kept on the phone from the moment login starts. It is removed when the plan is saved, at logout, or after 1 day.
 4. **Saving asks for** a title (filled in from the stops, such as "Mall, then cafe") and the organizer's real name instead of "You". Names must differ, ignoring capitals and outer spaces. 1 to 10 people.
@@ -220,7 +220,7 @@ The limits under "Building 1B" still apply: at most 4 agents, one heavy job at a
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | N0 | API types, tables and errors for saved plans | Architect | `docs/s2-architecture` | - | - | no | done | 1 |
 | 1 | N1 | Screens: email, code, save, saved plans, one saved plan, account | UI/UX designer | `design/s2` | - | - | no | done | 1 |
-| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 6-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | done | 1 |
+| 1 | N2 | Login setup: add `expo-secure-store`, turn on the local mail catcher, 8-digit code emails without a link, 10-minute codes | DevOps | `build/s2-login-setup` | - | S2.6, S2.7 | yes | done | 1 |
 | 1 | N3 | Request limits, and the daily job that deletes old IP addresses and unfinished accounts | Backend | `build/s2-limits` | - | S2.13, S2.15 | yes | done | 1 |
 | 2 | N4 | Plan tables closed to everyone, the shared owner check and lock, listing and deleting plans, deleting accounts, and the 30-day job | Backend | `build/s2-plans` | N0, N3 | S2.1, S2.2, S2.12, S2.14 | yes | done | 1 |
 | 2 | N5 | Login in the app: one shared connection, a safely stored login, code errors, logout | Mobile A | `build/s2-session` | N2 | S2.1, S2.6 to S2.8 | no | done | 1 |
