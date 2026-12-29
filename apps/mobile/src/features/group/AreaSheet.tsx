@@ -7,7 +7,8 @@ import { failureText, type ApiFailure, type RequestState } from '../../api';
 import { Button, Face, Icon, IconButton, Link, Message, PressScale, Text, TextField, usePhoneLayout } from '../../components';
 import type { Traveller } from '../../plan';
 import { color, radius, size, space } from '../../theme';
-import { areaLocation, areaTitle, searchAreas } from './areaSearch';
+import { searchAreas, suggestionLocation, suggestionTitle, type Suggestion } from './areaSearch';
+import { LANDMARKS } from './landmarks';
 import { isOrganizer, nameInSentence } from './names';
 
 export type AreaSheetProps = {
@@ -100,7 +101,7 @@ function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSea
   const [query, setQuery] = useState('');
   const [isShowingAll, setIsShowingAll] = useState(false);
   const typed = query.trim();
-  const matches = searchAreas(areas, typed);
+  const matches = searchAreas(areas, LANDMARKS, typed);
   const hasMatches = matches.length > 0;
   const suggestions = isShowingAll ? matches : matches.slice(0, MAX_SUGGESTIONS);
   const [onlyMatch, ...otherMatches] = matches;
@@ -114,14 +115,14 @@ function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSea
           isLabelHidden
           prefix={<Icon name="magnify" />}
           clearLabel="Clear search"
-          placeholder="Area, town or island"
+          placeholder="Area, town or landmark"
           value={query}
           onChangeText={(text) => {
             setQuery(text);
             setIsShowingAll(false);
           }}
           onSubmitEditing={() => {
-            if (onlyMatch && !otherMatches.length) onChoose(onlyMatch);
+            if (onlyMatch && !otherMatches.length) onChoose(onlyMatch.area);
           }}
           submitBehavior="submit"
           autoFocus
@@ -138,8 +139,8 @@ function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSea
     <>
       {isStacked ? null : top}
       <FlatList
-        data={hasMatches ? suggestions : areasInPlan}
-        keyExtractor={({ id }) => id}
+        data={hasMatches ? suggestions : areasInPlan.map((area): Suggestion => ({ area }))}
+        keyExtractor={({ area, landmark = '' }) => `${area.id} ${landmark}`}
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -159,7 +160,7 @@ function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSea
           </>
         }
         renderItem={({ item }) => (
-          <AreaRow area={item} isChosen={item.id === chosenId} onPress={() => onChoose(item)} />
+          <SuggestionRow suggestion={item} isChosen={item.area.id === chosenId} onPress={() => onChoose(item.area)} />
         )}
         ListFooterComponent={
           suggestions.length < matches.length ? (
@@ -173,9 +174,11 @@ function AreaSearch({ heading, areas, areasInPlan, chosenId, onChoose }: AreaSea
   );
 }
 
-function AreaRow({ area, isChosen, onPress }: { area: Area; isChosen: boolean; onPress: () => void }) {
-  const title = areaTitle(area);
-  const location = areaLocation(area);
+type SuggestionRowProps = { suggestion: Suggestion; isChosen: boolean; onPress: () => void };
+
+function SuggestionRow({ suggestion, isChosen, onPress }: SuggestionRowProps) {
+  const title = suggestionTitle(suggestion);
+  const location = suggestionLocation(suggestion);
   return (
     <PressScale
       accessibilityRole="button"

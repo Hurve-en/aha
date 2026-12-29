@@ -178,7 +178,7 @@ Size, then states. "Press" is always the scale above.
 - **Who's coming:** lilac top with the group's faces at 48 and a dashed "+" shape, which does the same as "Add a friend". The white sheet has one row per person.
 - Above the rows: "Pick an area, not an address. Friends never see where others start."
 - Main button off: "Dea still needs an area". At 10 people: "A plan can have 10 people".
-- **Area sheet:** search first. Nothing typed: only the areas already in this plan. From the first letter: up to 5 suggestions in rows of 44, best first, then "Show all 27". One spelling mistake is forgiven from 4 letters, when nothing else matches. A row has the area and its city. No match: "No area called ..., try the town name", then the areas in this plan.
+- **Area sheet:** search first. Nothing typed: only the areas already in this plan. From the first letter: up to 5 suggestions in rows of 44, best first, then "Show all 27". One spelling mistake is forgiven from 4 letters, when nothing else matches. A row has the area and its city. Well-known places are found too, after an area that matches as well: "IT Park", with "Apas, Cebu City" at the right. Picking one sets the area, and the plan never keeps the place. No match: "No area called ..., try the town name", then the areas in this plan.
 
 ## Choose screen
 

@@ -1,14 +1,36 @@
 import type { Area } from '@aha/api';
 
+import type { Landmark } from './landmarks';
+
 const NEAR_MISS_FROM_LETTERS = 4;
 
-/** Best match first, then by name. Areas with one spelling mistake are found only when nothing else matches. */
-export function searchAreas(areas: Area[], query: string): Area[] {
+export type Suggestion = {
+  area: Area;
+  /** The well-known place that was found, when it was not the area itself. */
+  landmark?: string;
+};
+
+/** What can be found, with the words it is found by. */
+type Option = Suggestion & { names: string[]; places: string[] };
+
+/** Best match first, areas before landmarks, then by name. One spelling mistake is forgiven only when nothing else matches. */
+export function searchAreas(areas: Area[], landmarks: Landmark[], query: string): Suggestion[] {
   const typed = simplify(query);
   if (!typed) return [];
-  const matches = sortByRank(areas, (area) => matchRank(area, typed));
+  const options = [...areas.map(areaOption), ...landmarks.flatMap((landmark) => landmarkOptions(landmark, areas))];
+  const matches = sortByRank(options, (option) => matchRank(option, typed));
   if (matches.length > 0 || typed.replace(/ /g, '').length < NEAR_MISS_FROM_LETTERS) return matches;
-  return sortByRank(areas, (area) => nearMissRank(area, typed));
+  return sortByRank(options, (option) => nearMissRank(option, typed));
+}
+
+export function suggestionTitle({ area, landmark }: Suggestion): string {
+  return landmark ?? areaTitle(area);
+}
+
+/** For a landmark, the area it leads to: "Apas, Cebu City". */
+export function suggestionLocation({ area, landmark }: Suggestion): string {
+  if (!landmark) return areaLocation(area);
+  return [...new Set([areaTitle(area), area.municipality])].join(', ');
 }
 
 /** The name without the city, which `areaLocation` says: "Banilad" for "Banilad, Mandaue City". */
@@ -23,36 +45,42 @@ export function areaLocation({ name, municipality, island }: Area): string {
   return parts.join(' · ') || 'Cebu province, mainland';
 }
 
-/** Leaves out the areas without a rank. Lower is better. */
-function sortByRank(areas: Area[], rankOf: (area: Area) => number | null): Area[] {
-  return areas
-    .flatMap((area) => {
-      const rank = rankOf(area);
-      return rank === null ? [] : [{ area, rank, name: simplify(area.name) }];
+const areaOption = (area: Area): Option => ({
+  area,
+  names: [simplify(areaTitle(area))],
+  places: [area.municipality, area.island ?? ''].map(simplify),
+});
+
+/** One for each of its areas. Not found by city, which would bury that city's areas. */
+const landmarkOptions = ({ name, otherNames = [], areaIds }: Landmark, areas: Area[]): Option[] =>
+  areas
+    .filter(({ id }) => areaIds.includes(id))
+    .map((area) => ({ area, landmark: name, names: [name, ...otherNames].map(simplify), places: [] }));
+
+/** Leaves out the options without a rank. Lower is better. */
+function sortByRank(options: Option[], rankOf: (option: Option) => number | null): Suggestion[] {
+  return options
+    .flatMap((option) => {
+      const { area, landmark } = option;
+      const rank = rankOf(option);
+      return rank === null ? [] : [{ area, landmark, rank, name: simplify(`${landmark ?? ''} ${area.name}`) }];
     })
-    .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))
-    .map(({ area }) => area);
+    .sort((a, b) => a.rank - b.rank || Number(!!a.landmark) - Number(!!b.landmark) || a.name.localeCompare(b.name))
+    .map(({ area, landmark }) => ({ area, landmark }));
 }
 
-function matchRank(area: Area, typed: string): number | null {
-  const { name, places } = searchable(area);
-  if (name.startsWith(typed)) return 0;
-  if (name.includes(` ${typed}`)) return 1;
+function matchRank({ names, places }: Option, typed: string): number | null {
+  if (names.some((name) => name.startsWith(typed))) return 0;
+  if (names.some((name) => name.includes(` ${typed}`))) return 1;
   if (places.some((place) => place.startsWith(typed))) return 2;
-  const everything = [name, ...places].join(' ');
+  const everything = [...names, ...places].join(' ');
   return typed.split(' ').every((word) => everything.includes(word)) ? 3 : null;
 }
 
-function nearMissRank(area: Area, typed: string): number | null {
-  const { name, places } = searchable(area);
-  if (startsAlmostWith(name, typed)) return 0;
+function nearMissRank({ names, places }: Option, typed: string): number | null {
+  if (names.some((name) => startsAlmostWith(name, typed))) return 0;
   return places.some((place) => startsAlmostWith(place, typed)) ? 1 : null;
 }
-
-const searchable = (area: Area) => ({
-  name: simplify(areaTitle(area)),
-  places: [area.municipality, area.island ?? ''].map(simplify),
-});
 
 /** From any word in the text. What is typed can be one letter shorter or longer than what was meant. */
 function startsAlmostWith(text: string, typed: string): boolean {
