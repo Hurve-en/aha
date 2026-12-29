@@ -180,6 +180,7 @@ export const TIMED_OUT = 'AHA: no answer in time';
 /**
  * Every request of the app. Without `no-store`, iOS keeps both the request and its answer in an unencrypted file, with
  * the login and the plan in them, also after logging out. The option `cache: 'no-store'` does nothing in Expo's fetch.
+ * Expo Go still keeps them, because its network inspector ignores every header.
  *
  * The library's login requests have no time limit. Calls that bring their own signal keep it.
  */

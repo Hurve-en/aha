@@ -1,7 +1,7 @@
 import type { CategoryId, PlanSummary } from '@aha/api';
 import { StyleSheet, View } from 'react-native';
 
-import { CATEGORIES, Icon, KindPicture, PressScale, Tag, Text, usePhoneLayout } from '../../components';
+import { Icon, isCategory, KindPicture, PressScale, Tag, Text, usePhoneLayout } from '../../components';
 import { color, radius, space } from '../../theme';
 import { deletionWords, stopsWords } from './words';
 
@@ -10,8 +10,7 @@ type PlanRowProps = { plan: PlanSummary; now: number; onPress: () => void };
 /** One saved plan. The whole row is one button. */
 export function PlanRow({ plan, now, onPress }: PlanRowProps) {
   const { isStacked } = usePhoneLayout();
-  // Skips a category from a newer backend that this version has no name or picture for.
-  const kinds = plan.categories.filter((id) => Object.hasOwn(CATEGORIES, id));
+  const kinds = plan.categories.filter(isCategory);
   const stops = stopsWords(kinds, plan.budget_pesos);
   const deletion = deletionWords(plan.deletes_at, now);
   const spoken = [plan.title, plan.is_final && 'Final', stops.spoken, deletion.spoken].filter(Boolean);

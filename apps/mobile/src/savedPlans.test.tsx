@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import { listCategories, useRequest } from './api';
+import { isCategory } from './components';
 import { forgetLogin, getClient, readStoredLogin, secureStorage } from './client';
 import { emptyPlan, finalPlan, openPlan, planSummaries, samplePlan } from './fixtures';
 import { PlanProvider, usePlan } from './plan';
@@ -33,7 +34,7 @@ const draft: PlanDraft = {
   title: openPlan.title,
   organizerName: 'Dea',
   email: 'ana@example.com',
-  plan: { ...samplePlan, stops: openPlan.categories, priceText: '1,500', owner: null },
+  plan: { ...samplePlan, stops: openPlan.categories.filter(isCategory), priceText: '1,500', owner: null },
 };
 
 let fetchMock: jest.SpiedFunction<typeof fetch>;
