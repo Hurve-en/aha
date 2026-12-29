@@ -260,6 +260,19 @@ An outing fits a typed price when its stops' prices, added up, are at most that 
 - `cheapest_pesos` adds up the cheapest known price of each category.
 - `no_match` means the category's places are all switched off. A category that never had a place is still the error `unknown_category`.
 
+### Anything
+
+`p_categories: ["anything"]` asks for one stop of any kind. It takes the fairest place of each kind and lists those, fairest first, up to 5. So the list shows different kinds instead of five restaurants.
+
+- **It is always alone.** With another category it is `invalid_stops`. An empty list is still an error, because it could also mean that nobody picked anything.
+- **Each stop keeps its real category,** such as `cafe`. `"anything"` is not in `list_categories`: the app draws that button itself.
+- **Inside a kind, the ranking below decides,** with the typed price. A kind where nothing fits is skipped. The far-friend rule then compares each kind's place with the lowest total of any kind.
+- **An empty answer** is explained as for one stop, over all kinds together: `cheapest_pesos` is the cheapest place of any kind, and a blocked stop is named `"anything"`.
+- **Without the migration** the answer is `unknown_category`, so put it online before an app that sends `"anything"`. Older apps are not affected.
+- **Time:** 10 people take about 74 ms in the database, against 20 ms for one kind and 59 ms for three stops **[Tested]**.
+
+The SQL is in `20261228160000_anything.sql`. It adds to the `rank_outings` shown below.
+
 ### The ranking
 
 A person's travel is their trip to the first stop plus the travel between stops.
@@ -552,7 +565,7 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 |---|---|---|---|
 | `GET /rest/v1/areas?select=id,name,municipality,island,lat,lon&order=name` | Lists areas | Anyone | 1 |
 | `list_categories` | Categories with at least 3 active places | Anyone | 1 |
-| `suggest_outings` | Up to 5 outings of 1 to 3 stops. Saves nothing | Anyone | 1B |
+| `suggest_outings` | Up to 5 outings of 1 to 3 stops, or the fairest place of each kind. Saves nothing | Anyone | 1B |
 | `route_lines` | The lines on the map for one opened outing | Anyone | After 1B |
 | `create_plan` | Saves a plan. Sending the same `p_id` twice gives one plan | Signed in | 2 |
 | `GET /rest/v1/plans?select=id,title,starts_at,final_place_id&order=created_at.desc` | Lists my plans | Owner | 2 |
@@ -616,11 +629,11 @@ export type Outing = {
 // suggest_outings
 export type SuggestOutingsRequest = {
   p_area_ids: string[];           // 1 to 10
-  p_categories: CategoryId[];     // 1 to 3 different ones, in visiting order
+  p_categories: CategoryId[] | ["anything"]; // 1 to 3 different ones, in visiting order. "anything" is always alone
   p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
 };
 export type BlockedStop = {
-  category: CategoryId;
+  category: CategoryId | "anything";
   reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
 };
 export type SuggestOutingsResponse = {

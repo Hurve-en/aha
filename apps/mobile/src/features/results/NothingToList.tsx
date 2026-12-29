@@ -38,7 +38,7 @@ export function NothingFits({ answer }: { answer: SuggestOutingsResponse }) {
 
   const withoutPlaces = blocked.filter(({ reason }) => reason === 'no_match');
   const names = (withoutPlaces.length > 0 ? withoutPlaces : blocked)
-    .map(({ category }) => CATEGORIES[category].label)
+    .map(({ category }) => (category === 'anything' ? category : CATEGORIES[category].label))
     .join(' or ');
   return withoutPlaces.length > 0 ? (
     <MessageScreen
