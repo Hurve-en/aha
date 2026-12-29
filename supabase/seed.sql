@@ -5,7 +5,7 @@ do $seed$
 begin
 update public.areas set is_active = false where is_active;
 insert into public.areas (id, name, municipality, island, lat, lon, is_active)
-select id, name, municipality, island, lat, lon, true from jsonb_populate_recordset(null::public.areas, '[
+select id, name, municipality, island, lat, lon, coalesce(is_active, true) from jsonb_populate_recordset(null::public.areas, '[
 {"id":"alcantara","name":"Alcantara","municipality":"Alcantara","island":null,"lat":9.97023,"lon":123.40292},
 {"id":"alcoy","name":"Alcoy","municipality":"Alcoy","island":null,"lat":9.70873,"lon":123.50737},
 {"id":"alegria","name":"Alegria","municipality":"Alegria","island":null,"lat":9.72939,"lon":123.33967},
@@ -192,11 +192,11 @@ select id, name, municipality, island, lat, lon, true from jsonb_populate_record
 {"id":"tuburan","name":"Tuburan","municipality":"Tuburan","island":null,"lat":10.72854,"lon":123.82542},
 {"id":"tudela","name":"Tudela","municipality":"Tudela","island":"Poro (Camotes)","lat":10.63628,"lon":124.47}
 ]')
-on conflict (id) do update set id = excluded.id, name = excluded.name, municipality = excluded.municipality, island = excluded.island, lat = excluded.lat, lon = excluded.lon, is_active = true;
+on conflict (id) do update set id = excluded.id, name = excluded.name, municipality = excluded.municipality, island = excluded.island, lat = excluded.lat, lon = excluded.lon, is_active = excluded.is_active;
 
 update public.places set is_active = false where is_active;
 insert into public.places (id, name, municipality, island, lat, lon, tags, price_level, price_pesos, price_note, price_checked_on, osm_id, sources, kind, is_active)
-select id, name, municipality, island, lat, lon, tags, price_level, price_pesos, price_note, price_checked_on, osm_id, sources, kind, true from jsonb_populate_recordset(null::public.places, '[
+select id, name, municipality, island, lat, lon, tags, price_level, price_pesos, price_note, price_checked_on, osm_id, sources, kind, coalesce(is_active, true) from jsonb_populate_recordset(null::public.places, '[
 {"id":"8cuts-burgers-sm-city","name":"8Cuts Burgers","municipality":"Cebu City","island":null,"lat":10.31179,"lon":123.91867,"tags":["burgers","mall","indoor"],"price_level":2,"price_pesos":480,"price_note":"Burgers ₱275-₱480, service charge included. Sets with a side and iced tea ₱429-₱513.","price_checked_on":"2026-08-21","osm_id":null,"sources":[{"url":"https://suroy.ph/8cuts-burgers-sm-city-cebu/","supports":"Price board photographed in August 2026; operation checked 2026-10-29"}],"kind":"restaurant"},
 {"id":"abaseria-deli-cafe","name":"Abaseria Deli & Cafe","municipality":"Cebu City","island":null,"lat":10.32635,"lon":123.91268,"tags":["filipino","cozy","indoor"],"price_level":3,"price_pesos":865,"price_note":"Dishes ₱395-₱865 in February 2026, without rice. The dearest is crispy roast pork, portion size not given. Sugbo.ph gave ₱250-₱600 per dish in April 2026.","price_checked_on":"2026-02-18","osm_id":"node/13270037991","sources":[{"url":"https://sugbo.ph/2026/underrated-restaurants-around-cebu/","supports":"Hours, and dishes at ₱250-₱600, 2026-04-10"},{"url":"https://primer.com.ph/food/location/philippines/cebu/abaseria/","supports":"Dish prices up to ₱865 and hours, 2026-02-18"}],"kind":"restaurant"},
 {"id":"acacia-steakhouse-capitol","name":"Acacia Steakhouse (Capitol)","municipality":"Cebu City","island":null,"lat":10.323382,"lon":123.8918651,"tags":["steak","outdoor-seating","special-occasion"],"price_level":4,"price_pesos":3481,"price_note":"Beef steaks ₱980-₱3,250 and garlic rice ₱65, plus 5% service charge, so up to about ₱3,481.","price_checked_on":"2026-09-30","osm_id":"node/5140135864","sources":[{"url":"https://suroy.ph/acacia-steakhouse-cebu/","supports":"Menu photographed 2026-09-30; branch and hours rechecked 2026-11-01"},{"url":"https://wanderlog.com/place/details/880396/acacia-steakhouse","supports":"Capitol address, and visitor reports up to September 2026; some are about another branch"}],"kind":"restaurant"},
@@ -295,7 +295,7 @@ select id, name, municipality, island, lat, lon, tags, price_level, price_pesos,
 {"id":"yang-hero-malatang-central-bloc","name":"Yang Hero Malatang","municipality":"Cebu City","island":null,"lat":10.3306902,"lon":123.9076427,"tags":["chinese","noodles","soup","mall","indoor"],"price_level":2,"price_pesos":360,"price_note":"₱60 per 100 g, from ₱180 for 300 g to ₱360 for 600 g. Price is from 2024.","price_checked_on":"2024-11-01","osm_id":null,"sources":[{"url":"https://suroy.ph/yang-hero-malatang-cebu/","supports":"Price by weight, current to November 2024; branch open, page updated 2026-11-08"}],"kind":"restaurant"},
 {"id":"yappari-steak-it-park","name":"Yappari Steak","municipality":"Cebu City","island":null,"lat":10.3295675,"lon":123.9071769,"tags":["steak","japanese","indoor"],"price_level":2,"price_pesos":390,"price_note":"100 g steak sets and rice dishes ₱225-₱390 with rice and soup. Larger steaks cost up to ₱780. Prices are from November 2024.","price_checked_on":"2024-11-23","osm_id":null,"sources":[{"url":"https://suroy.ph/yappari-steak-cebu/","supports":"Prices from November 2024; branch open on 2026-10-29"}],"kind":"restaurant"}
 ]')
-on conflict (id) do update set id = excluded.id, name = excluded.name, municipality = excluded.municipality, island = excluded.island, lat = excluded.lat, lon = excluded.lon, tags = excluded.tags, price_level = excluded.price_level, price_pesos = excluded.price_pesos, price_note = excluded.price_note, price_checked_on = excluded.price_checked_on, osm_id = excluded.osm_id, sources = excluded.sources, kind = excluded.kind, is_active = true;
+on conflict (id) do update set id = excluded.id, name = excluded.name, municipality = excluded.municipality, island = excluded.island, lat = excluded.lat, lon = excluded.lon, tags = excluded.tags, price_level = excluded.price_level, price_pesos = excluded.price_pesos, price_note = excluded.price_note, price_checked_on = excluded.price_checked_on, osm_id = excluded.osm_id, sources = excluded.sources, kind = excluded.kind, is_active = excluded.is_active;
 
 insert into public.travel_times (place_id, area_id, minutes, needs_ferry) values
 ('8cuts-burgers-sm-city','alcantara',87,false),
