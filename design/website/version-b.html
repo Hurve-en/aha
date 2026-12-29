@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AHA: fair outings for friend groups in Cebu</title>
+<meta name="description" content="AHA helps your group in Cebu pick a fair place to meet. See up to 5 outings with everyone's travel time. iPhone first, coming soon to the App Store.">
+<meta name="theme-color" content="#C7B5FF">
+<!-- AHA promo website, version B, "Two answers, five friends". The rules are in PLAN.md. -->
+<!-- Drawing only. The real site hosts Geologica itself and never calls Google Fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --ground:#FFFFFF;--paper:#F4F1FA;--ink:#1D1330;--muted:#5D5470;--divider:#DED8EA;--lilac:#C7B5FF;
+  --mall:#A9CEFF;--restaurant:#FFC296;--cafe:#FFE07A;--games:#FFB5DA;--beach:#9DE3DC;--attraction:#E2D3B4;
+  --ease-out:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:500 1rem/1.45 Geologica,system-ui,sans-serif;overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2,h3,strong,dt,th{font-weight:700}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+a{color:inherit;font-weight:700;text-decoration-thickness:2px;text-underline-offset:4px}
+a:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:9px}
+@media (hover:hover){a:hover{text-decoration-thickness:3px}}
+.tap{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+svg{display:block;flex:none}
+.face{fill:var(--face,var(--ink))}.face .e{fill:var(--on,#fff)}
+symbol .e{fill:var(--on,#fff)}symbol .l{fill:none;stroke:var(--on,#fff);stroke-width:4;stroke-linecap:round}
+.mark{font-weight:700;font-size:1.5rem;letter-spacing:-.02em}
+.num{font-weight:700;line-height:.92;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.badge{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:9px;background:var(--ink);color:#fff;font-weight:700;line-height:1}
+.tag{display:inline-block;border-radius:999px;padding:5px 12px;font-size:.8125rem;line-height:1.25;font-weight:700;background:#fff}
+.tag.dark{background:var(--ink);color:#fff}
+.small{font-size:.875rem;line-height:1.4}.muted{color:var(--muted)}
+.nd{font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:9px;padding:0 6px;white-space:nowrap}
+footer a.tap{font-weight:700}
+/* drawing only: marks where the second page starts */
+.drawing{background:#fff;border-block:2px dashed var(--ink);padding:14px 20px;font-size:.875rem}
+
+body{background:var(--paper)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.page{display:block}
+.side{background:var(--lilac);border-radius:0 0 32px 32px;padding:0 20px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:56px}
+h1{font-size:2.25rem;line-height:1.05;letter-spacing:-.03em}
+.lead{margin-top:8px}.status{margin-top:10px}.status strong{display:block}
+@media (max-width:389px){.status strong{font-size:.9375rem}}
+main{padding:24px 12px 32px;display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+main>section>h2,main>section>p,main>section>.tag{margin-inline:8px}
+h2{font-size:1.75rem;line-height:1.1;letter-spacing:-.025em}
+h2+p{margin-top:8px}
+/* two answers, with the friends in the middle */
+.scale{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;margin-top:14px}
+.scale caption{text-align:left;padding:0 8px 12px}
+.scale .mid{width:4.125rem;background:none;font-weight:700;font-size:.875rem;line-height:1.1;text-align:center;padding:4px 0}
+.scale .mid .face{width:34px;height:34px;margin:0 auto 2px}
+.scale .l,.scale .r{background:var(--restaurant);padding:4px 10px}
+.scale .l{text-align:right}.scale .r{text-align:left}
+.scale thead .l,.scale thead .r{border-radius:24px 24px 0 0;padding-top:12px;vertical-align:top}
+.scale .num{display:block;font-size:clamp(4.75rem,22vw,6.500rem);margin:8px 0 4px}
+.scale .num+span{display:block;font-size:.875rem;line-height:1.25}
+.row{display:flex;align-items:center;gap:6px;height:36px}.l .row{flex-direction:row-reverse;justify-content:flex-start}
+.l .row{flex-direction:row-reverse}
+.row b{font-variant-numeric:tabular-nums;font-size:1.0625rem}
+.bar{height:28px;border-radius:14px;background:var(--ink);width:calc((100% - 30px)*var(--w));min-width:12px}
+.l .bar{--from:inset(0 0 0 100%)}.r .bar{--from:inset(0 100% 0 0)}
+.scale .pl{vertical-align:top;font-weight:700;line-height:1.24;padding-block:10px}
+.scale .p2 .l,.scale .p2 .r{background:var(--games);border-radius:0 0 24px 24px;padding-bottom:14px}
+.scale .p2 small{display:block;font-size:.875rem;font-weight:500;margin-top:2px}
+.scale .p2 .mid,.scale .p1 .mid{font-weight:500;color:var(--muted);vertical-align:top;padding-top:12px;font-size:.8125rem}
+.after{display:grid;gap:10px;margin-top:14px}.after p{margin-inline:8px;max-width:44em}
+.sheet{background:var(--ground);border-radius:28px;padding:22px 20px}
+main>section.sheet>*{margin-inline:0}
+.steps{counter-reset:s;margin-top:8px}.steps>li{padding-block:16px;border-top:1.5px solid var(--divider);display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 12px}.steps>li:first-child{border:0}
+.steps h3{font-size:1.0625rem;line-height:28px}.steps>li>p,.steps>li>ul{grid-column:2}
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.kinds li{display:flex;align-items:center;gap:8px;border-radius:14px;padding:6px 14px 6px 8px;font-weight:700;font-size:.875rem}.kinds .pic{width:32px;height:32px}
+.log{margin-top:12px}.log>div{padding-block:12px;border-top:1.5px solid var(--divider)}
+.people{background:var(--lilac)}
+footer .in{margin:0 20px;padding:24px 0 32px;display:grid;gap:4px;border-top:1.5px solid var(--divider)}
+.pv{background:var(--ground);padding:0 20px 48px}
+.pv .in{max-width:720px;margin:16px auto 0}.pv .top{max-width:720px;margin:0 auto}
+
+.pv h2{font-size:clamp(2.25rem,6vw,3.5rem);line-height:1.05;letter-spacing:-.03em}
+.pv .in>*+*{margin-top:14px}.pv .in>h3{font-size:1.5rem;line-height:1.17;letter-spacing:-.02em;margin-top:32px}
+.draft{background:var(--lilac);border-radius:24px;padding:18px 20px;display:grid;gap:6px}
+.dots{list-style:disc;padding-left:1.2em;display:grid;gap:6px}
+@media (min-width:600px){.scale .mid{width:96px}.scale .mid .face{width:44px;height:44px}.scale .l,.scale .r{padding-inline:20px}.scale thead .l,.scale thead .r{padding-top:18px}
+  .scale .num+span,.scale .pl{font-size:1.0625rem}.row{height:48px}.bar{height:34px;border-radius:17px}.row b{font-size:1.25rem}.scale .num{font-size:8.500rem}}
+@media (min-width:1000px){
+  .page{display:grid;grid-template-columns:minmax(360px,34%) minmax(0,1fr);gap:20px;padding:20px;max-width:1440px;margin:0 auto}
+  .side{border-radius:32px;padding:12px 32px 32px;display:flex;flex-direction:column;align-self:start;min-height:calc(100vh - 40px)}
+  h1{font-size:clamp(3rem,4.4vw,4rem);margin-top:20px}
+  .lead{margin-top:16px;font-size:1.0625rem}.status{margin-top:auto;padding-top:24px}
+  main{padding:16px 0 0;gap:56px}h2{font-size:2.5rem}
+  .sheet{padding:32px 36px}
+  .log>div{display:grid;grid-template-columns:200px 1fr;gap:20px}
+  footer .in{margin:32px 8px 0}
+}
+@media (min-width:1000px) and (min-height:620px){.side{position:sticky;top:20px}}
+@keyframes grow{from{clip-path:var(--from)}}
+@keyframes fade{from{opacity:0}}
+.bar{animation:grow 500ms var(--ease-out) backwards;animation-delay:calc(150ms + var(--i)*40ms)}
+@media (prefers-reduced-motion:reduce){.bar{animation:fade 150ms linear backwards;animation-delay:0s}}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="f1" viewBox="0 0 80 80"><path d="M40 4a36 36 0 1 1 0 72 36 36 0 0 1 0-72z"/><circle cx="30" cy="36" r="4.5" class="e"/><circle cx="50" cy="36" r="4.5" class="e"/><path d="M32 46q8 7 16 0" class="l"/></symbol>
+<symbol id="f2" viewBox="0 0 80 80"><path d="M24 5h32a19 19 0 0 1 19 19v32a19 19 0 0 1-19 19H24A19 19 0 0 1 5 56V24A19 19 0 0 1 24 5z"/><circle cx="30" cy="36" r="4.5" class="e"/><circle cx="50" cy="36" r="4.5" class="e"/><path d="M32 46q8 7 16 0" class="l"/></symbol>
+<symbol id="f3" viewBox="0 0 80 80"><path d="M40 4c7 0 9 6 13 8s11 0 15 5 2 11 4 15 6 6 6 12-5 8-7 12-1 11-6 15-10 1-14 3-6 4-11 4-7-3-11-4-10 1-14-3-4-11-6-15-7-6-7-12 4-8 6-12 0-10 4-15 11-3 15-5 6-8 13-8z"/><circle cx="30" cy="36" r="4.5" class="e"/><circle cx="50" cy="36" r="4.5" class="e"/><path d="M32 46q8 7 16 0" class="l"/></symbol>
+<symbol id="f4" viewBox="0 0 80 80"><path d="M40 4a32 32 0 0 1 32 32v34q0 7-7 5l-9-6-9 6q-7 4-14 0l-9-6-9 6q-7 2-7-5V36A32 32 0 0 1 40 4z"/><circle cx="30" cy="34" r="4.5" class="e"/><circle cx="50" cy="34" r="4.5" class="e"/><path d="M32 44q8 7 16 0" class="l"/></symbol>
+<symbol id="f5" viewBox="0 0 80 80"><path d="M31 10q9-12 18 0l26 46q7 16-10 18H15Q-2 72 5 56z"/><circle cx="30" cy="46" r="4.5" class="e"/><circle cx="50" cy="46" r="4.5" class="e"/><path d="M32 56q8 7 16 0" class="l"/></symbol>
+
+<symbol id="k-mall" viewBox="0 0 80 80"><rect x="12" y="32" width="56" height="38" rx="4" fill="#fff"/><rect x="33" y="46" width="14" height="24" rx="2" fill="#1D1330"/><rect x="18" y="46" width="10" height="11" rx="2" fill="#4B86E8"/><rect x="52" y="46" width="10" height="11" rx="2" fill="#4B86E8"/><path d="M8 14h12.8v19a6.4 6.4 0 0 1-12.8 0z" fill="#4B86E8"/><path d="M20.8 14h12.8v19a6.4 6.4 0 0 1-12.8 0z" fill="#fff"/><path d="M33.6 14h12.8v19a6.4 6.4 0 0 1-12.8 0z" fill="#4B86E8"/><path d="M46.4 14h12.8v19a6.4 6.4 0 0 1-12.8 0z" fill="#fff"/><path d="M59.2 14h12.8v19a6.4 6.4 0 0 1-12.8 0z" fill="#4B86E8"/><rect x="8" y="11" width="64" height="6" rx="3" fill="#1D1330"/></symbol>
+<symbol id="k-restaurant" viewBox="0 0 80 80"><path d="M46 8l7 2-10 34h-7zM60 13l6 4-17 28h-7z" fill="#1D1330"/><circle cx="29" cy="37" r="12" fill="#fff"/><circle cx="29" cy="37" r="5.5" fill="#F07A2B"/><path d="M8 40h64a32 30 0 0 1-20 28v3H28v-3A32 30 0 0 1 8 40z" fill="#F07A2B"/><rect x="6" y="37" width="68" height="7" rx="3.5" fill="#1D1330"/></symbol>
+<symbol id="k-cafe" viewBox="0 0 80 80"><circle cx="57" cy="42" r="11" fill="none" stroke="#1D1330" stroke-width="6"/><path d="M14 28h44v20a18 18 0 0 1-18 18h-8a18 18 0 0 1-18-18z" fill="#C77F00"/><rect x="14" y="24" width="44" height="9" rx="4.5" fill="#1D1330"/><rect x="8" y="67" width="58" height="6" rx="3" fill="#fff"/><path d="M28 18c-4-4 4-6 0-11M43 18c-4-4 4-6 0-11" stroke="#1D1330" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="k-games" viewBox="0 0 80 80"><path d="M47 12a8 8 0 0 1 16 0c0 8-3 10-3 16s8 13 8 25c0 9-4 18-7 18H49c-3 0-7-9-7-18 0-12 8-19 8-25s-3-8-3-16z" fill="#fff" stroke="#1D1330" stroke-width="3"/><path d="M50 27h10v6H49z" fill="#D9468F"/><circle cx="28" cy="50" r="22" fill="#1D1330"/><circle cx="24" cy="41" r="3" fill="#fff"/><circle cx="33" cy="40" r="3" fill="#fff"/><circle cx="29" cy="49" r="3" fill="#fff"/></symbol>
+<symbol id="k-beach" viewBox="0 0 80 80"><circle cx="62" cy="17" r="10" fill="#fff"/><path d="M4 56h72v9a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#fff"/><path d="M36 28l5 32" stroke="#1D1330" stroke-width="5" stroke-linecap="round"/><path d="M8 38a27 27 0 0 1 53-8z" fill="#118F87"/><path d="M25 35c-1-12 3-20 9-23 7 1 12 8 14 19z" fill="#fff"/></symbol>
+<symbol id="k-attraction" viewBox="0 0 80 80"><circle cx="24" cy="21" r="11" fill="#fff"/><path d="M3 70l24-34q4-5 8 0l24 34z" fill="#94733A"/><path d="M28 70l22-41q4-6 8 0l20 41z" fill="#1D1330"/><path d="M46 37l4-8q4-6 8 0l4 8-5 5-4-4-3 4z" fill="#fff"/></symbol>
+</defs>
+</svg>
+<div class="page" id="top">
+<div class="side">
+  <header class="top"><span class="mark">AHA</span><nav aria-label="Main"><a class="tap" href="#privacy">Privacy</a></nav></header>
+  <h1>Meet somewhere fair for everyone</h1>
+  <p class="lead">AHA is an app for friend groups in Cebu. Add who's coming and pick what to do. It suggests up to 5 outings and shows everyone's travel time.</p>
+  <p class="status"><strong>iPhone first. Coming soon to the App Store.</strong> The Android app isn't available yet.</p>
+</div>
+<div>
+<main>
+<section aria-labelledby="ex">
+  <h2 id="ex">Close for four isn't fair for five</h2>
+  <table class="scale">
+    <caption class="small">Example with made-up people and places. By car, without traffic. Daytime in the city often takes twice as long.</caption>
+    <thead><tr>
+      <th class="l" scope="col"><span class="tag">Much farther</span><span class="num">58</span><span>min, Bea's travel</span></th>
+      <th class="mid" scope="col"><span class="vh">Friend</span></th>
+      <th class="r" scope="col"><span class="tag dark">Fairest</span><span class="num">34</span><span>min, Bea's travel</span></th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="l"><span class="row"><span class="bar" style="--w:0.155;--i:0"></span><b>9<span class="vh"> minutes</span></b></span></td><th class="mid" scope="row"><svg class="face" aria-hidden="true"><use href="#f1"/></svg>Kim</th><td class="r"><span class="row"><span class="bar" style="--w:0.362;--i:0"></span><b>21<span class="vh"> minutes</span></b></span></td></tr>
+      <tr><td class="l"><span class="row"><span class="bar" style="--w:0.207;--i:1"></span><b>12<span class="vh"> minutes</span></b></span></td><th class="mid" scope="row"><svg class="face" aria-hidden="true"><use href="#f2"/></svg>Jomar</th><td class="r"><span class="row"><span class="bar" style="--w:0.414;--i:1"></span><b>24<span class="vh"> minutes</span></b></span></td></tr>
+      <tr><td class="l"><span class="row"><span class="bar" style="--w:0.241;--i:2"></span><b>14<span class="vh"> minutes</span></b></span></td><th class="mid" scope="row"><svg class="face" aria-hidden="true"><use href="#f3"/></svg>Aya</th><td class="r"><span class="row"><span class="bar" style="--w:0.448;--i:2"></span><b>26<span class="vh"> minutes</span></b></span></td></tr>
+      <tr><td class="l"><span class="row"><span class="bar" style="--w:0.310;--i:3"></span><b>18<span class="vh"> minutes</span></b></span></td><th class="mid" scope="row"><svg class="face" aria-hidden="true"><use href="#f4"/></svg>Nico</th><td class="r"><span class="row"><span class="bar" style="--w:0.293;--i:3"></span><b>17<span class="vh"> minutes</span></b></span></td></tr>
+      <tr><td class="l"><span class="row"><span class="bar" style="--w:1.000;--i:4"></span><b>58<span class="vh"> minutes</span></b></span></td><th class="mid" scope="row"><svg class="face" aria-hidden="true"><use href="#f5"/></svg>Bea</th><td class="r"><span class="row"><span class="bar" style="--w:0.586;--i:4"></span><b>34<span class="vh"> minutes</span></b></span></td></tr>
+      <tr class="p1"><td class="l pl">Puso Diner</td><th class="mid" scope="row">Dinner</th><td class="r pl">Tatlong Kanto Grill</td></tr>
+      <tr class="p2"><td class="l pl">Kwadrado Karaoke<small>Up to ₱300 each in total</small></td><th class="mid" scope="row">Games</th><td class="r pl">Bilog Bowling<small>Up to ₱450 each in total</small></td></tr>
+    </tbody>
+  </table>
+  <div class="after">
+    <p>Kim, Jomar, Aya, Nico and Bea want dinner, then games, for up to ₱500 each. <strong>Fairest means the longest travel is the shortest.</strong></p>
+    <p>At Puso Diner, four friends travel 9 to 18 minutes, but Bea travels 58. At Tatlong Kanto Grill the longest travel is 34 minutes, so AHA lists it first.</p>
+    <p class="small muted">Travel is the trip to the first stop and on to the second. The trip home isn't counted.</p>
+  </div>
+</section>
+<section class="sheet" aria-labelledby="how">
+  <h2 id="how">How it works</h2>
+  <ol role="list" class="steps">
+    <li><span class="badge" aria-hidden="true">1</span><h3>Add who's coming</h3><p>Type a name or nickname for each friend and pick their starting area from a list.</p></li>
+    <li><span class="badge" aria-hidden="true">2</span><h3>Pick what to do</h3><p>Choose 1 to 3 kinds of stops, in the order you want them. You can also type the most each person can spend.</p><ul role="list" class="kinds" aria-label="Kinds of stops"><li style="background:var(--mall)"><svg class="pic" aria-hidden="true"><use href="#k-mall"/></svg><span>Malls</span></li><li style="background:var(--restaurant)"><svg class="pic" aria-hidden="true"><use href="#k-restaurant"/></svg><span>Restaurants</span></li><li style="background:var(--cafe)"><svg class="pic" aria-hidden="true"><use href="#k-cafe"/></svg><span>Cafes</span></li><li style="background:var(--games)"><svg class="pic" aria-hidden="true"><use href="#k-games"/></svg><span>Games and activities</span></li><li style="background:var(--beach)"><svg class="pic" aria-hidden="true"><use href="#k-beach"/></svg><span>Beaches</span></li><li style="background:var(--attraction)"><svg class="pic" aria-hidden="true"><use href="#k-attraction"/></svg><span>Attractions</span></li></ul></li>
+    <li><span class="badge" aria-hidden="true">3</span><h3>Compare up to 5 outings</h3><p>See them on a map, with everyone's travel time. Open one to get directions, or send the stops and price to your group chat.</p></li>
+  </ol>
+</section>
+<section class="sheet people" aria-labelledby="pr"><h2 id="pr">Your friends' areas stay private</h2><p>You pick a general area for each friend, never an address or GPS location. You don't need an account to get suggestions, and the names stay on your phone. Only the areas, the kinds of stops and your price limit are sent to AHA, and they aren't saved.</p><p><a class="tap" href="#privacy">Read the draft privacy notice</a></p></section>
+<section class="sheet" aria-labelledby="now">
+  <h2 id="now">Where AHA is now</h2>
+  <p>AHA is still being built, so you can't download it yet. The Android app isn't available yet.</p>
+  <dl class="log"><div><dt>Works in our test version</dt><dd>Suggestions, everyone's travel time, the map, a price limit, directions and Send to chat.</dd></div><div><dt>Being built</dt><dd>Accounts and saved plans.</dd></div><div><dt>Planned</dt><dd>A link where friends can answer without an account.</dd></div></dl>
+</section>
+<section aria-labelledby="lim"><h2 id="lim">What it won't do</h2><p>AHA covers Cebu province only. It doesn't know live traffic, opening hours or how long you'll stay at each stop. It doesn't book or pay for anything.</p></section>
+</main>
+<footer>
+  <div class="in">
+    <p class="mark">AHA</p>
+    <p>iPhone first. Coming soon to the App Store. The Android app isn't available yet.</p>
+    <p><a class="tap" href="#privacy">Privacy notice (draft)</a></p>
+    <p class="small">Place data and travel times: <a class="tap" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></p>
+    <p class="small">This website uses no cookies and no trackers.</p>
+  </div>
+</footer>
+</div>
+</div>
+
+<p class="drawing"><strong>Drawing note.</strong> The home page ends above. Below is the top of the second page, /privacy. On the real page its title is the h1.</p>
+<section class="pv" id="privacy" aria-labelledby="pv-h">
+  <div class="top"><a class="mark tap" href="#top">AHA</a></div>
+  <div class="in">
+    <h2 id="pv-h">Privacy notice</h2>
+    <div class="draft">
+      <p><strong>Draft. Not in force.</strong></p>
+      <p>No lawyer has reviewed this notice, and it is not legal advice. AHA is still being built and nobody outside the project uses it yet. This describes the finished app. Items marked <span class="nd">[not decided]</span> must be filled in before any real person uses AHA.</p>
+    </div>
+    <h3>If a friend added you to a plan</h3>
+    <p>You don't have an account, but AHA may still hold a little information about you. The person planning the hangout, the <strong>organizer</strong>, gave it to us.</p>
+    <p><strong>What we hold about you</strong></p>
+    <ul class="dots"><li>The name or nickname the organizer typed</li><li>The general area you are coming from, chosen from a list. Never your exact address or GPS location</li><li>Your answers, if you give any: which places work for you, or "I can't come"</li></ul>
+    <p class="muted small">The drawing stops here. The real page shows the whole notice.</p>
+  </div>
+</section>
+</body>
+</html>
