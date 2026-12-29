@@ -314,7 +314,7 @@ From top to bottom:
 - Card 1 no longer lists the longest times at the other places, because the cards show them.
 - Name one or two people who gain, then use "3 people". On "More in total", add "About 2h 01m more per person, on average."
 - **Ferry note:** "Ben's time leaves out ferry boarding and waiting, which can add a lot." For several people: "3 people's times leave out". When the ferry is between stops: "These times leave out".
-- **Directions** opens the phone's own sheet: Waze, Google Maps, Apple Maps, Cancel. If it fails: "Couldn't open Waze", "Try another map app." It sends only the place, never where anyone starts.
+- **Directions** opens the phone's own sheet the first time: Waze, Google Maps, Apple Maps, Cancel. After that it opens the chosen app straight away, and one line under the stops says "Opens in Waze" with a "Change" link. If it fails, the sheet comes back with "Couldn't open Waze", "Try another map app." It sends only the place, never where anyone starts.
 - **Send to chat** opens the share sheet with plain text, never with names, areas, travel times or who needs a ferry. The price line says "Up to ₱160 + ferry fare each" only when everyone needs a ferry. If only some do, it says nothing about it. If it fails: "Couldn't open the share sheet", "Try again."
 
 ## Map and pins

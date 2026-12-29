@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Icon, KindPicture, PressScale, Text, tripTime, usePhoneLayout } from '../../components';
 import { color, radius, size, space } from '../../theme';
-import { askForDirections } from '../results/leaveApp';
+import { openDirections, useMapApp } from './directions';
 import { spokenStop } from './words';
 
 const PICTURE = 38;
@@ -11,6 +11,7 @@ const PICTURE = 38;
 /** One stop in the colour of its kind: its full name, how to get there, and what we know about its price. */
 export function StopCard({ outing: { stops }, index }: { outing: Outing; index: number }) {
   const { isStacked } = usePhoneLayout();
+  const mapApp = useMapApp();
   const stop = stops[index];
   if (!stop) return null;
 
@@ -31,8 +32,8 @@ export function StopCard({ outing: { stops }, index }: { outing: Outing; index: 
         </View>
         <PressScale
           accessibilityRole="button"
-          accessibilityLabel={`Directions to ${name}`}
-          onPress={() => askForDirections(stop)}
+          accessibilityLabel={`Directions to ${name}${mapApp ? `, opens in ${mapApp}` : ''}`}
+          onPress={() => openDirections(stop)}
           style={[styles.directions, isStacked && styles.atStart]}
         >
           <Icon name="directions" small />
