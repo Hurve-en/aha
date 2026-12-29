@@ -9,7 +9,7 @@ A plan only. Nothing here is built. Checked against `origin/build/s2` at `5cfa1e
 **Before building:**
 1. Slice 2 is finished and merged into `dev`. The plan tables and functions are only on `build/s2` today, and slice 2's screen for one saved plan (N11: `features/saved-plan/`, `app/plan/[id].tsx`) doesn't exist there yet.
 2. `laptop/website-base` is merged into `dev`. It creates `apps/web`. The page `/privacy` must also exist before F9. If nobody has that task by then, F5 can't pass S5.4.
-3. The owner has answered O1 to O8.
+3. Done: the owner answered O1 to O8 on 2026-12-29. Don't start until 1 and 2 are done too.
 
 ## Tasks
 
@@ -225,7 +225,7 @@ Tests move `starts_at`, not the clock. Only the time check itself is tested to t
 
 ## Where the documents disagree
 
-All files are the versions on `build/s2`. F1 corrects them after the owner's answers.
+All files are the versions on `build/s2`. F1 corrects them, using the owner's answers.
 
 | # | One says | The other says | Recommendation |
 |---|---|---|---|
@@ -240,15 +240,17 @@ All files are the versions on `build/s2`. F1 corrects them after the owner's ans
 | D9 | `PRD.md`, S3.4: closed once "the start time has passed" | `ARCHITECTURE.md`, "The friend link": "when the place is final or the start time arrives" | Closed from the exact start time |
 | D10 | `ARCHITECTURE.md`, "What can fail": "Responses are closed" | `design/DESIGN_SYSTEM.md`: "This plan is closed" | "This plan is closed" |
 | D11 | `design/DESIGN_SYSTEM.md`: the page "needs its own screens before slice 3" | `ROADMAP.md`, slice 3, "Needs first": names only the legal review and the paid plan | Screens first. That is F2 |
-| D12 | `ARCHITECTURE.md`, "Repo layout": "Create `apps/web` in slice 3, not before" | It is being created now on `laptop/website-base` | Keep it, and correct the sentence |
+| D12 | `ARCHITECTURE.md`, "Repo layout": "Create `apps/web` in slice 3, not before" | It is being created now on `laptop/website-base` | Keep it. Corrected in `dev` by pull request 53 |
 
 **Also missing:** `PRIVACY.md` doesn't say that the page keeps a friend's own answers in their browser. F1 adds it. No document names the branch that slice 3 merges into (O8).
 
 ## Questions for the owner
 
-### These block building
+### Answered: what building needed
 
-| # | Question | Recommendation |
+On 2026-12-29 the owner said yes to all eight recommendations. They are decisions now. Only the owner changes them.
+
+| # | Question | The owner's answer |
 |---|---|---|
 | O1 | May we add the package `@react-native-community/datetimepicker` for the start time? It isn't installed. It is free and [included in Expo Go](https://docs.expo.dev/versions/v58.0.0/sdk/date-time-picker/) | **Yes** |
 | O2 | When the plan is closed, does the page still show the names, so a friend can delete their data (D1)? | **Yes:** the final outing first, and the names only after a tap on "Delete my data" |
@@ -259,7 +261,7 @@ All files are the versions on `build/s2`. F1 corrects them after the owner's ans
 | O7 | Can the organizer mark a friend as not coming (D5)? | **Yes, and undo it,** while the plan is open. It is not deletion: the name stays |
 | O8 | Which branch does slice 3 merge into? The laptop may only open pull requests into `dev` | **`dev`, after slice 2 is there.** Move `dev` to `main` only when all of slice 3 passes |
 
-### These block real use, not building
+### Still open: these block real use, not building
 
 | # | Question | Recommendation |
 |---|---|---|

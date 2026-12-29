@@ -57,7 +57,7 @@ Add only commands that have been run and work.
 **App**
 - Slices 1 to 4 must run in Expo Go on an iPhone, without a paid Apple account. Use only packages marked "Included in Expo Go".
 - Keep the Expo SDK on the version the App Store's Expo Go supports.
-- The list must work without the map. Don't draw lines that look like routes.
+- The list must work without the map. The map may draw calculated road lines from `route_lines`, labelled "without traffic". Never draw a straight line that looks like a road: ferries and walks are dashed.
 - Never show Google ratings on a screen with a map that isn't Google's.
 
 ## Ask first
