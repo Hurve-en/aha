@@ -1,4 +1,13 @@
-import type { CreatePlanRequest, PlanRequest, PlanSummary, PlanView, RestorePlacesRequest } from '@aha/api';
+import type {
+  CreatePlanRequest,
+  PlanRequest,
+  PlanSummary,
+  PlanView,
+  RestorePlacesRequest,
+  SetAttendanceRequest,
+  ShareLink,
+  ShareLinkRequest,
+} from '@aha/api';
 
 import { fitGroup, send, type ApiResult } from './api';
 import { forgetLogin, getClient } from './client';
@@ -48,6 +57,16 @@ export function keepPlan(planId: string): Promise<ApiResult<PlanSummary>> {
 /** Also fine when the plan was already gone. */
 export function deletePlan(planId: string): Promise<ApiResult<null>> {
   return call('delete_plan', { p_plan_id: planId } satisfies PlanRequest, isNothing);
+}
+
+/** Without a change, the same link again. A plan that isn't shared yet needs a start time. */
+export function createShareLink(planId: string, change: Omit<ShareLinkRequest, 'p_plan_id'> = {}): Promise<ApiResult<ShareLink>> {
+  return call('create_share_link', { p_plan_id: planId, ...change } satisfies ShareLinkRequest, isShareLink);
+}
+
+/** For a friend, in both directions. The places are worked out again for the people who can come. */
+export function setAttendance(planId: string, friendId: string, cannotCome: boolean): Promise<ApiResult<PlanView>> {
+  return changePlan('set_attendance', { p_plan_id: planId, p_friend_id: friendId, p_cannot_come: cannotCome });
 }
 
 /** Longer than the screen needs to close after saving, and shorter than making the same plan again on purpose. */
@@ -133,16 +152,23 @@ function call<T>(name: string, request: object, isValid: (data: unknown) => bool
   return send(() => client.rpc(name, request), { isValid, account });
 }
 
-const changePlan = (name: string, request: RestorePlacesRequest): Promise<ApiResult<PlanView>> =>
+const changePlan = (name: string, request: RestorePlacesRequest | SetAttendanceRequest): Promise<ApiResult<PlanView>> =>
   call(name, request, isPlan(request.p_plan_id));
 
 const isNothing = (data: unknown) => data === null;
 
+/** The token goes into an address, so nothing else may be in it. */
+const isShareLink = (data: unknown) => {
+  const { token = '', starts_at: startsAt, deletes_at: deletesAt } = (data ?? {}) as Partial<ShareLink>;
+  return /^[\w-]{32}$/.test(token) && Boolean(startsAt && deletesAt);
+};
+
 const isPlan = (planId: string) => (data: unknown) => {
-  const { id, names, origins, categories, outings, final_outing: final, closed_place_ids: closed } = (data ?? {}) as Partial<PlanView>;
+  const { id, names, friends, origins, categories, outings, final_outing: final, closed_place_ids: closed } = (data ?? {}) as Partial<PlanView>;
   return (
     id === planId &&
     Array.isArray(names) &&
+    Array.isArray(friends) &&
     Array.isArray(categories) &&
     Array.isArray(closed) &&
     origins?.length === names.length &&
