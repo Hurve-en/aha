@@ -3,14 +3,16 @@ import type { PlanSummary } from '@aha/api';
 import { userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
+import { useLayoutEffect } from 'react';
 import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
 
 import PlansRoute from '../../app/plans';
+import { forgetLogin } from '../../client';
 import { Text } from '../../components';
 import { planSummaries } from '../../fixtures';
 import { loginOf, refuse, startBackend, storeLogin, type Reply } from '../../fixtures/backend';
 import { TestProviders } from '../../fixtures/TestProviders';
-import { enterCode, SessionProvider } from '../../session';
+import { enterCode, SessionProvider, useSession } from '../../session';
 
 const mockItems = new Map<string, string>();
 jest.mock('expo-secure-store', () => ({
@@ -40,12 +42,23 @@ const timesAsked = () => backend.sentTo('list_plans').length;
 /** What the login screens do in the end. */
 const logIn = (email: string) => act(() => enterCode(email, '123456'));
 
+/** Told in the very frame that a login changes, before anything can still be corrected. */
+let onLoginChange: ((account: string | null) => void) | null = null;
+function LoginWatch() {
+  const session = useSession();
+  useLayoutEffect(() => {
+    onLoginChange?.(session.status === 'signed_in' ? session.email : null);
+  }, [session]);
+  return null;
+}
+
 const openAt = (initialUrl: string) =>
   renderRouter(
     {
       _layout: () => (
         <TestProviders>
           <SessionProvider>
+            <LoginWatch />
             <Stack />
           </SessionProvider>
         </TestProviders>
@@ -81,6 +94,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  onLoginChange = null;
   backend.expectNoLogsWith(/example\.com|made-up|Sample/);
   jest.useRealTimers();
   jest.restoreAllMocks();
@@ -264,15 +278,104 @@ test('a refused login that the phone could not forget is logged out too, and log
   expect(await screen.findByText('Sample Birthday')).toBeOnTheScreen();
 });
 
-test("another account never sees the last one's plans", async () => {
+const openAccountAndReturn = async (meanwhile: () => void) => {
+  await press('Account');
+  meanwhile();
+  await act(async () => testRouter.back());
+};
+
+test('coming back keeps the plans on the screen while they load again', async () => {
   await openPlans();
   await screen.findByText('Sample Birthday');
+  let finish: (reply: Reply) => void = () => {};
+  await openAccountAndReturn(() => {
+    backend.answers.list_plans = () => new Promise((resolve) => (finish = resolve));
+  });
+  await waitFor(() => expect(timesAsked()).toBe(2));
+
+  expect(screen.getByText('Sample Birthday')).toBeOnTheScreen();
+  expect(screen.queryByLabelText(LOADING)).toBeNull();
+
+  await act(async () => finish({ body: [beachDay] }));
+  expect(await screen.findByText('Beach day')).toBeOnTheScreen();
+  expect(screen.queryByText('Sample Birthday')).toBeNull();
+  expect(timesAsked()).toBe(2);
+});
+
+test.each<[string, Reply, string]>([
+  ['offline', 'offline', "You're offline"],
+  ['with a server error', { status: 500, body: {} }, FAILED],
+])('coming back %s keeps the plans under a strip, and its "Try again" loads them', async (_case, failure, words) => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  await openPlans();
+  await screen.findByText('Sample Birthday');
+  await openAccountAndReturn(() => reply(failure));
+
+  expect(await screen.findByText(words)).toBeOnTheScreen();
+  expect(announce).toHaveBeenCalledWith(words);
+  expect(screen.getByText('Sample Birthday')).toBeOnTheScreen();
+  expect(timesAsked()).toBe(2);
+
+  answer([beachDay]);
+  await press('Try again');
+  expect(await screen.findByText('Beach day')).toBeOnTheScreen();
+  expect(screen.queryByText(words)).toBeNull();
+  expect(timesAsked()).toBe(3);
+});
+
+test('coming back after the last plan was deleted shows the empty screen, and a failure after that is not hidden', async () => {
+  await openPlans();
+  await screen.findByText('Sample Birthday');
+  await openAccountAndReturn(() => answer([]));
+  await header('No saved plans yet');
+  expect(screen.queryByText('Sample Birthday')).toBeNull();
+
+  await openAccountAndReturn(() => reply('offline'));
+  await header("You're offline");
+});
+
+test('logging out drops the plans, also for the next login of the same account', async () => {
+  await openPlans();
+  await screen.findByText('Sample Birthday');
+
+  await act(() => forgetLogin());
+  expect(screen.getByText(LOGGED_OUT)).toBeOnTheScreen();
+  expect(screen.queryByText('Sample Birthday')).toBeNull();
+
+  neverAnswer();
+  await logIn('ana@example.com');
+  expect(screen.getByLabelText(LOADING)).toBeOnTheScreen();
+  expect(screen.queryByText('Sample Birthday')).toBeNull();
+});
+
+test('a refused login that the phone could not forget drops the plans too', async () => {
+  await openPlans();
+  await screen.findByText('Sample Birthday');
+  jest.spyOn(mockItems, 'delete').mockImplementation(() => {
+    throw new Error('No storage');
+  });
+  await openAccountAndReturn(() => reply(refuse(401, 'signed_out')));
+  expect(await screen.findByText(LOGGED_OUT)).toBeOnTheScreen();
+
+  await press('Log in');
+  neverAnswer();
+  await act(async () => testRouter.back());
+  expect(await screen.findByLabelText(LOADING)).toBeOnTheScreen();
+  expect(screen.queryByText('Sample Birthday')).toBeNull();
+});
+
+test("another account never sees the last one's plans, not even for one frame", async () => {
+  await openPlans();
+  await screen.findByText('Sample Birthday');
+  const frames: { account: string | null; showsOldPlan: boolean }[] = [];
+  onLoginChange = (account) => frames.push({ account, showsOldPlan: screen.queryByText('Sample Birthday') !== null });
 
   neverAnswer();
   await logIn('ben@example.com');
 
-  expect(screen.queryByText('Sample Birthday')).toBeNull();
+  expect(frames).toEqual([{ account: 'ben@example.com', showsOldPlan: false }]);
   await waitFor(() => expect(timesAsked()).toBe(2));
+  expect(screen.queryByText('Sample Birthday')).toBeNull();
 });
 
 test('Back returns to the screen before', async () => {
