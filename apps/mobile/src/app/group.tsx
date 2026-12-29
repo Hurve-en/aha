@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 
 import { listAreas, useRequest } from '../api';
-import { Button, Header, Icon, PressScale, Screen, Text, usePhoneLayout, useReduceMotion } from '../components';
+import { Button, Header, Icon, PressScale, Screen, Strip, Text, usePhoneLayout, useReduceMotion } from '../components';
 import { AreaSheet } from '../features/group/AreaSheet';
 import { GroupLineUp } from '../features/group/GroupLineUp';
 import { groupProblemText } from '../features/group/names';
@@ -14,7 +14,7 @@ import { color, radius, size, space } from '../theme';
 
 export default function GroupScreen() {
   const router = useRouter();
-  const { travellers, isFull, groupProblem, addFriend, rename, setArea, removeFriend } = usePlan();
+  const { travellers, copyOf, isFull, groupProblem, addFriend, rename, setArea, removeFriend } = usePlan();
   const areas = useRequest(listAreas);
   const { isStacked } = usePhoneLayout();
   const isReduced = useReduceMotion();
@@ -60,6 +60,7 @@ export default function GroupScreen() {
         />
       )}
       <View style={styles.sheet}>
+        {copyOf ? <Strip text="You're changing a copy. The saved plan stays the same." /> : null}
         <View style={styles.privacy}>
           <Icon name="lock-outline" color="inkMuted" small />
           <Text variant="support" color="inkMuted" style={styles.fill}>

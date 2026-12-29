@@ -5,7 +5,7 @@ import { AccessibilityInfo, Keyboard, KeyboardAvoidingView, ScrollView, StyleShe
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, listCategories, useRequest } from '../../api';
-import { Button, CATEGORIES, Header, MessageScreen, Screen, Text, usePhoneLayout } from '../../components';
+import { Button, CATEGORIES, Header, MessageScreen, Screen, Strip, Text, usePhoneLayout } from '../../components';
 import { MAX_STOPS, usePlan } from '../../plan';
 import { color, space } from '../../theme';
 import { PriceField } from './PriceField';
@@ -48,7 +48,7 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
   const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const { isCompact } = usePhoneLayout();
-  const { stops, groupProblem, outingsRequest } = usePlan();
+  const { stops, groupProblem, outingsRequest, copyOf } = usePlan();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // The price is the last thing on the screen, so the end shows both the field and its hint.
   const showPrice = () => scroll.current?.scrollToEnd();
@@ -105,6 +105,7 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
             </Text>
           </View>
           <View style={styles.content}>
+            {copyOf ? <Strip text="You're changing a copy. The saved plan stays the same." /> : null}
             {offered ? <StopTiles offered={offered} /> : <LoadingTiles />}
             {offered && stops.length > 1 ? <OrderList /> : null}
             <View style={styles.price}>

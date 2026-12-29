@@ -71,6 +71,12 @@ test('starts with the organizer, counted as a traveller, who still needs an area
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
 });
 
+test('says when this is a copy of a saved plan', async () => {
+  await openGroup({ ...samplePlan, copyOf: { title: 'Friday', organizerName: 'Sam' } });
+
+  expect(await screen.findByText("You're changing a copy. The saved plan stays the same.")).toBeOnTheScreen();
+});
+
 test('one person with an area can continue, and a double tap opens the next screen once', async () => {
   await openGroup();
   await press('Choose an area for you');

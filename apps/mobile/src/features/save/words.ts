@@ -9,6 +9,10 @@ export function titleFromStops(stops: CategoryId[]): string {
   return title.charAt(0).toUpperCase() + title.slice(1);
 }
 
+const MAX_COPIED = 73;
+/** Cut so that " (copy)" still fits in the 80 characters of a title. */
+export const copyTitle = (title: string) => `${[...title].slice(0, MAX_COPIED).join('')} (copy)`;
+
 export function saveFailureText(failure: ApiFailure): { title: string; body: string } {
   const title = "Your plan isn't saved yet";
   switch (failure.kind) {

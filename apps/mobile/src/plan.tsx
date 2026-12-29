@@ -20,6 +20,8 @@ export type PlanState = {
   priceText?: string;
   /** The account whose plan this is, by email. Null when nobody was logged in while it was open. */
   owner?: string | null;
+  /** The saved plan that this one was copied from. Null for a new plan. */
+  copyOf?: { title: string; organizerName: string } | null;
 };
 export type GroupProblem = { travellerId: string; missing: 'name' | 'area' };
 
@@ -73,7 +75,7 @@ const PlanContext = createContext<Plan | null>(null);
 /** `initialPlan` is for tests and previews. */
 export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children: ReactNode; initialPlan?: PlanState }) {
   const [state, dispatch] = useReducer(reduce, initialPlan, startWith);
-  const { travellers, stops, priceText, owner, isPriceOverMost } = state;
+  const { travellers, stops, priceText, owner, copyOf, isPriceOverMost } = state;
   const session = use(SessionContext);
   // While rendering, so somebody else's plan isn't shown even for a moment.
   if (session?.status === 'signed_in' && owner !== session.email) dispatch({ do: 'logIn', email: session.email });
@@ -93,6 +95,7 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
       stops,
       priceText,
       owner,
+      copyOf,
       pricePesos,
       isPriceOverMost,
       open: (opened) => dispatch({ do: 'open', plan: opened }),
@@ -109,7 +112,7 @@ export function PlanProvider({ children, initialPlan = EMPTY_PLAN }: { children:
       groupProblem: findGroupProblem(travellers),
       outingsRequest,
     }),
-    [travellers, stops, priceText, owner, pricePesos, isPriceOverMost, outingsRequest],
+    [travellers, stops, priceText, owner, copyOf, pricePesos, isPriceOverMost, outingsRequest],
   );
 
   return <PlanContext value={plan}>{children}</PlanContext>;
@@ -121,7 +124,7 @@ export function usePlan(): Plan {
   return plan;
 }
 
-const startWith = (plan: PlanState): State => ({ stops: [], priceText: '', owner: null, ...plan, friendsAdded: 0, isPriceOverMost: false });
+const startWith = (plan: PlanState): State => ({ stops: [], priceText: '', owner: null, copyOf: null, ...plan, friendsAdded: 0, isPriceOverMost: false });
 
 function reduce(state: State, action: Action): State {
   const { travellers, friendsAdded, stops } = state;

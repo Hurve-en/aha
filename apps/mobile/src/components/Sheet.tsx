@@ -1,4 +1,4 @@
-import { useRef, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { AccessibilityInfo, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { Text } from './Text';
 
 export type SheetProps = {
   question: string;
-  body: string;
+  body?: string;
   /** The button that does it, or one per choice. */
   children: ReactNode;
   keepLabel?: string;
@@ -26,6 +26,15 @@ export function Sheet({ question, body, children, keepLabel = 'Keep it', onKeep,
   const insets = useSafeAreaInsets();
   const title = useRef<ComponentRef<typeof View>>(null);
   const keep = busy ? undefined : onKeep;
+  const isShown = useRef(false);
+
+  const focusQuestion = () => {
+    if (title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus');
+  };
+  // One sheet can go on to another question, and then it doesn't open again.
+  useEffect(() => {
+    if (isShown.current) focusQuestion();
+  }, [question]);
 
   return (
     <Modal
@@ -34,7 +43,8 @@ export function Sheet({ question, body, children, keepLabel = 'Keep it', onKeep,
       animationType="fade"
       onRequestClose={keep}
       onShow={() => {
-        if (title.current) AccessibilityInfo.sendAccessibilityEvent(title.current, 'focus');
+        isShown.current = true;
+        focusQuestion();
       }}
     >
       <View accessibilityViewIsModal style={[styles.screen, { paddingTop: insets.top + space.lg }]}>
@@ -46,7 +56,7 @@ export function Sheet({ question, body, children, keepLabel = 'Keep it', onKeep,
           <View ref={title} accessible accessibilityRole="header" accessibilityLabel={question}>
             <Text variant="title">{question}</Text>
           </View>
-          <Text color="inkMuted">{body}</Text>
+          {body ? <Text color="inkMuted">{body}</Text> : null}
           {error ? <ErrorBox {...error} /> : null}
           {children}
           {busy ? null : <Button label={keepLabel} kind="second" onPress={onKeep} />}

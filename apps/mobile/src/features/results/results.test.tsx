@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import type { SuggestOutingsResponse } from '@aha/api';
 import { fireEvent, userEvent } from '@testing-library/react-native';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
 import { AccessibilityInfo, ActionSheetIOS, Alert, BackHandler, Dimensions, Linking, Share, StyleSheet } from 'react-native';
 
@@ -78,6 +78,7 @@ const summaries = {
   group: () => <PlanSummary title="Group" />,
   choose: () => <PlanSummary title="Choose" />,
   results: ResultsRoute,
+  save: () => <PlanSummary title="Save" />,
 };
 
 async function openResults(plan: PlanState) {
@@ -777,4 +778,16 @@ test.each([
   expect(search).not.toHaveBeenCalled();
   await press(button);
   expect(screen.getByText(place)).toBeOnTheScreen();
+});
+
+// Saving
+
+test('both Save buttons open the save form', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  await press('Save');
+  expect(screen).toHavePathname('/save');
+  await act(async () => router.back());
+  await press('Save this plan');
+  expect(screen).toHavePathname('/save');
 });
