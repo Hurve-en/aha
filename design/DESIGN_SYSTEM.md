@@ -5,6 +5,7 @@ iPhone first, Android later from the same Expo code. Light mode only. Dark mode 
 | File | Holds |
 |---|---|
 | [screens-barkada.html](screens-barkada.html) | Every screen. Add a name to the address to see one alone, such as `#results`. It still draws the kind pictures from before December 30: the ones in `shapes.barkada.json` are right |
+| [screens-s3.html](screens-s3.html) | Slice 3: the friends' page, sharing and answers |
 | [tokens.json](tokens.json) | Every value. `theme.ts` reads this file |
 | [shapes.barkada.json](shapes.barkada.json) | The ten faces, six kind pictures and the Anything picture, ready for `react-native-svg` |
 | [logo/](logo/) | The logo, the app icon, the launch picture, and `logo.json` with the letters the opening moves |
@@ -502,23 +503,77 @@ Every swipe also has a button. The back swipe works everywhere except in the big
 
 ## Friends' answer page (web)
 
-Slice 3, and drawn then. These rules hold.
+Slice 3. Every state is drawn in [screens-s3.html](screens-s3.html), at 390 and 375 wide. The hard rule is in [slice-3-plan.md](../docs/slice-3-plan.md): no areas, travel times, ferry marks, rank or other people's answers, not even in the data.
 
-Works on any phone. It never shows areas, trip times, ferry marks, place numbers or "Fairest".
+The friend has never heard of AHA and comes from a group chat. So the first screen says why they are here in one sentence, and one tap on a name starts it.
 
-| Answer | Belongs to | Behaviour |
-|---|---|---|
-| **Works for me** | One place | Tap again to clear. Can be used on several places |
-| **Not this place** | One place | Replaces "Works for me" on that place |
-| **I can't come** | The whole plan | Alone at the bottom, and asks once to confirm. Then the place buttons turn off and "I can come after all" appears |
+**Look:** the app's colours, type and kind pictures. One column, at most 480 wide, in the middle on a laptop. No cookies message, no app advert.
 
-- Places are listed A to Z, because the fair order would hint at where people live. The database sends them in this order.
-- The title names the organizer, who is asked for their name when saving the plan.
-- The page remembers this friend's own answers in this browser only. The database never sends anyone's answers back.
-- Each tap saves by itself. There is no Send button, so nobody forgets it.
-- **No map and no route lines.** Each place shows its town.
-- The page shows the start time.
-- Closed plan: the final place, or "This plan is closed". Expired: only "This link has expired".
+| Screen | Words and rules |
+|---|---|
+| Pick a name | "Help Ana pick where to go", the start time, "Tap your name to start". Names in two columns, A to Z. One over 16 letters gets a whole row. Under them: "Ana sees your answers." and "Privacy". No name left: "No names are left in this plan." |
+| Answer | "Which places work for you?", the start time with "I can't come" beside it, then one card per outing. With several stops, first: "Each card is one outing." |
+| A place | Kind picture, name, town and price. "Works for me" and "Not this place", 44 tall. Picked: ink with white words. Tapping it again clears it. `aria-pressed`, and the button's name includes the place |
+| Bar at the bottom, always in view | "Each tap saves by itself.", then "Saving", then "Saved. You can close this page." There is no Send button, so this bar must say it |
+| I can't come | "Tell Ana you can't come?", "You can change this while the plan is open." Buttons: "I can't come", "Go back". After it: "You said you can't come", the answers stay but are off, and "I can come after all" is in the same place |
+| Closed, final | "The outing is final", the start time, and its stops in order with numbers. Never write "You're going to", because some friends can't come |
+| Closed, no final outing | "This plan is closed", "Ask Ana where you're going." |
+| Expired, replaced or wrong link | Only "This link has expired" |
+
+- **Outings are A to Z by their first stop, and cards have no number.** A number would look like a rank. Inside a card, the stops are in the order of going.
+- **A place in two outings has one answer.** Both cards change together.
+- **Prices:** a friend sees each place's own price, as in "Prices". One line under the cards: "Prices are per person. Fares not included." Never mention a ferry fare, not even to say that it's missing: the page doesn't know, and it must not.
+- **Names have no face beside them.** A shape means someone's place in the plan, and the page doesn't get that. The five faces are decoration, always the same five.
+- "I can't come" is at the top, beside the time it depends on. Someone who can't come shouldn't scroll past every place first.
+- **Answered before?** When this browser has no answers for the name, this is under the cards for the whole visit: "If you answered before, your answers are still saved. A tap changes only that place. If you said you can't come, that stays too." With "I can come after all". It isn't at the top, because most people who see it are here for the first time.
+- "© OpenStreetMap contributors" is a link under every list of places. "Privacy" and "Delete my data" are the last line of every page with a plan.
+- No map and no route lines.
+
+**When something goes wrong**
+
+| Case | Words |
+|---|---|
+| Offline after a tap | In the bar, on `dangerTint`: "Coffee Bear isn't saved. You're offline." and "Try again". With more: "2 answers aren't saved." The taps stay visible |
+| Online, but no answer came | "We couldn't tell if that saved." and "Try again". Repeating is safe |
+| "I can't come" or deleting fails | The sheet stays open with an error box |
+| Too many taps | "Too many changes. Wait 5 minutes." |
+| It closed while the page was open | The closed page, with "Your last tap wasn't saved. It came after the plan closed." |
+| A place left the list | The new list, with "That place isn't in the plan anymore." |
+| The name is gone | The names, with "That name isn't in this plan anymore." |
+| Offline when opening | "You're offline", "Connect to the internet, then try again." |
+| It can't open, or takes over 10 seconds | "We couldn't open this plan", "Check your internet, then try again." |
+
+**Delete my data:** "Delete Ben's data?", "The name, area and answers are removed from this plan. This can't be undone." On a closed page it first asks "Delete whose data?" with the names. After it: "Your data is deleted".
+
+**Motion, in CSS:** the faces blink one at a time. After the first saved answer, the check in the bar hops once. Loading: three faces hop in turn. With Reduce Motion, all stand still.
+
+**Screen readers:** the bar is a polite live region. Opening a sheet moves focus to its question, and closing gives it back to the button.
+
+## Sharing and answers (app)
+
+Slice 3, on one saved plan. Also in [screens-s3.html](screens-s3.html).
+
+| Part | Rule |
+|---|---|
+| Not shared yet | First in the list, a lilac card: "Ask your friends", "They answer in a browser, without an account.", "Share". Not shown on a plan with no friends |
+| Start time | A sheet: "When does it start?", "Friends can answer until then, or until you make an outing final." Date and time start empty, so nobody sends a wrong time by accident. From now to 90 days ahead. The phone's own calendar and time wheel open inside the sheet |
+| What friends see | In the sheet the first time: "They see names, places and this time. Never areas or travel times." |
+| "Send link" | Off until both are picked: "Pick a date and a time". A past time: "This time has passed. Pick a later one." It saves the time, then opens the phone's share sheet with "Which of these works for you?" and the link. Closing the share sheet changes nothing |
+| Shared | The card shows the start time with "Change", then "2 answered · 1 no response · 1 can't come". A part with 0 is left out. Buttons: "See answers", "Send link" (opens the share sheet at once, with the same link) |
+| Change | The same sheet. Once the time is different, the button says "Save and send link" |
+| New link | A link in that sheet. Asks "Make a new link?", "The old link stops working right away." |
+| Answers | A sheet with a row per friend, in the order of the plan. "Yes to 6 places, no to Coffee Bear": every no is named, because that is what the organizer acts on. "No response". "Can't come" with "Undo" |
+| Answer changed | A `paper` tag beside the name. It never says who changed it, because anyone with the link can answer |
+| Marking someone | The dots beside a name: "Dea can't come?", "The places are worked out again without Dea. You can undo this." While the plan is open only |
+| Someone can't come | They leave the map, the bars and the faces on card 1. Everyone else keeps their shape. If nobody else is coming, the card says "Nobody else can come. These places are for you alone." |
+| Opened outing | Under each stop's name: "Works for Ben and Carlo", "Not for Dea". People with no answer aren't listed |
+| Options | "Keep 30 more days" goes away after sharing. The plan is deleted 30 days after the start |
+| Final, or the start has passed | The card stays, without "Change" while final and without "Send link" once the link has expired. "Answers are closed." The dots beside names go away |
+| The link has expired | "This link has expired. To ask again, make a copy with Change people or stops." |
+
+- Answers load when the plan opens and each time the app comes back to it.
+- Failures use the words of "One saved plan". For the link: "We couldn't make the link", "Check your internet, then try again."
+- An answer never removes or moves an outing. Only the organizer does, with "Decline a place".
 
 ## What changes in the app
 
