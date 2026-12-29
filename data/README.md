@@ -120,7 +120,6 @@ Details left out of `price_note` to keep it short:
 - **Unity Coffee:** ribs for sharing cost more than ₱750.
 - **SM Bowling Seaside:** the ₱160 game is from a deal page valid from December 2026 to February 2027.
 - **Music One:** the ₱298 an hour was for a room for 6 to 8 people, in April 2019.
-- **Kartzone:** both prices are from 2025.
 - **Basdaku:** the fees are from visitor reports up to May 2025.
 - **Mactan Newtown Beach:** ₱1,088 was advertised in May 2026, and a visitor paid ₱1,300 in June.
 - **Hadsan Beach:** the shore is rocky.

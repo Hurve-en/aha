@@ -156,7 +156,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 225,
-    "price_note": "Quarter kilo of lechon. Rice extra. December can cost more.",
+    "price_note": "₱225: quarter kilo of lechon. Rice extra. December can cost more.",
     "price_checked_on": "2026-07-21",
     "osm_id": null,
     "sources": [
@@ -184,7 +184,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 180,
-    "price_note": "Lechon value meal with two puso and a soft drink.",
+    "price_note": "₱180: lechon meal with two puso and a soft drink.",
     "price_checked_on": "2026-10-30",
     "osm_id": "node/14108924801",
     "sources": [
@@ -605,7 +605,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 349,
-    "price_note": "Lunch set, 11 AM-2 PM. Others cost more. 2024 price.",
+    "price_note": "₱349: lunch set, 11 AM-2 PM. Other mains cost more. 2024 price.",
     "price_checked_on": "2024-10-01",
     "osm_id": "node/13988653560",
     "sources": [
@@ -736,7 +736,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 200,
-    "price_note": "Unlimited tuslob buwa for one person.",
+    "price_note": "₱200: unlimited tuslob buwa for one person.",
     "price_checked_on": "2026-08-14",
     "osm_id": null,
     "sources": [
@@ -915,7 +915,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 340,
-    "price_note": "Quarter kilo of lechon. Rice extra.",
+    "price_note": "₱340: quarter kilo of lechon. Rice extra.",
     "price_checked_on": "2026-10-01",
     "osm_id": "node/4682924293",
     "sources": [
@@ -975,7 +975,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 185,
-    "price_note": "Chicken, spaghetti and burger meal. National price.",
+    "price_note": "₱185: chicken, spaghetti and burger meal. National price.",
     "price_checked_on": "2026-03-17",
     "osm_id": "node/2126287223",
     "sources": [
@@ -1037,7 +1037,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 50,
-    "price_note": "Siomai with rice and a drink. March 2025 price.",
+    "price_note": "₱50: siomai with rice and a drink. March 2025 price.",
     "price_checked_on": "2025-03-07",
     "osm_id": "node/5215580526",
     "sources": [
@@ -1905,7 +1905,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "Sources disagree: ₱600-₱850 for eight laps or ₱350-₱600 a session.",
+    "price_note": "Sources disagree: ₱600-₱850 per eight laps or ₱350-₱600 a session (2025).",
     "price_checked_on": null,
     "osm_id": "way/918675823",
     "sources": [
