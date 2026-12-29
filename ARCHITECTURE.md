@@ -200,7 +200,7 @@ Why not every barangay? OpenStreetMap has usable boundaries for only 14 of the 5
 
 ### When a place is added
 
-Add it to `places.json`, start OSRM, run `travel-times.ts`, `make-seed.ts` and `route-lines.ts`, and commit the CSV files, `seed.sql` and `route-lines.sql`. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`, then the same with `supabase/route-lines.sql`. Refresh the map extract about twice a year.
+Add it to `places.json`, start OSRM, run `travel-times.ts`, `make-seed.ts` and `route-lines.ts`, and commit the CSV files, `seed.sql` and `route-lines.sql`. A new area works the same way. To hide a place that may still be open, set `"is_active": false` on it in `places.json` and run only `make-seed.ts`: its data, travel times and lines stay, and it comes back when the field is removed. If a place closes for good, remove it from `places.json`. Both ways the database gets `is_active = false`, so the app stops suggesting the place and old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`, then the same with `supabase/route-lines.sql`. Refresh the map extract about twice a year.
 
 ## Categories
 
@@ -540,7 +540,7 @@ In a throwaway copy of the slice 1 database, with the real places and travel tim
 
 ## Data model
 
-`places` holds the fields of `data/places.json`, except that its `category` is stored as `kind` (see "Categories"). `is_active` exists only in the database.
+`places` holds the fields of `data/places.json`, except that its `category` is stored as `kind` (see "Categories"). `is_active` is optional in the file: left out means active, `false` hides the place, and the seed tool refuses anything but `true` or `false`. For areas it exists only in the database.
 
 | Table | Important fields | Related to |
 |---|---|---|
