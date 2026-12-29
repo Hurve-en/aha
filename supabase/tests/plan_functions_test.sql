@@ -67,13 +67,14 @@ set local role authenticated;
 select pg_temp.log_in(1);
 
 -- Saving
-select is(pg_temp.save(11, '  Dinner ', '{" Ana ",Ben,Cai,Dee,Eli}', pesos => 500) - 'outings',
+select is(pg_temp.save(11, '  Dinner ', '{" Ana ",Ben,Cai,Dee,Eli}', pesos => 500) - 'outings' - 'friends',
   jsonb_build_object('id', pg_temp.uid(11), 'title', 'Dinner', 'names', '["Ana", "Ben", "Cai", "Dee", "Eli"]'::jsonb,
     'categories', '["restaurant"]'::jsonb, 'budget_pesos', 500, 'deletes_at', now() + interval '30 days', 'declined_count', 0,
-    'final_outing', null, 'closed_place_ids', '[]'::jsonb, 'left_out_unknown_price', 1, 'cheapest_pesos', null, 'blocked_stops', '[]'::jsonb,
+    'final_outing', null, 'starts_at', null, 'closed_place_ids', '[]'::jsonb, 'left_out_unknown_price', 1, 'cheapest_pesos', null, 'blocked_stops', '[]'::jsonb,
     'origins', (select jsonb_agg(jsonb_build_object('area_id', id, 'name', initcap(id), 'lat', 10.5, 'lon', 123.5) order by n)
       from unnest('{far,town,town,town,town}'::text[]) with ordinality as o(id, n))),
   'saving returns the whole plan, with spaces around the title and names removed');
+select is(jsonb_path_query_array(public.get_plan(pg_temp.uid(11)), '$.friends[*].name'), '["Ben", "Cai", "Dee", "Eli"]', 'the friends are everyone but the organizer');
 select is(public.get_plan(pg_temp.uid(11)) -> 'outings',
   public.suggest_outings('{far,town,town,town,town}', '{restaurant}', 500) -> 'outings', 'a saved plan shows the same outings as the search');
 select is(public.list_plans() #> '{0,budget_pesos}', '500', 'the list shows the budget');
