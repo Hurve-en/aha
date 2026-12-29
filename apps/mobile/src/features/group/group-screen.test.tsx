@@ -198,6 +198,16 @@ test('renames a friend', async () => {
   expect(continueButton()).toBeEnabled();
 });
 
+test("the end of typing keeps the field's own text, also when the screen is behind", async () => {
+  await openGroup(samplePlan);
+  const field = screen.getByDisplayValue('Ana');
+
+  await fireEvent(field, 'endEditing', { nativeEvent: { text: ' Gia\nLee ' } });
+  await fireEvent(field, 'blur');
+
+  expect(screen.getByDisplayValue('Gia Lee')).toBeOnTheScreen();
+});
+
 test('removes a friend from the row', async () => {
   await openGroup(samplePlan);
 

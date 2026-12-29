@@ -41,9 +41,9 @@ export function PersonRow({ traveller, index, isNew, isReduced, nameRef, onRenam
             ref={nameRef}
             accessibilityLabel="Friend's name"
             value={name}
-            // A pasted line break would otherwise stay in the name, now that large text can wrap.
-            onChangeText={(text) => onRename(text.replace(/\n/g, ' '))}
-            onBlur={() => onRename(name.trim())}
+            onChangeText={(text) => onRename(onOneLine(text))}
+            // The field's own text, because `name` is still an older one when the phone is busy.
+            onEndEditing={({ nativeEvent }) => onRename(onOneLine(nativeEvent.text).trim())}
             autoFocus={!name.trim()}
             placeholder="Friend's name"
             placeholderTextColor={color.inkMuted}
@@ -99,6 +99,9 @@ export function PersonRow({ traveller, index, isNew, isReduced, nameRef, onRenam
     </ScrollView>
   );
 }
+
+/** A pasted line break would otherwise stay in the name, now that large text can wrap. */
+const onOneLine = (text: string) => text.replace(/\n/g, ' ');
 
 const MAX_NAME_LENGTH = 40;
 const REMOVE_WIDTH = 96;

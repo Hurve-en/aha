@@ -306,3 +306,13 @@ test.each([
   await waitFor(() => expect(screen).toHavePathname(path));
   expect(backend.sentTo('create_plan')).toEqual([]);
 });
+
+test("the keyboard's send key uses the field's own text, also when the screen is behind", async () => {
+  await openApp('/login');
+  await type('Email', 'ana@example.co');
+
+  await fireEvent(await field('Email'), 'submitEditing', { nativeEvent: { text: EMAIL } });
+
+  await field('6-digit code');
+  expect(backend.sentTo('otp')).toEqual([expect.objectContaining({ email: EMAIL })]);
+});
