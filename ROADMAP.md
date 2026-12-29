@@ -48,26 +48,37 @@ Build one thin slice at a time, iPhone first. Start a slice only when the one be
 - **Done when:** S1.1 to S1.9 and S1B.1 to S1B.15 pass in the iPhone simulator, checked by someone who didn't build it, and an independent review is clean.
 
 ## Slice 2: accounts and saved plans
-- **Goal:** the organizer logs in, saves plans and picks a final place.
-- **Needs first:** nothing from Hurveen while it runs on the Mac. An online database needs his yes.
+- **Goal:** the organizer logs in with an email code, saves plans, sees more outings and picks a final one.
+- **Needs first:** nothing from Hurveen while it runs on the Mac. 1B's ranking and cleanup are done.
+- **Online:** the search database goes online first. Saved plans follow only after the attack test, both security reviews and the simulator test (N12 to N15). Before anyone else logs in, an email service is needed.
+- **Scope:** the old plan was too small in some places and too big in others.
+  - **Was missing:** a way back after "See more", undoing a final choice, keeping the plan while someone reads the email, the organizer's real name, and deleting unfinished accounts.
+  - **Was too much:** the start time, renaming, and storing the suggested outings.
+- **Biggest risk:** permissions. This is the first slice that stores people's names and areas. It gets an attack test and an independent security review.
 - **Steps:**
-  - [ ] Rate limits, before the backend goes online
-  - [ ] Login and logout
-  - [ ] Save, reopen and delete a plan, with its stops in order and its price
-  - [ ] See more outings, decline one place, and finalize an outing
-  - [ ] Delete old plans automatically
-  - [ ] Let an organizer delete their account and its plans
+  - [x] Request limits and the daily clean-up
+  - [x] Login and logout by email code
+  - [x] Plan tables and permissions
+  - [x] Save, open, copy and delete a plan
+  - [x] See more, decline one place, start again, finalize and undo
+  - [x] Delete old plans automatically
+  - [x] Let an organizer delete their account and its plans
 - **Test plan:**
-  - Permission: S2.1 and S2.2, sent straight to the backend and not only through the app.
-  - Saving: close and reopen; press save twice and get one plan; lose internet while saving.
-  - See more: 4 matches, exactly 3 matches, and none left. Declining only the second stop keeps the first place possible.
-  - Deletion: a plan one day before its deletion date stays; one day after, its names, areas and responses are gone.
-- **Done when:** S2.1 to S2.5 and the deletion tests pass.
+  - Permission: signed out, owner and another organizer, for every table and function, sent straight to the backend.
+  - Codes: correct, wrong, used, expired, replaced by a newer one, too many tries, no internet, and an email with a typo.
+  - Login: expired while the app was closed, account deleted on another phone, and a second person logging in on the same phone.
+  - Saving: twice quickly, no answer from the first try, the app closed before the retry, and another organizer using the same id.
+  - See more: 11 matches, exactly 5, and none left. Declining only the second stop keeps the first place possible. Declining a place that is in two outings. The far-friend order before and after a decline.
+  - Final: finalize, undo, finalize something else, and a place that closed just before.
+  - Deletion: day 29 and day 31, the account, and an unfinished account after 23 and 25 hours.
+  - No account: every S1 and S1B check still passes signed out.
+- **Done when:** S2.1 to S2.17 pass in the iPhone simulator with the local mail catcher, checked by someone who didn't build it, and both security reviews are clean.
 
 ## Slice 3: friend link and response page
 - **Goal:** friends respond in a browser without an account.
 - **Needs first:** a legal review of the privacy notice, and the paid Supabase plan, before real friends use it. Building can start without them.
 - **Steps:**
+  - [ ] Ask for the start time when sharing, with a date picker
   - [ ] Create a link that can't be guessed
   - [ ] Response page with a link to the privacy notice
   - [ ] Show the answers for each stop to the organizer, replace an outing, recalculate

@@ -18,23 +18,23 @@ test.each([
   expect(numberWords(numbers)).toBe(words);
 });
 
-test('nothing chosen: one square for each outing, where it starts', () => {
-  const pins = numberPins(fiveOutings.outings, null, CLOSE_UP);
+test('all results: one square for each outing, where it starts', () => {
+  const pins = numberPins(fiveOutings.outings, CLOSE_UP);
 
-  expect(says(pins)).toEqual(['result 1', 'result 2', 'result 3', 'result 4', 'result 5']);
+  expect(says(pins)).toEqual(['outing 1', 'outing 2', 'outing 3', 'outing 4', 'outing 5']);
   expect(pins.map(({ lat, lon }) => [lat, lon])).toEqual(fiveOutings.outings.map(({ stops }) => [stops[0]?.lat, stops[0]?.lon]));
 });
 
 test('results that nearly touch share a pin on the lowest number, and separate closer in', () => {
-  const pins = numberPins(fiveOutings.outings, null, 1000);
+  const pins = numberPins(fiveOutings.outings, 1000);
 
-  expect(says(pins)).toEqual(['result 1–3', 'result 4', 'result 5']);
+  expect(says(pins)).toEqual(['outing 1–3', 'outing 4', 'outing 5']);
   expect(pins[0]).toMatchObject({ lat: first!.stops[0]!.lat, lon: first!.stops[0]!.lon });
-  expect(says(numberPins(fiveOutings.outings, null, FAR_OUT))).toEqual(['result 1–5']);
+  expect(says(numberPins(fiveOutings.outings, FAR_OUT))).toEqual(['outing 1–5']);
 });
 
-test('several stops chosen: only its stops, in the order they are visited', () => {
-  const pins = numberPins(fiveOutings.outings, first!, CLOSE_UP);
+test('an opened outing: only its stops, in the order they are visited', () => {
+  const pins = numberPins(first!, CLOSE_UP);
 
   expect(says(pins)).toEqual(['stop 1', 'stop 2', 'stop 3']);
   expect(pins.map(({ lat, lon }) => [lat, lon])).toEqual(first!.stops.map(({ lat, lon }) => [lat, lon]));
@@ -44,16 +44,16 @@ test('stops in the same place share a pin at every zoom', () => {
   const [mall, cafe, games] = first!.stops;
   const inTheMall = { ...first!, stops: [mall!, cafe!, { ...games!, lat: mall!.lat, lon: mall!.lon }] };
 
-  expect(says(numberPins([inTheMall], inTheMall, CLOSE_UP))).toEqual(['stop 1, 3', 'stop 2']);
-  expect(says(numberPins([inTheMall], inTheMall, FAR_OUT))).toEqual(['stop 1–3']);
+  expect(says(numberPins(inTheMall, CLOSE_UP))).toEqual(['stop 1, 3', 'stop 2']);
+  expect(says(numberPins(inTheMall, FAR_OUT))).toEqual(['stop 1–3']);
 });
 
-test('one stop chosen: only that result stays, with its own number', () => {
-  expect(says(numberPins(fivePlaces.outings, fivePlaces.outings[2]!, FAR_OUT))).toEqual(['chosen 3']);
+test('an opened place has one stop, whatever its number was in the list', () => {
+  expect(says(numberPins(fivePlaces.outings[2]!, FAR_OUT))).toEqual(['stop 1']);
 });
 
 test('numbers are above people, the lowest on top, and the longest trip is above the other labels', () => {
-  const fromTheTop = [layerOf('number', 1), layerOf('number', 5), layerOf('longest', 0), layerOf('longest', 9), layerOf('person', 0), layerOf('person', 9)];
+  const fromTheTop = [layerOf('number', 1), layerOf('number', 5), layerOf('picked', 0), layerOf('picked', 9), layerOf('person', 0), layerOf('person', 9)];
 
   expect(fromTheTop).toEqual([...fromTheTop].sort((a, b) => b - a));
   expect(new Set(fromTheTop).size).toBe(fromTheTop.length);

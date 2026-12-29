@@ -1,7 +1,7 @@
 import type { CategoryId } from '@aha/api';
-import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, StyleSheet, useAnimatedValue, View } from 'react-native';
 
-import { CATEGORIES, Icon, Text } from '../../components';
+import { AnythingPicture, Button, CATEGORIES, Face, isAnything, kick, KindPicture, pickedKinds, PressScale, Text, usePhoneLayout, useReduceMotion } from '../../components';
 import { MAX_STOPS, usePlan } from '../../plan';
 import { color, radius, size, space } from '../../theme';
 
@@ -15,148 +15,209 @@ const DESCRIPTIONS: Record<CategoryId, string> = {
 };
 
 const ORDINALS = ['1st', '2nd', '3rd'];
-/** From this text size, "Make 1st" moves under the words, where it has room. */
-const LARGE_TEXT = 1.3;
 
-export function StopList({ offered }: { offered: CategoryId[] }) {
-  const { stops } = usePlan();
-  // A picked stop stays in the list when it is no longer offered, so that only the person removes it.
+/** "Anything", then one tile per kind of stop. They never change places, so a second tap can't hit the wrong one. */
+export function StopTiles({ offered }: { offered: CategoryId[] }) {
+  const kinds = pickedKinds(usePlan().stops);
+  // A picked stop keeps its tile when it is no longer offered, so that only the person removes it.
   const listed = (Object.keys(CATEGORIES) as CategoryId[]).filter(
-    (category) => offered.includes(category) || stops.includes(category),
+    (category) => offered.includes(category) || kinds.includes(category),
   );
 
   return (
-    <View style={styles.list}>
-      <Text variant="support" color="inkMuted">
-        {stops.length < MAX_STOPS
-          ? `Pick up to ${MAX_STOPS}, in the order you'll go.`
-          : `That's ${MAX_STOPS}, the most. Tap one to remove it.`}
-      </Text>
+    <View style={styles.tiles}>
+      <AnythingTile />
       {listed.map((category) => (
-        <StopRow key={category} category={category} isOffered={offered.includes(category)} />
+        <StopTile key={category} category={category} isOffered={offered.includes(category)} />
       ))}
     </View>
   );
 }
 
-function StopRow({ category, isOffered }: { category: CategoryId; isOffered: boolean }) {
-  const { stops, toggleStop, moveStopEarlier } = usePlan();
-  const { fontScale } = useWindowDimensions();
-  const { label, icon } = CATEGORIES[category];
-  const position = stops.indexOf(category);
-  const isPicked = position >= 0;
-  const isOff = !isPicked && stops.length >= MAX_STOPS;
-  const support = isPicked
-    ? `${ORDINALS[position]} stop${isOffered ? '' : ', not available anymore'}`
-    : DESCRIPTIONS[category];
+/** Lets the picture of a tile jump up in size for a moment. */
+function usePop() {
+  const value = useAnimatedValue(0);
+  const isReduced = useReduceMotion();
+  return {
+    pop: () => {
+      if (!isReduced) kick(value, 1);
+    },
+    popStyle: { transform: [{ scale: value.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }] },
+  };
+}
 
-  const earlier = position > 0 ? ORDINALS[position - 1] : null;
-  const isLargeText = fontScale >= LARGE_TEXT;
-  const makeEarlier = earlier ? (
-    <View style={[styles.moveSpace, isLargeText && styles.moveSpaceUnder]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Make ${earlier}, ${label}`}
-        hitSlop={space.sm}
-        onPress={() => {
-          moveStopEarlier(category);
-          AccessibilityInfo.announceForAccessibility(`${label} is now the ${earlier} stop`);
-        }}
-        style={({ pressed }) => [styles.move, pressed && styles.movePressed]}
-      >
-        <Text variant="support" weight="bold" color="green">
-          Make {earlier}
-        </Text>
-      </Pressable>
-    </View>
-  ) : null;
+function AnythingTile() {
+  const { stops, toggleStop } = usePlan();
+  const { isCompact, isStacked } = usePhoneLayout();
+  const isPicked = isAnything(stops);
+  const { pop, popStyle } = usePop();
 
   return (
-    <View style={[styles.row, isPicked && styles.picked, isOff && styles.off]}>
-      {/* Lies under the whole row, because VoiceOver can't reach a button inside another button. */}
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={`${label}, ${support}`}
-        accessibilityHint={isOff ? `${MAX_STOPS} stops is the most. Remove one first` : undefined}
-        accessibilityState={{ checked: isPicked, disabled: isOff }}
-        disabled={isOff}
-        onPress={() => toggleStop(category)}
-        style={({ pressed }) => [styles.touch, pressed && styles.touchPressed]}
-      />
-      <View pointerEvents="none">
-        <Icon name={icon} color={isPicked ? 'green' : isOff ? 'inkMuted' : 'ink'} />
-      </View>
-      <View pointerEvents="box-none" style={styles.words}>
-        <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text variant="name" color={isOff ? 'inkMuted' : 'ink'}>
-            {label}
-          </Text>
-          <Text variant="support" color="inkMuted">
-            {support}
-          </Text>
-        </View>
-        {isLargeText ? makeEarlier : null}
-      </View>
-      {isLargeText ? null : makeEarlier}
-      <View
-        pointerEvents="none"
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={[styles.badge, isPicked && styles.badgePicked, isOff && styles.badgeOff]}
+    <PressScale
+      accessibilityRole="checkbox"
+      accessibilityLabel="Anything"
+      accessibilityHint="The fairest place of each kind"
+      accessibilityState={{ checked: isPicked }}
+      onPress={() => {
+        toggleStop('anything');
+        if (!isPicked) pop();
+      }}
+      style={[styles.tile, styles.wideTile, isStacked && styles.tileStacked, isPicked && styles.anythingPicked]}
+    >
+      <Animated.View style={popStyle}>
+        <AnythingPicture size={pictureSize(isStacked, isCompact)} />
+      </Animated.View>
+      <Text variant="name" maxFontSizeMultiplier={LONGEST_WORD_SCALE} style={styles.fill}>
+        Anything
+      </Text>
+    </PressScale>
+  );
+}
+
+function StopTile({ category, isOffered }: { category: CategoryId; isOffered: boolean }) {
+  const { stops, toggleStop, moveStopEarlier } = usePlan();
+  const kinds = pickedKinds(stops);
+  const { width, isCompact, isStacked } = usePhoneLayout();
+  const { label } = CATEGORIES[category];
+  const position = kinds.indexOf(category);
+  const isPicked = position >= 0;
+  const isOff = !isPicked && kinds.length >= MAX_STOPS;
+  const { pop, popStyle } = usePop();
+
+  const shape = isStacked
+    ? styles.tileStacked
+    : { width: (width - 2 * space.lg - space.sm) / 2, minHeight: tileHeight(isCompact) };
+
+  return (
+    <PressScale
+      accessibilityRole="checkbox"
+      accessibilityLabel={[label, isPicked && `stop ${position + 1} of ${kinds.length}`, !isOffered && 'not available anymore']
+        .filter(Boolean)
+        .join(', ')}
+      accessibilityHint={isOff ? `${MAX_STOPS} is the most` : DESCRIPTIONS[category]}
+      accessibilityState={{ checked: isPicked, disabled: isOff }}
+      accessibilityActions={position > 0 ? [{ name: 'makeEarlier', label: `Make it ${ORDINALS[position - 1]}` }] : undefined}
+      onAccessibilityAction={() => moveStopEarlier(category)}
+      disabled={isOff}
+      onPress={() => {
+        toggleStop(category);
+        if (!isPicked) pop();
+      }}
+      style={[styles.tile, shape, isPicked && { backgroundColor: color[category], borderColor: color.ink }, isOff && styles.off]}
+    >
+      <Animated.View style={[popStyle, isOff && styles.pictureOff]}>
+        <KindPicture kind={category} size={pictureSize(isStacked, isCompact)} />
+      </Animated.View>
+      <Text
+        variant="name"
+        color={isOff ? 'inkMuted' : 'ink'}
+        maxFontSizeMultiplier={LONGEST_WORD_SCALE}
+        style={isStacked && styles.fill}
       >
-        {isPicked ? (
-          <Text variant="support" weight="bold" color="onGreen" maxFontSizeMultiplier={1.2}>
+        {label}
+      </Text>
+      {isPicked ? (
+        <View style={[styles.number, !isStacked && styles.numberInCorner]}>
+          <Text variant="name" color="onInk" maxFontSizeMultiplier={1.2}>
             {position + 1}
           </Text>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
+    </PressScale>
+  );
+}
+
+/** The stops in visiting order. Each one after the first can change places with the one before it. */
+export function OrderList() {
+  const { stops, moveStopEarlier } = usePlan();
+  const { isStacked } = usePhoneLayout();
+
+  return (
+    <View style={styles.order}>
+      {pickedKinds(stops).map((stop, index) => {
+        const { label } = CATEGORIES[stop];
+        const earlier = ORDINALS[index - 1];
+        return (
+          <View key={stop} style={[styles.orderRow, isStacked && styles.orderRowStacked, index > 0 && styles.orderLine]}>
+            <Text variant="name" style={!isStacked && styles.fill}>
+              {`${index + 1}. ${label}`}
+            </Text>
+            {earlier ? (
+              <Button
+                small
+                kind="second"
+                label={`Make ${earlier}`}
+                accessibilityLabel={`Make ${earlier}, ${label}`}
+                onPress={() => moveStopEarlier(stop)}
+              />
+            ) : null}
+          </View>
+        );
+      })}
     </View>
   );
 }
 
-// The same in every state, so the words don't move when a row is picked.
-const BORDER = 2;
+/** As tall as the tiles, so the price doesn't jump when they arrive. */
+export function LoadingTiles() {
+  const { isCompact, isStacked } = usePhoneLayout();
+  return (
+    <View style={[styles.loading, { minHeight: 3 * tileHeight(isCompact) + wideTileHeight(isCompact) + 3 * space.sm }]}>
+      {isStacked ? null : (
+        <View style={styles.faces}>
+          {[0, 1, 2].map((index) => (
+            <Face key={index} index={index} size={size.faceLine} />
+          ))}
+        </View>
+      )}
+      <Text color="inkMuted">Checking what you can do</Text>
+    </View>
+  );
+}
+
+const pictureSize = (isStacked: boolean, isCompact: boolean) => (isStacked ? 52 : isCompact ? 36 : 42);
+const tileHeight = (isCompact: boolean) => (isCompact ? 108 : 120);
+
+/** The picture with its plate, inside the tile's padding. */
+const wideTileHeight = (isCompact: boolean) => pictureSize(false, isCompact) + 2 * space.xs + 2 * 10;
+
+/** Any larger, and "Restaurants" breaks in two between its picture and its number on a small phone. */
+const LONGEST_WORD_SCALE = 1.9;
+const NUMBER_SIZE = 34;
+// The same in every state, so nothing moves when a tile is picked.
+const BORDER = 3;
 
 const styles = StyleSheet.create({
-  list: { gap: space.sm },
-  row: {
-    minHeight: size.choiceRow,
-    flexDirection: 'row',
-    alignItems: 'center',
+  fill: { flex: 1 },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  tile: {
+    justifyContent: 'space-between',
     gap: space.xs,
-    paddingHorizontal: space.md,
-    borderRadius: radius.control,
+    paddingHorizontal: space.md - BORDER,
+    paddingVertical: 10 - BORDER,
+    borderRadius: radius.card,
     borderWidth: BORDER,
-    borderColor: color.line,
+    borderColor: color.paper,
+    backgroundColor: color.paper,
   },
-  picked: { backgroundColor: color.greenTint, borderColor: color.green },
-  off: { backgroundColor: color.surfaceMuted, borderColor: color.surfaceMuted },
-  touch: { ...StyleSheet.absoluteFill, borderRadius: radius.control - BORDER },
-  touchPressed: { backgroundColor: color.greenTint },
-  words: { flex: 1, paddingVertical: space.sm, paddingLeft: space.sm },
-  // Room for the button's `hitSlop`, so a tap that just misses it doesn't remove the stop.
-  moveSpace: { padding: space.sm },
-  moveSpaceUnder: { paddingLeft: 0 },
-  move: {
-    alignSelf: 'flex-start',
-    minHeight: size.minTouch,
-    justifyContent: 'center',
-    paddingHorizontal: space.sm,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: color.lineStrong,
-    backgroundColor: color.surface,
-  },
-  movePressed: { backgroundColor: color.greenTint },
-  badge: {
-    width: size.icon,
-    height: size.icon,
+  wideTile: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md },
+  tileStacked: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md - BORDER },
+  anythingPicked: { backgroundColor: color.lilac, borderColor: color.ink },
+  off: { backgroundColor: color.off, borderColor: color.off },
+  pictureOff: { opacity: 0.45 },
+  number: {
+    width: NUMBER_SIZE,
+    height: NUMBER_SIZE,
     borderRadius: radius.full,
-    borderWidth: 1.5,
-    borderColor: color.lineStrong,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: color.ink,
   },
-  badgePicked: { backgroundColor: color.green, borderColor: color.green },
-  badgeOff: { opacity: 0 },
+  numberInCorner: { position: 'absolute', top: space.md - BORDER, right: space.md - BORDER },
+  order: { paddingHorizontal: 14, paddingVertical: space.xs, borderRadius: radius.card, backgroundColor: color.paper },
+  orderRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs },
+  orderRowStacked: { flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', paddingVertical: space.md },
+  orderLine: { borderTopWidth: 1, borderTopColor: color.divider },
+  loading: { alignItems: 'center', justifyContent: 'center', gap: 14 },
+  faces: { flexDirection: 'row', gap: space.sm },
 });

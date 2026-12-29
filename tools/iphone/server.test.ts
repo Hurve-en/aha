@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
 
-import { listAreas, listCategories, suggestOutings } from '../../apps/mobile/src/api.ts';
 import { areas, categories, fiveOutings, samplePlan } from '../../apps/mobile/src/fixtures/index.ts';
+import './phone-parts.ts';
 import { server } from './server.ts';
+
+const { listAreas, listCategories, suggestOutings } = await import('../../apps/mobile/src/api.ts');
 
 // The app's own code asks, so this fails when the app starts to ask for something else.
 before(async () => {

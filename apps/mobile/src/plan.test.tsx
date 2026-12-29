@@ -128,6 +128,19 @@ test('ignores a fourth stop, even when tapped at once', async () => {
   expect(plan().stops).toHaveLength(MAX_STOPS);
 });
 
+test('"anything" replaces the picked stops, a stop replaces "anything", and both can be removed', async () => {
+  const { plan, change } = await openPlan({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
+
+  await change(() => plan().toggleStop('anything'));
+  expect(plan().outingsRequest?.p_categories).toEqual(['anything']);
+  await change(() => plan().toggleStop('beach'));
+  expect(plan().stops).toEqual(['beach']);
+
+  await change(() => plan().toggleStop('anything'));
+  await change(() => plan().toggleStop('anything'));
+  expect(plan().stops).toEqual([]);
+});
+
 test('swaps a stop with the one before it', async () => {
   const { plan, change } = await openPlan({ ...samplePlan, stops: ['mall', 'cafe', 'games'] });
 
@@ -240,4 +253,21 @@ test('the outing request stays the same object when only the look of the price c
   await change(() => plan().setPrice('350.'));
 
   expect(plan().outingsRequest).toBe(before);
+});
+
+test('opens another plan over this one, and a friend added next gets an id of their own', async () => {
+  const { plan, change } = await openPlan();
+  const opened = {
+    travellers: [samplePlan.travellers[0], { id: 'added-3', name: 'Ana', area: south }].flatMap((traveller) => traveller ?? []),
+    stops: ['cafe' as const],
+    priceText: '500',
+  };
+
+  await change(() => plan().open(opened));
+  await change(() => plan().addFriend('Ben'));
+  await change(() => plan().addFriend('Carlo'));
+
+  expect(plan()).toMatchObject({ stops: ['cafe'], pricePesos: 500 });
+  expect(plan().travellers.map(({ name }) => name)).toEqual(['You', 'Ana', 'Ben', 'Carlo']);
+  expect(new Set(plan().travellers.map(({ id }) => id)).size).toBe(4);
 });

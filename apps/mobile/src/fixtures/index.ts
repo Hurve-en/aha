@@ -5,6 +5,8 @@ import type {
   Origin,
   Outing,
   OutingStop,
+  PlanSummary,
+  PlanView,
   PublicPlace,
   SuggestOutingsResponse,
   Trip,
@@ -62,6 +64,18 @@ export const failures: ApiFailure[] = [
   { kind: 'invalid_input', code: 'unknown_category' },
   { kind: 'invalid_input', code: 'invalid_budget' },
   { kind: 'invalid_input', code: 'invalid_stops' },
+  { kind: 'phone_storage' },
+  { kind: 'signed_out' },
+  { kind: 'rate_limited' },
+  { kind: 'refused', code: 'not_found' },
+  { kind: 'refused', code: 'invalid_title' },
+  { kind: 'refused', code: 'invalid_names' },
+  { kind: 'refused', code: 'id_already_used' },
+  { kind: 'refused', code: 'too_many_plans' },
+  { kind: 'refused', code: 'nothing_left' },
+  { kind: 'refused', code: 'outing_not_suggested' },
+  { kind: 'refused', code: 'plan_final' },
+  { kind: 'refused', code: 'unknown_place' },
 ];
 
 type StopDetails = Partial<PublicPlace> & Pick<PublicPlace, 'id' | 'name' | 'category' | 'price_pesos'>;
@@ -237,3 +251,35 @@ export const tenPeoplePlan: PlanState = {
   })),
   stops: ['restaurant'],
 };
+
+/** A saved plan for `samplePlan`'s people that is still open, after one "See more". */
+export const openPlan: PlanView = {
+  ...fiveOutings,
+  id: '00000000-0000-4000-8000-000000000001',
+  title: 'Sample Saturday',
+  names: ['Dea', 'Ana', 'Ben', 'Carlo'],
+  categories: ['mall', 'cafe', 'games'],
+  budget_pesos: 1500,
+  declined_count: 5,
+  final_outing: null,
+  closed_place_ids: [],
+  deletes_at: '2027-01-27T04:00:00+00:00',
+};
+
+/** The same people with a final outing. Its cafe closed since, so the list no longer has it. */
+export const finalPlan: PlanView = {
+  ...openPlan,
+  id: '00000000-0000-4000-8000-000000000002',
+  title: 'Sample Birthday',
+  outings: fiveOutings.outings.slice(1),
+  declined_count: 0,
+  final_outing: fiveOutings.outings[0] ?? null,
+  closed_place_ids: ['sample-cafe'],
+};
+
+/** Every place that fits was closed, and the backend has no reason to give. */
+export const emptyPlan: PlanView = { ...openPlan, id: '00000000-0000-4000-8000-000000000003', title: 'Sample Empty', outings: [], declined_count: 0 };
+
+export const planSummaries: PlanSummary[] = [openPlan, finalPlan, emptyPlan].map(
+  ({ id, title, categories, budget_pesos, deletes_at, final_outing }) => ({ id, title, categories, budget_pesos, deletes_at, is_final: final_outing !== null }),
+);

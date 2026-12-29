@@ -1,4 +1,4 @@
-import type { CategoryId } from '@aha/api';
+import type { CategoryId, SuggestOutingsRequest } from '@aha/api';
 
 import type { IconName } from './Icon';
 
@@ -11,6 +11,19 @@ export const CATEGORIES: Record<CategoryId, { label: string; icon: IconName }> =
   beach: { label: 'Beaches', icon: 'beach' },
   attraction: { label: 'Attractions', icon: 'binoculars' },
 };
+
+/** False for "anything", and for a category from a newer backend that this version has no name or picture for. */
+export const isCategory = (id: string): id is CategoryId => Object.hasOwn(CATEGORIES, id);
+
+/** What was picked: kinds in visiting order, or only "anything". */
+export type Stops = SuggestOutingsRequest['p_categories'];
+
+export const isAnything = (stops: Stops): stops is ['anything'] => stops[0] === 'anything';
+
+/** Empty for "anything", which is no kind of its own. */
+export const pickedKinds = (stops: Stops): CategoryId[] => (isAnything(stops) ? [] : stops);
+
+export const stopLabel = (stop: Stops[number]) => (stop === 'anything' ? 'Anything' : CATEGORIES[stop].label);
 
 /** For numbers and units in different sizes: 62 gives 1 "h" and 02 "m". */
 export function tripTimeParts(minutes: number): { value: string; unit: 'min' | 'h' | 'm' }[] {
@@ -27,6 +40,9 @@ export function tripTime(minutes: number): string {
     .map(({ value, unit }) => (unit === 'min' ? `${value} min` : value + unit))
     .join(' ');
 }
+
+/** "35" or "1h 02m", where the words around it say that these are minutes. */
+export const shortTime = (minutes: number) => tripTime(minutes).replace(' min', '');
 
 /** "3 hours 27 minutes", for VoiceOver. */
 export function spokenTime(minutes: number): string {
