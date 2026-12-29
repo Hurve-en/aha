@@ -1,27 +1,25 @@
-import type { CategoryId } from '@aha/api';
 import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
 import shapes from '../../../../design/shapes.barkada.json';
 import { color, space } from '../theme';
+import type { Stops } from './format';
 
 export type KindPictureProps = {
-  kind: CategoryId;
+  kind: Stops[number];
   /** Of the drawing. The plate adds 4 on every side. */
   size: number;
-  /** Turn it off where the picture already sits on its kind's colour. */
+  /** Turn it off where the picture already sits on its own colour. Its face is painted in that colour. */
   hasPlate?: boolean;
-  /** Without round corners, for a plate made of several. */
-  isSquare?: boolean;
 };
 
 /** Hidden from VoiceOver, so the words beside it must name the kind. */
-export function KindPicture({ kind, size, hasPlate = true, isSquare = false }: KindPictureProps) {
+export function KindPicture({ kind, size, hasPlate = true }: KindPictureProps) {
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={hasPlate && [styles.plate, isSquare && styles.square, { backgroundColor: color[kind] }]}
+      style={hasPlate && [styles.plate, { backgroundColor: color[kind === 'anything' ? 'lilac' : kind] }]}
     >
       <SvgXml xml={`<svg viewBox="0 0 80 80">${shapes.kinds[kind].svg}</svg>`} width={size} height={size} />
     </View>
@@ -30,5 +28,4 @@ export function KindPicture({ kind, size, hasPlate = true, isSquare = false }: K
 
 const styles = StyleSheet.create({
   plate: { alignSelf: 'flex-start', padding: space.xs, borderRadius: 14 },
-  square: { borderRadius: 0 },
 });

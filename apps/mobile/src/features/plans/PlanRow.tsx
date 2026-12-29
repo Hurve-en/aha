@@ -1,7 +1,7 @@
 import type { CategoryId, PlanSummary } from '@aha/api';
 import { StyleSheet, View } from 'react-native';
 
-import { AnythingPicture, Icon, isAnything, isCategory, KindPicture, PressScale, Tag, Text, usePhoneLayout } from '../../components';
+import { Icon, isAnything, isCategory, KindPicture, PressScale, Tag, Text, usePhoneLayout } from '../../components';
 import { color, radius, space } from '../../theme';
 import { isTitleOfStops } from '../save/words';
 import { deletionWords, stopsWords } from './words';
@@ -25,7 +25,7 @@ export function PlanRow({ plan, now, onPress }: PlanRowProps) {
       onPress={onPress}
       style={[styles.row, isStacked && styles.stacked]}
     >
-      {isAnything(picked) ? <AnythingPicture size={PICTURE} /> : <KindsPlate kinds={picked} isStacked={isStacked} />}
+      {isAnything(picked) ? <KindPicture kind="anything" size={PICTURE} /> : <KindsPlate kinds={picked} isStacked={isStacked} />}
       <View style={[styles.words, !isStacked && styles.fill]}>
         <View style={styles.title}>
           <Text variant="name" style={styles.shrink}>

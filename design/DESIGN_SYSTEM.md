@@ -4,9 +4,9 @@ iPhone first, Android later from the same Expo code. Light mode only. Dark mode 
 
 | File | Holds |
 |---|---|
-| [screens-barkada.html](screens-barkada.html) | Every screen. Add a name to the address to see one alone, such as `#results` |
+| [screens-barkada.html](screens-barkada.html) | Every screen. Add a name to the address to see one alone, such as `#results`. It still draws the kind pictures from before December 30: the ones in `shapes.barkada.json` are right |
 | [tokens.json](tokens.json) | Every value. `theme.ts` reads this file |
-| [shapes.barkada.json](shapes.barkada.json) | The ten faces and six pictures, ready for `react-native-svg` |
+| [shapes.barkada.json](shapes.barkada.json) | The ten faces, six kind pictures and the Anything picture, ready for `react-native-svg` |
 | [logo/](logo/) | The logo, the app icon, the launch picture, and `logo.json` with the letters the opening moves |
 
 If they differ, the JSON files win for values and this file wins for behaviour. `screens.html`, `screens-1b.html`, `screens-s2.html` and `redesign/` are history. Don't build from them.
@@ -119,7 +119,10 @@ Draw with `react-native-svg`, which is already installed. Everything uses `viewB
 - **Face** (`shapes.barkada.json`, `faces`): one path, two eyes and a smile. **The shape is the person's place in the plan:** you are the circle, the 2nd person the square, and so on to 10. Removing someone moves the shapes below up by one. This is accepted, so the API doesn't store shapes.
 - **Moods:** awake, or asleep when there is nothing to show (empty, error, offline). A face never looks sad or angry about a long trip.
 - **Colours:** `ink` with `onInk` features on white, dark or map. On lilac, #1D1330 with lilac features. On an ink bar, white with ink features.
-- **Kind picture** (`kinds`): one per kind, on a plate of its kind colour with 4 padding and radius 14. No plate when it already sits on that colour.
+- **Kind picture** (`kinds`): the things are friends too, so each is an ink thing with a small face. Shopping bag, drumstick, iced cup, bowling pin and ball, island with a palm, fort tower with a flag, and a jeepney for Anything.
+  - It sits on a plate of its kind colour (lilac for Anything) with 4 padding and radius 14. No plate when it already sits on that colour. The face is painted in that colour, so never put it on another one.
+  - Never smaller than 22, and never crop the bag's handle, the palm or the flag: they keep the things apart from the group's faces.
+  - It never blinks. Only friends do.
 - **Icons** stay Material Community Icons, 24 in controls and 16 beside text:
 
 | Use | Name | Use | Name |
@@ -156,7 +159,7 @@ All with React Native's `Animated`. No new package. A tap always works during an
 | Loading | The group's faces take turns to hop, one loop in 1200 ms |
 | Route lines | Fade in together, 150 ms. A change of picked friend is a 150 ms fade (not built: the map library can only take a line away and add it again, so a fade would flicker) |
 | Map camera | 300 ms |
-| Category tile, when picked | Its picture jumps up in size once and springs back. Nothing when it is put back |
+| Category tile, when picked | Its picture hops once, 8 points high, with a small second hop, about 500 ms in all. Nothing when it is put back |
 | Result cards, when they arrive | Rise 16 points and fade in, 240 ms, 40 ms apart. Once, never on scrolling |
 | Plan saved | Everyone's faces above "Saved" hop and smile for about a second, then stand still |
 | Everything else | No animation. Lists and typing never move for decoration |
@@ -184,7 +187,7 @@ Size, then states. "Press" is always the scale above.
 | **Kind tile** | 2 columns, 120 tall (108 on a small phone), radius 24, `paper` | Picked: kind colour, 3-point ink outline, and its order in a 34 circle. At 3 picked, the others turn `off` |
 | **Travel bar** | See "Opened outing" | |
 | **Outing card** | See "Results" | |
-| **Plan row** | White card: kind pictures in one stacked plate (four small ones for Anything), title, stops and price, delete date | "Final" tag. 3 days or less: bold with an icon |
+| **Plan row** | White card: kind pictures in one stacked plate (the jeepney for Anything), title, stops and price, delete date | "Final" tag. 3 days or less: bold with an icon |
 | **Message screen** | Lilac, three sleeping faces at 86 (64 on a small phone), `display` title, `body` text, buttons on a white sheet | See "States" |
 
 ## Home and Who's coming
@@ -197,7 +200,7 @@ Size, then states. "Press" is always the scale above.
 
 ## Choose screen
 
-- **Anything:** one full-width tile above the others: four small kind pictures and the word, 70 tall (64 on a small phone). Picked: `lilac` with the ink outline, and no number, because there is no order. It is always alone: it replaces picked kinds, and a kind replaces it. No tile turns off. The line under the title becomes "Or pick up to 3, in the order you'll go."
+- **Anything:** one full-width tile above the others: the jeepney and the word, 70 tall (64 on a small phone). Picked: `lilac` with the ink outline, and no number, because there is no order. It is always alone: it replaces picked kinds, and a kind replaces it. No tile turns off. The line under the title becomes "Or pick up to 3, in the order you'll go."
 - **Order of tiles:** Anything, then Malls, Restaurants, Cafes, Games and activities, Beaches, Attractions. They never move, so a second tap can't hit the wrong one.
 - **Picking:** each tap gives the next number. Tap again to remove, and the rest renumber.
 - **Order list**, from 2 picks: "1. Malls", "2. Cafes" with "Make 1st". The 3rd has "Make 2nd". Each swaps a stop with the one before it.
@@ -544,7 +547,7 @@ One pull request per step. After each, the app still runs.
 |---|---|---|
 | 1 | Font and tokens: `tokens.json`, and rename in the code. Needs a yes to install the font | Theme test passes, ₱ and digits look right on an iPhone |
 | 2 | Text, buttons, icon button, tag, strip, text field, sheet | Each state in the table has a test |
-| 3 | Face and KindPicture | All 10 faces and 6 pictures match the page |
+| 3 | Face and KindPicture | All 10 faces and 7 pictures match `shapes.barkada.json` |
 | 4 | Home, Who's coming, area sheet | Add, remove and choose an area, with 1 and 10 people |
 | 5 | Choose screen | Pick, remove, reorder, type a price |
 | 6 | Outing card, results sheet, loading and message screens | 1, 2 and 3 stops, all about the same, far, ferry, price unknown |

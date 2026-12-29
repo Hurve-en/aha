@@ -1,5 +1,4 @@
 export { afterDrawing } from './afterDrawing';
-export { AnythingPicture } from './AnythingPicture';
 export { Button, type ButtonProps } from './Button';
 export { Credit } from './Credit';
 export { ErrorBox, type ErrorBoxProps } from './ErrorBox';
