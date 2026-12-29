@@ -9,6 +9,7 @@ import type { Person } from '../../outing';
 import { color, radius, size, space } from '../../theme';
 import { CloseBar, OpenedOuting } from '../evidence/OpenedOuting';
 import { OutingMap } from '../map/OutingMap';
+import { useRouteLines } from '../map/useRouteLines';
 import { ListEnd } from './ListEnd';
 import { OutingCard } from './OutingCard';
 import { Overlay } from './Overlay';
@@ -57,6 +58,7 @@ export function OutingResults({
   const [isBigMap, setIsBigMap] = useState(false);
   const toggleMap = () => setIsBigMap(!isBigMap);
   const opened = openIndex === null ? undefined : outings[openIndex];
+  const lines = useRouteLines(people, opened ?? null);
   const isCovered = isBigMap || opened !== undefined;
   useAndroidBack(isCovered, isBigMap ? toggleMap : close);
 
@@ -70,7 +72,7 @@ export function OutingResults({
           <View style={{ height: insets.top + size.iconButton + space.md }}>{top}</View>
         ) : (
           <View testID="map-space" style={{ height: isCompact ? size.resultsMapCompact : size.resultsMap }}>
-            <OutingMap people={people} shown={outings} isBig={false} onToggleSize={toggleMap} />
+            <OutingMap people={people} shown={outings} lines={null} isBig={false} onToggleSize={toggleMap} />
             {top}
           </View>
         )}
@@ -125,6 +127,7 @@ export function OutingResults({
             outings={outings}
             index={openIndex}
             people={people}
+            lines={lines}
             top={<CloseBar tag={outingTag(outings, openIndex, isAfterDecline)} onClose={close} />}
             buttons={openedButtons(opened)}
             onShowMap={toggleMap}
@@ -133,7 +136,7 @@ export function OutingResults({
       ) : null}
       {isBigMap ? (
         <Overlay>
-          <OutingMap people={people} shown={opened ?? outings} isBig onToggleSize={toggleMap} />
+          <OutingMap people={people} shown={opened ?? outings} lines={lines} isBig onToggleSize={toggleMap} />
         </Overlay>
       ) : null}
     </View>

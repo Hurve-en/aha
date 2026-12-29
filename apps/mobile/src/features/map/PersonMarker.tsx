@@ -8,8 +8,8 @@ import { layerOf, MAX_PIN_TEXT_SCALE } from './numberPins';
 
 /** A face with a name beside it. It means "around here", not an address. */
 export function PersonMarker({ label, index, faceSize }: { label: PlacedLabel; index: number; faceSize: number }) {
-  const { lat, lon, face, who, time, isLongest, side } = label;
-  const isFilled = isLongest && time !== null;
+  const { lat, lon, face, who, time, isPicked, side } = label;
+  const isFilled = isPicked && time !== null;
   const reach = faceSize / 2 + NAME.gap;
   const middle = { x: reach + NAME.maxWidth, y: reach + NAME.height };
   const level = middle.y - NAME.height / 2;
@@ -20,7 +20,7 @@ export function PersonMarker({ label, index, faceSize }: { label: PlacedLabel; i
     above: { bottom: middle.y + reach, left: 0, right: 0 },
   };
   return (
-    <Marker coordinate={{ latitude: lat, longitude: lon }} zIndex={layerOf(isLongest ? 'longest' : 'person', index)}>
+    <Marker coordinate={{ latitude: lat, longitude: lon }} zIndex={layerOf(isPicked ? 'picked' : 'person', index)}>
       {/* Always the same size: the library only ever makes a pin's view bigger, which would move it off its spot. */}
       <View collapsable={false} style={[styles.box, { width: 2 * middle.x, height: 2 * middle.y }]}>
         <Face index={face} size={faceSize} />

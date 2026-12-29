@@ -33,6 +33,7 @@ const opened = ({ outings, origins }: SuggestOutingsResponse, index: number, pla
       outings={outings}
       index={index}
       people={matchPeople(plan.travellers, origins)}
+      lines={null}
       top={<CloseBar tag="Outing 1" onClose={onClose} />}
       buttons={<Text>The buttons</Text>}
       onShowMap={() => {}}

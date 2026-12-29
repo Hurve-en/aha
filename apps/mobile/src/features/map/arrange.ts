@@ -32,7 +32,7 @@ type Scene = {
 };
 
 /**
- * Faces and dots stand on their exact spots. Names go beside their face, the longest trip first,
+ * Faces and dots stand on their exact spots. Names go beside their face, the picked person first,
  * and then numbers go above their dot, or to the nearest free side. With no free side, the least covered one wins.
  */
 export function arrange(labels: PersonLabel[], pins: NumberPin[], { toPoint, covered, bounds, faceSize, textScale }: Scene) {
@@ -40,7 +40,7 @@ export function arrange(labels: PersonLabel[], pins: NumberPin[], { toPoint, cov
     ...labels.map((label) => boxAround(toPoint(label), faceSize, faceSize)),
     ...pins.map((pin) => boxAround(toPoint(pin), PIN.dot, PIN.dot)),
   ];
-  const byImportance = [...labels].sort((a, b) => Number(b.isLongest) - Number(a.isLongest));
+  const byImportance = [...labels].sort((a, b) => Number(b.isPicked) - Number(a.isPicked));
   const names = byImportance.map((label) => SIDES.map((side) => nameBox(toPoint(label), nameWidth(label, textScale), faceSize, side)));
   const numbers = pins.map((pin) => {
     const { x, y } = toPoint(pin);
@@ -54,6 +54,26 @@ export function arrange(labels: PersonLabel[], pins: NumberPin[], { toPoint, cov
     pins: pins.map((pin, index): PlacedPin => ({ ...pin, offset: offsetsOf(pin.text)[chosen[labels.length + index]!]! })),
   };
 }
+
+/** Who a tap is on: the nearest face or name, each with at least 44 points to touch. */
+export function labelAt(tap: Point, labels: PlacedLabel[], { toPoint, faceSize, textScale }: Pick<Scene, 'toPoint' | 'faceSize' | 'textScale'>) {
+  const [nearest] = labels
+    .flatMap((label) => {
+      const spot = toPoint(label);
+      const boxes = [boxAround(spot, faceSize, faceSize), nameBox(spot, nameWidth(label, textScale), faceSize, label.side)];
+      return boxes.filter((box) => isInTouchArea(tap, box)).map((box) => ({ label, distance: distanceTo(tap, box) }));
+    })
+    .sort((a, b) => a.distance - b.distance);
+  return nearest?.label;
+}
+
+function isInTouchArea({ x, y }: Point, { left, right, top, bottom }: Box) {
+  const reach = (length: number) => Math.max(length, size.minTouch) / 2;
+  return Math.abs(x - (left + right) / 2) <= reach(right - left) && Math.abs(y - (top + bottom) / 2) <= reach(bottom - top);
+}
+
+const distanceTo = ({ x, y }: Point, { left, right, top, bottom }: Box) =>
+  Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
 
 type Around = Pick<Scene, 'covered' | 'bounds'> & { spots: Box[] };
 

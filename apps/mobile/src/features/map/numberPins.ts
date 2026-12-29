@@ -51,7 +51,7 @@ const SIDES = 12;
 /** Without its white edge. */
 export const numberPinWidth = (text: string) => (text.length === 1 ? size.pin : text.length * CHARACTER + SIDES);
 
-const LAYERS = { person: 0, longest: 100, number: 200 } as const;
+const LAYERS = { ferry: 0, person: 100, picked: 200, number: 300 } as const;
 const LAST = 99;
 
 /** Which pin is on top when they overlap. The first in a list is above the next, so the order never changes by itself. */

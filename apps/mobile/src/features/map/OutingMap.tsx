@@ -1,32 +1,36 @@
 import type { Outing } from '@aha/api';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, StyleSheet, useAnimatedValue, View } from 'react-native';
-import MapView, { type Region } from 'react-native-maps';
+import MapView, { type MapPressEvent, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Credit, IconButton, Text, usePhoneLayout } from '../../components';
 import type { Person } from '../../outing';
 import { color, motion, radius, size, space } from '../../theme';
-import { arrange, type Box } from './arrange';
+import { arrange, labelAt, type Box } from './arrange';
 import { insideSafeArea, pointsPerDegree, regionToFit, toNorthing, type MapSize, type Spot } from './camera';
 import { personLabels } from './labels';
-import { CREDIT_PADDING, creditBox, mapLayout, OPENED_BUTTON, type MapPlace } from './mapLayout';
+import { CREDIT_PADDING, creditBox, logoBox, mapLayout, OPENED_BUTTON, type MapPlace } from './mapLayout';
 import { NumberPinMarker } from './NumberPinMarker';
 import { MAX_PIN_TEXT_SCALE, numberPins } from './numberPins';
 import { PersonMarker } from './PersonMarker';
+import { FerryMarker, RouteLeg } from './RouteLeg';
+import { ferryMiddles, type Leg, type RouteLines } from './routeLines';
 
 export type OutingMapProps = {
   /** From `matchPeople`, in the order of the plan. */
   people: Person[];
   /** All results, best first, or the opened one. */
   shown: Outing[] | Outing;
-  /** The bigger map fills the screen, and shows everyone's time to an opened outing. */
+  /** Of the opened outing, from `useRouteLines`. Without them, the map shows only pins. */
+  lines: RouteLines | null;
+  /** The bigger map fills the screen. For an opened outing it shows everyone's time and line, and a tap picks someone. */
   isBig: boolean;
   onToggleSize: () => void;
 };
 
 /** Fills the space it is given. The cards and the opened outing say everything the pins say. */
-export function OutingMap({ people, shown, isBig, onToggleSize }: OutingMapProps) {
+export function OutingMap({ people, shown, lines, isBig, onToggleSize }: OutingMapProps) {
   const insets = useSafeAreaInsets();
   const { isStacked, isCompact } = usePhoneLayout();
   const [mapSize, setMapSize] = useState<MapSize | null>(null);
@@ -44,7 +48,7 @@ export function OutingMap({ people, shown, isBig, onToggleSize }: OutingMapProps
   return (
     <View style={styles.whole}>
       <View testID="outing-map-space" style={styles.space} onLayout={({ nativeEvent }) => setMapSize(nativeEvent.layout)}>
-        {canFit ? <PinnedMap people={people} shown={shown} place={place} mapSize={mapSize} /> : null}
+        {canFit ? <PinnedMap people={people} shown={shown} lines={lines} place={place} mapSize={mapSize} onToggleSize={onToggleSize} /> : null}
         {/* Without this, Apple Maps takes the back swipe as a drag. */}
         {isBig ? null : <View testID="back-swipe-edge" collapsable={false} style={styles.backSwipeEdge} />}
         {canFit && !isStacked ? (
@@ -73,16 +77,20 @@ export function OutingMap({ people, shown, isBig, onToggleSize }: OutingMapProps
 const ZOOM_TOLERANCE = 0.01;
 const CREDIT_LINES = 2;
 
-type PinnedMapProps = Pick<OutingMapProps, 'people' | 'shown'> & { place: MapPlace; mapSize: MapSize };
+type PinnedMapProps = Omit<OutingMapProps, 'isBig'> & { place: MapPlace; mapSize: MapSize };
 
-function PinnedMap({ people, shown, place, mapSize }: PinnedMapProps) {
+function PinnedMap({ people, shown, lines, place, mapSize, onToggleSize }: PinnedMapProps) {
   const insets = useSafeAreaInsets();
   const { fontScale, isStacked, isCompact } = usePhoneLayout();
   const { edge, safeArea, covered, credit, legalRight } = mapLayout(place, mapSize, insets, isCompact);
   const opened = Array.isArray(shown) ? null : shown;
   const isBig = place === 'big';
   const stops = opened ? opened.stops : (shown as Outing[]).flatMap((outing) => outing.stops.slice(0, 1));
-  const target = regionToFit([...people.map(({ origin }) => origin), ...stops], mapSize, edge);
+  const [chosen, setChosen] = useState<number | null>(null);
+  const picked = opened && (chosen ?? longestTraveller(people, opened));
+  const legs = legsToDraw(lines, people, picked, isBig);
+  const corners = legs.all.flatMap((leg) => leg.corners);
+  const target = regionToFit([...people.map(({ origin }) => origin), ...stops, ...corners], mapSize, edge);
   /** Changes only when the map should show something else. */
   const shot = JSON.stringify(target);
 
@@ -104,17 +112,25 @@ function PinnedMap({ people, shown, place, mapSize }: PinnedMapProps) {
 
   const creditLines = CREDIT_LINES + (isBig && opened ? 1 : 0);
   const creditArea = isStacked ? null : creditBox(credit, mapSize, creditLines, fontScale);
+  const logoBottom = creditArea ? mapSize.height - creditArea.top + space.xs : space.xs;
   // After zooming, nobody knows where the buttons are on the map.
   const isAtTarget = zoom === targetZoom;
   const faceSize = isBig ? size.faceMapBig : size.faceMap;
-  const allLabels = personLabels(people, opened, zoom).map((label) => (isBig ? label : { ...label, time: null }));
-  const { labels, pins } = arrange(allLabels, numberPins(shown, zoom), {
+  const allLabels = personLabels(people, opened, zoom, picked).map((label) => (isBig ? label : { ...label, time: null }));
+  const scene = {
     toPoint: toPointIn(target, zoom),
-    covered: isAtTarget ? [...covered, ...(creditArea ? [creditArea] : [])] : [],
+    covered: isAtTarget ? [...covered, logoBox(credit.left, logoBottom, mapSize), ...(creditArea ? [creditArea] : [])] : [],
     bounds: isAtTarget ? edgesOf(mapSize) : null,
     faceSize,
     textScale: Math.min(Math.max(fontScale, 1), MAX_PIN_TEXT_SCALE),
-  });
+  };
+  const { labels, pins } = arrange(allLabels, numberPins(shown, zoom), scene);
+
+  /** Also called for a tap on a pin. The library's own pin taps reach too far, because every pin is a wide box. */
+  const pickAt = ({ nativeEvent: { coordinate } }: MapPressEvent) => {
+    const tapped = labelAt(scene.toPoint({ lat: coordinate.latitude, lon: coordinate.longitude }), labels, scene);
+    if (tapped) setChosen(tapped.face);
+  };
 
   return (
     <>
@@ -126,15 +142,27 @@ function PinnedMap({ people, shown, place, mapSize }: PinnedMapProps) {
         showsPointsOfInterests={false}
         rotateEnabled={false}
         pitchEnabled={false}
-        // In an opened outing, a drag scrolls the page.
+        // In an opened outing, a drag scrolls the page, and a tap opens the bigger map.
         scrollEnabled={place !== 'opened'}
-        appleLogoInsets={{ top: 0, right: 0, left: credit.left, bottom: creditArea ? mapSize.height - creditArea.top + space.xs : space.xs }}
+        zoomEnabled={place !== 'opened'}
+        onPress={place === 'opened' ? onToggleSize : opened ? pickAt : undefined}
+        appleLogoInsets={{ top: 0, right: 0, left: credit.left, bottom: logoBottom }}
         legalLabelInsets={{ top: 0, right: legalRight, left: 0, bottom: isStacked ? space.xs : credit.bottom }}
         onMapReady={() => setIsReady(true)}
         onRegionChangeComplete={updateZoom}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
+        {legs.friends.map(({ key, leg }) => (
+          <RouteLeg key={`friend-${key}`} leg={leg} look="friend" />
+        ))}
+        {legs.shared.map((leg, index) => (
+          <RouteLeg key={`shared-${index}`} leg={leg} look="shared" />
+        ))}
+        {legs.picked ? <RouteLeg key={`picked-${picked}`} leg={legs.picked} look="picked" /> : null}
+        {ferryMiddles(legs.all).map((middle, index) => (
+          <FerryMarker key={`ferry-${middle.latitude},${middle.longitude}`} middle={middle} index={index} />
+        ))}
         {labels.map((label, index) => (
           <PersonMarker key={label.key} label={label} index={index} faceSize={faceSize} />
         ))}
@@ -145,6 +173,20 @@ function PinnedMap({ people, shown, place, mapSize }: PinnedMapProps) {
       <PlainCover isGone={isReady} />
     </>
   );
+}
+
+const longestTraveller = (people: Person[], { trips, longest_total_minutes: longest }: Outing) =>
+  people.find((_, index) => trips[index]?.total_minutes === longest)?.position ?? null;
+
+/** The small map has only the picked line and the shared ones. Friends in the same area have the same line. */
+function legsToDraw(lines: RouteLines | null, people: Person[], picked: number | null, isBig: boolean) {
+  const legOf = (index: number) => lines?.toFirstStop[index] ?? null;
+  const byArea = new Map(people.map(({ origin }, index) => [origin.area_id, legOf(index)]));
+  const friends = isBig ? [...byArea].flatMap(([key, leg]) => (leg ? [{ key, leg }] : [])) : [];
+  const shared = (lines?.betweenStops ?? []).filter((leg): leg is Leg => leg !== null);
+  // The thick line covers the picked friend's thin one, so picking someone else changes no other line.
+  const pickedLeg = legOf(people.findIndex(({ position }) => position === picked));
+  return { friends, shared, picked: pickedLeg, all: [...friends.map(({ leg }) => leg), ...shared, ...(pickedLeg ? [pickedLeg] : [])] };
 }
 
 /** Points from the top left corner of a region. */

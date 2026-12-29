@@ -7,31 +7,26 @@ import { toNorthing, type Spot } from './camera';
 
 export type PersonLabel = Spot & {
   key: string;
-  /** Whose face stands for everyone at this spot: the first of them in the plan. */
+  /** Whose face stands for everyone at this spot, and who a tap picks: the first of them in the plan. */
   face: number;
   who: string;
   time: string | null;
-  isLongest: boolean;
+  isPicked: boolean;
 };
 
-type Member = Person & { initials: string; minutes: number | null; isLongest: boolean };
+type Member = Person & { initials: string; minutes: number | null; isPicked: boolean };
 /** People who share a label. `areas` has one spot for each different area. */
 type Group = { key: string; members: Member[]; areas: Spot[] };
 
 /** About what fits beside a time without being cut. */
 const MAX_NAMES_LENGTH = 18;
 
-/** The labels to draw at a zoom. Total travel appears when an outing is open. */
-export function personLabels(people: Person[], opened: Outing | null, pointsPerDegree: number): PersonLabel[] {
+/** The labels to draw at a zoom. Total travel appears when an outing is open. `picked` is a place in the plan. */
+export function personLabels(people: Person[], opened: Outing | null, pointsPerDegree: number, picked: number | null): PersonLabel[] {
   const initials = initialsOf(people.map(({ name }) => name));
   const members = people.map((person, index): Member => {
     const minutes = opened?.trips[index]?.total_minutes ?? null;
-    return {
-      ...person,
-      initials: initials[index] ?? '',
-      minutes,
-      isLongest: minutes !== null && minutes === opened?.longest_total_minutes,
-    };
+    return { ...person, initials: initials[index] ?? '', minutes, isPicked: person.position === picked };
   });
   const groups = groupByArea(members);
   const isShort = groups.length >= map.initialsFromAreas;
@@ -44,7 +39,7 @@ export function personLabels(people: Person[], opened: Outing | null, pointsPerD
       ...middleOf(group),
       who: whoWords(group, isShort),
       time: timeWords(group),
-      isLongest: hasLongest(group),
+      isPicked: hasPicked(group),
     };
   });
 }
@@ -60,9 +55,9 @@ function groupByArea(members: Member[]): Group[] {
   return [...groups.values()];
 }
 
-/** Joins the closest two groups until none are too close. The longest trip always stays alone. */
+/** Joins the closest two groups until none are too close. The picked person always stays apart. */
 function mergeClose(groups: Group[], minDistance: number): Group[] {
-  const canMerge = groups.filter((group) => !hasLongest(group));
+  const canMerge = groups.filter((group) => !hasPicked(group));
   const [closest] = canMerge
     .flatMap((a, index) => canMerge.slice(index + 1).map((b) => ({ a, b, distance: distanceBetween(a, b) })))
     .sort((one, other) => one.distance - other.distance);
@@ -76,7 +71,7 @@ function mergeClose(groups: Group[], minDistance: number): Group[] {
   );
 }
 
-const hasLongest = ({ members }: Group) => members.some(({ isLongest }) => isLongest);
+const hasPicked = ({ members }: Group) => members.some(({ isPicked }) => isPicked);
 
 function distanceBetween(a: Group, b: Group): number {
   const [from, to] = [middleOf(a), middleOf(b)];
