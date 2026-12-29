@@ -50,6 +50,7 @@ jobs:
           }
           rows > "$RUNNER_TEMP/before.txt"
           supabase db query --local --file supabase/seed.sql
+          supabase db query --local --file supabase/route-lines.sql
           rows > "$RUNNER_TEMP/after.txt"
           diff "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"
           echo "Same $(wc -l < "$RUNNER_TEMP/after.txt") lines"

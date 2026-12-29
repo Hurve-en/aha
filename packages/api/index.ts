@@ -57,6 +57,21 @@ export type SuggestOutingsResponse = {
   blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
 };
 
+// route_lines, asked for when an outing is opened. The lists and the times work without it
+export type RouteLinesRequest = {
+  p_area_ids: string[];  // 1 to 10, as in the search
+  p_place_ids: string[]; // the outing's stops in order, 1 to 3
+};
+/** Only a road line may look like a route. A ferry or walk line goes straight from end to end: draw it dashed. */
+export type RoutePart = {
+  kind: "road" | "ferry" | "walk";
+  line: string;          // points as an encoded polyline with 4 decimals, not the usual 5. decodeLine in tools/route-lines.test.ts reads it
+};
+export type RouteLinesResponse = {
+  to_first_stop: (RoutePart[] | null)[]; // one per p_area_ids item, same order. null: no line is known, so draw nothing
+  between_stops: (RoutePart[] | null)[]; // from each stop to the next. [] with one stop
+};
+
 // create_plan returns PlanView
 export type CreatePlanRequest = {
   p_id: string; // UUID made by the app, reused when retrying

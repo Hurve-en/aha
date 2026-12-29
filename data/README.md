@@ -38,7 +38,7 @@ What counts as one visit:
   - place names, positions and `osm_id` in `places.json`
   - area names and points in `areas.json`
   - port positions in `crossings.json`
-  - all of `travel-times.csv` and `place-travel-times.csv`, because the times are calculated on OpenStreetMap roads
+  - all of `travel-times.csv` and `place-travel-times.csv`, and the lines in `supabase/route-lines.sql`, because they are calculated on OpenStreetMap roads
 - **Ferry and boat times:** each crossing in `crossings.json` names its `source`. Hagnaya to Santa Fe and Angasil to Santa Rosa come from OpenStreetMap. Danao to Consuelo and Pilar to Jagutapay come from Pamasahe.com listings. Maya to Malapascua and Bancogon to Sumilon are our pick inside the range a Suroy.ph guide gives. Waiting time is not included.
 - **Places without an `osm_id`:** Commonly Uncommon, Atelier Matcha, the three Timezone branches, the two SM Bowling centers, SM Skating, The Cebu Lighthouse, Yang Hero, Boy Tteokbokki, Myeongdong 24, Jan's Tuslob Buwa, Yappari Steak, Cooee, 8Cuts, Binondo's Best, Mang Inasal, Starbucks, PICKUP PRIME and the PickUp Coffee branches at Tabunok, Parkmall, Norkis Cyberpark and Mactan Newtown use the OpenStreetMap position of their building or mall. Don Macchiatos and Don Lemon use the position of Santo Rosario Church, which is beside them. Ngohiong Express, Kalipay!, Talisay Litson Food Park, Kokeek's, Esmen, Sugbo Mercado, Wendy's, Kalye Sugbo Market, Unity Coffee and Rainbow Bakery use the position given in their Suroy.ph source. Cyria's Kandingan and Kumedor use the position on their Michelin Guide page.
 - **Prices and proof of operation:** the pages in each place's `sources`.
