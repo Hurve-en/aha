@@ -38,11 +38,11 @@ export type Outing = {
 // suggest_outings
 export type SuggestOutingsRequest = {
   p_area_ids: string[];           // 1 to 10
-  p_categories: CategoryId[];     // 1 to 3 different ones, in visiting order
+  p_categories: CategoryId[] | ["anything"]; // 1 to 3 different ones, in visiting order. "anything" is always alone
   p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
 };
 export type BlockedStop = {
-  category: CategoryId;
+  category: CategoryId | "anything";
   reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
 };
 export type SuggestOutingsResponse = {
