@@ -33,17 +33,17 @@ const hasIntro = Astro.slots.has('intro');
   <body class:list={{ 'with-intro': hasIntro }}>
     {
       hasIntro ? (
-        <div class="panel">
-          <header>
+        <header class="panel">
+          <div class="top">
             <span class="wordmark">AHA</span>
             <nav aria-label="Main">
               <a class="tap" href="/privacy">Privacy</a>
             </nav>
-          </header>
+          </div>
           <slot name="intro" />
-        </div>
+        </header>
       ) : (
-        <header>
+        <header class="top">
           <a class="wordmark tap" href="/">AHA</a>
         </header>
       )
@@ -56,7 +56,7 @@ const hasIntro = Astro.slots.has('intro');
 </html>
 
 <style>
-  header {
+  .top {
     display: flex;
     justify-content: space-between;
     align-items: center;
