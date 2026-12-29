@@ -7,6 +7,7 @@ import { AccessibilityInfo, Animated, AppState, Dimensions, type AppStateStatus 
 import HomeScreen from '../../app/index';
 import { Text } from '../../components';
 import { TestProviders } from '../../fixtures/TestProviders';
+import { motion } from '../../theme';
 
 const A_WHILE = 30_000;
 
@@ -89,6 +90,37 @@ test.each([
 
   await wait(1000);
   expect(looks().filter((look, index) => look !== calm[index]).length).toBeLessThanOrEqual(1);
+});
+
+test('nobody stands in the first frame, then they rise one after another in under 0.9 s', async () => {
+  const timing = jest.spyOn(Animated, 'timing');
+  const rises = () => timing.mock.calls.map(([, config]) => config).filter(({ duration = 0 }) => duration < 1000);
+  await openHome();
+  expect(rises()).toHaveLength(0);
+
+  await wait(50);
+
+  // All in one go, because a wait in JavaScript is late while the app is still starting.
+  expect(rises().filter(({ delay }) => delay)).toHaveLength(0);
+  const startOf = ({ duration = 0, easing = () => 0 }: Animated.TimingAnimationConfig) => {
+    let ms = 0;
+    while (ms < duration && easing(ms / duration) <= 0) ms++;
+    return ms;
+  };
+  const starts = rises().map(startOf);
+  expect(starts).toHaveLength(7);
+  starts.slice(1).forEach((start, index) => expect(start - (starts[index] ?? 0)).toBeGreaterThan(motion.barStagger));
+  expect(Math.max(...rises().map(({ duration = 0 }) => duration))).toBeLessThan(900);
+});
+
+test('a face reacts to a tap while it is still rising', async () => {
+  await openHome();
+  await wait(50);
+  const calm = looks();
+
+  await tap(6);
+
+  expect(looks()[6]).not.toBe(calm[6]);
 });
 
 test('a face that is tapped many times quickly calms down once', async () => {

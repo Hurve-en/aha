@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { userEvent } from '@testing-library/react-native';
 import { Stack } from 'expo-router';
 import { fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library';
-import { AccessibilityInfo, Dimensions, Keyboard } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, Keyboard } from 'react-native';
 
 import ChooseRoute from '../../app/choose';
 import { Text } from '../../components';
@@ -498,4 +498,22 @@ test('Back works even when a link opened this screen first', async () => {
   await press('Back');
 
   expect(app.getPathname()).toBe('/group');
+});
+
+test.each([
+  [false, 1],
+  [true, 0],
+])('with Reduce Motion %s, picking a stop makes its picture pop %s times, and putting it back never does', async (isReduced, pops) => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(isReduced);
+  answer(categories);
+  await openAt('/choose', { ...samplePlan, stops: [] });
+  await choicesLoaded();
+  const spring = jest.spyOn(Animated, 'spring');
+
+  await userEvent.press(stop(/^Malls/));
+  expect(stop(/^Malls/)).toBeChecked();
+  expect(spring).toHaveBeenCalledTimes(pops);
+
+  await userEvent.press(stop(/^Malls/));
+  expect(spring).toHaveBeenCalledTimes(pops);
 });

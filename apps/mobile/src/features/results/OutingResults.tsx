@@ -10,10 +10,12 @@ import { color, radius, size, space } from '../../theme';
 import { CloseBar, OpenedOuting } from '../evidence/OpenedOuting';
 import { OutingMap } from '../map/OutingMap';
 import { useRouteLines } from '../map/useRouteLines';
+import { Arriving } from './Arriving';
 import { ListEnd } from './ListEnd';
 import { OutingCard } from './OutingCard';
 import { Overlay } from './Overlay';
 import { useAndroidBack } from './useAndroidBack';
+import { useGrowingCard } from './useGrowingCard';
 import { outingTag, resultsTitle, whyFairest } from './words';
 
 type OutingResultsProps = {
@@ -57,7 +59,8 @@ export function OutingResults({
 }: OutingResultsProps) {
   const insets = useSafeAreaInsets();
   const { isCompact, isStacked } = usePhoneLayout();
-  const { openIndex, open, close, keepCard } = useOpenCard();
+  const { grow, shrink, growth, box } = useGrowingCard();
+  const { openIndex, isFirstTime, open, close, keepCard } = useOpenCard(grow, shrink);
   const [isBigMap, setIsBigMap] = useState(false);
   const toggleMap = () => setIsBigMap(!isBigMap);
   const opened = openIndex === null ? undefined : outings[openIndex];
@@ -99,16 +102,17 @@ export function OutingResults({
           </View>
           {notice}
           {outings.map((outing, index) => (
-            <OutingCard
-              key={outing.stops[0]?.id}
-              ref={(card) => keepCard(index, card)}
-              outings={outings}
-              index={index}
-              people={people}
-              isAfterDecline={isAfterDecline}
-              isForAnything={isForAnything}
-              onPress={() => open(index)}
-            />
+            <Arriving key={outing.stops[0]?.id} position={index}>
+              <OutingCard
+                ref={(card) => keepCard(index, card)}
+                outings={outings}
+                index={index}
+                people={people}
+                isAfterDecline={isAfterDecline}
+                isForAnything={isForAnything}
+                onPress={() => open(index, outing)}
+              />
+            </Arriving>
           ))}
           <ListEnd
             resultCount={outings.length}
@@ -126,13 +130,15 @@ export function OutingResults({
           </View>
         ) : null}
       </View>
+      {box}
       {opened && openIndex !== null ? (
-        <Overlay onSwipeBack={close} isCovered={isBigMap}>
+        <Overlay onSwipeBack={close} growth={growth} isCovered={isBigMap}>
           <OpenedOuting
             outings={outings}
             index={openIndex}
             people={people}
             lines={lines}
+            isFirstTime={isFirstTime}
             top={<CloseBar tag={outingTag(outings, openIndex, isAfterDecline)} onClose={close} />}
             buttons={openedButtons(opened)}
             onShowMap={toggleMap}
@@ -149,11 +155,12 @@ export function OutingResults({
 }
 
 /** Which card is open. Closing it brings VoiceOver back to that card. */
-function useOpenCard() {
+function useOpenCard(grow: ReturnType<typeof useGrowingCard>['grow'], shrink: () => void) {
   type Card = ComponentRef<typeof Pressable>;
   const cards = useRef(new Map<number, Card>());
   const lastOpened = useRef<number | null>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [timesOpened, setTimesOpened] = useState<Record<number, number>>({});
 
   useEffect(() => {
     if (openIndex === null && lastOpened.current !== null) {
@@ -165,8 +172,16 @@ function useOpenCard() {
 
   return {
     openIndex,
-    open: setOpenIndex,
-    close: useCallback(() => setOpenIndex(null), []),
+    isFirstTime: openIndex !== null && timesOpened[openIndex] === 1,
+    open: (index: number, { stops: [firstStop] }: Outing) => {
+      if (firstStop) grow(cards.current.get(index), color[firstStop.category]);
+      setOpenIndex(index);
+      setTimesOpened((times) => ({ ...times, [index]: (times[index] ?? 0) + 1 }));
+    },
+    close: useCallback(() => {
+      setOpenIndex(null);
+      shrink();
+    }, [shrink]),
     keepCard: (index: number, card: Card | null) => {
       if (card) cards.current.set(index, card);
       else cards.current.delete(index);

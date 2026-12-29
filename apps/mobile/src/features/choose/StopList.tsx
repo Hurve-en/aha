@@ -1,7 +1,7 @@
 import type { CategoryId } from '@aha/api';
-import { StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, useAnimatedValue, View } from 'react-native';
 
-import { AnythingPicture, Button, CATEGORIES, Face, isAnything, KindPicture, pickedKinds, PressScale, Text, usePhoneLayout } from '../../components';
+import { AnythingPicture, Button, CATEGORIES, Face, isAnything, kick, KindPicture, pickedKinds, PressScale, Text, usePhoneLayout, useReduceMotion } from '../../components';
 import { MAX_STOPS, usePlan } from '../../plan';
 import { color, radius, size, space } from '../../theme';
 
@@ -34,10 +34,23 @@ export function StopTiles({ offered }: { offered: CategoryId[] }) {
   );
 }
 
+/** Lets the picture of a tile jump up in size for a moment. */
+function usePop() {
+  const value = useAnimatedValue(0);
+  const isReduced = useReduceMotion();
+  return {
+    pop: () => {
+      if (!isReduced) kick(value, 1);
+    },
+    popStyle: { transform: [{ scale: value.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] }) }] },
+  };
+}
+
 function AnythingTile() {
   const { stops, toggleStop } = usePlan();
   const { isCompact, isStacked } = usePhoneLayout();
   const isPicked = isAnything(stops);
+  const { pop, popStyle } = usePop();
 
   return (
     <PressScale
@@ -45,10 +58,15 @@ function AnythingTile() {
       accessibilityLabel="Anything"
       accessibilityHint="The fairest place of each kind"
       accessibilityState={{ checked: isPicked }}
-      onPress={() => toggleStop('anything')}
+      onPress={() => {
+        toggleStop('anything');
+        if (!isPicked) pop();
+      }}
       style={[styles.tile, styles.wideTile, isStacked && styles.tileStacked, isPicked && styles.anythingPicked]}
     >
-      <AnythingPicture size={pictureSize(isStacked, isCompact)} />
+      <Animated.View style={popStyle}>
+        <AnythingPicture size={pictureSize(isStacked, isCompact)} />
+      </Animated.View>
       <Text variant="name" maxFontSizeMultiplier={LONGEST_WORD_SCALE} style={styles.fill}>
         Anything
       </Text>
@@ -64,6 +82,7 @@ function StopTile({ category, isOffered }: { category: CategoryId; isOffered: bo
   const position = kinds.indexOf(category);
   const isPicked = position >= 0;
   const isOff = !isPicked && kinds.length >= MAX_STOPS;
+  const { pop, popStyle } = usePop();
 
   const shape = isStacked
     ? styles.tileStacked
@@ -80,12 +99,15 @@ function StopTile({ category, isOffered }: { category: CategoryId; isOffered: bo
       accessibilityActions={position > 0 ? [{ name: 'makeEarlier', label: `Make it ${ORDINALS[position - 1]}` }] : undefined}
       onAccessibilityAction={() => moveStopEarlier(category)}
       disabled={isOff}
-      onPress={() => toggleStop(category)}
+      onPress={() => {
+        toggleStop(category);
+        if (!isPicked) pop();
+      }}
       style={[styles.tile, shape, isPicked && { backgroundColor: color[category], borderColor: color.ink }, isOff && styles.off]}
     >
-      <View style={isOff && styles.pictureOff}>
+      <Animated.View style={[popStyle, isOff && styles.pictureOff]}>
         <KindPicture kind={category} size={pictureSize(isStacked, isCompact)} />
-      </View>
+      </Animated.View>
       <Text
         variant="name"
         color={isOff ? 'inkMuted' : 'ink'}

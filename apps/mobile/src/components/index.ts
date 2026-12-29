@@ -20,6 +20,8 @@ export {
 export { Header, type HeaderProps } from './Header';
 export { Icon, type IconName } from './Icon';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { inTurn } from './inTurn';
+export { hopsOf, kick } from './kick';
 export { KindPicture, type KindPictureProps } from './KindPicture';
 export { Link, type LinkProps } from './Link';
 export { Message, MessageScreen, type MessageScreenProps } from './Message';

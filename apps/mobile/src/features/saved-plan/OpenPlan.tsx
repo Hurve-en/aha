@@ -22,6 +22,7 @@ import { sendToChat } from '../results/leaveApp';
 import { OutingResults } from '../results/OutingResults';
 import { copyOf, isStarted, peopleOf } from './copyPlan';
 import { FinalOuting } from './FinalOuting';
+import { JustSaved } from './JustSaved';
 import { OptionRow } from './OptionRow';
 import { PlanGone } from './PlanGone';
 import { usePlanChanges, type Change } from './usePlanChanges';
@@ -319,6 +320,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
         }
         notice={
           <>
+            {isJustSaved && version === 0 && notice ? <JustSaved peopleCount={people.length} /> : null}
             {notice ? <Strip {...notice} /> : null}
             {declinedCount > 0 ? (
               <>
