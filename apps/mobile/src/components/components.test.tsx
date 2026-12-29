@@ -4,7 +4,7 @@ import { Alert, Linking, StyleSheet } from 'react-native';
 
 import { TestProviders } from '../fixtures/TestProviders';
 import { size } from '../theme';
-import { Button, CATEGORIES, Credit, Header, Message, pesos, Screen, spokenTime, Text, tripTime, tripTimeParts } from './index';
+import { Button, CATEGORIES, Credit, Header, Message, MessageScreen, pesos, Screen, spokenTime, Text, tripTime, tripTimeParts } from './index';
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -159,4 +159,16 @@ test.each([
   [207, '3 hours 27 minutes'],
 ])('%i minutes is spoken as "%s"', (minutes, words) => {
   expect(spokenTime(minutes)).toBe(words);
+});
+
+test('a message screen goes back, and offers every way on', async () => {
+  const presses: string[] = [];
+  const buttons = ['Try again', 'Remove the price', 'Change stops'].map((label) => ({ label, onPress: () => presses.push(label) }));
+  await render(<MessageScreen title="No outing" body="Everything is kept." onBack={() => presses.push('Back')} buttons={buttons} />, {
+    wrapper: TestProviders,
+  });
+
+  for (const name of ['Back', 'Try again', 'Remove the price', 'Change stops']) await userEvent.press(screen.getByRole('button', { name }));
+
+  expect(presses).toEqual(['Back', 'Try again', 'Remove the price', 'Change stops']);
 });

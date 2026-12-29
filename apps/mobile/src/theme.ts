@@ -14,12 +14,13 @@ type TextToken = { size: number; line: number; weight: number; tracking?: number
 
 const textTokens: Record<TextVariant, TextToken> = tokens.type;
 
-const textStyle = ({ size: fontSize, line: lineHeight, weight, tracking, tabular }: TextToken) =>
+const textStyle = ({ size: fontSize, line: lineHeight, weight, tracking = 0, tabular }: TextToken) =>
   ({
     fontFamily: weight === 700 ? font.bold : font.medium,
     fontSize,
     lineHeight,
-    ...(tracking !== undefined && { letterSpacing: tracking }),
+    // Always set, or small units inside big digits would take over the digits' tight spacing.
+    letterSpacing: tracking,
     ...(tabular && { fontVariant: ['tabular-nums'] }),
   }) satisfies TextStyle;
 

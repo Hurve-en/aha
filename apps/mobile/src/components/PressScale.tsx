@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentRef, type Ref } from 'react';
 import { Animated, Easing, Pressable, useAnimatedValue, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { motion } from '../theme';
@@ -8,6 +8,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const PRESSED_OPACITY = 0.6;
 
 export type PressScaleProps = Omit<PressableProps, 'style' | 'onPressIn' | 'onPressOut'> & {
+  ref?: Ref<ComponentRef<typeof Pressable>>;
   style?: StyleProp<ViewStyle>;
   /** Added while a finger is down. */
   pressedStyle?: StyleProp<ViewStyle>;

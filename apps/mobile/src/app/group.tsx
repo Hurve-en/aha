@@ -78,7 +78,11 @@ export default function GroupScreen() {
               else nameFields.current.delete(traveller.id);
             }}
             onRename={(name) => rename(traveller.id, name)}
-            onChooseArea={() => setChoosingForId(traveller.id)}
+            onChooseArea={() => {
+              // A name field that still has the keyboard would get it back when the area sheet closes.
+              Keyboard.dismiss();
+              setChoosingForId(traveller.id);
+            }}
             onRemove={() => removeFriend(traveller.id)}
           />
         ))}

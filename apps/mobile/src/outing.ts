@@ -4,7 +4,14 @@ import { groupDigits, pesos } from './components';
 import { ORGANIZER_ID, type Traveller } from './plan';
 
 /** `sharesName` means the name alone doesn't say who this is, so show the area too. */
-export type Person = { name: string; origin: Origin; isOrganizer: boolean; sharesName: boolean };
+export type Person = {
+  name: string;
+  origin: Origin;
+  /** Their place in the plan, from 0. It picks their face and their trip. */
+  position: number;
+  isOrganizer: boolean;
+  sharesName: boolean;
+};
 
 export type PersonTravel = {
   person: Person;
@@ -22,7 +29,7 @@ export function matchPeople(travellers: Traveller[], origins: Origin[]): Person[
     const traveller = travellers[index];
     if (!traveller) return [];
     const sharesName = travellers.some(({ id, name }) => id !== traveller.id && sameName(name, traveller.name));
-    return { name: traveller.name.trim(), origin, isOrganizer: traveller.id === ORGANIZER_ID, sharesName };
+    return { name: traveller.name.trim(), origin, position: index, isOrganizer: traveller.id === ORGANIZER_ID, sharesName };
   });
 }
 

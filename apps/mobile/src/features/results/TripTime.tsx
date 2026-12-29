@@ -1,23 +1,27 @@
 import { Fragment } from 'react';
+import { StyleSheet } from 'react-native';
 
-import { Text, tripTimeParts, type TextProps } from '../../components';
+import { Text, tripTimeParts } from '../../components';
+import { type } from '../../theme';
 
-type TripTimeProps = Pick<TextProps, 'color'> & { minutes: number; size: 'row' | 'tile' };
+type TripTimeProps = { minutes: number; variant: 'hero' | 'cardHero' | 'cardNumber' };
 
-/** Shrinks to fit instead of cutting off a digit. */
-export function TripTime({ minutes, size, color }: TripTimeProps) {
-  const isRow = size === 'row';
+/** Big digits with small units. Shrinks to fit instead of cutting off a digit. In `hero`, the words beside it say "minutes". */
+export function TripTime({ minutes, variant }: TripTimeProps) {
   return (
-    <Text variant={isRow ? 'cardNumber' : 'name'} color={color} numberOfLines={1} adjustsFontSizeToFit>
+    <Text variant={variant} numberOfLines={1} adjustsFontSizeToFit style={variant === 'hero' && styles.hero}>
       {tripTimeParts(minutes).map(({ value, unit }, index) => (
         <Fragment key={unit}>
           {index > 0 ? ' ' : ''}
           {value}
-          <Text variant={isRow ? 'unit' : 'label'} weight={isRow ? 'bold' : 'medium'} color={color}>
-            {unit === 'min' ? ' min' : unit}
-          </Text>
+          {variant === 'hero' && unit === 'min' ? null : <Text variant="unit"> {unit}</Text>}
         </Fragment>
       ))}
     </Text>
   );
 }
+
+const styles = StyleSheet.create({
+  // The tight spacing also makes the text narrower after the last digit, which would cut it.
+  hero: { paddingRight: -type.hero.letterSpacing },
+});
