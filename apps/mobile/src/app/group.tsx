@@ -60,7 +60,11 @@ export default function GroupScreen() {
         />
       )}
       <View style={styles.sheet}>
-        {copyOf ? <Strip text="You're changing a copy. The saved plan stays the same." /> : null}
+        {copyOf ? (
+          <View style={styles.copy}>
+            <Strip text="You're changing a copy. The saved plan stays the same." />
+          </View>
+        ) : null}
         <View style={styles.privacy}>
           <Icon name="lock-outline" color="inkMuted" small />
           <Text variant="support" color="inkMuted" style={styles.fill}>
@@ -149,6 +153,7 @@ const styles = StyleSheet.create({
   },
   // Keeps the sheet white when the list is pulled past its end.
   belowSheet: { position: 'absolute', top: '100%', left: 0, right: 0, height: 600, backgroundColor: color.ground },
+  copy: { paddingHorizontal: space.lg, paddingBottom: space.md },
   privacy: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.edge, paddingBottom: 6 },
   fill: { flex: 1 },
   addRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.edge },
