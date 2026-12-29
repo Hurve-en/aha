@@ -42,3 +42,9 @@ test.each<[CategoryId[]]>([[['games', 'mall', 'cafe']], [['cafe', 'beach']], [['
     expect(kindsDrawn((kind) => color[kind])).toEqual(categories);
   },
 );
+
+test('a plan with only kinds this version does not know still reads well', async () => {
+  await renderRow({ title: 'Sample', categories: ['surprise' as CategoryId], budget_pesos: 500 });
+  expect(screen.getByRole('button', { name: 'Sample. Up to 500 pesos each. Will be deleted on January 27.' })).toBeOnTheScreen();
+  expect(screen.getByText('Up to ₱500 each')).toBeOnTheScreen();
+});

@@ -5,12 +5,15 @@ import { CATEGORIES, groupDigits, pesos } from '../../components';
 /** `spoken` is the same for VoiceOver, with "pesos" and the month in full. */
 type Words = { text: string; spoken: string };
 
-/** "Malls, then Cafes, up to ₱500 each". A price of 0 is "free only", and null is any price. */
+/** "Malls, then Cafes, up to ₱500 each". A price of 0 is "free only", and null is any price. Without stops, only the price is left. */
 export function stopsWords(stops: CategoryId[], budgetPesos: number | null): Words {
   const names = stops.map((stop) => (stop === 'games' && stops.length > 1 ? 'Games' : CATEGORIES[stop].label)).join(', then ');
-  if (budgetPesos === null) return { text: names, spoken: names };
-  if (budgetPesos === 0) return { text: `${names}, free only`, spoken: `${names}, free only` };
-  return { text: `${names}, up to ${pesos(budgetPesos)} each`, spoken: `${names}, up to ${groupDigits(budgetPesos)} pesos each` };
+  const wordsWith = (amount: string) => {
+    const price = budgetPesos === null ? '' : budgetPesos === 0 ? 'free only' : `up to ${amount} each`;
+    const words = [names, price].filter(Boolean).join(', ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  };
+  return { text: wordsWith(pesos(budgetPesos ?? 0)), spoken: wordsWith(`${groupDigits(budgetPesos ?? 0)} pesos`) };
 }
 
 const SOON_DAYS = 3;

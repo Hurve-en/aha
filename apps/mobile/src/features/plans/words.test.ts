@@ -74,6 +74,14 @@ describe('the stops and the price', () => {
     expect(stopsWords(['restaurant', 'games', 'cafe'], null).text).toBe('Restaurants, then Games, then Cafes');
   });
 
+  test.each([
+    [500, 'Up to ₱500 each', 'Up to 500 pesos each'],
+    [0, 'Free only', 'Free only'],
+    [null, '', ''],
+  ])('with no kind of stop this version knows and a price of %s, only the price is left', (budget, text, spoken) => {
+    expect(stopsWords([], budget)).toEqual({ text, spoken });
+  });
+
   test('one stop has its whole name', () => {
     expect(stopsWords(['games'], null).text).toBe('Games and activities');
   });
