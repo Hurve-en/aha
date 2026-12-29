@@ -82,7 +82,7 @@ export function OpenedOuting({ outings, index, people, lines, isFirstTime, top, 
           ))}
         </View>
         <Text variant="support" style={styles.traffic}>
-          Without traffic. Daytime often takes about twice as long.
+          Without traffic. Daytime is often double.
         </Text>
         <View style={styles.sheet}>
           {ferry ? (

@@ -52,10 +52,14 @@ test.each([
   ['a full tie', timed([40, 90], [40, 90], [46, 99]), '1 and 2 are equally fair.'],
   ['all within 5 minutes', timed([40, 90], [43, 80], [45, 99]), ALL_FAIR],
   ['the last 6 minutes longer', timed([40, 90], [43, 80], [46, 99]), 'Fairest means the longest trip is the shortest.'],
-  ['1 place', fivePlaces.outings.slice(0, 1), "Only 1 place fits, so there's nothing to compare."],
-  ['1 outing', oneOuting.outings, 'Only 1 starting place fits, so we show its quickest outing.'],
+  ['1 place', fivePlaces.outings.slice(0, 1), 'Nothing to compare it with.'],
+  ['1 outing', oneOuting.outings, 'The quickest outing that fits.'],
 ])('says why number 1 is first: %s', (_case, outings, why) => {
   expect(whyFairest(outings)).toBe(why);
+});
+
+test('after a decline, the only outing left is not called the quickest', () => {
+  expect(whyFairest(oneOuting.outings, true)).toBe("Fairest of what's left.");
 });
 
 test('says why number 1 is first when only the organizer goes', () => {

@@ -12,7 +12,7 @@ export function groupProblemText(problem: GroupProblem | null, travellers: Trave
   const traveller = travellers.find(({ id }) => id === problem?.travellerId);
   if (!problem || !traveller) return null;
   if (problem.missing === 'name') {
-    return traveller.area ? 'Every friend needs a name' : 'Your new friend still needs a name and an area';
+    return traveller.area ? 'Every friend needs a name' : "Add your friend's name and area";
   }
   return isOrganizer(traveller) ? 'You still need an area' : `${nameInSentence(traveller)} still needs an area`;
 }

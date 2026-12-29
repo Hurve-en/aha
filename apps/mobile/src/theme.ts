@@ -32,5 +32,8 @@ export const type = forEachVariant(textStyle);
 /** How far each text style grows with the phone's text size. Without a number, there is no limit. */
 export const maxScale = forEachVariant((token) => token.maxScale);
 
+/** For a helper line or a reason above a button. Any bigger, and on a small phone it takes the room of what it helps with. */
+export const HELPER_MAX_SCALE = 2;
+
 const [x1, y1, x2, y2] = tokens.motion.easeOut as [number, number, number, number];
 export const motion = { ...tokens.motion, easeOut: [x1, y1, x2, y2] as const };

@@ -92,11 +92,11 @@ Targets: 4.5 for text, 3 for large text and control outlines.
 | `support` | 14 / 19 | 500 or 700 | no limit | Prices, hints, links |
 | `label` | 13 / 16 | 700 | no limit | Tags, small notes. Nothing is smaller |
 
-"Grows to" is `maxFontSizeMultiplier`. `tracking` in the tokens is `letterSpacing` in points.
+"Grows to" is `maxFontSizeMultiplier`. The helper line under "Who's coming?" and "What do you want to do?", and the reason above a main button, grow to 2 (`HELPER_MAX_SCALE`), so there is room left to scroll. `tracking` in the tokens is `letterSpacing` in points.
 
 **Times:** under 60 minutes, "35 min". From 60, "1h 15m". On a card and in the hero, the units are small and the digits big.
 
-- These are times on empty roads. Daytime trips in Metro Cebu often take about twice as long. This is an estimate from several sources, so keep "often" and "about".
+- These are times on empty roads. Daytime trips in Metro Cebu often take about twice as long. This is an estimate from several sources, so keep "often".
 - Never write "or less", "at most" or "nobody travels over" about a time. "Without traffic" or "empty roads" must be on the same screen as every time.
 
 ## Space, shape and size
@@ -191,8 +191,8 @@ Size, then states. "Press" is always the scale above.
 
 - **Home:** lilac. "Meet somewhere fair for everyone", one paragraph, seven faces standing on the white sheet, then "Start a plan" and the login link. The faces run off the sides on purpose. On a small phone, four faces.
 - **Who's coming:** lilac top with the group's faces at 48 and a dashed "+" shape, which does the same as "Add a friend". The white sheet has one row per person.
-- Above the rows: "Pick an area, not an address. Friends never see where others start."
-- Main button off: "Dea still needs an area". At 10 people: "A plan can have 10 people".
+- Above the rows: "Pick an area, not an address. Friends never see it."
+- Main button off: "Add your friend's name and area", then "Dea still needs an area". At 10 people: "A plan can have 10 people".
 - **Area sheet:** search first. Nothing typed: only the areas already in this plan. From the first letter: up to 5 suggestions in rows of 44, best first, then "Show all 27". One spelling mistake is forgiven from 4 letters, when nothing else matches. A row has the area and its city. Well-known places are found too, after an area that matches as well: "IT Park", with "Apas, Cebu City" at the right. Picking one sets the area, and the plan never keeps the place. No match: "No area called ..., try the town name", then the areas in this plan.
 
 ## Choose screen
@@ -202,21 +202,21 @@ Size, then states. "Press" is always the scale above.
 - **Picking:** each tap gives the next number. Tap again to remove, and the rest renumber.
 - **Order list**, from 2 picks: "1. Malls", "2. Cafes" with "Make 1st". The 3rd has "Make 2nd". Each swaps a stop with the one before it.
 - **At 3:** the line under the title becomes "That's 3, the most. Tap one to remove it."
-- **Above the main button:** "Malls, then Cafes". The button says "Find fair places" for one stop and "Find fair outings" for more. Never promise a number.
+- **Main button:** the order isn't repeated above it, because the tiles and the order list show it. The button says "Find fair places" for one stop and "Find fair outings" for more. Never promise a number.
 - The old one-line descriptions are gone from the tiles. Keep them as VoiceOver hints.
 
-**Price field:** "Most per person, in total", optional, 56 tall, with ₱ in front. Empty shows "Any price".
+**Price field:** "Most per person, whole outing", optional, 56 tall, with ₱ in front. Empty shows "Any price".
 
 | Case | What happens |
 |---|---|
-| Empty | "The most each person pays for the whole outing, not each stop. Fares, ferries and shopping aren't included." |
-| Any amount from ₱100 | "For the whole outing, not each stop. Fares, ferries and shopping aren't included. Unknown prices are left out." |
+| Empty | "Fares, ferries and shopping not included." |
+| Any amount from ₱100 | "Fares, ferries and shopping not included. Unknown prices are left out." |
 | 1500, "1,500" or "₱1,500" | Shows 1,500 |
 | "350.50" | 350. Cut at the first "." before removing anything else, or it becomes 35050 |
 | Letters | Ignored |
 | A "-", as in "300-500" or "-50" | The whole text is ignored, and the last price stays |
 | 0 | "₱0 shows only free outings." |
-| 1 to 99 | "₱50 for the whole outing is low, so few or none may fit." Only after typing ends, because 500 starts as 5. Searching still works |
+| 1 to 99 | "₱50 is low, so few or none may fit." Only after typing ends, because 500 starts as 5. Searching still works |
 | Over 99,999 | Keeps the last valid number: "₱99,999 is the most you can type." in `danger`, until the next change or the end of typing |
 | X | Clears the price and keeps the keyboard open |
 
@@ -248,7 +248,7 @@ The map is on top and never scrolls away. The sheet of cards scrolls under it.
 | 2-stop cards in view | about 3.5 | about 2.5 |
 
 - **On the map:** Back and "Save" at the top, "Shown by area / © OpenStreetMap contributors" at the bottom left, the bigger map button at the bottom right. The credit has a white background, no pin may cover it, and it opens openstreetmap.org/copyright. Keep Apple's logo and legal link visible.
-- **Heading, in order:** what was picked (`label`), title, why line (`support` 700), then in `inkMuted`: "By car, without traffic. Daytime in the city often takes twice as long." It replaces the old column title, so "without traffic" must stay.
+- **Heading, in order:** what was picked (`label`), title, why line (`support` 700), then in `inkMuted`: "By car, without traffic. Daytime is often double." It replaces the old column title, so "without traffic" must stay.
 - **Cards don't wait for the map.** Draw them as soon as the results arrive.
 
 ### Outing card
@@ -285,7 +285,7 @@ Call a card **far** when it is labelled "Much farther" or "More in total" (see "
 | 1 and 2 have the same longest trip | "1 and 2 tie on longest trip. 1 is less in total." If the totals tie too: "1 and 2 are equally fair." |
 | All shown results are within 5 minutes, and none was moved down | "All about equally fair. Pick the one you like." It replaces every other line here except "One result" |
 | Only the organizer is going | "Fairest means your shortest trip." |
-| One result | "Only 1 place fits, so there's nothing to compare." For Anything: "Only 1 kind of place fits, ..." With several stops: "Only 1 starting place fits, so we show its quickest outing." |
+| One result | "Nothing to compare it with." For Anything: "Only 1 kind of place fits." With several stops: "The quickest outing that fits.", or after a decline "Fairest of what's left." |
 
 ### Difference label
 
@@ -312,7 +312,7 @@ From top to bottom:
 1. Close button (ink circle) and the badge with its tag, such as "1 Fairest".
 2. `hero` minutes, with the sentence beside it.
 3. **One bar per person, longest first:** name (74 to 120 wide, wraps), bar, total minutes. With 2 or 3 stops, the sum sits under the name in 13 / 16, weight 500: "35 + 5", their own trip plus the travel between stops. Bar width = 34 + (space − 34) × minutes ÷ longest. The solid part is their own trip, and the face (26) stands at its end. The outlined white part is the travel everyone shares between stops. With one stop, the bar is all solid and there is no sum.
-4. Under the bars, only: "Without traffic. Daytime often takes about twice as long."
+4. Under the bars, only: "Without traffic. Daytime is often double."
 5. White sheet: the ferry note if there is one, then one card per stop in its own colour, with its picture, "1. Ayala Center Cebu", "+ 5 min from stop 1", "Directions" and `price_note`. Never cut the note.
 6. "Fares not included" and the price. Then the map (190), with the stops as round pins.
 7. "Send to chat" stays at the bottom.
@@ -329,7 +329,7 @@ From top to bottom:
 - With 2 or 3 stops, say "outing 1" in place of "place 1" in this table and in VoiceOver. The tag on cards without "Fairest" says "Outing 4" or "Place 4".
 - Card 1 no longer lists the longest times at the other places, because the cards show them.
 - Name one or two people who gain, then use "3 people". On "More in total", add "About 2h 01m more per person, on average."
-- **Ferry note:** "Ben's time leaves out ferry boarding and waiting, which can add a lot." For several people: "3 people's times leave out". When the ferry is between stops: "These times leave out".
+- **Ferry note:** "Ben's time excludes ferry waits, which can be long." For several people: "3 people's times exclude". When the ferry is between stops: "These times exclude".
 - **Directions** opens the phone's own sheet the first time: Waze, Google Maps, Apple Maps, Cancel. After that it opens the chosen app straight away, and one line under the stops says "Opens in Waze" with a "Change" link. If it fails, the sheet comes back with "Couldn't open Waze", "Try another map app." It sends only the place, never where anyone starts.
 - **Send to chat** opens the share sheet with plain text, never with names, areas, travel times or who needs a ferry. The price line says "Up to ₱160 + ferry fare each" only when everyone needs a ferry. If only some do, it says nothing about it. If it fails: "Couldn't open the share sheet", "Try again."
 
@@ -381,14 +381,14 @@ Hurveen approved these on 2026-12-29. Picture: [route-lines.html](route-lines.ht
 
 | State | What changes |
 |---|---|
-| Loading | The group's faces hop on lilac. Below, white card shapes with `off` lines, no numbers and no count. "Finding fair outings", then "Checking how far everyone travels" |
+| Loading | The group's faces hop on lilac. Below, white card shapes with `off` lines, no numbers and no count. "Finding fair outings", and no second line |
 | Map slow | Plain `mapSea` background, then the map fades in |
 | Map failed (not built: the map library reports no tile error) | Cards and opened outings still work |
 | Offline during a search | A message screen: "You're offline", "Connect to the internet, then try again. Everything you entered is kept." Buttons: "Try again", "Change what to do". Results already on screen stay usable |
-| 1 to 4 results | Looks normal. The title counts them. With several stops, a quiet line ends the list: "That's every starting place that fits, each with its quickest outing." With only one result, it ends after "fits". With 1 stop: "That's every place that fits." For Anything: "That's the fairest place of each kind that fits." No warning colour or icon |
+| 1 to 4 results | Looks normal. The title counts them. From 2 results, a quiet line ends the list. With several stops: "Quickest outing from each starting place that fits." With 1 stop: "That's every place that fits." For Anything: "The fairest place of each kind." No warning colour or icon |
 | Some left out | Last in the list: "6 places left out, price unknown", with "Change what to do". It counts places, not combinations. In a saved plan, leave out the link |
-| Price too low | "No outing for ₱300 or less each", then "The cheapest one we know with these stops is up to ₱360 each in total." Buttons: "Allow up to ₱360 each", "Remove the price", "Change stops" |
-| A stop has no known prices | "No known prices for Games and activities". Buttons: "Remove the price", "Change stops" |
+| Price too low | "No outing for ₱300 or less each", then "The cheapest we know is up to ₱360 each in total." Buttons: "Allow up to ₱360 each", "Remove the price", "Change stops" |
+| A stop has no known prices | "No known prices for Games and activities", then "Unknown prices are left out. Remove your price to see them." Buttons: "Remove the price", "Change stops" |
 | A stop has no places | "No places for Beaches", or "No places" for Anything. Button: "Change stops" |
 | Search failed | "We couldn't check the places". Buttons: "Try again", "Change what to do". Everything entered is kept |
 | Loading the choices | "Checking what you can do", with three faces. The price can already be typed |
@@ -405,7 +405,7 @@ Forms are lilac with a white sheet. Lists are lilac with a `paper` sheet.
 |---|---|
 | Decline, see more, make final, log out | No |
 | Undo final | Only if one of its places may have closed: "You can't pick it again, because Coffee Bear may have closed." |
-| Start again from the fairest | Yes, with the main button: "Bring back all 5 declined places?" |
+| Start again | Yes, with the main button: "Bring back all 5 declined places?" |
 | Delete a plan, delete the account | Yes, in red, ending with "This can't be undone." |
 
 ### Home
@@ -418,8 +418,8 @@ A link under "Start a plan": "Log in to open saved plans", or "Saved plans" when
 
 | Screen | Rules |
 |---|---|
-| Save form | Title filled in from the stops. "Your name" is filled in after the first time. Always shows: "We store everyone's names and areas with the plan, and delete them 30 days after its last change, or after you last chose to keep it." Two friends with one name: a field for each of them only, labelled "Ben, from Talisay" |
-| Email | The same words for everyone, and the same next screen, so it never shows whether an email has an account. Say "If you're new, this also makes your account." Check the address after the tap, not while typing |
+| Save form | Title filled in from the stops. "Your name" is filled in after the first time. Always shows: "We save everyone's names and areas. Deleted after 30 days unless you change or keep the plan." Two friends with one name: a field for each of them only, labelled "Ben, from Talisay" |
+| Email | The same words for everyone, and the same next screen, so it never shows whether an email has an account. Say "New here? This also makes your account." Check the address after the tap, not while typing |
 | Code | **One field, never six boxes.** Number keyboard, `textContentType="oneTimeCode"`, `autoComplete="one-time-code"`. Keep it as text, because a code can start with 0, and remove pasted spaces. The sixth digit sends it, and the plan then saves by itself |
 
 - Wrong, used and expired codes share one message, and the field empties: "That code is wrong or has expired. Only the newest code works."
@@ -430,7 +430,7 @@ A link under "Start a plan": "Log in to open saved plans", or "Saved plans" when
 
 ### Saved plans
 
-Newest change first. Each row has the title, the stops and price, and "Will be deleted on Jan 27". At 3 days or less: bold with an icon, "Will be deleted in 2 days, on Dec 30", "Will be deleted tomorrow, on Dec 29", "Will be deleted today, on Dec 28". Once the time has passed: "Deleted on Dec 28". A final plan has an ink "Final" tag. Top line: "Plans are deleted 30 days after their last change. Opening one doesn't count." The account icon is on the right.
+Newest change first. Each row has the title, the stops and price, and "Saved until Jan 27". A title that was filled in from the plan's own stops, also with "(copy)", already names them, so then the second line is only the price, or nothing. At 3 days or less: bold with an icon, "Saved 2 more days, until Dec 30", "Saved until tomorrow, Dec 29", "Saved until today, Dec 28". Once the time has passed: "Deleted on Dec 28". A final plan has an ink "Final" tag. The account icon is on the right.
 
 ### One saved plan
 
@@ -440,14 +440,14 @@ The results screen, with the plan's title in place of what was picked, and `dots
 |---|---|
 | Opened outing | Ends with "Make this final", then "Decline a place" and "Send" (VoiceOver: "Send to chat") side by side. With several stops, "Decline a place" asks which one. With 1 stop, the button says "Decline this place" and does it at once |
 | End of the list | "None of these, see more", with what it does above it: it declines the first place of each. With one result: "Not this one, see more" |
-| After a decline | A strip "5 places declined", with "Undo", which brings back only the last ones. Under it, "Start again from the fairest". The tag becomes "Fairest left", and the why line "Fairest of what's left, after your declines." |
+| After a decline | A strip "5 places declined", with "Undo", which brings back only the last ones. Under it, "Start again". The tag becomes "Fairest left", and the why line "Fairest of what's left." |
 | Nothing left | The cards stay, and the button is off: "No more outings fit. These are the last ones." It turns on again after any change |
 | One place can't be declined | A strip: "Nothing would be left without Coffee Bear, so it stays." |
 | Final | The opened outing itself, with Back, an ink "Final" tag and the options button. No "Fairest" and no comparison. With 2 or 3 stops, it says once that the trip home isn't counted. "Send to chat" and "Undo final" at the bottom |
 | A place may have closed | A second strip: "Coffee Bear may have closed. Check before you go." |
 | Outing no longer there | A strip over the new cards: "That outing isn't available any more. Here are the current ones." |
-| Options | "Change people or stops", "Start again from the fairest" (only after a decline), "Keep 30 more days", "Delete this plan" |
-| Change people or stops | Opens the form, filled in. A strip on every step: "You're changing a copy. The saved plan stays the same." The new title adds "(copy)". If another unsaved plan would be lost, ask first |
+| Options | "Change people or stops", "Start again" (only after a decline), "Keep 30 more days", "Delete this plan" |
+| Change people or stops | Opens the form, filled in. A strip on "Who's coming?": "Changing a copy, not the saved plan." The new title adds "(copy)". If another unsaved plan would be lost, ask first |
 | Plan is gone | "This plan isn't here any more." The same for a deleted plan and someone else's |
 
 While a change is saving, show a spinner on the tapped button and keep the cards. If it fails, keep the cards and use a strip: "Not changed. Try again." For too many changes: "Too many changes. Wait 5 minutes."

@@ -30,16 +30,12 @@ export function deletionWords(deletesAt: string, now: number): Words & { isSoon:
   const date = new Date(end + MANILA_AHEAD_MS);
   const month = MONTHS[date.getUTCMonth()] ?? '';
   const words = (monthName: string) => {
-    const day = `on ${monthName} ${date.getUTCDate()}`;
-    if (end <= now) return `Deleted ${day}`;
-    return `Will be deleted ${isSoon ? `${daysAway(daysLeft)}, ` : ''}${day}`;
+    const day = `${monthName} ${date.getUTCDate()}`;
+    if (end <= now) return `Deleted on ${day}`;
+    if (daysLeft > 1 && isSoon) return `Saved ${daysLeft} more days, until ${day}`;
+    return `Saved until ${isSoon ? `${daysLeft === 0 ? 'today' : 'tomorrow'}, ` : ''}${day}`;
   };
   return { text: words(month.slice(0, 3)), spoken: words(month), isSoon };
 }
 
 const manilaDay = (time: number) => Math.floor((time + MANILA_AHEAD_MS) / DAY_MS);
-
-function daysAway(days: number): string {
-  if (days === 0) return 'today';
-  return days === 1 ? 'tomorrow' : `in ${days} days`;
-}

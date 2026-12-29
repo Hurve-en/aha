@@ -37,7 +37,7 @@ export function AreaSheet({ traveller, index, areas, areasInPlan, onChoose, onRe
       </View>
       {isOrganizer(traveller) ? null : (
         <View style={styles.remove}>
-          <Link label={`Remove ${who} from the plan`} onPress={onRemove} />
+          <Link label={`Remove ${who}`} onPress={onRemove} />
         </View>
       )}
     </View>

@@ -45,7 +45,7 @@ test.each<[CategoryId[]]>([[['games', 'mall', 'cafe']], [['cafe', 'beach']], [['
 
 test('a plan with only kinds this version does not know still reads well', async () => {
   await renderRow({ title: 'Sample', categories: ['surprise' as CategoryId], budget_pesos: 500 });
-  expect(screen.getByRole('button', { name: 'Sample. Up to 500 pesos each. Will be deleted on January 27.' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Sample. Up to 500 pesos each. Saved until January 27.' })).toBeOnTheScreen();
   expect(screen.getByText('Up to ₱500 each')).toBeOnTheScreen();
 });
 
@@ -53,4 +53,17 @@ test('an Anything plan says so, and draws a picture that is not one kind', async
   await renderRow({ title: 'Sample', categories: ['anything'], budget_pesos: 500 });
   expect(screen.getByText('Anything, up to ₱500 each')).toBeOnTheScreen();
   expect(kindsDrawn((kind) => shapes.kinds[kind].svg).length).toBeGreaterThan(1);
+});
+
+test.each<[title: string, categories: PlanSummary['categories'], budget: number | null, text: string | null, spoken: string]>([
+  ['Mall, then cafe', ['mall', 'cafe'], 500, 'Up to ₱500 each', 'Mall, then cafe. Up to 500 pesos each. Saved until January 27.'],
+  ['Mall, then cafe', ['mall', 'cafe'], null, null, 'Mall, then cafe. Saved until January 27.'],
+  ['Mall, then cafe (copy)', ['mall', 'cafe'], 0, 'Free only', 'Mall, then cafe (copy). Free only. Saved until January 27.'],
+  ['Mall, then cafe (copy)', ['anything'], null, 'Anything', 'Mall, then cafe (copy). Anything. Saved until January 27.'],
+])('under "%s", for %j and a price of %s, the second line is %s', async (title, categories, budget_pesos, text, spoken) => {
+  await renderRow({ title, categories, budget_pesos });
+
+  expect(screen.getByRole('button', { name: spoken })).toBeOnTheScreen();
+  const lines = [title, text, 'Saved until Jan 27'].filter((line) => line !== null);
+  expect(screen.getAllByText(/./).map(({ props }) => props.children)).toEqual(lines);
 });

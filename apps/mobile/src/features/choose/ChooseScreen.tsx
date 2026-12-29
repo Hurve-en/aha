@@ -5,9 +5,9 @@ import { AccessibilityInfo, Keyboard, KeyboardAvoidingView, ScrollView, StyleShe
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, listCategories, useRequest } from '../../api';
-import { Button, CATEGORIES, Header, isAnything, MessageScreen, pickedKinds, Screen, stopLabel, Strip, Text, usePhoneLayout } from '../../components';
+import { Button, CATEGORIES, Header, isAnything, MessageScreen, pickedKinds, Screen, stopLabel, Text, usePhoneLayout } from '../../components';
 import { MAX_STOPS, usePlan } from '../../plan';
-import { color, space } from '../../theme';
+import { color, HELPER_MAX_SCALE, space } from '../../theme';
 import { PriceField } from './PriceField';
 import { LoadingTiles, OrderList, StopTiles } from './StopList';
 
@@ -48,11 +48,11 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
   const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const { isCompact } = usePhoneLayout();
-  const { stops, groupProblem, outingsRequest, copyOf } = usePlan();
+  const { stops, groupProblem, outingsRequest } = usePlan();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // The price is the last thing on the screen, so the end shows both the field and its hint.
   const showPrice = () => scroll.current?.scrollToEnd();
-  const isKeyboardOpen = useKeyboard(showPrice);
+  useKeyboardOpening(showPrice);
 
   const order = stops.map(stopLabel).join(', then ');
   useOrderAnnouncement(order);
@@ -69,27 +69,20 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
         footer={
           groupProblem ? (
             <>
-              <Text variant="support" weight="bold" style={styles.centred}>
-                Someone in your group still needs a name or an area
+              <Text variant="support" weight="bold" maxFontSizeMultiplier={HELPER_MAX_SCALE} style={styles.centred}>
+                Someone needs a name or area
               </Text>
               <Button label="Finish your group" onPress={() => router.dismissTo('/group')} />
             </>
           ) : (
-            <>
-              {blockedReason || isKeyboardOpen ? null : (
-                <Text variant="support" weight="bold" style={styles.centred}>
-                  {order}
-                </Text>
-              )}
-              <Button
-                label={stops.length > 1 ? 'Find fair outings' : 'Find fair places'}
-                disabledReason={blockedReason}
-                onPress={() => {
-                  Keyboard.dismiss();
-                  router.navigate('/results');
-                }}
-              />
-            </>
+            <Button
+              label={stops.length > 1 ? 'Find fair outings' : 'Find fair places'}
+              disabledReason={blockedReason}
+              onPress={() => {
+                Keyboard.dismiss();
+                router.navigate('/results');
+              }}
+            />
           )
         }
       >
@@ -98,14 +91,13 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
             <Text variant="display" accessibilityRole="header" style={isCompact ? styles.compactTitle : styles.title}>
               What do you want to do?
             </Text>
-            <Text color="inkMuted">
+            <Text color="inkMuted" maxFontSizeMultiplier={HELPER_MAX_SCALE}>
               {stops.length < MAX_STOPS
                 ? `${isAnything(stops) ? 'Or pick' : 'Pick'} up to ${MAX_STOPS}, in the order you'll go.`
                 : `That's ${MAX_STOPS}, the most. Tap one to remove it.`}
             </Text>
           </View>
           <View style={styles.content}>
-            {copyOf ? <Strip text="You're changing a copy. The saved plan stays the same." /> : null}
             {offered ? <StopTiles offered={offered} /> : <LoadingTiles />}
             {offered && stops.length > 1 ? <OrderList /> : null}
             <View style={styles.price}>
@@ -124,20 +116,12 @@ function useGoBack() {
   return () => (router.canGoBack() ? router.back() : router.replace('/group'));
 }
 
-function useKeyboard(onOpen: () => void): boolean {
-  const [isOpen, setIsOpen] = useState(false);
-  const opened = useEffectEvent(() => {
-    setIsOpen(true);
-    onOpen();
-  });
+function useKeyboardOpening(onOpen: () => void) {
+  const opened = useEffectEvent(onOpen);
   useEffect(() => {
-    const listeners = [
-      Keyboard.addListener('keyboardDidShow', () => opened()),
-      Keyboard.addListener('keyboardDidHide', () => setIsOpen(false)),
-    ];
-    return () => listeners.forEach((listener) => listener.remove());
+    const listener = Keyboard.addListener('keyboardDidShow', () => opened());
+    return () => listener.remove();
   }, []);
-  return isOpen;
 }
 
 /** VoiceOver says the new order after a change, but not when the screen opens. */

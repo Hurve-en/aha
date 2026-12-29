@@ -121,7 +121,6 @@ export function SaveScreen() {
         label="Your name"
         value={typed.organizerName}
         onChangeText={change(setOrganizerName)}
-        placeholder="So friends know who made it"
         autoComplete="name"
         error={errorOf(ORGANIZER_ID)}
         isOutlinedAsWrong={isRepeated(ORGANIZER_ID)}
@@ -140,8 +139,7 @@ export function SaveScreen() {
         />
       ))}
       <Text variant="support" color="inkMuted">
-        We store everyone&apos;s names and areas with the plan, and delete them 30 days after its last change, or after you last
-        chose to keep it.
+        We save everyone&apos;s names and areas. Deleted after 30 days unless you change or keep the plan.
       </Text>
     </FormScreen>
   );

@@ -21,8 +21,8 @@ import { Text } from '../../components';
 import { CloseBar, OpenedOuting } from './OpenedOuting';
 
 const IPHONE = { width: 390, height: 844, scale: 3, fontScale: 1 };
-const TRAFFIC = 'Without traffic. Daytime often takes about twice as long.';
-const FERRY = 'ferry boarding and waiting, which can add a lot.';
+const TRAFFIC = 'Without traffic. Daytime is often double.';
+const FERRY = 'ferry waits, which can be long.';
 
 const resize = (change: Partial<typeof IPHONE>) =>
   act(async () => Dimensions.set({ window: { ...IPHONE, ...change }, screen: { ...IPHONE, ...change } }));
@@ -202,14 +202,14 @@ test('a ferry between stops is marked on that part, and on nobody', async () => 
 
   const leg = screen.getByLabelText('Stop 2, Island Bay. 2 hours 45 minutes from stop 1, by ferry, without boarding or waiting.');
   expect(within(leg).getByText('Ferry + 2h 45m from stop 1')).toBeOnTheScreen();
-  expect(screen.getByText(`These times leave out ${FERRY}`)).toBeOnTheScreen();
+  expect(screen.getByText(`These times exclude ${FERRY}`)).toBeOnTheScreen();
   for (const label of spokenBars()) expect(label).not.toMatch(/ferry/);
 });
 
 test('names the one person whose own trip needs a ferry', async () => {
   await open(farFriendOutings, 0, farFriendPlan);
 
-  expect(screen.getByText(`Ben's time leaves out ${FERRY}`)).toBeOnTheScreen();
+  expect(screen.getByText(`Ben's time excludes ${FERRY}`)).toBeOnTheScreen();
   expect(spokenBars()).toEqual([
     'Ben, 3 hours 49 minutes, longest. By ferry, without boarding or waiting.',
     'Cai, 34 minutes.',
@@ -221,7 +221,7 @@ test('names the one person whose own trip needs a ferry', async () => {
 test('counts everyone whose own trip needs a ferry, and marks each of their bars', async () => {
   await open(farFriendOutings, 1, farFriendPlan);
 
-  expect(screen.getByText(`4 people's times leave out ${FERRY}`)).toBeOnTheScreen();
+  expect(screen.getByText(`4 people's times exclude ${FERRY}`)).toBeOnTheScreen();
   expect(spokenBars().filter((label) => label.includes('By ferry'))).toHaveLength(4);
   expect(screen.getAllByText(/ · ferry$/)).toHaveLength(4);
 });
@@ -232,7 +232,7 @@ test('a ferry for one person and another between stops are both told apart', asy
   }));
   await open({ ...ferryBetweenStops, outings: [both] });
 
-  expect(screen.getByText(`These times leave out ${FERRY}`)).toBeOnTheScreen();
+  expect(screen.getByText(`These times exclude ${FERRY}`)).toBeOnTheScreen();
   expect(screen.getByText('Ana · ferry')).toBeOnTheScreen();
   expect(spokenBars()[0]).toBe(
     'Ana, 3 hours 37 minutes in total, longest. 52 minutes to stop 1, by ferry, without boarding or waiting, then 2 hours 45 minutes between stops.',

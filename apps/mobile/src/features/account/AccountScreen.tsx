@@ -63,12 +63,9 @@ function Account() {
       </View>
       <Button label="Log out" kind="second" loading={isBusy} onPress={leave} />
       <Text variant="support" color="inkMuted">
-        Your saved plans stay. A plan that isn&apos;t saved yet is removed from this phone.
+        Saved plans stay. An unsaved plan is removed.
       </Text>
       <View style={styles.space} />
-      <Text variant="support" color="inkMuted">
-        Deletes your login and every saved plan.
-      </Text>
       <Button label="Delete account" kind="startDelete" onPress={() => setIsAsking(true)} />
       {isAsking ? (
         <DeleteSheet

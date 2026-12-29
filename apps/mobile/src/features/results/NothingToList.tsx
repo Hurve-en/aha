@@ -23,7 +23,7 @@ export function NothingFits({ answer }: { answer: SuggestOutingsResponse }) {
       <MessageScreen
         onBack={toChoose}
         title={pricePesos ? `No ${noun} for ${pesos(pricePesos)} or less${each}` : `No free ${noun}`}
-        body={`The cheapest one we know${isOneStop ? '' : ' with these stops'} is up to ${pesos(cheapest)}${isOneStop ? '' : ' each in total'}. Everything you picked is kept.`}
+        body={`The cheapest we know is up to ${pesos(cheapest)}${isOneStop ? '' : ' each in total'}.`}
         buttons={[
           { label: `Allow up to ${pesos(cheapest)}${each}`, onPress: () => setPrice(String(cheapest)) },
           removePrice,
@@ -49,7 +49,7 @@ export function NothingFits({ answer }: { answer: SuggestOutingsResponse }) {
     <MessageScreen
       onBack={toChoose}
       title={`No known prices${forNames}`}
-      body={`With a price typed, we leave out every place whose price we don't know. Remove it to see ${noun}s${isAnything(stops) ? '' : ' with this stop'}.`}
+      body="Unknown prices are left out. Remove your price to see them."
       buttons={[removePrice, changeStops]}
     />
   );

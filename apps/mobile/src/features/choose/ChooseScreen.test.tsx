@@ -16,11 +16,9 @@ const areaIds = samplePlan.travellers.map(({ area }) => area?.id);
 
 const FIND_PLACES = 'Find fair places';
 const FIND_OUTINGS = 'Find fair outings';
-const ANY_PRICE_HINT =
-  "The most each person pays for the whole outing, not each stop. Fares, ferries and shopping aren't included.";
-const PRICE_HINT =
-  "For the whole outing, not each stop. Fares, ferries and shopping aren't included. Unknown prices are left out.";
-const UNFINISHED_GROUP = 'Someone in your group still needs a name or an area';
+const ANY_PRICE_HINT = 'Fares, ferries and shopping not included.';
+const PRICE_HINT = 'Fares, ferries and shopping not included. Unknown prices are left out.';
+const UNFINISHED_GROUP = 'Someone needs a name or area';
 
 let fetchMock: jest.SpiedFunction<typeof fetch>;
 
@@ -63,6 +61,9 @@ async function openFromGroup(initialPlan = samplePlan) {
 const stop = (name: RegExp) => screen.getByRole('checkbox', { name });
 const button = (name: string) => screen.getByRole('button', { name });
 const pick = (name: RegExp) => userEvent.press(stop(name));
+/** The list under the tiles shows exactly these stops, in this order. */
+const expectOrder = (labels: string[]) =>
+  expect(screen.getAllByText(/^\d\. /).map(({ props }) => props.children)).toEqual(labels.map((label, index) => `${index + 1}. ${label}`));
 const press = (name: string) => userEvent.press(button(name));
 const priceField = () => screen.getByLabelText('Most per person for the whole outing, in pesos, optional');
 const choicesLoaded = () => screen.findAllByRole('checkbox');
@@ -139,7 +140,7 @@ test('numbers the stops in the order they are picked, and sends that order', asy
   expect(stop(/^Cafes, stop 1 of 2$/)).toBeChecked();
   expect(stop(/^Malls, stop 2 of 2$/)).toBeChecked();
   expect(stop(/Beaches/)).not.toBeChecked();
-  expect(screen.getByText('Cafes, then Malls')).toBeOnTheScreen();
+  expectOrder(['Cafes', 'Malls']);
   await press(FIND_OUTINGS);
   expect(sent()).toMatchObject({ p_categories: ['cafe', 'mall'] });
 });
@@ -202,11 +203,11 @@ test('a later stop can be made earlier, and VoiceOver hears the new order', asyn
   expect(screen.queryByRole('button', { name: /Make .*, Malls/ })).toBeNull();
 
   await press('Make 2nd, Games and activities');
-  expect(screen.getByText('Malls, then Games and activities, then Cafes')).toBeOnTheScreen();
+  expectOrder(['Malls', 'Games and activities', 'Cafes']);
   expect(announce).toHaveBeenLastCalledWith('Malls, then Games and activities, then Cafes');
 
   await press('Make 1st, Games and activities');
-  expect(screen.getByText('Games and activities, then Malls, then Cafes')).toBeOnTheScreen();
+  expectOrder(['Games and activities', 'Malls', 'Cafes']);
 });
 
 test('the order is listed only when there is one', async () => {
@@ -228,7 +229,7 @@ test('VoiceOver can make a later stop earlier from its tile, but not the first',
 
   await fireEvent(stop(/Cafes/), 'accessibilityAction', { nativeEvent: { actionName: 'makeEarlier' } });
 
-  expect(screen.getByText('Cafes, then Malls')).toBeOnTheScreen();
+  expectOrder(['Cafes', 'Malls']);
 });
 
 test('VoiceOver hears the order after a change, and not when the screen opens', async () => {
@@ -256,7 +257,7 @@ test('with large text, a stop can still be made earlier', async () => {
 
   await press('Make 1st, Cafes');
 
-  expect(screen.getByText('Cafes, then Malls')).toBeOnTheScreen();
+  expectOrder(['Cafes', 'Malls']);
 });
 
 test('an empty price means any price', async () => {
@@ -279,7 +280,7 @@ test.each([
   ['1500', '1,500', 1500, PRICE_HINT],
   ['₱1,500', '1,500', 1500, PRICE_HINT],
   ['100', '100', 100, PRICE_HINT],
-  ['99', '99', 99, '₱99 for the whole outing is low, so few or none may fit.'],
+  ['99', '99', 99, '₱99 is low, so few or none may fit.'],
   ['0', '0', 0, '₱0 shows only free outings.'],
   ['99,999', '99,999', 99_999, PRICE_HINT],
   ['abc', '', null, ANY_PRICE_HINT],
@@ -312,7 +313,7 @@ test('keeps the last price when a higher one than the most is typed, and says so
 });
 
 test('says a price is low only after typing stops, so the start of 500 is not called low', async () => {
-  const low = (price: string) => `₱${price} for the whole outing is low, so few or none may fit.`;
+  const low = (price: string) => `₱${price} is low, so few or none may fit.`;
   await openFromGroup({ ...samplePlan, stops: ['cafe'] });
   await choicesLoaded();
 
@@ -406,7 +407,7 @@ test('going back and returning keeps the stops, their order and the price', asyn
   await testRouter.push('/choose');
   await choicesLoaded();
 
-  expect(screen.getByText('Games and activities, then Cafes')).toBeOnTheScreen();
+  expectOrder(['Games and activities', 'Cafes']);
   expect(priceField()).toHaveDisplayValue('700');
 });
 
@@ -435,7 +436,7 @@ test.each(failedLoads)('%s: says so, and trying again shows the choices already 
   await press('Try again');
   await choicesLoaded();
 
-  expect(screen.getByText('Malls, then Cafes')).toBeOnTheScreen();
+  expectOrder(['Malls', 'Cafes']);
   expect(priceField()).toHaveDisplayValue('1,500');
   expect(button(FIND_OUTINGS)).toBeEnabled();
 });

@@ -67,7 +67,7 @@ test('starts with the organizer, counted as a traveller, who still needs an area
   expect(screen.getByRole('header', { name: "Who's coming?" })).toBeOnTheScreen();
   expect(screen.getByText('You')).toBeOnTheScreen();
   expect(screen.getByText('1 of 10')).toBeOnTheScreen();
-  expect(screen.getByText('Pick an area, not an address. Friends never see where others start.')).toBeOnTheScreen();
+  expect(screen.getByText('Pick an area, not an address. Friends never see it.')).toBeOnTheScreen();
   expect(continueButton()).toBeDisabled();
   expect(screen.getByText('You still need an area')).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
@@ -76,7 +76,7 @@ test('starts with the organizer, counted as a traveller, who still needs an area
 test('says when this is a copy of a saved plan', async () => {
   await openGroup({ ...samplePlan, copyOf: { title: 'Friday', organizerName: 'Sam', stops: ['mall'] } });
 
-  expect(await screen.findByText("You're changing a copy. The saved plan stays the same.")).toBeOnTheScreen();
+  expect(await screen.findByText("Changing a copy, not the saved plan.")).toBeOnTheScreen();
 });
 
 test('Back returns to the screen that opened the form, such as the plan being copied', async () => {
@@ -133,7 +133,7 @@ test('adds a friend, who needs a name and then an area', async () => {
 
   await press('Add a friend');
   expect(screen.getByText('2 of 10')).toBeOnTheScreen();
-  expect(screen.getByText('Your new friend still needs a name and an area')).toBeOnTheScreen();
+  expect(screen.getByText("Add your friend's name and area")).toBeOnTheScreen();
   expect(continueButton()).toBeDisabled();
 
   await userEvent.type(screen.getByLabelText("Friend's name"), '  Dea ');
@@ -238,7 +238,8 @@ test('removes a friend from the area sheet', async () => {
   await openGroup(samplePlan);
   await press('Area for Ben: Guava');
 
-  await press('Remove Ben from the plan');
+  const [, inSheet] = screen.getAllByRole('button', { name: 'Remove Ben' });
+  await userEvent.press(inSheet!);
 
   expect(screen.queryByDisplayValue('Ben')).toBeNull();
   expect(screen.queryByLabelText('Search areas')).toBeNull();

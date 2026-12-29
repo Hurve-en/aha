@@ -15,7 +15,7 @@ export function PriceField({ onHintResize }: { onHintResize: () => void }) {
   return (
     <View onLayout={isTyping ? onHintResize : undefined}>
       <TextField
-        label="Most per person, in total"
+        label="Most per person, whole outing"
         isOptional
         accessibilityLabel="Most per person for the whole outing, in pesos, optional"
         prefix={
@@ -54,10 +54,10 @@ export function PriceField({ onHintResize }: { onHintResize: () => void }) {
 
 function hintFor(price: number | null, isTyping: boolean): string {
   if (price === null) {
-    return "The most each person pays for the whole outing, not each stop. Fares, ferries and shopping aren't included.";
+    return 'Fares, ferries and shopping not included.';
   }
   if (price === 0) return '₱0 shows only free outings.';
   // Every price starts low: 500 is 5, then 50.
-  if (price < LOW_PRICE_BELOW && !isTyping) return `${pesos(price)} for the whole outing is low, so few or none may fit.`;
-  return "For the whole outing, not each stop. Fares, ferries and shopping aren't included. Unknown prices are left out.";
+  if (price < LOW_PRICE_BELOW && !isTyping) return `${pesos(price)} is low, so few or none may fit.`;
+  return 'Fares, ferries and shopping not included. Unknown prices are left out.';
 }

@@ -12,12 +12,16 @@ const MAX_COPIED = 73;
 /** Cut so that " (copy)" still fits in the 80 characters of a title. */
 const addCopy = (title: string) => `${[...title].slice(0, MAX_COPIED).join('')} (copy)`;
 
+/** The title that was filled in, or a copy's, so it says nothing but the stops. */
+export function isTitleOfStops({ title, stops }: { title: string; stops: Stops }): boolean {
+  const filledIn = titleFromStops(stops);
+  return title === filledIn || title === addCopy(filledIn);
+}
+
 /** A title that only named the old stops would be wrong for new ones. */
 export function copyTitle(original: { title: string; stops: Stops }, stops: Stops): string {
-  const oldStops = titleFromStops(original.stops);
   const newStops = titleFromStops(stops);
-  const namesOldStops = original.title === oldStops || original.title === addCopy(oldStops);
-  return namesOldStops && newStops !== oldStops ? newStops : addCopy(original.title);
+  return isTitleOfStops(original) && newStops !== titleFromStops(original.stops) ? newStops : addCopy(original.title);
 }
 
 export function saveFailureText(failure: ApiFailure): { title: string; body: string } {

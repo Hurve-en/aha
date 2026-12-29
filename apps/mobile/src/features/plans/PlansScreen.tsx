@@ -68,9 +68,6 @@ function PlansList() {
       </Text>
       <View style={styles.sheet}>
         {failure ? <Strip text={failure.title} link={{ label: 'Try again', onPress: failure.retry }} /> : null}
-        <Text variant="support" color="inkMuted" style={styles.topLine}>
-          Plans are deleted 30 days after their last change. Opening one doesn&apos;t count.
-        </Text>
         {plans?.length ? <PlanRows plans={plans} /> : <LoadingRows />}
         <View style={styles.belowSheet} />
       </View>
@@ -187,7 +184,6 @@ const styles = StyleSheet.create({
   },
   // Keeps the sheet's colour under the home indicator, and when the list is pulled past its end.
   belowSheet: { position: 'absolute', top: '100%', left: 0, right: 0, height: 600, backgroundColor: color.paper },
-  topLine: { paddingHorizontal: space.sm, paddingBottom: space.xs },
   loading: { gap: space.sm },
   loadingRow: {
     height: 92,

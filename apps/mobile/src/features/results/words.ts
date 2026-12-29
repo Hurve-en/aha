@@ -27,16 +27,18 @@ export function resultsTitle(outings: Outing[], isForAnything = false): string {
 const areAllAboutSame = (outings: Outing[]) =>
   outings.length > 1 && outings.every((_outing, index) => index === 0 || compareWithFirst(outings, index).kind === 'about_same');
 
+const FAIREST_LEFT = "Fairest of what's left.";
+
 export function whyFairest(outings: Outing[], isAfterDecline = false, isForAnything = false): string {
   const [first, second] = outings;
   const travel = travelNoun(stopCountOf(outings));
   if (!first || !second) {
-    return stopCountOf(outings) === 1
-      ? `Only 1 ${isForAnything ? 'kind of ' : ''}place fits, so there's nothing to compare.`
-      : 'Only 1 starting place fits, so we show its quickest outing.';
+    if (isForAnything) return 'Only 1 kind of place fits.';
+    if (stopCountOf(outings) === 1) return 'Nothing to compare it with.';
+    return isAfterDecline ? FAIREST_LEFT : 'The quickest outing that fits.';
   }
   if (areAllAboutSame(outings)) return 'All about equally fair. Pick the one you like.';
-  if (isAfterDecline) return "Fairest of what's left, after your declines.";
+  if (isAfterDecline) return FAIREST_LEFT;
   if (first.trips.length === 1) return `Fairest means your shortest ${travel}.`;
 
   const isOutOfOrder = outings.some(

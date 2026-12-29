@@ -97,7 +97,7 @@ export function OutingResults({
               {whyFairest(outings, isAfterDecline, isForAnything)}
             </Text>
             <Text variant="support" color="inkMuted">
-              By car, without traffic. Daytime in the city often takes twice as long.
+              By car, without traffic. Daytime is often double.
             </Text>
           </View>
           {notice}
