@@ -80,13 +80,15 @@ export type CreatePlanRequest = SuggestOutingsRequest & {
 /** The search answer for a saved plan, calculated again each time, plus the plan itself. */
 export type PlanView = SuggestOutingsResponse & {
   id: string; title: string;
-  names: string[];             // names[i] belongs to origins[i] and to trips[i]. names[0] is the organizer
+  names: string[];             // names[i] belongs to origins[i] and to trips[i]. names[0] is the organizer. Only people who can come
+  friends: PlanFriend[];       // everyone but the organizer, also those who can't come. In the order they were typed
+  starts_at: string | null;    // ISO 8601. null: not shared yet. Set: hide "Keep 30 more days"
   categories: CategoryId[] | ["anything"]; // in visiting order
   budget_pesos: number | null;
   declined_count: number;      // declined places. Above 0: offer "Start again from the fairest"
   final_outing: Outing | null; // null: still open. Its moved_down is always false
   closed_place_ids: string[];  // stops of final_outing that closed since
-  deletes_at: string;          // ISO 8601. From this moment the plan is gone. Every change moves it 30 days ahead
+  deletes_at: string;          // ISO 8601. From this moment the plan is gone. 30 days after the last change, or after starts_at
 };
 export type PlanSummary = Pick<PlanView, "id" | "title" | "categories" | "budget_pesos" | "deletes_at"> & { is_final: boolean };
 
@@ -100,6 +102,49 @@ export type RestorePlacesRequest = PlanRequest & { p_place_ids?: string[] };
 // finalize_plan returns PlanView
 export type FinalizePlanRequest = PlanRequest & { p_place_ids: string[] };  // every stop of one shown outing, in order
 // delete_account takes {} and returns nothing
+
+// ---- Slice 3: the friend link ----
+
+export type PlaceAnswer = { place_id: string; works_for_me: boolean }; // false: "Not this place"
+/** ORGANIZER ONLY, like all of PlanView. */
+export type PlanFriend = {
+  id: string; name: string;
+  cannot_come: boolean;
+  answer_changed: boolean; // a saved answer was changed or taken back
+  answers: PlaceAnswer[];  // also for places that aren't shown now. Empty, and cannot_come false: "no response"
+};
+
+// create_share_link
+export type ShareLinkRequest = PlanRequest & {
+  p_starts_at?: string; // ISO 8601 with time zone, at most 90 days ahead. Needed the first time. Leave it out to get the same link again
+  p_replace?: boolean;  // true: a new link, and the old one stops working
+};
+export type ShareLink = { token: string; starts_at: string; deletes_at: string };
+// set_attendance returns PlanView
+export type SetAttendanceRequest = PlanRequest & { p_friend_id: string; p_cannot_come: boolean };
+
+/** PUBLIC: SharedPlan is everything a friend's browser ever receives. ARCHITECTURE.md, "What a friend sees", before adding a field. */
+export type SharedStop = Pick<PublicPlace, "id" | "name" | "category" | "kind" | "municipality" | "price_pesos">;
+export type SharedPlan = {
+  status: "open" | "closed";
+  organizer_name: string;
+  starts_at: string;                       // ISO 8601. Show it in Philippine time
+  friends: { id: string; name: string }[]; // A to Z, without the organizer. Also those who can't come
+  outings: { stops: SharedStop[] }[];      // A to Z by the first stop, never the fair order. Stops in visiting order. [] when closed
+  final_stops: SharedStop[] | null;        // null: nothing is final
+};
+// get_shared_plan returns SharedPlan
+export type SharedPlanRequest = { p_token: string };
+// respond returns SharedPlan. One change for each request. What isn't sent stays as it was
+export type RespondRequest = SharedPlanRequest & { p_friend_id: string } & (
+  | { p_answer: "works" | "not_this" | "clear"; p_place_id: string }
+  | { p_answer: "cannot_come" | "can_come" }
+);
+// delete_friend_data returns nothing, also when the friend was already gone
+export type DeleteFriendDataRequest = SharedPlanRequest & { p_friend_id: string };
+
+export type ShareErrorCode = "friend_required" | "start_time_required" | "link_expired" | "invalid_answer"; // for the organizer
+export type FriendErrorCode = "link_expired" | "responses_closed" | "invalid_answer" | "rate_limited";      // for the friend's page
 
 /** What the slice 2 functions add to suggest_outings' errors. ARCHITECTURE.md says what the app does with each. */
 export type PlanErrorCode =
