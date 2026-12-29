@@ -106,14 +106,15 @@ const isSignedOut = (request: RequestState<unknown>) => request.status === 'fail
 
 /** The shared words say that everything entered is kept, but nothing is entered here. */
 function plansFailureText(error: ApiFailure): { title: string; body: string } {
-  const shared = failureText(error, "We couldn't get your saved plans");
+  const shared = failureText(error, WHAT_FAILED);
   switch (error.kind) {
     case 'offline':
       return { title: shared.title, body: CHECK_INTERNET };
     case 'unreachable':
     case 'timeout':
+      return { title: WHAT_FAILED, body: CHECK_INTERNET };
     case 'server':
-      return { title: "We couldn't get your saved plans", body: CHECK_INTERNET };
+      return { title: shared.title, body: 'They are still saved. Something went wrong on our side. Try again.' };
     case 'rate_limited':
       return { title: shared.title, body: 'They are still saved. Wait a few minutes, then try again.' };
     default:
@@ -121,6 +122,7 @@ function plansFailureText(error: ApiFailure): { title: string; body: string } {
   }
 }
 
+const WHAT_FAILED = "We couldn't get your saved plans";
 const CHECK_INTERNET = 'They are still saved. Check your internet, then try again.';
 
 /** `MessageScreen` has no place for the account icon, so it lies over the top right corner, level with Back. */

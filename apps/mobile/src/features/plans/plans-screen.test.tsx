@@ -217,7 +217,7 @@ test('offline, VoiceOver hears it, and trying again loads the list', async () =>
 
 test.each<[string, Reply, string, string]>([
   ['no connection', 'lost', FAILED, 'They are still saved. Check your internet, then try again.'],
-  ['a server error', { status: 500, body: {} }, FAILED, 'They are still saved. Check your internet, then try again.'],
+  ['a server error', { status: 500, body: {} }, FAILED, 'They are still saved. Something went wrong on our side. Try again.'],
   ['too many tries', { status: 429, body: {} }, 'Too many tries', 'They are still saved. Wait a few minutes, then try again.'],
 ])('explains %s without talking about a form', async (_case, failure, title, body) => {
   reply(failure);
@@ -225,6 +225,16 @@ test.each<[string, Reply, string, string]>([
 
   await header(title);
   expect(screen.getByText(body)).toBeOnTheScreen();
+});
+
+test('no answer in 10 seconds is about the internet too', async () => {
+  jest.useFakeTimers({ now: NOW });
+  neverAnswer();
+  await openPlans();
+  await act(async () => jest.advanceTimersByTime(10_000));
+
+  await header(FAILED);
+  expect(screen.getByText('They are still saved. Check your internet, then try again.')).toBeOnTheScreen();
 });
 
 const LOGGED_OUT = 'Log in again to open your saved plans. They are still saved.';
