@@ -142,6 +142,7 @@ All with React Native's `Animated`. No new package. A tap always works during an
 | Travel bars | Grow from the left on opening, 40 ms apart, longest first. Only the first time an outing is opened |
 | New friend | The face hops once (240 ms) and blinks |
 | Loading | The group's faces take turns to hop, one loop in 1200 ms |
+| Route lines | Fade in together, 150 ms. A change of picked friend is a 150 ms fade |
 | Map camera | 300 ms |
 | Everything else | No animation. Lists and typing never move for decoration |
 
@@ -320,9 +321,9 @@ From top to bottom:
 
 - **Square ink pins are outings, round white pins with an ink ring are stops.** Never mix them. An outing's pin marks its first stop.
 - **A person** is their face (22, or 30 in the bigger map) with their name beside it. It means "around here", not an address.
-- **Never draw a line** between stops, or between a person and a place. It would look like a route we don't have.
+- **Lines are real routes only.** See "Route lines".
 - A pin sits 20 above a small dot on the exact spot. If it would cover a face, a name, a button, the credit or the status bar, it moves to the nearest free side: below, then right, then left.
-- **Bigger map:** fills the screen, with Back and the smaller map button. From the results it shows all outings and names. From an opened outing it shows its stops and everyone's minutes, with the longest in ink. Both buttons and Android's back return to where it was, and the back swipe is off there.
+- **Bigger map:** fills the screen, with Back and the smaller map button. From the results it shows all outings and names. From an opened outing it shows its stops and everyone's minutes, with the picked person's in ink. Both buttons and Android's back return to where it was, and the back swipe is off there.
 
 **When pins are close:**
 1. Outings closer than 22 points share one pin with every number: "1, 3", or "1–3" for three or more in a row. It stands on the lowest number's spot. Stops do the same under 26 points.
@@ -332,6 +333,33 @@ From top to bottom:
 5. Work these out again after zooming.
 
 In central Cebu, "1–4" on one pin is normal in the small map. The cards tell them apart.
+
+### Route lines
+
+Hurveen approved these on 2026-12-29. Picture: [route-lines.html](route-lines.html). Draw them with the map library's `Polyline`, so no new package.
+
+| Line | Look |
+|---|---|
+| Picked friend, their area to stop 1 | 6 wide, `ink`, 2 white edge on each side. On top of the other friends' lines |
+| Every other friend | 2.5 wide, `inkMuted`, 1.5 white edge |
+| Between stops, shared by everyone | 5 wide, white, 2 `ink` edge. It matches the outlined part of the travel bars |
+| Ferry and walking parts of any line | The same line, dashed 10 on, 8 off. A ferry part has a small `ferry` icon in its middle |
+
+- **One picked friend at a time.** The longest traveller is picked first. Tap a face or its name (44 touch area) to pick someone else. Tapping the map changes nothing. Friends are told apart by the face at the start of the line, never by line colour. This holds for 10 people: nine thin lines and one thick one.
+
+| Map | Lines |
+|---|---|
+| Results, small or full | None. Up to 5 outings would tangle |
+| Opened outing, small | The longest traveller's line and the lines between stops. No picking here |
+| Opened outing, full | Everyone's lines, and picking |
+
+- **Opening it:** the whole small map is one button, with the bigger map icon as its sign and no words. The full map can be pinched and dragged. The small one can't, so the page still scrolls.
+- **Words:** the full map says "Minutes without traffic" once, above the credit. The small map says nothing, because the line under the bars does.
+- **Loading or missing:** show the pins at once. Lines fade in together (150 ms) when they arrive. A missing line stays missing, with no message.
+- **Never draw a straight line in place of a missing road.** It would look like a road.
+- Lines start at the middle of an area, never at a home. No lines on the friends' answer page.
+- Lines sit under all pins, faces and names. Fit the camera to the lines too.
+- If the routes come from a source other than OpenStreetMap, its credit goes in the same credit line.
 
 ## States
 
@@ -426,6 +454,7 @@ If a login stops working anywhere: "You're logged out", with "Log in", then back
 | Moved-down card | "2. Bounty Beach. More travel for the group: about 2 hours 1 minute more per person than place 1, on average. Longest trip, without traffic, about 3 hours 27 minutes, Cai." |
 | Opened outing | Focus starts on the minutes and their sentence. Closing returns focus to the card |
 | Bigger map button | "Show a bigger map" and "Back to the list" |
+| Route lines | Hidden. The bars say the same, so picking a friend on the map needs no VoiceOver action |
 | Unknown price | "Up to 300 pesos each, plus 1 price unknown." |
 | Ferry part | "Stop 2, Santiago Bay. 2 hours 45 minutes from stop 1, by ferry, without boarding or waiting." |
 | Travel bar | "Dea, 49 minutes in total, longest. 35 minutes to stop 1, then 14 minutes between stops." |
@@ -468,7 +497,7 @@ Works on any phone. It never shows areas, trip times, ferry marks, place numbers
 - The title names the organizer, who is asked for their name when saving the plan.
 - The page remembers this friend's own answers in this browser only. The database never sends anyone's answers back.
 - Each tap saves by itself. There is no Send button, so nobody forgets it.
-- **No map.** Each place shows its town.
+- **No map and no route lines.** Each place shows its town.
 - The page shows the start time.
 - Closed plan: the final place, or "This plan is closed". Expired: only "This link has expired".
 
@@ -508,7 +537,8 @@ One pull request per step. After each, the app still runs.
 | 9 | Save form, email, code, account | Wrong code, offline, delete with no answer |
 | 10 | Saved plans and one saved plan | Decline, undo, final, keep, delete, logged out |
 | 11 | Motion | Works with Reduce Motion on and off |
-| 12 | Largest text, small phone, VoiceOver, on a real iPhone | Every row in "Hard cases" |
+| 12 | Route lines | 1 and 10 people, 1 and 3 stops, a ferry part, one missing line, no lines at all |
+| 13 | Largest text, small phone, VoiceOver, on a real iPhone | Every row in "Hard cases" |
 
 Steps 9 and 10 need only steps 1 to 3, so they can run beside 4 to 8.
 
