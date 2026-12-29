@@ -1,0 +1,85 @@
+---
+// The friend's page. Its address is /r#<token>, and only the browser sees the token.
+// It has its own frame, because a link away from here would lose the answers that aren't saved yet.
+import '@fontsource/geologica/latin-ext-500.css';
+import '@fontsource/geologica/latin-500.css';
+import '@fontsource/geologica/latin-700.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../friend/friend.css';
+import shapes from '../../../../design/shapes.barkada.json';
+import Face from '../components/Face.astro';
+
+const backend = import.meta.env.PUBLIC_SUPABASE_URL;
+if (!backend) console.warn('PUBLIC_SUPABASE_URL is not set, so /r cannot open any plan.');
+
+/** Only AHA's own files and backend. Not in `astro dev`, which adds its own scripts. */
+const policy = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
+  "img-src 'self'",
+  `connect-src ${backend ? new URL(backend).origin : "'none'"}`,
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+const five = [0, 1, 2, 3, 4] as const;
+const three = [0, 1, 2] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Which places work for you? AHA</title>
+    <meta name="description" content="Help pick where the group goes. You don't need an account." />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+  </head>
+  <body>
+    <div id="friend">
+      <main class="loading">
+        <h1 tabindex="-1">Opening the plan</h1>
+        <noscript><style>.loading h1 { display: none; }</style><p>Turn on JavaScript to answer.</p></noscript>
+      </main>
+    </div>
+    <dialog aria-labelledby="question"></dialog>
+
+    <template id="standing"><div class="faces standing">{five.map((person) => <Face person={person} />)}</div></template>
+    <template id="hopping"><div class="faces hopping">{three.map((person) => <Face person={person} />)}</div></template>
+    <template id="sleeping">
+      <div class="faces">
+        {
+          three.map((person) => {
+            const { path, eyeY } = shapes.faces[person]!;
+            return (
+              <svg viewBox="0 0 80 80" fill="var(--color-ink)" aria-hidden="true">
+                <path d={path} />
+                <g fill="none" stroke="var(--color-lilac)" stroke-width="4" stroke-linecap="round">
+                  <path d={`M25 ${eyeY}q5 5 10 0M45 ${eyeY}q5 5 10 0`} />
+                </g>
+                <circle cx="40" cy={eyeY + 14} r="3.5" fill="var(--color-lilac)" />
+              </svg>
+            );
+          })
+        }
+      </div>
+    </template>
+    {
+      Object.entries(shapes.kinds).map(([kind, { svg }]) => (
+        <template id={kind}><svg class="kind" viewBox="0 0 80 80" aria-hidden="true" set:html={svg} /></template>
+      ))
+    }
+    <template id="yes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 5L19 7"></path></svg></template>
+    <template id="no"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></template>
+    <template id="privacy"><a class="tap" href="/privacy">Privacy</a></template>
+    <template id="credit"><a class="tap" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></template>
+
+    <script>
+      import '../friend/start.ts';
+    </script>
+  </body>
+</html>
