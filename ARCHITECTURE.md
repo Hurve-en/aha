@@ -39,6 +39,7 @@ data/travel-times.csv  place_id,area_id,minutes,needs_ferry
 data/place-travel-times.csv  from_place_id,to_place_id,minutes,needs_ferry (1B)
 tools/travel-times.ts  Reads data/*.json, asks OSRM, writes the CSV
 tools/make-seed.ts     Turns data/ into supabase/seed.sql, which is committed
+tools/route-lines.ts   Asks OSRM for the road lines, writes supabase/route-lines.sql, which is committed
 design/                Design system, tokens and screens
 ```
 
@@ -159,6 +160,28 @@ docker run -d --rm --name aha-osrm -p 127.0.0.1:5055:5000 -v "$PWD:/d:ro" ghcr.i
 
 These are the commands that ran, from bash. In zsh, `$OSRM` is not split into words. Stop `aha-osrm` afterwards.
 
+### Route lines
+
+`tools/route-lines.ts` asks the same OSRM for the road behind every saved time, and writes `supabase/route-lines.sql`. The map draws them for an opened outing.
+
+- **The same trip as the time.** It reuses the calculation in `travel-times.ts`, which also returns the legs it chose: road, ferry or walk. It stops if a time differs from the CSV files, if a road takes another time than its trip, or if a line is missing.
+- **Roads** come from `/route/v1/driving` with `exclude=ferry`. **Ferries and walks** hold only their two ends, because we don't know the way between them. The app draws them dashed.
+- **A line starts at the nearest road,** not exactly at the area's or place's point: 10 m away for half of the roads, under 48 m for 90%, and at most 703 m. The app leaves that gap open.
+- **Detail:** points within 20 m of the line are dropped, and 4 decimals are kept, so a line is off by about 28 m at most.
+- **Size:** 27,257 trips are 9.3 MB in `route-lines.sql` with their ids, and 1.3 MB when compressed, as Git stores it. It grows like the travel times do. Look at it again at 300 places.
+
+| Dropped within | 5 decimals | 4 decimals |
+|---|---|---|
+| 10 m | 15.6 MB | 10.2 MB |
+| **20 m** | 11.3 MB | **7.9 MB (chosen)** |
+| 30 m | 9.2 MB | 6.7 MB |
+| 50 m | 7.0 MB | 5.4 MB |
+
+`route_lines` takes the areas and the stops of one outing and returns only their lines. A leg without a line is null, never a guess. Its tables are apart from the travel times, so search reads nothing more than before.
+
+**Going online:** its migration, `20261228150000_route_lines.sql`, is dated between 1B's and slice 2's, so it can go online before slice 2 with a plain `supabase db push`. If slice 2 ever goes first, the push needs `--include-all`. A local database that already has slice 2 needs the same for `supabase migration up`. Load `seed.sql` first, then `route-lines.sql`, both with `supabase db query --file`. `supabase start` doesn't load the lines, also not locally: its seed loader needs 5 minutes for the 1.5 MB `seed.sql` **[Tested in GitHub's checks]**, and `db query` 2 seconds. Until the lines are loaded, `route_lines` answers null for every leg.
+
+
 ### Starting areas: 185
 
 - **50 cities and towns,** each as one area at its OpenStreetMap town point.
@@ -177,7 +200,7 @@ Why not every barangay? OpenStreetMap has usable boundaries for only 14 of the 5
 
 ### When a place is added
 
-Add it to `places.json`, start OSRM, run both tools, and commit the CSV and `seed.sql`. It takes seconds. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`. Refresh the map extract about twice a year.
+Add it to `places.json`, start OSRM, run `travel-times.ts`, `make-seed.ts` and `route-lines.ts`, and commit the CSV files, `seed.sql` and `route-lines.sql`. A new area works the same way. If a place closes, remove it from `places.json`; the seed then sets `is_active = false`, so old plans still open. Removed areas work the same way, and their travel times are kept. To load a new seed into a running local database, run `supabase db query --local --file supabase/seed.sql`, then the same with `supabase/route-lines.sql`. Refresh the map extract about twice a year.
 
 ## Categories
 
@@ -530,6 +553,7 @@ All calls are `POST /rest/v1/rpc/<name>`, or `supabase.rpc(name, args)`. A "trav
 | `GET /rest/v1/areas?select=id,name,municipality,island,lat,lon&order=name` | Lists areas | Anyone | 1 |
 | `list_categories` | Categories with at least 3 active places | Anyone | 1 |
 | `suggest_outings` | Up to 5 outings of 1 to 3 stops. Saves nothing | Anyone | 1B |
+| `route_lines` | The lines on the map for one opened outing | Anyone | After 1B |
 | `create_plan` | Saves a plan. Sending the same `p_id` twice gives one plan | Signed in | 2 |
 | `GET /rest/v1/plans?select=id,title,starts_at,final_place_id&order=created_at.desc` | Lists my plans | Owner | 2 |
 | `get_plan` | One plan | Owner | 2 |
@@ -605,6 +629,21 @@ export type SuggestOutingsResponse = {
   left_out_unknown_price: number; // places in the chosen categories without a price. 0 when there is no budget
   cheapest_pesos: number | null;  // only when the budget is too low for any outing: what the cheapest one costs
   blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
+};
+
+// route_lines, asked for when an outing is opened. The lists and the times work without it
+export type RouteLinesRequest = {
+  p_area_ids: string[];  // 1 to 10, as in the search
+  p_place_ids: string[]; // the outing's stops in order, 1 to 3
+};
+/** Only a road line may look like a route. A ferry or walk line goes straight from end to end: draw it dashed. */
+export type RoutePart = {
+  kind: "road" | "ferry" | "walk";
+  line: string;          // points as an encoded polyline with 4 decimals, not the usual 5. decodeLine in tools/route-lines.test.ts reads it
+};
+export type RouteLinesResponse = {
+  to_first_stop: (RoutePart[] | null)[]; // one per p_area_ids item, same order. null: no line is known, so draw nothing
+  between_stops: (RoutePart[] | null)[]; // from each stop to the next. [] with one stop
 };
 
 // create_plan returns PlanView
@@ -688,7 +727,8 @@ One limit we accept: if a friend drops out and the places change, someone could 
 
 The results screen shows a pin for each starting area and each place. Selecting an outing shows everyone's travel.
 
-- **Pins and times only.** Don't draw straight lines; they look like routes.
+- **Pins, times and calculated road lines.** A road line comes from `route_lines`, always labelled "without traffic". Never draw a straight line that looks like a road: a ferry or a walk is straight from end to end, so it is dashed. If a line is missing, draw nothing for that trip.
+- **A line starts at the area's point,** or the nearest road to it. Never at a person's location, which AHA doesn't know.
 - Friends from the same area share one pin with all their names.
 - Say on the map that friends are "shown by area", so nobody thinks a pin is an address.
 - **The list is the main result.** It loads first and holds every fact the map shows, including each person's minutes.
@@ -704,7 +744,6 @@ The results screen shows a pin for each starting area and each place. Selecting 
 - **Credit:** leave the map provider's logo and legal link visible. "© OpenStreetMap contributors" still appears with our place list, because the data comes from there.
 - **Slice 1 merges pins** for the same area and for areas closer than 22 points, and uses initials from 7 areas. See `design/DESIGN_SYSTEM.md`.
 - **Offline or no map tiles:** the [library's documentation](https://github.com/react-native-maps/react-native-maps/blob/master/docs/mapview.md) lists no tile error event, so the app can't detect this reliably. Pins may sit on a blank background, and the list still works. So slice 1 has no "map failed" screen.
-- **Real route lines later:** a simplified line averages 154 bytes, so 190 areas × 1,000 places adds about 30 MB **[Tested on 3,156 routes]**. Ferry legs would need drawing by hand. Not in the first version.
 
 ## Slice 1 before accounts exist
 
@@ -752,7 +791,7 @@ Enabled on every table. "Own" means `plans.organizer_id = (select auth.uid())`.
 | `private.rate_limits` | Nothing | Nothing |
 
 - Nobody writes to the plan tables directly, except for the update and delete above. All other changes go through functions.
-- `suggest_outings` and `list_categories` are `security definer` from 1B, because the tables they read are closed. They return only public facts.
+- `suggest_outings`, `list_categories` and `route_lines` are `security definer`, because the tables they read are closed. They return only public facts.
 - `create_plan`, `decline_places`, `finalize_plan`, `set_attendance`, `create_share_link`, `get_shared_plan`, `respond` and `delete_friend_data` are `security definer`. They skip Row Level Security, so each one checks the owner or token itself.
 - `get_plan` was planned without it, but it can no longer read `places` that way. In slice 2, make it `security definer` and check the owner inside it.
 - Every function sets `search_path = ''`. Revoke the default execute right, then [grant each function only to the roles that need it](https://supabase.com/docs/guides/database/functions).
