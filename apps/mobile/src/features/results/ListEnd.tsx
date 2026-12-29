@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Credit, Text } from '../../components';
-import { size, space } from '../../theme';
+import { Credit, Link, Text } from '../../components';
+import { space } from '../../theme';
 import { count } from './words';
 
 const MAX_RESULTS = 5;
@@ -10,21 +10,23 @@ type ListEndProps = {
   resultCount: number;
   stopCount: number;
   leftOut: number;
+  isForAnything?: boolean;
   /** Where there is no map to show it. */
   hasCredit: boolean;
-  onChangeFilters: () => void;
+  /** Left out for a saved plan, which can't be changed. */
+  onChangeChoice?: () => void;
 };
 
-/** Under the last row: why there are no more results, and what the price and times leave out. */
-export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeFilters }: ListEndProps) {
+/** Under the last card: why there are no more results, and what the price and times leave out. */
+export function ListEnd({ resultCount, stopCount, leftOut, isForAnything, hasCredit, onChangeChoice }: ListEndProps) {
   const isOneStop = stopCount === 1;
-  const eachQuickest = resultCount > 1 ? ', each with its quickest outing' : '';
+  const everyPlace = isForAnything ? "The fairest place of each kind." : "That's every place that fits.";
 
   return (
     <View style={styles.end}>
-      {resultCount < MAX_RESULTS ? (
+      {resultCount > 1 && resultCount < MAX_RESULTS ? (
         <Text variant="support" color="inkMuted">
-          {isOneStop ? "That's every place that fits." : `That's every starting place that fits${eachQuickest}.`}
+          {isOneStop ? everyPlace : 'Quickest outing from each starting place that fits.'}
         </Text>
       ) : null}
       {leftOut > 0 ? (
@@ -32,15 +34,11 @@ export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeFi
           <Text variant="support" color="inkMuted" style={styles.leftOutWords}>
             {count(leftOut, 'place', 'places')} left out, price unknown
           </Text>
-          <Pressable accessibilityRole="button" onPress={onChangeFilters} style={styles.link}>
-            <Text variant="support" weight="bold" color="green" style={styles.linkText}>
-              Change filters
-            </Text>
-          </Pressable>
+          {onChangeChoice ? <Link label="Change what to do" onPress={onChangeChoice} /> : null}
         </View>
       ) : null}
       <Text variant="support" color="inkMuted">
-        {`Fares and ferries aren't in the price.${isOneStop ? '' : " The trip home isn't counted."}`}
+        {isOneStop ? 'Fares and ferries not included.' : "Fares, ferries and the trip home aren't counted."}
       </Text>
       {hasCredit ? <Credit /> : null}
     </View>
@@ -48,9 +46,7 @@ export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeFi
 }
 
 const styles = StyleSheet.create({
-  end: { gap: space.xs, paddingHorizontal: space.lg, paddingVertical: space.md },
+  end: { gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.sm },
   leftOut: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.md },
   leftOutWords: { flexShrink: 1 },
-  link: { minHeight: size.minTouch, justifyContent: 'center' },
-  linkText: { textDecorationLine: 'underline' },
 });

@@ -14,10 +14,10 @@ import {
 } from '../../fixtures';
 import { matchPeople } from '../../outing';
 import type { PlanState } from '../../plan';
-import { choiceWords, resultsTitle, rowWords, whyFairest } from './words';
+import { choiceWords, resultsTitle, cardWords, whyFairest } from './words';
 
 const wordsOf = ({ outings, origins }: SuggestOutingsResponse, index: number, { travellers }: PlanState = samplePlan) =>
-  rowWords(outings, index, matchPeople(travellers, origins));
+  cardWords(outings, index, matchPeople(travellers, origins));
 
 /** Outings with these longest and group times, and nothing else changed. */
 const timed = (...times: [longest: number, group: number][]): Outing[] =>
@@ -52,10 +52,14 @@ test.each([
   ['a full tie', timed([40, 90], [40, 90], [46, 99]), '1 and 2 are equally fair.'],
   ['all within 5 minutes', timed([40, 90], [43, 80], [45, 99]), ALL_FAIR],
   ['the last 6 minutes longer', timed([40, 90], [43, 80], [46, 99]), 'Fairest means the longest trip is the shortest.'],
-  ['1 place', fivePlaces.outings.slice(0, 1), "Only 1 place fits, so there's nothing to compare."],
-  ['1 outing', oneOuting.outings, 'Only 1 starting place fits, so we show its quickest outing.'],
+  ['1 place', fivePlaces.outings.slice(0, 1), 'Nothing to compare it with.'],
+  ['1 outing', oneOuting.outings, 'The quickest outing that fits.'],
 ])('says why number 1 is first: %s', (_case, outings, why) => {
   expect(whyFairest(outings)).toBe(why);
+});
+
+test('after a decline, the only outing left is not called the quickest', () => {
+  expect(whyFairest(oneOuting.outings, true)).toBe("Fairest of what's left.");
 });
 
 test('says why number 1 is first when only the organizer goes', () => {
@@ -74,7 +78,7 @@ test.each([
   expect(choiceWords([...stops], pricePesos)).toBe(words);
 });
 
-test('a row moved down keeps "Fairest" on number 1, however close the longest trips are', () => {
+test('a card moved down keeps "Fairest" on number 1, however close the longest trips are', () => {
   const [first, second] = timed([40, 100], [38, 220]);
   if (!first || !second) throw new Error('The sample outings are missing');
 
@@ -87,18 +91,18 @@ test.each([
   ['much farther', fivePlaces, 3, '+20 min', 'Much farther'],
   ['about the same', { ...tiedOutings, outings: timed([40, 90], [44, 95], [46, 99]) }, 1, 'About the same', null],
   ['all about the same, said once above the list', twoOutings, 1, null, null],
-])('compares a row with number 1: %s', (_case, answer, index, difference, farTag) => {
+])('compares a card with number 1: %s', (_case, answer, index, difference, farTag) => {
   expect(wordsOf(answer, index)).toMatchObject({ difference, farTag });
 });
 
-test('a row that was moved down says the extra travel, and never a minus or "same"', () => {
+test('a card that was moved down says the extra travel, and never a minus or "same"', () => {
   expect(wordsOf(farFriendOutings, 1, farFriendPlan)).toMatchObject({
     difference: 'avg +2h 01m',
     farTag: 'More in total, ferry',
   });
 });
 
-test('a row that was moved down for little extra travel shows only the tag', () => {
+test('a card that was moved down for little extra travel shows only the tag', () => {
   const [first, second] = timed([40, 100], [38, 140]);
   if (!first || !second) throw new Error('The sample outings are missing');
   const answer = { ...tiedOutings, outings: [first, { ...second, moved_down: true }] };
@@ -137,11 +141,11 @@ test.each([
     0,
     '1. Stop 1, Port Coffee. Stop 2, Island Bay. Longest travel, without traffic, about 3 hours 37 minutes, Ana. Needs a ferry. Up to 1,350 pesos each, plus the ferry fare.',
   ],
-])('VoiceOver reads a row as one sentence: %s', (_case, answer, index, spoken) => {
+])('VoiceOver reads a card as one sentence: %s', (_case, answer, index, spoken) => {
   expect(wordsOf(answer, index)?.spoken).toBe(spoken);
 });
 
-test('VoiceOver hears first why a row was moved down', () => {
+test('VoiceOver hears first why a card was moved down', () => {
   expect(wordsOf(farFriendOutings, 1, farFriendPlan)?.spoken).toBe(
     '2. Other Island Beach. More travel for the group: about 2 hours 1 minute more per person than place 1, on average. Longest trip, without traffic, about 3 hours 27 minutes, Cai. Needs a ferry. Up to 160 pesos each, plus the ferry fare. Banana.',
   );

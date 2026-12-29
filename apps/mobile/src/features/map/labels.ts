@@ -1,43 +1,45 @@
 import type { Outing } from '@aha/api';
 
-import { tripTime } from '../../components';
+import { shortTime } from '../../components';
 import type { Person } from '../../outing';
 import { map } from '../../theme';
 import { toNorthing, type Spot } from './camera';
 
-export type PersonLabel = Spot & { key: string; who: string; time: string | null; isLongest: boolean };
+export type PersonLabel = Spot & {
+  key: string;
+  /** Whose face stands for everyone at this spot, and who a tap picks: the first of them in the plan. */
+  face: number;
+  who: string;
+  time: string | null;
+  isPicked: boolean;
+};
 
-type Member = Person & { initials: string; minutes: number | null; isLongest: boolean };
+type Member = Person & { initials: string; minutes: number | null; isPicked: boolean };
 /** People who share a label. `areas` has one spot for each different area. */
 type Group = { key: string; members: Member[]; areas: Spot[] };
 
 /** About what fits beside a time without being cut. */
 const MAX_NAMES_LENGTH = 18;
 
-/** The labels to draw at a zoom. Total travel appears when an outing is chosen. */
-export function personLabels(people: Person[], chosen: Outing | null, pointsPerDegree: number): PersonLabel[] {
+/** The labels to draw at a zoom. Total travel appears when an outing is open. `picked` is a place in the plan. */
+export function personLabels(people: Person[], opened: Outing | null, pointsPerDegree: number, picked: number | null): PersonLabel[] {
   const initials = initialsOf(people.map(({ name }) => name));
   const members = people.map((person, index): Member => {
-    const minutes = chosen?.trips[index]?.total_minutes ?? null;
-    return {
-      ...person,
-      initials: initials[index] ?? '',
-      minutes,
-      isLongest: minutes !== null && minutes === chosen?.longest_total_minutes,
-    };
+    const minutes = opened?.trips[index]?.total_minutes ?? null;
+    return { ...person, initials: initials[index] ?? '', minutes, isPicked: person.position === picked };
   });
   const groups = groupByArea(members);
   const isShort = groups.length >= map.initialsFromAreas;
-  const minDistance = (chosen ? map.mergeDistanceChosen : map.mergeDistance) / pointsPerDegree;
+  const minDistance = (opened ? map.mergeDistanceStops : map.mergeDistance) / pointsPerDegree;
 
   return mergeClose(groups, minDistance).map((group) => {
-    const isLongest = hasLongest(group);
     return {
       key: group.key,
+      face: Math.min(...group.members.map(({ position }) => position)),
       ...middleOf(group),
       who: whoWords(group, isShort),
-      time: isShort && !isLongest ? null : timeWords(group),
-      isLongest,
+      time: timeWords(group),
+      isPicked: hasPicked(group),
     };
   });
 }
@@ -53,9 +55,9 @@ function groupByArea(members: Member[]): Group[] {
   return [...groups.values()];
 }
 
-/** Joins the closest two groups until none are too close. The longest trip always stays alone. */
+/** Joins the closest two groups until none are too close. The picked person always stays apart. */
 function mergeClose(groups: Group[], minDistance: number): Group[] {
-  const canMerge = groups.filter((group) => !hasLongest(group));
+  const canMerge = groups.filter((group) => !hasPicked(group));
   const [closest] = canMerge
     .flatMap((a, index) => canMerge.slice(index + 1).map((b) => ({ a, b, distance: distanceBetween(a, b) })))
     .sort((one, other) => one.distance - other.distance);
@@ -69,7 +71,7 @@ function mergeClose(groups: Group[], minDistance: number): Group[] {
   );
 }
 
-const hasLongest = ({ members }: Group) => members.some(({ isLongest }) => isLongest);
+const hasPicked = ({ members }: Group) => members.some(({ isPicked }) => isPicked);
 
 function distanceBetween(a: Group, b: Group): number {
   const [from, to] = [middleOf(a), middleOf(b)];
@@ -82,18 +84,18 @@ function middleOf({ areas }: Group): Spot {
 }
 
 function whoWords({ members, areas }: Group, isShort: boolean): string {
-  const names = members.map(({ name, initials }) => (isShort ? initials : name)).join(' + ');
+  const names = members.map(({ name, initials, isOrganizer }) => (isShort && !isOrganizer ? initials : name)).join(' + ');
   const canName = members.length === 1 || (areas.length === 1 && names.length <= MAX_NAMES_LENGTH);
   return canName ? names : `${members.length} people`;
 }
 
-/** "35 min", or "up to 35 min" for several trips. Null when any trip is unknown, so no time is ever wrong. */
+/** "35", or "up to 35" for several trips. Null when any trip is unknown, so no time is ever wrong. */
 function timeWords({ members, areas }: Group): string | null {
   const minutes = members.flatMap((member) => member.minutes ?? []);
   if (minutes.length < members.length) return null;
   const longest = Math.max(...minutes);
   const isOneTime = areas.length === 1 && minutes.every((value) => value === longest);
-  return isOneTime ? tripTime(longest) : `up to ${tripTime(longest)}`;
+  return isOneTime ? shortTime(longest) : `up to ${shortTime(longest)}`;
 }
 
 /** One letter each, or two when someone with another name has the same first letter. */

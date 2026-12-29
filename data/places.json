@@ -39,7 +39,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 460,
-    "price_note": "1/8 kg lechon ₱390 and rice ₱70, before a service charge. Sharing 3/4 kg among four is about ₱335 each. Menu is from November 2024.",
+    "price_note": "1/8 kg lechon ₱390, rice ₱70, before service charge. 2024 menu.",
     "price_checked_on": "2024-11-21",
     "osm_id": "way/1457059666",
     "sources": [
@@ -68,7 +68,7 @@
     "island": null,
     "price_level": 3,
     "price_pesos": 636,
-    "price_note": "Most mains ₱395-₱525 and rice ₱75 a cup, plus 6% service charge, so up to ₱636.",
+    "price_note": "Most mains ₱395-₱525 plus rice ₱75 and 6% service charge.",
     "price_checked_on": "2026-11-16",
     "osm_id": null,
     "sources": [
@@ -97,7 +97,7 @@
     "island": null,
     "price_level": 4,
     "price_pesos": 3481,
-    "price_note": "Beef steaks ₱980-₱3,250 and garlic rice ₱65, plus 5% service charge, so up to about ₱3,481.",
+    "price_note": "Steaks ₱980-₱3,250 plus garlic rice ₱65 and 5% service charge.",
     "price_checked_on": "2026-09-30",
     "osm_id": "node/5140135864",
     "sources": [
@@ -127,7 +127,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "No peso prices found for this branch.",
+    "price_note": "No prices found for this branch.",
     "price_checked_on": null,
     "osm_id": "node/11404350569",
     "sources": [
@@ -156,7 +156,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 225,
-    "price_note": "A quarter kilo of lechon was ₱225 in July at ₱900 a kilo, and ₱125 in September at ₱500. December can be higher. Rice is extra.",
+    "price_note": "₱225: quarter kilo of lechon. Rice extra. December can cost more.",
     "price_checked_on": "2026-07-21",
     "osm_id": null,
     "sources": [
@@ -184,7 +184,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 180,
-    "price_note": "Lechon value meal with two puso and a soft drink ₱180; a quarter kilo alone is ₱265.",
+    "price_note": "₱180: lechon meal with two puso and a soft drink.",
     "price_checked_on": "2026-10-30",
     "osm_id": "node/14108924801",
     "sources": [
@@ -212,7 +212,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 250,
-    "price_note": "Chicken leg ₱160, garlic rice ₱50 and a soft drink ₱40, about ₱250.",
+    "price_note": "Chicken leg ₱160, garlic rice ₱50, soft drink ₱40.",
     "price_checked_on": "2026-10-31",
     "osm_id": null,
     "sources": [
@@ -241,7 +241,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 390,
-    "price_note": "Ribchero ₱390; a shared meal is also about ₱390 each. Rice and drinks are extra.",
+    "price_note": "Ribchero ₱390. Rice and drinks extra.",
     "price_checked_on": "2026-10-30",
     "osm_id": "node/2844212528",
     "sources": [
@@ -271,7 +271,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 120,
-    "price_note": "Linarang fish stew ₱120 a bowl in early 2026; rice is extra. Morning to early afternoon only.",
+    "price_note": "Fish stew ₱120. Rice extra. Morning to early afternoon only.",
     "price_checked_on": "2026-01-01",
     "osm_id": null,
     "sources": [
@@ -301,7 +301,7 @@
     "island": null,
     "price_level": 3,
     "price_pesos": 500,
-    "price_note": "About ₱200-₱500 for a meal with a drink. Opens at 4 PM.",
+    "price_note": "Meal with a drink about ₱200-₱500. Opens at 4 PM.",
     "price_checked_on": "2026-10-01",
     "osm_id": null,
     "sources": [
@@ -327,10 +327,10 @@
     "lon": 123.9501966,
     "municipality": "Mandaue City",
     "island": null,
-    "price_level": null,
-    "price_pesos": null,
-    "price_note": "No price found from the last few years.",
-    "price_checked_on": null,
+    "price_level": 4,
+    "price_pesos": 1144,
+    "price_note": "Pork chop ₱920 plus rice ₱120 and 10% service charge.",
+    "price_checked_on": "2026-10-01",
     "osm_id": "node/6361726485",
     "sources": [
       {
@@ -340,6 +340,10 @@
       {
         "url": "https://www.sunstar.com.ph/cebu/the-many-flavors-of-cebu-in-the-michelin-guide-2027",
         "supports": "Named in the 2027 Michelin selection, reported 2026-10-30"
+      },
+      {
+        "url": "https://oysterbayseafoodrestaurant.ph/wp-content/uploads/2026/10/Oysterbay_Menu_Oct_2026.pdf",
+        "supports": "Official menu with prices and service charge, October 2026"
       }
     ]
   },
@@ -382,7 +386,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "No recent price. A February 2024 blog paid ₱100 for goat kaldereta.",
+    "price_note": "No recent price. Goat kaldereta was ₱100 in February 2024.",
     "price_checked_on": null,
     "osm_id": null,
     "sources": [
@@ -411,7 +415,7 @@
     "island": "Mactan",
     "price_level": null,
     "price_pesos": null,
-    "price_note": "No peso prices found.",
+    "price_note": "No prices found.",
     "price_checked_on": null,
     "osm_id": null,
     "sources": [
@@ -439,15 +443,15 @@
     "lon": 123.7608645,
     "municipality": "Naga City",
     "island": null,
-    "price_level": null,
-    "price_pesos": null,
-    "price_note": "No recent price for this branch. Crispy pata was ₱560-₱760 in January 2024.",
-    "price_checked_on": null,
+    "price_level": 2,
+    "price_pesos": 445,
+    "price_note": "Kare-kare ₱445 on delivery, rice extra. Usually cheaper eating there.",
+    "price_checked_on": "2026-10-01",
     "osm_id": "node/11468819021",
     "sources": [
       {
         "url": "https://suroy.ph/savor-the-flavor-and-views-at-parola-seaview-restaurant/",
-        "supports": "Branch trading with delivery reviews into October 2026"
+        "supports": "Branch trading with delivery reviews into October 2026; delivery prices, October 2026"
       }
     ]
   },
@@ -467,7 +471,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 285,
-    "price_note": "Regular burgers and chicken meals ₱135-₱285. Double burgers cost up to ₱485.",
+    "price_note": "Burgers and chicken meals ₱135-₱285. Double burgers up to ₱485.",
     "price_checked_on": "2026-12-10",
     "osm_id": null,
     "sources": [
@@ -493,7 +497,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 345,
-    "price_note": "Solo cansi (beef soup) ₱295 plus rice ₱40 and 3% service charge. Batchoy is ₱160.",
+    "price_note": "Beef soup ₱295 plus rice ₱40 and 3% service charge.",
     "price_checked_on": "2026-12-23",
     "osm_id": "node/10948535344",
     "sources": [
@@ -516,10 +520,10 @@
     "lon": 123.9024,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
-    "price_pesos": 489,
-    "price_note": "Quarter kilo of lechon ₱449 plus rice ₱40, from December 2025. The menu changed in April 2026, so expect a little more.",
-    "price_checked_on": "2025-12-01",
+    "price_level": 3,
+    "price_pesos": 539,
+    "price_note": "Lechon ₱499, rice ₱40. 2025 prices; menu changed April 2026.",
+    "price_checked_on": "2025-12-18",
     "osm_id": "node/4544816496",
     "sources": [
       {
@@ -545,7 +549,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 100,
-    "price_note": "Rice meals ₱100 at the Pamies Lechon stall. Opening days are not published.",
+    "price_note": "Rice meals ₱100 at one stall. Opening days not published.",
     "price_checked_on": "2026-10-29",
     "osm_id": null,
     "sources": [
@@ -576,7 +580,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 360,
-    "price_note": "₱60 per 100 g, from ₱180 for 300 g to ₱360 for 600 g. Price is from 2024.",
+    "price_note": "₱180 for 300 g, ₱360 for 600 g. 2024 price.",
     "price_checked_on": "2024-11-01",
     "osm_id": null,
     "sources": [
@@ -601,7 +605,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 349,
-    "price_note": "Lunch set with soup and a drink, 11 AM to 2 PM. Other mains start higher. Price is from October 2024.",
+    "price_note": "₱349: lunch set, 11 AM-2 PM. Other mains cost more. 2024 price.",
     "price_checked_on": "2024-10-01",
     "osm_id": "node/13988653560",
     "sources": [
@@ -626,7 +630,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 245,
-    "price_note": "Dishes ₱180-₱245 on its delivery listing.",
+    "price_note": "Dishes ₱180-₱245 on the delivery menu.",
     "price_checked_on": "2026-10-01",
     "osm_id": null,
     "sources": [
@@ -700,14 +704,18 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 3,
-    "price_pesos": 600,
-    "price_note": "Dishes ₱250-₱600.",
-    "price_checked_on": "2026-04-10",
+    "price_pesos": 865,
+    "price_note": "Dishes ₱395-₱865, rice extra. Another source says ₱250-₱600.",
+    "price_checked_on": "2026-02-18",
     "osm_id": "node/13270037991",
     "sources": [
       {
         "url": "https://sugbo.ph/2026/underrated-restaurants-around-cebu/",
-        "supports": "Price range and hours, 2026-04-10"
+        "supports": "Hours, and dishes at ₱250-₱600, 2026-04-10"
+      },
+      {
+        "url": "https://primer.com.ph/food/location/philippines/cebu/abaseria/",
+        "supports": "Dish prices up to ₱865 and hours, 2026-02-18"
       }
     ]
   },
@@ -715,6 +723,7 @@
     "id": "jans-tuslob-buwa-puso-village",
     "name": "Jan's Tuslob Buwa",
     "category": "restaurant",
+    "is_active": false,
     "tags": [
       "filipino",
       "street-food",
@@ -727,7 +736,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 200,
-    "price_note": "Unlimited tuslob buwa for one person.",
+    "price_note": "₱200: unlimited tuslob buwa for one person.",
     "price_checked_on": "2026-08-14",
     "osm_id": null,
     "sources": [
@@ -752,7 +761,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 390,
-    "price_note": "100 g steak sets and rice dishes ₱225-₱390 with rice and soup. Larger steaks cost up to ₱780. Prices are from November 2024.",
+    "price_note": "Sets with rice ₱225-₱390, larger steaks to ₱780. 2024 prices.",
     "price_checked_on": "2024-11-23",
     "osm_id": null,
     "sources": [
@@ -766,6 +775,7 @@
     "id": "wu-yang-banilad",
     "name": "Wu Yang",
     "category": "restaurant",
+    "is_active": false,
     "tags": [
       "chinese",
       "noodles",
@@ -777,7 +787,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 368,
-    "price_note": "Noodle and rice dishes ₱180-₱350 plus 5% service charge. Congee is ₱125. Prices are from December 2024.",
+    "price_note": "Noodles or rice ₱180-₱350 plus 5% service charge. 2024 prices.",
     "price_checked_on": "2024-12-08",
     "osm_id": "node/13992813248",
     "sources": [
@@ -791,6 +801,7 @@
     "id": "new-found-burger",
     "name": "New Found Burger",
     "category": "restaurant",
+    "is_active": false,
     "tags": [
       "burgers",
       "budget"
@@ -825,15 +836,15 @@
     "lon": 123.8954058,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
-    "price_pesos": 395,
-    "price_note": "Big Breakfast Combo ₱395. Rice bowls are ₱255.",
-    "price_checked_on": "2026-10-01",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "No dated price found for this branch.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
         "url": "https://suroy.ph/cooee-cebu/",
-        "supports": "Raintree branch hours and menu; prices compared with October 2026 delivery listings"
+        "supports": "Raintree branch hours, checked 2026-10-29. Its October 2026 prices are for the Talisay branch"
       }
     ]
   },
@@ -851,14 +862,14 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 2,
-    "price_pesos": 450,
-    "price_note": "Burgers ₱275-₱450, no service charge. Sets with a side and iced tea ₱429-₱513.",
-    "price_checked_on": "2026-10-29",
+    "price_pesos": 480,
+    "price_note": "Burgers ₱275-₱480, service charge included. Sets up to ₱513.",
+    "price_checked_on": "2026-08-21",
     "osm_id": null,
     "sources": [
       {
         "url": "https://suroy.ph/8cuts-burgers-sm-city-cebu/",
-        "supports": "Prices and operation, checked 2026-10-29"
+        "supports": "Price board photographed in August 2026; operation checked 2026-10-29"
       }
     ]
   },
@@ -879,7 +890,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 150,
-    "price_note": "One serving of xiao long bao ₱85-₱150, a light meal. Price is from March 2025.",
+    "price_note": "One light serving of dumplings ₱85-₱150. March 2025 price.",
     "price_checked_on": "2025-03-29",
     "osm_id": null,
     "sources": [
@@ -904,7 +915,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 340,
-    "price_note": "Quarter kilo of lechon. Rice costs extra.",
+    "price_note": "₱340: quarter kilo of lechon. Rice extra.",
     "price_checked_on": "2026-10-01",
     "osm_id": "node/4682924293",
     "sources": [
@@ -935,7 +946,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 205,
-    "price_note": "Chicken with unlimited rice ₱139-₱205, or ₱99 with one rice. National price list.",
+    "price_note": "Chicken with unlimited rice ₱139-₱205, one rice ₱99. National prices.",
     "price_checked_on": "2026-08-22",
     "osm_id": null,
     "sources": [
@@ -964,7 +975,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 185,
-    "price_note": "Super Meal with chicken, spaghetti and a burger. National price.",
+    "price_note": "₱185: chicken, spaghetti and burger meal. National price.",
     "price_checked_on": "2026-03-17",
     "osm_id": "node/2126287223",
     "sources": [
@@ -995,7 +1006,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 239,
-    "price_note": "Pasta and chicken combos ₱167-₱239. National price list.",
+    "price_note": "Pasta and chicken combos ₱167-₱239. National prices.",
     "price_checked_on": "2026-09-19",
     "osm_id": "node/1683229465",
     "sources": [
@@ -1013,6 +1024,7 @@
     "id": "siomai-sa-tisa",
     "name": "Siomai sa Tisa",
     "category": "restaurant",
+    "is_active": false,
     "tags": [
       "filipino",
       "street-food",
@@ -1025,7 +1037,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 50,
-    "price_note": "Siomai with rice and a drink ₱50. Price is from March 2025.",
+    "price_note": "₱50: siomai with rice and a drink. March 2025 price.",
     "price_checked_on": "2025-03-07",
     "osm_id": "node/5215580526",
     "sources": [
@@ -1036,10 +1048,6 @@
       {
         "url": "https://sugbo.ph/2026/sugbo-ph-founders-top-picks/",
         "supports": "Recommended as a current pick, 2026-10-07"
-      },
-      {
-        "url": "https://wanderlog.com/place/details/1138055/x",
-        "supports": "Visitor reports up to November 2026 for a siomai stall on the same street"
       }
     ]
   },
@@ -1059,7 +1067,7 @@
     "island": "Mactan",
     "price_level": 1,
     "price_pesos": 100,
-    "price_note": "Lumpia ₱25 each, and a filling meal about ₱100. Price is from May 2025.",
+    "price_note": "Lumpia ₱25 each, filling meal about ₱100. May 2025 price.",
     "price_checked_on": "2025-05-15",
     "osm_id": "way/1378389101",
     "sources": [
@@ -1087,7 +1095,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 300,
-    "price_note": "Filter coffee ₱180-₱300. Food is extra.",
+    "price_note": "Filter coffee ₱180-₱300. Food extra.",
     "price_checked_on": "2026-08-17",
     "osm_id": null,
     "sources": [
@@ -1105,6 +1113,7 @@
     "id": "punched-coffee",
     "name": "Punched Coffee",
     "category": "cafe",
+    "is_active": false,
     "tags": [
       "coffee",
       "brunch"
@@ -1115,7 +1124,7 @@
     "island": null,
     "price_level": 4,
     "price_pesos": 1012,
-    "price_note": "Coffee ₱150-₱220 and brunch ₱350-₱720, plus 10% service charge on food, so up to ₱1,012 for both. Menu is from April 2025.",
+    "price_note": "Coffee ₱150-₱220, food ₱350-₱720 plus 10% service charge. 2025 menu.",
     "price_checked_on": "2025-04-10",
     "osm_id": "node/13358477202",
     "sources": [
@@ -1166,9 +1175,9 @@
     "lon": 123.9076427,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
-    "price_pesos": 480,
-    "price_note": "Matcha latte ₱270-₱480.",
+    "price_level": 4,
+    "price_pesos": 1270,
+    "price_note": "Matcha latte ₱270-₱480 plus a dish ₱320-₱790.",
     "price_checked_on": "2026-01-13",
     "osm_id": null,
     "sources": [
@@ -1196,7 +1205,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 280,
-    "price_note": "Matcha latte ₱250 hot, ₱280 iced. Menu is from December 2024.",
+    "price_note": "Matcha latte ₱250 hot, ₱280 iced. December 2024 menu.",
     "price_checked_on": "2024-12-01",
     "osm_id": "node/13190726409",
     "sources": [
@@ -1227,14 +1236,18 @@
     "municipality": "Moalboal",
     "island": null,
     "price_level": 3,
-    "price_pesos": 650,
-    "price_note": "Rice meals ₱380-₱450 and coffee ₱200, so up to ₱650.",
-    "price_checked_on": "2026-12-27",
+    "price_pesos": 720,
+    "price_note": "Meal up to ₱490 plus coffee up to ₱230.",
+    "price_checked_on": "2026-12-28",
     "osm_id": "node/12656535293",
     "sources": [
       {
         "url": "https://kyro.cafe/moalboal/cafe",
         "supports": "Official branch page with prices, hours and location, seen 2026-12-27"
+      },
+      {
+        "url": "https://kyro.cafe/moalboal/cafe/menu",
+        "supports": "Official menu with prices, last changed 2026-12-28"
       }
     ]
   },
@@ -1253,7 +1266,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "No peso prices found.",
+    "price_note": "No prices found.",
     "price_checked_on": null,
     "osm_id": "way/1093720009",
     "sources": [
@@ -1280,9 +1293,9 @@
     "lon": 123.8932,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 2,
-    "price_pesos": 490,
-    "price_note": "Breakfast plates mostly ₱275-₱335 plus a drink up to ₱155.",
+    "price_level": 4,
+    "price_pesos": 1000,
+    "price_note": "Breakfast ₱275-₱490, mains up to ₱750, coffee up to ₱250.",
     "price_checked_on": "2026-10-01",
     "osm_id": null,
     "sources": [
@@ -1306,8 +1319,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 3,
-    "price_pesos": 564,
-    "price_note": "Plates ₱359-₱369 plus coffee ₱140-₱195. Pastry and coffee is about ₱290.",
+    "price_pesos": 699,
+    "price_note": "Plate ₱359-₱499 plus coffee ₱140-₱200. Smoothie ₱220.",
     "price_checked_on": "2026-11-30",
     "osm_id": null,
     "sources": [
@@ -1331,8 +1344,8 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 3,
-    "price_pesos": 670,
-    "price_note": "Plates ₱330-₱520 plus coffee up to ₱150.",
+    "price_pesos": 710,
+    "price_note": "Plate ₱330-₱520 plus coffee ₱150-₱190. Smoothies up to ₱450.",
     "price_checked_on": "2026-08-21",
     "osm_id": "node/10708215005",
     "sources": [
@@ -1358,7 +1371,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 480,
-    "price_note": "Cake slice up to ₱280 plus a latte up to ₱200. Open 24 hours.",
+    "price_note": "Cake slice up to ₱280 plus latte up to ₱200.",
     "price_checked_on": "2026-11-13",
     "osm_id": "node/13108132635",
     "sources": [
@@ -1383,7 +1396,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 200,
-    "price_note": "Tall drinks ₱125-₱200. National delivery price list, so the store may charge less.",
+    "price_note": "Tall drinks ₱125-₱200. Delivery prices; the store may charge less.",
     "price_checked_on": "2026-11-09",
     "osm_id": null,
     "sources": [
@@ -1401,6 +1414,7 @@
     "id": "pickup-coffee-ayala",
     "name": "PickUp Coffee Ayala Center",
     "category": "cafe",
+    "is_active": false,
     "tags": [
       "coffee",
       "budget"
@@ -1410,9 +1424,9 @@
     "municipality": "Cebu City",
     "island": null,
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Americano ₱50, other drinks up to ₱155. Undated chain menu.",
+    "price_checked_on": null,
     "osm_id": "node/10779107049",
     "sources": [
       {
@@ -1421,7 +1435,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       }
     ]
   },
@@ -1497,9 +1511,9 @@
     "municipality": "Talisay City",
     "island": null,
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Americano ₱50, other drinks up to ₱155. Undated chain menu.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
@@ -1508,7 +1522,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1530,9 +1544,9 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Americano ₱50, other drinks up to ₱155. Undated chain menu.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
@@ -1541,7 +1555,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1563,9 +1577,9 @@
     "municipality": "Mandaue City",
     "island": null,
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Americano ₱50, other drinks up to ₱155. Undated chain menu.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
@@ -1574,7 +1588,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1596,9 +1610,9 @@
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Americano ₱50, other drinks up to ₱155. Undated chain menu.",
+    "price_checked_on": null,
     "osm_id": "node/12333578197",
     "sources": [
       {
@@ -1607,7 +1621,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1629,9 +1643,9 @@
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
     "price_level": 1,
-    "price_pesos": 99,
-    "price_note": "Regular drinks ₱50-₱99. Special drinks cost up to ₱155.",
-    "price_checked_on": "2026-10-28",
+    "price_pesos": 155,
+    "price_note": "Americano ₱50, other drinks up to ₱155. Undated chain menu.",
+    "price_checked_on": null,
     "osm_id": null,
     "sources": [
       {
@@ -1640,7 +1654,7 @@
       },
       {
         "url": "https://www.pickup-coffee.com/menu",
-        "supports": "Official menu with prices"
+        "supports": "Official menu with prices, no date"
       },
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
@@ -1664,13 +1678,13 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 109,
-    "price_note": "Drinks sold only here were ₱99-₱109 in June 2025. Regular drinks are ₱50-₱99.",
+    "price_note": "Its own drinks ₱99-₱109 (June 2025). Others up to ₱155.",
     "price_checked_on": "2025-06-27",
     "osm_id": null,
     "sources": [
       {
         "url": "https://keeta.ph/pickup-prime-pours-its-first-cup-in-cebu-and-its-worth-the-hype/",
-        "supports": "Prices and seating, 2025-06-27"
+        "supports": "Prices of the drinks sold only here, and seating, 2025-06-27"
       },
       {
         "url": "https://suroy.ph/pickup-coffee-cebu/",
@@ -1679,6 +1693,10 @@
       {
         "url": "https://www.pickup-coffee.com/pickup-store-locations",
         "supports": "Official store list, April 2026: SM Seaside"
+      },
+      {
+        "url": "https://www.pickup-coffee.com/menu",
+        "supports": "Official menu with prices, no date"
       }
     ]
   },
@@ -1701,7 +1719,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "Pay per game with a loaded card; no peso prices found.",
+    "price_note": "Pay per game with a loaded card. No prices found.",
     "price_checked_on": null,
     "osm_id": null,
     "sources": [
@@ -1726,7 +1744,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 210,
-    "price_note": "₱160 a game at the regular rate, plus ₱50 shoe rental last published in March 2024.",
+    "price_note": "₱160 a game plus ₱50 shoes. Shoe price from 2024.",
     "price_checked_on": "2026-12-27",
     "osm_id": null,
     "sources": [
@@ -1759,7 +1777,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 210,
-    "price_note": "₱160 a game at the regular rate, from a deal page valid December 2026 to February 2027, plus ₱50 shoe rental last published in March 2024.",
+    "price_note": "₱160 a game plus ₱50 shoes. Shoe price from 2024.",
     "price_checked_on": "2026-12-27",
     "osm_id": null,
     "sources": [
@@ -1795,7 +1813,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "Pay per game with a loaded card; no peso prices found.",
+    "price_note": "Pay per game with a loaded card. No prices found.",
     "price_checked_on": null,
     "osm_id": null,
     "sources": [
@@ -1820,7 +1838,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "Pay per game with a loaded card; no peso prices found.",
+    "price_note": "Pay per game with a loaded card. No prices found.",
     "price_checked_on": null,
     "osm_id": null,
     "sources": [
@@ -1854,7 +1872,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "No price since the 2026 reopening. A two-hour pass was ₱330-₱350 in June 2024.",
+    "price_note": "No current price. Two hours cost ₱330-₱350 in June 2024.",
     "price_checked_on": null,
     "osm_id": null,
     "sources": [
@@ -1885,10 +1903,10 @@
     "lon": 123.9189771,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 3,
-    "price_pesos": 850,
-    "price_note": "Eight laps: ₱600 single-seater, ₱650 twin-seater, ₱850 SODI RX8.",
-    "price_checked_on": "2025-04-15",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree: ₱600-₱850 per eight laps or ₱350-₱600 a session (2025).",
+    "price_checked_on": null,
     "osm_id": "way/918675823",
     "sources": [
       {
@@ -1898,6 +1916,10 @@
       {
         "url": "https://cebuinsights.com/?p=48944",
         "supports": "Kart rental rates, hours and address, April 2025"
+      },
+      {
+        "url": "https://3d-universal.com/en/blogs/go-kart-racing-in-cebu-speed-fun-and-local-thrill.html",
+        "supports": "Other rental rates \"as of 2025\", updated 2026-07-30"
       }
     ]
   },
@@ -1917,7 +1939,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "No recent price. In April 2019 a room for 6-8 people was ₱298 an hour.",
+    "price_note": "No recent price. Rooms were ₱298 an hour in 2019.",
     "price_checked_on": null,
     "osm_id": "node/7137532085",
     "sources": [
@@ -1946,7 +1968,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 45,
-    "price_note": "Entrance ₱10-₱20 plus a ₱25 environmental fee, so up to ₱45, from visitor reports up to May 2025. Parking is extra.",
+    "price_note": "Entrance ₱10-₱20 plus ₱25 environmental fee. Parking extra. 2025 prices.",
     "price_checked_on": "2025-05-01",
     "osm_id": "relation/5324259",
     "sources": [
@@ -1980,7 +2002,7 @@
     "island": "Bantayan",
     "price_level": 1,
     "price_pesos": 30,
-    "price_note": "Free public beach; ₱30 arrival fee at Santa Fe. The ferry is extra: about ₱370-₱392 each way plus a ₱25 terminal fee.",
+    "price_note": "₱30 arrival fee. Ferry extra: about ₱370-₱392 each way plus ₱25 terminal fee.",
     "price_checked_on": "2026-10-30",
     "osm_id": "way/46873795",
     "sources": [
@@ -2009,7 +2031,7 @@
     "island": "Pacijan (Camotes)",
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free beach access. The ferry is extra: about ₱400-₱450 each way from Danao.",
+    "price_note": "Free beach. Ferry from Danao extra: about ₱400-₱450 each way.",
     "price_checked_on": "2026-09-01",
     "osm_id": "node/4472547376",
     "sources": [
@@ -2036,10 +2058,10 @@
     "lon": 124.01929,
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
-    "price_level": 4,
-    "price_pesos": 1300,
-    "price_note": "Walk-in day pass advertised at ₱1,088 in May 2026; a visitor paid ₱1,300 in June.",
-    "price_checked_on": "2026-06-01",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree on the day pass: ₱1,088 or ₱1,300.",
+    "price_checked_on": null,
     "osm_id": "node/4634503189",
     "sources": [
       {
@@ -2063,7 +2085,7 @@
     "island": "Malapascua",
     "price_level": 1,
     "price_pesos": 160,
-    "price_note": "No beach ticket found; arrival fees are about ₱95-₱160. The boat from Maya is extra: ₱200-₱240 each way.",
+    "price_note": "Arrival fees about ₱95-₱160. Boat extra: ₱200-₱240 each way.",
     "price_checked_on": "2026-09-01",
     "osm_id": "way/47061488",
     "sources": [
@@ -2093,7 +2115,7 @@
     "island": "Sumilon",
     "price_level": null,
     "price_pesos": null,
-    "price_note": "Entrance is ₱50-₱100 each, but a boat is required: about ₱1,500, shared by up to 10 people. The cost each depends on the group.",
+    "price_note": "Entrance ₱50-₱100. Required boat about ₱1,500, shared by up to 10 people.",
     "price_checked_on": null,
     "osm_id": "relation/13880157",
     "sources": [
@@ -2126,7 +2148,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 10,
-    "price_note": "₱10 environmental fee on the public stretch; cottages cost extra.",
+    "price_note": "₱10 environmental fee. Cottages extra.",
     "price_checked_on": "2026-05-01",
     "osm_id": "node/4293723890",
     "sources": [
@@ -2150,7 +2172,7 @@
     "island": "Mactan",
     "price_level": 1,
     "price_pesos": 150,
-    "price_note": "Adult entrance ₱150. Pool, cottages and showers cost extra.",
+    "price_note": "Adult entrance ₱150. Pool, cottages and showers extra.",
     "price_checked_on": "2026-06-15",
     "osm_id": "way/47873257",
     "sources": [
@@ -2176,19 +2198,19 @@
     "lon": 123.9954765,
     "municipality": "Lapu-Lapu City",
     "island": "Mactan",
-    "price_level": 1,
-    "price_pesos": 180,
-    "price_note": "Day entrance ₱180. Cottages and showers cost extra. Rocky shore.",
-    "price_checked_on": "2026-10-31",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree on the entrance fee. Cottages and showers extra.",
+    "price_checked_on": null,
     "osm_id": "way/46416342",
     "sources": [
       {
         "url": "https://wanderlog.com/place/details/9449168",
-        "supports": "Visitor reports, including the ₱180 day entrance on 2026-10-31"
+        "supports": "Visitor reports up to 2026-10-31"
       },
       {
         "url": "https://www.inmactan.com/guides/mactan-beaches",
-        "supports": "Listed as open to day visitors, updated March 2026"
+        "supports": "Listed as open to day visitors at ₱100, updated March 2026"
       }
     ]
   },
@@ -2206,7 +2228,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 100,
-    "price_note": "Entrance ₱100, including a cottage.",
+    "price_note": "Entrance ₱100, cottage included.",
     "price_checked_on": "2026-10-28",
     "osm_id": "node/4327572989",
     "sources": [
@@ -2236,7 +2258,7 @@
     "island": null,
     "price_level": 4,
     "price_pesos": 1000,
-    "price_note": "Online ₱750 weekdays and ₱900 weekends; regular ₱800 and ₱1,000.",
+    "price_note": "Weekdays ₱800, weekends ₱1,000. Online ₱750 and ₱900.",
     "price_checked_on": "2026-10-31",
     "osm_id": "way/1545703283",
     "sources": [
@@ -2265,7 +2287,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 150,
-    "price_note": "Reported entrance ₱120 weekdays and ₱150 weekends. Parking is extra.",
+    "price_note": "Reported entrance ₱120 weekdays, ₱150 weekends. Parking extra.",
     "price_checked_on": "2026-08-01",
     "osm_id": "way/614656886",
     "sources": [
@@ -2293,10 +2315,10 @@
     "lon": 123.96131,
     "municipality": "Carmen",
     "island": null,
-    "price_level": 4,
-    "price_pesos": 1300,
-    "price_note": "Weekend ticket ₱1,300 and weekday ₱1,100 at the gate in June 2025; from ₱1,200 in October 2026. Rides cost extra.",
-    "price_checked_on": "2025-06-01",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Tickets ₱1,100-₱1,300 in 2025, from ₱1,200 in 2026. Rides extra.",
+    "price_checked_on": null,
     "osm_id": "way/614142037",
     "sources": [
       {
@@ -2325,7 +2347,7 @@
     "island": null,
     "price_level": 3,
     "price_pesos": 800,
-    "price_note": "Five rides ₱500; unlimited rides ₱650 Thursday-Friday or ₱800 weekends. Open Thursday to Sunday.",
+    "price_note": "Five rides ₱500. Unlimited: Thursday-Friday ₱650, weekends ₱800. Open Thursday-Sunday.",
     "price_checked_on": "2026-10-24",
     "osm_id": "relation/18737947",
     "sources": [
@@ -2350,7 +2372,7 @@
     "island": null,
     "price_level": 2,
     "price_pesos": 200,
-    "price_note": "Entrance ₱200. Canyoneering, rafts, tables and lockers cost extra.",
+    "price_note": "Entrance ₱200. Canyoneering, rafts, tables and lockers extra.",
     "price_checked_on": "2026-10-01",
     "osm_id": "node/2503547854",
     "sources": [
@@ -2383,7 +2405,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 100,
-    "price_note": "Entrance ₱100; parking is extra.",
+    "price_note": "Entrance ₱100. Parking extra.",
     "price_checked_on": "2026-10-30",
     "osm_id": "way/65600726",
     "sources": [
@@ -2414,10 +2436,10 @@
     "lon": 123.9058911,
     "municipality": "Cebu City",
     "island": null,
-    "price_level": 1,
-    "price_pesos": 50,
-    "price_note": "Adult entrance ₱30 in July 2026; ₱50 in a March 2026 city report.",
-    "price_checked_on": "2026-03-21",
+    "price_level": null,
+    "price_pesos": null,
+    "price_note": "Sources disagree: adult entrance ₱30 or ₱50.",
+    "price_checked_on": null,
     "osm_id": "way/332819231",
     "sources": [
       {
@@ -2474,7 +2496,7 @@
     "island": null,
     "price_level": null,
     "price_pesos": null,
-    "price_note": "No entrance fee found, but no source says it is free.",
+    "price_note": "No entrance fee found, but not confirmed free.",
     "price_checked_on": null,
     "osm_id": "way/957126139",
     "sources": [
@@ -2500,7 +2522,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 150,
-    "price_note": "Registration ₱50, or ₱150 with a guide, who may be required.",
+    "price_note": "Registration ₱50; ₱150 with a guide, who may be required.",
     "price_checked_on": "2026-10-30",
     "osm_id": "node/2394100711",
     "sources": [
@@ -2529,7 +2551,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-12-21",
     "osm_id": "way/1290804007",
     "sources": [
@@ -2558,7 +2580,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-12-21",
     "osm_id": "way/156416254",
     "sources": [
@@ -2587,7 +2609,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-06-26",
     "osm_id": "way/29261597",
     "sources": [
@@ -2616,7 +2638,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-06-26",
     "osm_id": "relation/7722019",
     "sources": [
@@ -2645,7 +2667,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-03-13",
     "osm_id": "way/375611654",
     "sources": [
@@ -2674,7 +2696,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-06-26",
     "osm_id": "way/821829490",
     "sources": [
@@ -2703,7 +2725,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-12-21",
     "osm_id": "relation/19773056",
     "sources": [
@@ -2732,7 +2754,7 @@
     "island": "Mactan",
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-05-01",
     "osm_id": "way/1230770829",
     "sources": [
@@ -2761,7 +2783,7 @@
     "island": null,
     "price_level": 1,
     "price_pesos": 0,
-    "price_note": "Free to enter. Food, shops and activities cost extra.",
+    "price_note": "Free to enter. Shopping and food extra.",
     "price_checked_on": "2026-06-24",
     "osm_id": "way/166194492",
     "sources": [

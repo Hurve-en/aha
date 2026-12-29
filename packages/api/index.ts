@@ -11,12 +11,8 @@ export type PublicPlace = {
   price_pesos: number | null; // typical spend per person, whole pesos. 0 is free, null is unknown
 };
 
-/** ORGANIZER ONLY from here to PlanView. */
+/** ORGANIZER ONLY from here on. Never send any of it to a friend's page. */
 export type Trip = { minutes: number; needs_ferry: boolean };
-export type SuggestedPlace = PublicPlace & {
-  longest_trip_minutes: number; total_trip_minutes: number; needs_ferry: boolean;
-  trips: Trip[]; // same order as origins, or as trip_traveller_ids in a saved plan
-};
 export type Origin = { area_id: string; name: string; lat: number; lon: number }; // the area's point, never an address
 
 // list_categories takes {} and returns Category[]
@@ -42,11 +38,11 @@ export type Outing = {
 // suggest_outings
 export type SuggestOutingsRequest = {
   p_area_ids: string[];           // 1 to 10
-  p_categories: CategoryId[];     // 1 to 3 different ones, in visiting order
+  p_categories: CategoryId[] | ["anything"]; // 1 to 3 different ones, in visiting order. "anything" is always alone
   p_budget_pesos?: number | null; // per person for the whole outing. Whole pesos, 0 to 99999. null is any price, 0 is free only
 };
 export type BlockedStop = {
-  category: CategoryId;
+  category: CategoryId | "anything";
   reason: "no_match" | "no_known_price"; // no places at all, or a budget was typed and none of its places has a price
 };
 export type SuggestOutingsResponse = {
@@ -57,45 +53,57 @@ export type SuggestOutingsResponse = {
   blocked_stops: BlockedStop[];   // the chosen categories that made an outing impossible, in the picked order
 };
 
+// route_lines, asked for when an outing is opened. The lists and the times work without it
+export type RouteLinesRequest = {
+  p_area_ids: string[];  // 1 to 10, as in the search
+  p_place_ids: string[]; // the outing's stops in order, 1 to 3
+};
+/** Only a road line may look like a route. A ferry or walk line goes straight from end to end: draw it dashed. */
+export type RoutePart = {
+  kind: "road" | "ferry" | "walk";
+  line: string;          // points as an encoded polyline with 4 decimals, not the usual 5. decodeLine in tools/route-lines.test.ts reads it
+};
+export type RouteLinesResponse = {
+  to_first_stop: (RoutePart[] | null)[]; // one per p_area_ids item, same order. null: no line is known, so draw nothing
+  between_stops: (RoutePart[] | null)[]; // from each stop to the next. [] with one stop
+};
+
+// ---- Slice 2: saved plans. Signed in only, and only the organizer's own ----
+
 // create_plan returns PlanView
-export type CreatePlanRequest = {
-  p_id: string; // UUID made by the app, reused when retrying
-  p_title: string; p_category: CategoryId;
-  p_travellers: { name: string; area_id: string; is_organizer?: boolean }[]; // 2 to 10, exactly one organizer, with their real name instead of "You"
-  p_budget_pesos?: number | null; p_starts_at?: string | null; // ISO 8601 with time zone
-};
-export type Answer = "coming" | "cannot_come";
-export type PlaceAnswer = { place_id: string; works_for_me: boolean }; // false means "Not this place"
-export type PlanView = {
-  id: string; title: string; category: CategoryId; budget_pesos: number | null;
-  starts_at: string | null; final_place_id: string | null;
-  travellers: {
-    id: string; name: string; is_organizer: boolean; area: Origin;
-    answer: Answer | null; answer_changed: boolean; place_answers: PlaceAnswer[]; // answer null means "no response"
-  }[];
-  trip_traveller_ids: string[]; // who is counted, in the same order as trips
-  places: SuggestedPlace[];     // the shown places, best first
-  has_more: boolean;
+export type CreatePlanRequest = SuggestOutingsRequest & {
+  p_id: string;      // UUID made by the app. Same id for every retry, a new one as soon as anything in the request changes
+  p_title: string;   // 1 to 80 characters, none of them invisible
+  p_names: string[]; // p_names[i] belongs to p_area_ids[i]. The organizer first, with their real name. 1 to 40 characters, none invisible, all different
 };
 
-export type GetPlanRequest = { p_plan_id: string };                                 // returns PlanView
-export type DeclineRequest = { p_plan_id: string; p_place_ids: string[] };
-export type DeclineResponse = { plan: PlanView; kept_place_ids: string[] };         // kept: nothing left to replace them
-export type FinalizeRequest = { p_plan_id: string; p_place_id: string };            // returns PlanView
-export type SetAttendanceRequest = { p_plan_id: string; p_traveller_id: string; p_coming: boolean }; // returns PlanView
-export type ShareLinkRequest = { p_plan_id: string; p_replace?: boolean };          // true cancels the old link
-export type ShareLinkResponse = { token: string; expires_at: string };
-
-/** PUBLIC. Everything a friend's browser ever receives. */
-export type SharedPlan = {
-  title: string; organizer_name: string; category: CategoryId; starts_at: string; is_open: boolean; final_place_id: string | null;
-  friends: { id: string; name: string }[]; // not the organizer
-  places: PublicPlace[];                   // A to Z by name, then id. Never in fair order. Only the final place once final
+/** The search answer for a saved plan, calculated again each time, plus the plan itself. */
+export type PlanView = SuggestOutingsResponse & {
+  id: string; title: string;
+  names: string[];             // names[i] belongs to origins[i] and to trips[i]. names[0] is the organizer
+  categories: CategoryId[] | ["anything"]; // in visiting order
+  budget_pesos: number | null;
+  declined_count: number;      // declined places. Above 0: offer "Start again from the fairest"
+  final_outing: Outing | null; // null: still open. Its moved_down is always false
+  closed_place_ids: string[];  // stops of final_outing that closed since
+  deletes_at: string;          // ISO 8601. From this moment the plan is gone. Every change moves it 30 days ahead
 };
-export type GetSharedPlanRequest = { p_token: string };                             // returns SharedPlan
-export type RespondRequest = {
-  p_token: string; p_friend_id: string; p_answer: Answer; p_place_answers?: PlaceAnswer[]; // the full list every time; it replaces the old one
-}; // returns SharedPlan. Any place answer goes with "coming". "cannot_come" clears the place answers
-export type DeleteFriendDataRequest = { p_token: string; p_friend_id: string };     // returns nothing, status 204
+export type PlanSummary = Pick<PlanView, "id" | "title" | "categories" | "budget_pesos" | "deletes_at"> & { is_final: boolean };
+
+// list_plans takes {} and returns PlanSummary[], last changed first
+// get_plan and undo_final return PlanView. keep_plan returns PlanSummary. delete_plan returns nothing, also when there was no such plan
+export type PlanRequest = { p_plan_id: string };
+// decline_places returns PlanView. "See more" sends the first place of every shown outing
+export type DeclinePlacesRequest = PlanRequest & { p_place_ids: string[] }; // 1 to 15
+// restore_places returns PlanView. To undo the last decline, send the places it declined. Without a list, everything comes back
+export type RestorePlacesRequest = PlanRequest & { p_place_ids?: string[] };
+// finalize_plan returns PlanView
+export type FinalizePlanRequest = PlanRequest & { p_place_ids: string[] };  // every stop of one shown outing, in order
+// delete_account takes {} and returns nothing
+
+/** What the slice 2 functions add to suggest_outings' errors. ARCHITECTURE.md says what the app does with each. */
+export type PlanErrorCode =
+  | "signed_out" | "not_found" | "invalid_title" | "invalid_names" | "id_already_used"
+  | "too_many_plans" | "unknown_place" | "nothing_left" | "outing_not_suggested" | "plan_final" | "rate_limited";
 
 export type ApiError = { code: string; message: string };

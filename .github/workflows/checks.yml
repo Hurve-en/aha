@@ -40,6 +40,8 @@ jobs:
           version: 2.117.0
       - name: Start the database with the migrations and seed
         run: supabase db start
+      # Not part of the start above, which takes minutes for each megabyte. This takes seconds.
+      - run: supabase db query --local --file supabase/route-lines.sql
       - run: supabase test db --local
       - run: supabase db lint --local --level warning --fail-on warning
       - name: Load the seed again and check that nothing changed
@@ -49,7 +51,10 @@ jobs:
             docker exec supabase_db_aha pg_dump -U postgres --data-only --schema=public postgres | grep -vE '^\\(un)?restrict ' | sort
           }
           rows > "$RUNNER_TEMP/before.txt"
+          # The seed must hide its hidden places again, even if they were active.
+          supabase db query --local "update public.places set is_active = true"
           supabase db query --local --file supabase/seed.sql
+          supabase db query --local --file supabase/route-lines.sql
           rows > "$RUNNER_TEMP/after.txt"
           diff "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"
           echo "Same $(wc -l < "$RUNNER_TEMP/after.txt") lines"

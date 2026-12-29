@@ -276,13 +276,13 @@ for (const [file, { header, others }] of Object.entries(SAVED_FILES)) {
       const speed = kilometresBetween(place, other) / (minutes / 60);
       return !Number.isInteger(minutes) || minutes < 1 || minutes > 720 || speed > 80;
     });
-    assert.deepEqual(wrong, []);
+    assert.deepEqual(wrong.slice(0, 5), []);
   });
 
   test(`a trip in ${file} needs a ferry exactly when no bridge or causeway joins the two sides`, () => {
     const joined: Record<string, string> = { Mactan: 'mainland', 'Poro (Camotes)': 'Pacijan (Camotes)' };
     const side = ({ island }: Located) => joined[island ?? 'mainland'] ?? island ?? 'mainland';
     const wrong = readSaved().trips.filter(({ place, other, needsFerry }) => needsFerry !== String(side(place) !== side(other)));
-    assert.deepEqual(wrong, []);
+    assert.deepEqual(wrong.slice(0, 5), []);
   });
 }

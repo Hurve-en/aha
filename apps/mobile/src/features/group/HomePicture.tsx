@@ -1,73 +1,92 @@
-import Svg, { Circle, G, Path, Rect, Text as SvgText } from 'react-native-svg';
+import { useCallback, useEffect, useState } from 'react';
+import { Animated, View } from 'react-native';
 
-import { color, font, radius, size, type } from '../../theme';
+import { afterDrawing, kick, useReduceMotion } from '../../components';
+import { useOpening } from '../opening/Opening';
+import { Mascot, type Reaction } from './Mascot';
+import { useTurnsToBlink } from './useBlink';
+import { useIsShown } from './useIsShown';
 
-const PEOPLE = [
-  { name: 'You', x: 190, y: 174, width: 40 },
-  { name: 'Carlo', x: 286, y: 169, width: 54 },
-  { name: 'Ben', x: 348, y: 282, width: 40 },
-  { name: 'Ana', x: 42, y: 362, width: 40 },
+type Standing = { left: number; size: number; bottom: number; reaction: Reaction };
+
+const DRAWN_FOR_WIDTH = 390;
+
+/** Where each face stands, from the left and above the white sheet. Two run off the sides on purpose. */
+const SEVEN_FACES: Standing[] = [
+  { left: -26, size: 150, bottom: 136, reaction: { mood: 'joy', turns: true, lift: 0.4 } }, // turns around
+  { left: 102, size: 128, bottom: 110, reaction: { mood: 'joy', tilt: 1.4 } }, // wobbles
+  { left: 206, size: 162, bottom: 120, reaction: { mood: 'wink', tilt: -0.6 } }, // winks
+  { left: 326, size: 126, bottom: 90, reaction: { mood: 'joy', lift: 1.3, stretch: 1 } }, // jumps
+  { left: 24, size: 118, bottom: 12, reaction: { mood: 'joy', lift: 0.7, tilt: 0.9 } }, // hops to the side
+  { left: 262, size: 104, bottom: 8, reaction: { mood: 'joy', stretch: 1.8 } }, // stretches
+  { left: 146, size: 112, bottom: -6, reaction: { mood: 'wink', stretch: -1.6, lift: 0.6 } }, // ducks, then hops
 ];
-const PLACE = { x: 199, y: 199 };
-const AREA_RADIUS = 28;
+const SEVEN_FACES_HEIGHT = 330;
 
-/** A drawn example, not a real map, so it needs no internet. It fills its parent and is hidden from VoiceOver. */
-export function HomePicture() {
+/** One row for a small screen, with their feet behind the sheet. */
+const FOUR_FACES = SEVEN_FACES.slice(0, 4).map((face, index) => ({ ...face, left: -14 + index * 102, size: 112, bottom: -34 }));
+const FOUR_FACES_HEIGHT = 78;
+
+/** Faces this close to a touched one, from middle to middle, lean away. */
+const NEIGHBOUR_DISTANCE = 150;
+const LEAN = 0.35;
+
+const withTilts = (faces: Standing[]) =>
+  faces.map((face) => ({ ...face, middle: face.left + face.size / 2, tilt: new Animated.Value(0) }));
+
+/** True once the first frame is on the screen and the opening of the app is over. */
+function useCanRise(): boolean {
+  const { isOver } = useOpening();
+  const [isDrawn, setIsDrawn] = useState(false);
+  useEffect(() => afterDrawing(() => setIsDrawn(true)), []);
+  return isDrawn && isOver;
+}
+
+/** The group standing on Home's white sheet. They pop up, breathe, blink in turns and react to a finger. */
+export function HomePicture({ width, isCompact }: { width: number; isCompact: boolean }) {
+  const isReduced = useReduceMotion();
+  const canRise = useCanRise();
+  const isIdling = useIsShown() && !isReduced;
+  const [{ four, seven }] = useState(() => ({ four: withTilts(FOUR_FACES), seven: withTilts(SEVEN_FACES) }));
+  const faces = isCompact ? four : seven;
+  const blinking = useTurnsToBlink(faces.length, isIdling);
+
+  const leanAwayFrom = useCallback(
+    (touched: number) => {
+      for (const { middle, tilt } of faces) {
+        const distance = middle - touched;
+        if (distance !== 0 && Math.abs(distance) < NEIGHBOUR_DISTANCE) kick(tilt, Math.sign(distance) * LEAN);
+      }
+    },
+    [faces],
+  );
+
+  // The row keeps its size and stays in the middle.
+  const scale = isCompact ? 1 : width / DRAWN_FOR_WIDTH;
+  const start = (width - DRAWN_FOR_WIDTH * scale) / 2;
   return (
-    <Svg
-      width="100%"
-      height="100%"
-      viewBox="0 0 390 520"
-      preserveAspectRatio="xMidYMid slice"
+    <View
+      style={{ height: (isCompact ? FOUR_FACES_HEIGHT : SEVEN_FACES_HEIGHT) * scale }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Rect x={-390} y={-520} width={1170} height={1560} fill={color.mapSea} />
-      <G fill={color.mapLand} stroke={color.mapCoast} strokeWidth={1.5}>
-        <Path d="M-390 -520H780V30C450 60 372 100 351 142C340 165 333 184 318 199C290 222 225 250 196 282C180 300 170 315 153 333C125 360 100 388 70 401C50 408 25 403 -390 403Z" />
-        <Path d="M780 192H390C350 190 315 205 303 232C293 255 293 275 287 300C282 325 279 340 283 372C285 392 292 403 303 402C325 396 365 378 390 362L780 200Z" />
-      </G>
-      {PEOPLE.map(({ name, x, y, width }) => (
-        <G key={name}>
-          <Circle cx={x} cy={y} r={AREA_RADIUS} fill={color.person} fillOpacity={0.14} />
-          <Rect
-            x={x - width / 2}
-            y={y - size.personPin / 2}
-            width={width}
-            height={size.personPin}
-            rx={size.personPin / 2}
-            fill={color.personTint}
-            stroke={color.surface}
-            strokeWidth={1.5}
-          />
-          <SvgText
-            x={x}
-            y={y + type.label.fontSize / 3}
-            textAnchor="middle"
-            fontFamily={font.bold}
-            fontSize={type.label.fontSize}
-            fill={color.person}
-          >
-            {name}
-          </SvgText>
-        </G>
+      {faces.map(({ left, size, bottom, middle, reaction, tilt }, index) => (
+        <Mascot
+          key={index}
+          index={index}
+          left={start + left * scale}
+          bottom={bottom * scale}
+          size={size * scale}
+          middle={middle}
+          reaction={reaction}
+          tilt={tilt}
+          isBlinking={blinking === index}
+          canRise={canRise}
+          isIdling={isIdling}
+          isReduced={isReduced}
+          onLean={leanAwayFrom}
+        />
       ))}
-      <Rect
-        x={PLACE.x - size.placePin / 2}
-        y={PLACE.y - size.placePin / 2}
-        width={size.placePin}
-        height={size.placePin}
-        rx={radius.small}
-        fill={color.green}
-        stroke={color.surface}
-        strokeWidth={2}
-      />
-      <Path
-        d={`M${PLACE.x - 6} ${PLACE.y}l4 4l8 -8`}
-        fill="none"
-        stroke={color.onGreen}
-        strokeWidth={2}
-      />
-    </Svg>
+    </View>
   );
 }

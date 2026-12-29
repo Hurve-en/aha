@@ -4,7 +4,7 @@ import { Alert, Linking, StyleSheet } from 'react-native';
 
 import { TestProviders } from '../fixtures/TestProviders';
 import { size } from '../theme';
-import { Button, CATEGORIES, Credit, Header, Message, pesos, Screen, spokenTime, Text, tripTime, tripTimeParts } from './index';
+import { Button, CATEGORIES, Credit, Header, Message, MessageScreen, pesos, Screen, spokenTime, Text, tripTime, tripTimeParts } from './index';
 
 afterEach(() => {
   jest.restoreAllMocks();
@@ -67,7 +67,7 @@ test('icon buttons are big enough to touch', async () => {
 
   const style = StyleSheet.flatten(screen.getByRole('button', { name: 'Back' }).props.style);
 
-  expect(style).toMatchObject({ width: size.touch, height: size.touch });
+  expect(style).toMatchObject({ width: size.iconButton, height: size.iconButton });
 });
 
 test.each([true, false])('a screen shows its header, content and footer (scroll: %s)', async (scroll) => {
@@ -107,16 +107,16 @@ test('says where the credit leads when the page cannot open', async () => {
   expect(alert).toHaveBeenCalledWith("Couldn't open the page", 'You can find it at openstreetmap.org/copyright.');
 });
 
-test('text grows with the phone setting, and big numbers stop at 1.4 times', async () => {
+test('text grows with the phone setting, and big numbers stop at their limit', async () => {
   await render(
     <>
       <Text>Body</Text>
-      <Text variant="bigNumber">35</Text>
+      <Text variant="cardNumber">35</Text>
     </>,
   );
 
   expect(screen.getByText('Body').props.maxFontSizeMultiplier).toBeUndefined();
-  expect(screen.getByText('35').props.maxFontSizeMultiplier).toBe(1.4);
+  expect(screen.getByText('35').props.maxFontSizeMultiplier).toBe(1.3);
 });
 
 test.each([
@@ -159,4 +159,16 @@ test.each([
   [207, '3 hours 27 minutes'],
 ])('%i minutes is spoken as "%s"', (minutes, words) => {
   expect(spokenTime(minutes)).toBe(words);
+});
+
+test('a message screen goes back, and offers every way on', async () => {
+  const presses: string[] = [];
+  const buttons = ['Try again', 'Remove the price', 'Change stops'].map((label) => ({ label, onPress: () => presses.push(label) }));
+  await render(<MessageScreen title="No outing" body="Everything is kept." onBack={() => presses.push('Back')} buttons={buttons} />, {
+    wrapper: TestProviders,
+  });
+
+  for (const name of ['Back', 'Try again', 'Remove the price', 'Change stops']) await userEvent.press(screen.getByRole('button', { name }));
+
+  expect(presses).toEqual(['Back', 'Try again', 'Remove the price', 'Change stops']);
 });
