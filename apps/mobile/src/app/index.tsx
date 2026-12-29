@@ -1,26 +1,35 @@
-import { useFocusEffect, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
-import { useCallback } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Link, Screen, Strip, Text, usePhoneLayout } from '../components';
+import { Button, Link, Screen, Strip, Text, usePhoneLayout, type StripProps } from '../components';
+import { takeDeletedNews, type DeletedNews } from '../features/account/deletedNews';
 import { HomePicture } from '../features/group/HomePicture';
 import { UnsavedCard, useUnsaved } from '../features/save/UnsavedCard';
 import { useSession } from '../session';
 import { space } from '../theme';
+
+const DELETED_STRIPS: Record<DeletedNews, StripProps> = {
+  deleted: { text: 'Your account and saved plans are deleted.', icon: 'check' },
+  maybe: { text: "Your account may be deleted, but we couldn't check.", icon: 'alert-circle-outline' },
+};
 
 export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, isCompact, isStacked } = usePhoneLayout();
   const { status } = useSession();
-  const { deleted } = useLocalSearchParams();
-  const unsaved = useUnsaved();
-  const isDeleted = deleted === '1' && status === 'signed_out';
+  const { unsaved, forget } = useUnsaved();
+  const [deletedNews, setDeletedNews] = useState<DeletedNews | null>(null);
 
   // Said once: leaving Home takes it away.
-  const navigation = useNavigation<{ setParams: (params: object) => void }>();
-  useFocusEffect(useCallback(() => () => navigation.setParams({ deleted: undefined }), [navigation]));
+  useFocusEffect(
+    useCallback(() => {
+      setDeletedNews(takeDeletedNews());
+      return () => setDeletedNews(null);
+    }, []),
+  );
 
   return (
     <Screen
@@ -28,8 +37,8 @@ export default function HomeScreen() {
       hasFooterSheet
       footer={
         <>
-          {isDeleted ? <Strip text="Your account and saved plans are deleted." icon="check" /> : null}
-          {unsaved ? <UnsavedCard unsaved={unsaved} /> : null}
+          {deletedNews ? <Strip {...DELETED_STRIPS[deletedNews]} /> : null}
+          {unsaved ? <UnsavedCard unsaved={unsaved} onRemoved={forget} /> : null}
           <Button label="Start a plan" onPress={() => router.navigate('/group')} />
           <View style={styles.link}>
             {status === 'signed_in' ? <Link label="Saved plans" onPress={() => router.push('/plans')} /> : null}
@@ -48,7 +57,7 @@ export default function HomeScreen() {
           Add who&apos;s coming and pick what to do. AHA finds up to 5 outings in Cebu and compares everyone&apos;s travel.
         </Text>
       </View>
-      {isStacked ? null : <HomePicture width={width} isCompact={isCompact || isDeleted || unsaved !== null} />}
+      {isStacked ? null : <HomePicture width={width} isCompact={isCompact || deletedNews !== null || unsaved !== null} />}
     </Screen>
   );
 }

@@ -177,9 +177,17 @@ function missingSetting(name: string) {
 
 export const TIMED_OUT = 'AHA: no answer in time';
 
-/** The library's login requests have no time limit. Calls that bring their own signal keep it. */
-async function fetchInTime(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  if (init?.signal) return fetch(input, init);
+/**
+ * Every request of the app. Without `no-store`, iOS keeps both the request and its answer in an unencrypted file, with
+ * the login and the plan in them, also after logging out. The option `cache: 'no-store'` does nothing in Expo's fetch.
+ *
+ * The library's login requests have no time limit. Calls that bring their own signal keep it.
+ */
+async function fetchInTime(input: RequestInfo | URL, options?: RequestInit): Promise<Response> {
+  const headers = new Headers(options?.headers);
+  headers.set('Cache-Control', 'no-store');
+  const init = { ...options, headers };
+  if (init.signal) return fetch(input, init);
   const timeout = new AbortController();
   const timer = setTimeout(() => timeout.abort(), TIMEOUT_MS);
   try {

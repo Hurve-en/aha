@@ -154,6 +154,10 @@ export function cleanText(text: string): string {
 /** Two drafts with the same text here are the same plan. */
 export const contentOf = (draft: PlanDraft) => JSON.stringify(toPlanRequest({ ...draft, id: '' }));
 
+/** Whether the form holds this plan. Its title and the organizer's name are typed later. */
+export const isInForm = ({ plan }: UnsavedPlan, form: DraftPlan) =>
+  contentOf({ title: '', organizerName: '', email: '', plan }) === contentOf({ title: '', organizerName: '', email: '', plan: form });
+
 async function write(unsaved: UnsavedPlan): Promise<UnsavedPlan> {
   await secureStorage.setItem(UNSAVED_PLAN_KEY, JSON.stringify(unsaved));
   return unsaved;

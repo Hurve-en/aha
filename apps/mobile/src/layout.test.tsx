@@ -1,9 +1,10 @@
 import { beforeEach, expect, jest, test } from '@jest/globals';
 import { useFonts } from 'expo-font';
-import { renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { act, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { AppState, type AppStateStatus } from 'react-native';
 
 import RootLayout from './app/_layout';
-import { Text } from './components';
+import { Sheet, Text } from './components';
 import { samplePlan } from './fixtures';
 import { usePlan } from './plan';
 import { useSession } from './session';
@@ -67,4 +68,25 @@ test('an unsaved plan from days ago is gone as soon as the app opens', async () 
   await openApp();
 
   await waitFor(() => expect(mockItems.size).toBe(0));
+});
+
+test('covers the app and an open question while iOS shows it in the app switcher', async () => {
+  const listen = jest.spyOn(AppState, 'addEventListener');
+  await renderRouter({
+    _layout: RootLayout,
+    index: () => (
+      <Sheet question="Delete a plan with names?" onKeep={() => {}}>
+        <Text>Yes</Text>
+      </Sheet>
+    ),
+  });
+  const goTo = (state: AppStateStatus) =>
+    act(async () => listen.mock.calls.forEach(([event, tell]) => event === 'change' && tell(state)));
+  const covers = () => screen.queryAllByTestId('privacy-cover', { includeHiddenElements: true });
+  expect(covers()).toHaveLength(0);
+
+  await goTo('inactive');
+  expect(covers()).toHaveLength(2);
+  await goTo('active');
+  expect(covers()).toHaveLength(0);
 });

@@ -280,6 +280,18 @@ test.each([
   expect(backend.sentTo('create_plan')).toMatchObject([{ p_title: 'Sample trip', p_names: ['Dea', 'Ana', 'Ben', 'Carlo'] }]);
 });
 
+test('a link to finish saving never replaces another plan without asking', async () => {
+  await keepUnsavedPlan(kept);
+  await openApp('/finish-saving', { ...madePlan, travellers: madePlan.travellers.slice(0, 2) });
+  expect(await screen.findByText("Replace the plan you're making?")).toBeOnTheScreen();
+  await press('Keep it');
+  expect(await screen.findByText('2 in the form')).toBeOnTheScreen();
+
+  await act(() => router.push('/finish-saving'));
+  await press('Replace it');
+  expect(await field('Plan title')).toHaveDisplayValue('Sample trip');
+});
+
 test('somebody else who logs in never sees or saves the plan of the account before', async () => {
   await keepUnsavedPlan({ ...kept, codeSentAt: Date.now(), plan: { ...kept.plan, owner: 'gia@example.com' } });
   await openApp('/finish-saving');

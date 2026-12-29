@@ -10,7 +10,7 @@ import {
   useRequest,
   type ApiResult,
 } from './api';
-import { forgetLogin, secureStorage } from './client';
+import { forgetLogin, getClient, secureStorage } from './client';
 import { areas, categories, failures, fiveOutings, priceTooLow } from './fixtures';
 
 const mockItems = new Map<string, string>();
@@ -58,6 +58,18 @@ test('lists areas by name, with the key', async () => {
     'http://backend.test/rest/v1/areas?select=id,name,municipality,island,lat,lon&order=name.asc',
   );
   expect(sent.headers.get('apikey')).toBe('test-key');
+});
+
+test('no request or answer is kept in the phone\'s network cache, whoever sends it', async () => {
+  fetchMock.mockImplementation(async () => new Response('[]'));
+  await listAreas();
+  await suggestOutings(request);
+  await getClient().auth.signInWithOtp({ email: 'ana@example.com' });
+  await forgetLogin();
+
+  const sent = fetchMock.mock.calls.map(([url, init]) => [String(url), new Headers(init?.headers).get('Cache-Control')]);
+  expect(sent.length).toBeGreaterThanOrEqual(3);
+  expect(sent).toEqual(sent.map(([url]) => [url, 'no-store']));
 });
 
 test('lists what a stop can be, malls included', async () => {

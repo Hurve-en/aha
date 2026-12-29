@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import { act, screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
 import HomeScreen from '../app/index';
 import { secureStorage, UNSAVED_PLAN_KEY } from '../client';
 import { Text } from '../components';
+import { leaveDeletedNews } from '../features/account/deletedNews';
 import { samplePlan } from '../fixtures';
 import { TestProviders } from '../fixtures/TestProviders';
 import type { Session } from '../sessionContext';
@@ -104,10 +105,29 @@ test('a plan older than a day is not offered', async () => {
 });
 
 test('says once that the account is deleted', async () => {
-  await openHome('/?deleted=1');
+  leaveDeletedNews('deleted');
+  await openHome();
   expect(screen.getByText('Your account and saved plans are deleted.')).toBeOnTheScreen();
   await press('Start a plan');
   await act(async () => router.back());
   expect(screen).toHavePathname('/');
   expect(screen.queryByText('Your account and saved plans are deleted.')).toBeNull();
+});
+
+test('a link can never claim that the account is deleted', async () => {
+  await openHome('/?deleted=1');
+  expect(screen.queryByText(/deleted/)).toBeNull();
+});
+
+test('an unsaved plan can be removed from the phone, after one question', async () => {
+  await keepOneFrom(1);
+  await openHome();
+  await press('Remove Sample trip');
+  await press('Keep it');
+  expect(mockItems.size).toBeGreaterThan(0);
+
+  await press('Remove Sample trip');
+  await press('Remove plan');
+  await waitFor(() => expect(screen.queryByText('Sample trip')).toBeNull());
+  expect(await secureStorage.getItem(UNSAVED_PLAN_KEY)).toBeNull();
 });
