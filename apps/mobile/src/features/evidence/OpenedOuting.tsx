@@ -23,6 +23,8 @@ type OpenedOutingProps = {
   people: Person[];
   /** From `useRouteLines`, for the map. */
   lines: RouteLines | null;
+  /** Its bars then grow. */
+  isFirstTime: boolean;
   /** The row at the top, such as `CloseBar`. */
   top: ReactNode;
   /** The buttons that stay at the bottom. */
@@ -31,7 +33,7 @@ type OpenedOutingProps = {
 };
 
 /** Everything about one outing, in the colour of its first stop. It fills the space it is given. */
-export function OpenedOuting({ outings, index, people, lines, top, buttons, onShowMap }: OpenedOutingProps) {
+export function OpenedOuting({ outings, index, people, lines, isFirstTime, top, buttons, onShowMap }: OpenedOutingProps) {
   const insets = useSafeAreaInsets();
   const { isStacked } = usePhoneLayout();
   const words = useRef<ComponentRef<typeof View>>(null);
@@ -68,8 +70,15 @@ export function OpenedOuting({ outings, index, people, lines, top, buttons, onSh
           ))}
         </View>
         <View style={styles.bars}>
-          {travels.map((travel) => (
-            <TravelBar key={travel.person.position} travel={travel} longest={longest} nameWidth={nameWidthFor(travels)} isAlone={travels.length === 1} />
+          {travels.map((travel, position) => (
+            <TravelBar
+              key={travel.person.position}
+              travel={travel}
+              longest={longest}
+              nameWidth={nameWidthFor(travels)}
+              isAlone={travels.length === 1}
+              growsAs={isFirstTime ? position : null}
+            />
           ))}
         </View>
         <Text variant="support" style={styles.traffic}>

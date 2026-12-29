@@ -35,6 +35,7 @@ export function FinalOuting({ outing, people, notices, buttons, onBack, onOption
         index={0}
         people={people}
         lines={lines}
+        isFirstTime
         top={
           <View style={styles.top}>
             <View style={styles.row}>

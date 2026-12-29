@@ -77,6 +77,7 @@ const tapTwice = (button: Parameters<typeof fireEvent.press>[0]) =>
     void fireEvent.press(button);
     void fireEvent.press(button);
   });
+const celebration = () => screen.queryByTestId('just-saved', { includeHiddenElements: true });
 const FIRST_CARD = /^1.*Sample Mall/;
 
 /** An answer that waits until `give` is called. */
@@ -321,8 +322,19 @@ test('a plan that was just saved says until when, and empties the form', async (
   await openSaved(openPlan, { form: samplePlan, isJustSaved: true });
 
   expect(await screen.findByText('Saved. It will be deleted on Jan 27.')).toBeOnTheScreen();
+  expect(celebration()).not.toBeNull();
   await act(() => router.back());
   expect(await screen.findByText(/^Form: You undefined; /)).toBeOnTheScreen();
+});
+
+test('the faces are glad only until the first change to the plan', async () => {
+  backend.answers.decline_places = () => ({ body: onlySecond });
+  await openSaved(openPlan, { form: samplePlan, isJustSaved: true });
+  await screen.findByText(/^Saved\./);
+
+  await press('None of these, see more');
+
+  await waitFor(() => expect(celebration()).toBeNull());
 });
 
 test('a link can never empty the form', async () => {
@@ -330,6 +342,7 @@ test('a link can never empty the form', async () => {
 
   await screen.findByText('Sample Saturday');
   expect(screen.queryByText(/^Saved\./)).toBeNull();
+  expect(celebration()).toBeNull();
   await act(() => router.back());
   expect(await screen.findByText(/^Form: You Mango, Sample City, Ana Coconut/)).toBeOnTheScreen();
 });

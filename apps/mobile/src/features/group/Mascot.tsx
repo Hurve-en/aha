@@ -1,7 +1,7 @@
 import { createContext, memo, use, useEffect, useMemo, useState } from 'react';
 import { Animated, Easing, PanResponder, StyleSheet, useAnimatedValue } from 'react-native';
 
-import { Face, type FaceMood } from '../../components';
+import { Face, hopsOf, inTurn, kick, type FaceMood } from '../../components';
 import { motion, radius } from '../../theme';
 import { BLINK_MS } from './useBlink';
 
@@ -22,17 +22,20 @@ type BodyProps = {
   reaction: Reaction;
   /** Kept outside, so that a neighbour can make it lean too. */
   tilt: Animated.Value;
+  /** The first frame of the screen is drawn, so it can pop up. */
+  isDrawn: boolean;
   isIdling: boolean;
   isReduced: boolean;
   onLean: (middle: number) => void;
   onTouch: (touch: Touch | null) => void;
 };
 
-const ARRIVE = { stiffness: 260, damping: 20, mass: 1 };
-const BOUNCE = { stiffness: 180, damping: 9, mass: 1 };
+const RISE_MS = 400;
+/** Between two faces. Any faster, and they seem to rise together. */
+const RISE_STEP_MS = 75;
+/** Goes a little too high, then settles. */
+const RISE = Easing.out(Easing.back(1.5));
 const TURN = { stiffness: 120, damping: 16, mass: 1 };
-/** The speed that moves a value about 1 away with `BOUNCE`. */
-const KICK_SPEED = 21;
 
 const LIFT_HEIGHT = 30;
 const PRESSED_STRETCH = -0.7;
@@ -43,13 +46,6 @@ const MOOD_MS = 600;
 const BREATH_MS = 2600;
 /** Makes every face breathe at its own pace. */
 const BREATH_STEP_MS = 230;
-
-/** Pushes a value away from 0, from wherever it is now, and lets it bounce back. */
-export function kick(value: Animated.Value, strength: number) {
-  // Without this, React Native keeps the speed of the last spring and ignores the new push.
-  value.stopAnimation();
-  Animated.spring(value, { toValue: 0, velocity: strength * KICK_SPEED, ...BOUNCE, useNativeDriver: true }).start();
-}
 
 /** Follows the finger less and less, and never past the limit. */
 const pullOf = (distance: number) => (distance * PULL_LIMIT) / (Math.abs(distance) + PULL_LIMIT);
@@ -79,7 +75,7 @@ function FaceInMood({ index, size }: { index: number; size: number }) {
 
 /** Everything that moves. A new mood doesn't draw it again, because that could put it back for a frame in the middle of a hop. */
 const Body = memo(function Body(props: BodyProps) {
-  const { index, left, bottom, size, middle, reaction, tilt, isIdling, isReduced, onLean, onTouch } = props;
+  const { index, left, bottom, size, middle, reaction, tilt, isDrawn, isIdling, isReduced, onLean, onTouch } = props;
   const arrival = useAnimatedValue(0);
   const breath = useAnimatedValue(0);
   const lift = useAnimatedValue(0);
@@ -94,10 +90,15 @@ const Body = memo(function Body(props: BodyProps) {
       arrival.setValue(1);
       return;
     }
-    const popUp = Animated.spring(arrival, { toValue: 1, delay: index * motion.barStagger, ...ARRIVE, useNativeDriver: true });
+    if (!isDrawn) return;
+    const popUp = Animated.timing(arrival, {
+      toValue: 1,
+      ...inTurn(index * RISE_STEP_MS, RISE_MS, RISE),
+      useNativeDriver: true,
+    });
     popUp.start();
     return () => popUp.stop();
-  }, [arrival, index, isReduced]);
+  }, [arrival, index, isDrawn, isReduced]);
 
   useEffect(() => {
     if (!isIdling) return;
@@ -183,8 +184,7 @@ const Body = memo(function Body(props: BodyProps) {
             { translateX: pullX },
             { translateY: pullY },
             { translateY: between(arrival, bottom + size + radius.sheetBig, 0) },
-            // Going below the ground becomes the next, smaller hop.
-            { translateY: lift.interpolate({ inputRange: [-1, 0, 1], outputRange: [-LIFT_HEIGHT, 0, -LIFT_HEIGHT] }) },
+            { translateY: hopsOf(lift, LIFT_HEIGHT) },
             { rotate: degrees(tilt, 14) },
             { rotate: degrees(breath, index % 2 ? 1.6 : -1.6) },
             { scaleY: between(breath, 1, 1.03) },

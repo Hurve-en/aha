@@ -3,7 +3,7 @@ import type { SuggestOutingsResponse } from '@aha/api';
 import { fireEvent, userEvent } from '@testing-library/react-native';
 import { router, Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
-import { AccessibilityInfo, ActionSheetIOS, Alert, BackHandler, Dimensions, Linking, Settings, Share, StyleSheet } from 'react-native';
+import { AccessibilityInfo, ActionSheetIOS, Alert, Animated, BackHandler, Dimensions, Linking, Settings, Share, StyleSheet } from 'react-native';
 
 import { loadRouteLines, suggestOutings, type ApiResult, type ApiFailure } from '../../api';
 import ResultsRoute from '../../app/results';
@@ -27,7 +27,7 @@ import {
 } from '../../fixtures';
 import { TestProviders } from '../../fixtures/TestProviders';
 import { ORGANIZER_ID, usePlan, type PlanState } from '../../plan';
-import { size } from '../../theme';
+import { color, motion, size } from '../../theme';
 import { MAP_APP } from '../evidence/directions';
 
 jest.mock('../../api', () => ({
@@ -104,6 +104,7 @@ const card = (index: number) => {
   return found;
 };
 const openCard = async (index: number) => user().press(card(index));
+const growingCard = () => screen.queryByTestId('growing-card', { includeHiddenElements: true });
 const closeButtons = () => screen.queryAllByRole('button', { name: 'Close' });
 const title = (name: string) => screen.getByRole('header', { name });
 
@@ -271,6 +272,56 @@ test('a card opens its own outing over the list, and Close brings VoiceOver back
   expect(cards()).toHaveLength(5);
   expect(focus).toHaveBeenCalledTimes(2);
   expect(search).toHaveBeenCalledTimes(1);
+});
+
+test('a card grows into its outing in its own colour, and the list can be used while it shrinks back', async () => {
+  const { default: view } = jest.requireActual<{ default: { measureInWindow: unknown } }>('@react-native/jest-preset/jest/MockNativeMethods');
+  const measure = jest.mocked(view.measureInWindow as (found: (...place: number[]) => void) => void);
+  measure.mockImplementation((found) => found(12, 300, 366, 160));
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+
+  await openCard(1);
+  expect(StyleSheet.flatten(growingCard()?.props.style)).toMatchObject({ backgroundColor: color.mall });
+  expect(closeButtons()).toHaveLength(1);
+
+  await press('Close');
+  expect(closeButtons()).toHaveLength(0);
+  await openCard(2);
+  expect(closeButtons()).toHaveLength(1);
+
+  await press('Close');
+  await waitFor(() => expect(growingCard()).toBeNull());
+  measure.mockReset();
+});
+
+test('with Reduce Motion a card opens without growing', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+
+  await openCard(0);
+
+  expect(closeButtons()).toHaveLength(1);
+  expect(growingCard()).toBeNull();
+});
+
+test('the bars of an outing slide out only the first time it is opened', async () => {
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  const timing = jest.spyOn(Animated, 'timing');
+  /** Everything else that opens is a fade. */
+  const slidesOnOpening = async (index: number) => {
+    timing.mockClear();
+    await openCard(index);
+    const slides = timing.mock.calls.filter(([, { duration = 0 }]) => duration > motion.fade).length;
+    await press('Close');
+    return slides;
+  };
+
+  expect(await slidesOnOpening(0)).toBe(samplePlan.travellers.length);
+  expect(await slidesOnOpening(0)).toBe(0);
+  expect(await slidesOnOpening(1)).toBe(samplePlan.travellers.length);
 });
 
 test.each([

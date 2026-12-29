@@ -1,5 +1,5 @@
 import type { Outing, SuggestOutingsResponse } from '@aha/api';
-import { beforeEach, expect, jest, test } from '@jest/globals';
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, render, screen, userEvent, within } from '@testing-library/react-native';
 import { AccessibilityInfo, Dimensions, StyleSheet } from 'react-native';
 
@@ -27,13 +27,14 @@ const FERRY = 'ferry boarding and waiting, which can add a lot.';
 const resize = (change: Partial<typeof IPHONE>) =>
   act(async () => Dimensions.set({ window: { ...IPHONE, ...change }, screen: { ...IPHONE, ...change } }));
 
-const opened = ({ outings, origins }: SuggestOutingsResponse, index: number, plan: PlanState, onClose = () => {}) => (
+const opened = ({ outings, origins }: SuggestOutingsResponse, index: number, plan: PlanState, onClose = () => {}, isFirstTime = false) => (
   <TestProviders>
     <OpenedOuting
       outings={outings}
       index={index}
       people={matchPeople(plan.travellers, origins)}
       lines={null}
+      isFirstTime={isFirstTime}
       top={<CloseBar tag="Outing 1" onClose={onClose} />}
       buttons={<Text>The buttons</Text>}
       onShowMap={() => {}}
@@ -65,6 +66,10 @@ const justYou = (answer: SuggestOutingsResponse): [SuggestOutingsResponse, PlanS
   },
   { ...samplePlan, travellers: samplePlan.travellers.slice(0, 1) },
 ];
+
+afterEach(() => {
+  jest.restoreAllMocks();
+});
 
 beforeEach(() => resize({}));
 
@@ -275,6 +280,25 @@ test("a bar is as long as that person's share of the longest, and its solid part
   expect(growOf(/^Ben/, 'bar')).toBe(1);
   expect(growOf(/^You/, 'bar')).toBeCloseTo(28 / 49);
   expect(growOf(/^You/, 'own-trip')).toBeCloseTo(14 / 28);
+});
+
+const areBarsOut = () =>
+  screen.getAllByTestId('bar-slide').map((bar) => StyleSheet.flatten(bar.props.style).transform[0].translateX === 0);
+
+test.each([true, false])('opened for the first time: %s, only then the bars still have to slide out', async (isFirstTime) => {
+  await render(opened(fiveOutings, 0, samplePlan, undefined, isFirstTime));
+
+  expect(new Set(areBarsOut())).toEqual(new Set([!isFirstTime]));
+});
+
+test('with Reduce Motion the bars are out at once', async () => {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+  await render(opened(fiveOutings, 0, samplePlan, undefined, true));
+  await act(async () => {});
+  // The phone moves the bars itself, so a test only sees where they are when they are drawn again.
+  await screen.rerender(opened(fiveOutings, 0, samplePlan, undefined, true));
+
+  expect(new Set(areBarsOut())).toEqual(new Set([true]));
 });
 
 test.each([
