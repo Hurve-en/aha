@@ -2,7 +2,7 @@
 begin;
 select plan(3);
 
-truncate public.place_travel_times, public.travel_times, public.places, public.areas;
+truncate public.place_travel_times, public.travel_times, public.places, public.areas cascade;
 select setseed(0.5);
 insert into public.areas (id, name, municipality, lat, lon)
 select 'area-' || n, 'Area ' || n, 'Testville', 10, 123 from generate_series(1, 8) as n;
