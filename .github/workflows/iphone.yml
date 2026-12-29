@@ -5,8 +5,6 @@ name: iPhone screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches: [laptop/cloud-iphone]
 
 permissions:
   contents: read
