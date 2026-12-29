@@ -1,6 +1,6 @@
 # AHA design system: the barkada
 
-iPhone first, Android later from the same Expo code. Light mode now, dark mode as the last build step.
+iPhone first, Android later from the same Expo code. Light mode only. Dark mode is drawn, but build it only if Hurveen asks.
 
 | File | Holds |
 |---|---|
@@ -11,6 +11,10 @@ iPhone first, Android later from the same Expo code. Light mode now, dark mode a
 If they differ, the JSON files win for values and this file wins for behaviour. `screens.html`, `screens-1b.html`, `screens-s2.html` and `redesign/` are history. Don't build from them.
 
 **The idea:** a group of friends with faces, and one very big number. Flat shapes, no gradients, no shadows.
+
+**Say it once:** Hurveen found the old results "too much text and hard to read". Each screen says a thing once, in the fewest words that stay honest.
+
+Where the drawings and this file differ in words, follow this file.
 
 ## Colour rule
 
@@ -75,7 +79,7 @@ Targets: 4.5 for text, 3 for large text and control outlines.
 
 | Token | Size / line | Weight | Grows to | Use |
 |---|---|---|---|---|
-| `hero` | 104 / 96, equal-width digits | 700 | 1 | Minutes on an opened outing |
+| `hero` | 104 / 104, equal-width digits | 700 | 1 | Minutes on an opened outing |
 | `cardHero` | 60 / 60, equal-width digits | 700 | 1.1 | Minutes on card 1 |
 | `cardNumber` | 34 / 34, equal-width digits | 700 | 1.3 | Minutes on other cards |
 | `unit` | 14 / 17 | 700 | 1.6 | "min", "h", "m" |
@@ -111,7 +115,7 @@ Read safe areas from the device. Colour, map and lists run under the home indica
 
 Draw with `react-native-svg`, which is already installed. Everything uses `viewBox="0 0 80 80"`, flat fills only.
 
-- **Face** (`shapes.barkada.json`, `faces`): one path, two eyes and a smile. **The shape is the person's place in the plan:** you are the circle, the 2nd person the square, and so on to 10. Removing someone moves the shapes below up by one. The API doesn't store shapes.
+- **Face** (`shapes.barkada.json`, `faces`): one path, two eyes and a smile. **The shape is the person's place in the plan:** you are the circle, the 2nd person the square, and so on to 10. Removing someone moves the shapes below up by one. This is accepted, so the API doesn't store shapes.
 - **Moods:** awake, or asleep when there is nothing to show (empty, error, offline). A face never looks sad or angry about a long trip.
 - **Colours:** `ink` with `onInk` features on white, dark or map. On lilac, #1D1330 with lilac features. On an ink bar, white with ink features.
 - **Kind picture** (`kinds`): one per kind, on a plate of its kind colour with 4 padding and radius 14. No plate when it already sits on that colour.
@@ -138,6 +142,7 @@ All with React Native's `Animated`. No new package. A tap always works during an
 | Travel bars | Grow from the left on opening, 40 ms apart, longest first. Only the first time an outing is opened |
 | New friend | The face hops once (240 ms) and blinks |
 | Loading | The group's faces take turns to hop, one loop in 1200 ms |
+| Route lines | Fade in together, 150 ms. A change of picked friend is a 150 ms fade |
 | Map camera | 300 ms |
 | Everything else | No animation. Lists and typing never move for decoration |
 
@@ -226,7 +231,7 @@ The map is on top and never scrolls away. The sheet of cards scrolls under it.
 | Sheet over the map | 28 | 28 |
 | 2-stop cards in view | about 3.5 | about 2.5 |
 
-- **On the map:** Back and "Save" at the top, "Shown by area / © OpenStreetMap contributors" at the bottom left, the bigger map button at the bottom right. The credit opens openstreetmap.org/copyright. Keep Apple's logo and legal link visible.
+- **On the map:** Back and "Save" at the top, "Shown by area / © OpenStreetMap contributors" at the bottom left, the bigger map button at the bottom right. The credit has a white background, no pin may cover it, and it opens openstreetmap.org/copyright. Keep Apple's logo and legal link visible.
 - **Heading, in order:** what was picked (`label`), title, why line (`support` 700), then in `inkMuted`: "By car, without traffic. Daytime in the city often takes twice as long." It replaces the old column title, so "without traffic" must stay.
 - **Cards don't wait for the map.** Draw them as soon as the results arrive.
 
@@ -290,10 +295,10 @@ Tapping a card opens it full screen, in its first stop's colour. It replaces the
 From top to bottom:
 1. Close button (ink circle) and the badge with its tag, such as "1 Fairest".
 2. `hero` minutes, with the sentence beside it.
-3. **One bar per person, longest first:** name (74 wide, wraps), bar, total minutes. With 2 or 3 stops, the sum sits under the name in 13 / 16, weight 500: "35 + 5", their own trip plus the travel between stops. Bar width = 34 + (space − 34) × minutes ÷ longest. The solid part is their own trip, and the face (26) stands at its end. The outlined white part is the travel everyone shares between stops. With one stop, the bar is all solid and there is no sum.
-4. "Outlined part: 5 min between stops, the same for everyone. By car, on empty roads. Daytime trips often take about twice as long, and rush hour longer. The trip home isn't counted." Leave out the first and last sentences with 1 stop.
+3. **One bar per person, longest first:** name (74 to 120 wide, wraps), bar, total minutes. With 2 or 3 stops, the sum sits under the name in 13 / 16, weight 500: "35 + 5", their own trip plus the travel between stops. Bar width = 34 + (space − 34) × minutes ÷ longest. The solid part is their own trip, and the face (26) stands at its end. The outlined white part is the travel everyone shares between stops. With one stop, the bar is all solid and there is no sum.
+4. Under the bars, only: "Without traffic. Daytime often takes about twice as long."
 5. White sheet: the ferry note if there is one, then one card per stop in its own colour, with its picture, "1. Ayala Center Cebu", "+ 5 min from stop 1", "Directions" and `price_note`. Never cut the note.
-6. "Both stops, fares not included" and the price. Then the map (190), with the stops as round pins.
+6. "Fares not included" and the price. Then the map (190), with the stops as round pins.
 7. "Send to chat" stays at the bottom.
 
 | Card | Sentence beside the minutes |
@@ -308,17 +313,17 @@ From top to bottom:
 - With 2 or 3 stops, say "outing 1" in place of "place 1" in this table and in VoiceOver. The tag on cards without "Fairest" says "Outing 4" or "Place 4".
 - Card 1 no longer lists the longest times at the other places, because the cards show them.
 - Name one or two people who gain, then use "3 people". On "More in total", add "About 2h 01m more per person, on average."
-- **Ferry note:** "Ben's time leaves out ferry boarding and waiting, which can add a lot. Ferry fares aren't in the price." For several people: "3 people's times leave out". When the ferry is between stops: "These times leave out".
+- **Ferry note:** "Ben's time leaves out ferry boarding and waiting, which can add a lot." For several people: "3 people's times leave out". When the ferry is between stops: "These times leave out".
 - **Directions** opens the phone's own sheet: Waze, Google Maps, Apple Maps, Cancel. If it fails: "Couldn't open Waze", "Try another map app." It sends only the place, never where anyone starts.
-- **Send to chat** opens the share sheet with plain text, never with names, areas, travel times or who needs a ferry. If it fails: "Couldn't open the share sheet", "Try again."
+- **Send to chat** opens the share sheet with plain text, never with names, areas, travel times or who needs a ferry. The price line says "Up to ₱160 + ferry fare each" only when everyone needs a ferry. If only some do, it says nothing about it. If it fails: "Couldn't open the share sheet", "Try again."
 
 ## Map and pins
 
 - **Square ink pins are outings, round white pins with an ink ring are stops.** Never mix them. An outing's pin marks its first stop.
 - **A person** is their face (22, or 30 in the bigger map) with their name beside it. It means "around here", not an address.
-- **Never draw a line** between stops, or between a person and a place. It would look like a route we don't have.
-- A pin sits 20 above a small dot on the exact spot. If it would cover a face, a name, a button or the status bar, it moves to the nearest free side: below, then right, then left.
-- **Bigger map:** fills the screen, with Back and the smaller map button. From the results it shows all outings and names. From an opened outing it shows its stops and everyone's minutes, with the longest in ink. Both buttons and Android's back return to where it was, and the back swipe is off there.
+- **Lines are real routes only.** See "Route lines".
+- A pin sits 20 above a small dot on the exact spot. If it would cover a face, a name, a button, the credit or the status bar, it moves to the nearest free side: below, then right, then left.
+- **Bigger map:** fills the screen, with Back and the smaller map button. From the results it shows all outings and names. From an opened outing it shows its stops and everyone's minutes, with the picked person's in ink. Both buttons and Android's back return to where it was, and the back swipe is off there.
 
 **When pins are close:**
 1. Outings closer than 22 points share one pin with every number: "1, 3", or "1–3" for three or more in a row. It stands on the lowest number's spot. Stops do the same under 26 points.
@@ -328,6 +333,33 @@ From top to bottom:
 5. Work these out again after zooming.
 
 In central Cebu, "1–4" on one pin is normal in the small map. The cards tell them apart.
+
+### Route lines
+
+Hurveen approved these on 2026-12-29. Picture: [route-lines.html](route-lines.html). Draw them with the map library's `Polyline`, so no new package.
+
+| Line | Look |
+|---|---|
+| Picked friend, their area to stop 1 | 6 wide, `ink`, 2 white edge on each side. On top of the other friends' lines |
+| Every other friend | 2.5 wide, `inkMuted`, 1.5 white edge |
+| Between stops, shared by everyone | 5 wide, white, 2 `ink` edge. It matches the outlined part of the travel bars |
+| Ferry and walking parts of any line | The same line, dashed 10 on, 8 off. A ferry part has a small `ferry` icon in its middle |
+
+- **One picked friend at a time.** The longest traveller is picked first. Tap a face or its name (44 touch area) to pick someone else. Tapping the map changes nothing. Friends are told apart by the face at the start of the line, never by line colour. This holds for 10 people: nine thin lines and one thick one.
+
+| Map | Lines |
+|---|---|
+| Results, small or full | None. Up to 5 outings would tangle |
+| Opened outing, small | The longest traveller's line and the lines between stops. No picking here |
+| Opened outing, full | Everyone's lines, and picking |
+
+- **Opening it:** the whole small map is one button, with the bigger map icon as its sign and no words. The full map can be pinched and dragged. The small one can't, so the page still scrolls.
+- **Words:** the full map says "Minutes without traffic" once, above the credit. The small map says nothing, because the line under the bars does.
+- **Loading or missing:** show the pins at once. Lines fade in together (150 ms) when they arrive. A missing line stays missing, with no message.
+- **Never draw a straight line in place of a missing road.** It would look like a road.
+- Lines start at the middle of an area, never at a home. No lines on the friends' answer page.
+- Lines sit under all pins, faces and names. Fit the camera to the lines too.
+- If the routes come from a source other than OpenStreetMap, its credit goes in the same credit line.
 
 ## States
 
@@ -382,7 +414,7 @@ A link under "Start a plan": "Log in to open saved plans", or "Saved plans" when
 
 ### Saved plans
 
-Newest change first. Each row has the title, the stops and price, and "Will be deleted on Jan 27". At 3 days or less: bold with an icon, "Will be deleted in 2 days, on Dec 30". A final plan has an ink "Final" tag. Top line: "Plans are deleted 30 days after their last change. Opening one doesn't count." The account icon is on the right.
+Newest change first. Each row has the title, the stops and price, and "Will be deleted on Jan 27". At 3 days or less: bold with an icon, "Will be deleted in 2 days, on Dec 30", "Will be deleted tomorrow, on Dec 29", "Will be deleted today, on Dec 28". Once the time has passed: "Deleted on Dec 28". A final plan has an ink "Final" tag. Top line: "Plans are deleted 30 days after their last change. Opening one doesn't count." The account icon is on the right.
 
 ### One saved plan
 
@@ -395,7 +427,7 @@ The results screen, with the plan's title in place of what was picked, and `dots
 | After a decline | A strip "5 places declined", with "Undo", which brings back only the last ones. Under it, "Start again from the fairest". The tag becomes "Fairest left", and the why line "Fairest of what's left, after your declines." |
 | Nothing left | The cards stay, and the button is off: "No more outings fit. These are the last ones." It turns on again after any change |
 | One place can't be declined | A strip: "Nothing would be left without Coffee Bear, so it stays." |
-| Final | The opened outing itself, with Back, an ink "Final" tag and the options button. No "Fairest" and no comparison. "Send to chat" and "Undo final" at the bottom |
+| Final | The opened outing itself, with Back, an ink "Final" tag and the options button. No "Fairest" and no comparison. With 2 or 3 stops, it says once that the trip home isn't counted. "Send to chat" and "Undo final" at the bottom |
 | A place may have closed | A second strip: "Coffee Bear may have closed. Check before you go." |
 | Outing no longer there | A strip over the new cards: "That outing isn't available any more. Here are the current ones." |
 | Options | "Change people or stops", "Start again from the fairest" (only after a decline), "Keep 30 more days", "Delete this plan" |
@@ -422,6 +454,7 @@ If a login stops working anywhere: "You're logged out", with "Log in", then back
 | Moved-down card | "2. Bounty Beach. More travel for the group: about 2 hours 1 minute more per person than place 1, on average. Longest trip, without traffic, about 3 hours 27 minutes, Cai." |
 | Opened outing | Focus starts on the minutes and their sentence. Closing returns focus to the card |
 | Bigger map button | "Show a bigger map" and "Back to the list" |
+| Route lines | Hidden. The bars say the same, so picking a friend on the map needs no VoiceOver action |
 | Unknown price | "Up to 300 pesos each, plus 1 price unknown." |
 | Ferry part | "Stop 2, Santiago Bay. 2 hours 45 minutes from stop 1, by ferry, without boarding or waiting." |
 | Travel bar | "Dea, 49 minutes in total, longest. 35 minutes to stop 1, then 14 minutes between stops." |
@@ -450,7 +483,7 @@ Every swipe also has a button. The back swipe works everywhere except in the big
 
 ## Friends' answer page (web)
 
-Not redrawn yet. These rules still hold, and it needs its own screens before slice 3.
+Slice 3, and drawn then. These rules hold.
 
 Works on any phone. It never shows areas, trip times, ferry marks, place numbers or "Fairest".
 
@@ -464,7 +497,8 @@ Works on any phone. It never shows areas, trip times, ferry marks, place numbers
 - The title names the organizer, who is asked for their name when saving the plan.
 - The page remembers this friend's own answers in this browser only. The database never sends anyone's answers back.
 - Each tap saves by itself. There is no Send button, so nobody forgets it.
-- The page map shows places only, and opens after a tap to save data.
+- **No map and no route lines.** Each place shows its town.
+- The page shows the start time.
 - Closed plan: the final place, or "This plan is closed". Expired: only "This link has expired".
 
 ## What changes in the app
@@ -503,16 +537,12 @@ One pull request per step. After each, the app still runs.
 | 9 | Save form, email, code, account | Wrong code, offline, delete with no answer |
 | 10 | Saved plans and one saved plan | Decline, undo, final, keep, delete, logged out |
 | 11 | Motion | Works with Reduce Motion on and off |
-| 12 | Largest text, small phone, VoiceOver, on a real iPhone | Every row in "Hard cases" |
-| 13 | Dark mode, if wanted | Contrast table holds |
+| 12 | Route lines | 1 and 10 people, 1 and 3 stops, a ferry part, one missing line, no lines at all |
+| 13 | Largest text, small phone, VoiceOver, on a real iPhone | Every row in "Hard cases" |
 
 Steps 9 and 10 need only steps 1 to 3, so they can run beside 4 to 8.
 
 ## Open questions
 
-- Dark mode isn't in the PRD. It is drawn, but build it only after a yes.
 - About 3.5 of the 5 cards are in view, not all 5, because each shows its price and difference and the map stays on screen.
-- A shape follows a person's place in the plan, so removing someone changes the shapes after them. Keeping them fixed needs a new field in the API.
-- "Send to chat" doesn't say what to write when the place itself is on an island and everyone needs a ferry.
-- The friends' answer page isn't redrawn.
 - Not checked yet: a real iPhone, VoiceOver, real Apple Maps under the pins, and real motion.
