@@ -204,6 +204,13 @@ const changeOutings = (change: (outing: (typeof fiveOutings.outings)[number]) =>
   outings: fiveOutings.outings.map((outing) => ({ ...outing, ...change(outing) })),
 });
 
+test('an "anything" search takes stops of any category', async () => {
+  const body = changeOutings(({ stops }) => ({ stops: stops.slice(0, 1) }));
+  answer(body);
+
+  expect(await suggestOutings({ ...request, p_categories: ['anything'] })).toEqual({ ok: true, data: body });
+});
+
 test.each([
   ['fewer starting points than people', { ...fiveOutings, origins: fiveOutings.origins.slice(1) }],
   ['people in another order', { ...fiveOutings, origins: [...fiveOutings.origins].reverse() }],

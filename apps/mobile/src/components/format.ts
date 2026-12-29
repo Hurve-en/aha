@@ -12,6 +12,9 @@ export const CATEGORIES: Record<CategoryId, { label: string; icon: IconName }> =
   attraction: { label: 'Attractions', icon: 'binoculars' },
 };
 
+/** False for "anything", and for a category from a newer backend that this version has no name or picture for. */
+export const isCategory = (id: string): id is CategoryId => Object.hasOwn(CATEGORIES, id);
+
 /** For numbers and units in different sizes: 62 gives 1 "h" and 02 "m". */
 export function tripTimeParts(minutes: number): { value: string; unit: 'min' | 'h' | 'm' }[] {
   if (minutes < 60) return [{ value: String(minutes), unit: 'min' }];
