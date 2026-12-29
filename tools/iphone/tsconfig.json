@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "verbatimModuleSyntax": false,
+    "jsx": "react-jsx"
+  },
+  "exclude": ["node_modules"]
+}
