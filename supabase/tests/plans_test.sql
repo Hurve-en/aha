@@ -1,6 +1,6 @@
 -- Saved plans: who can reach them, keeping, deleting, and the 30 days. Every person, area and place here is made up.
 begin;
-select plan(76);
+select plan(79);
 
 truncate public.plans, public.areas, public.places cascade;
 delete from auth.audit_log_entries;
@@ -20,6 +20,7 @@ insert into public.plans (id, organizer_id, title, categories, budget_pesos, fin
   (pg_temp.uid(21), pg_temp.uid(2), 'Someone else''s', '{restaurant}', null, null, now() + interval '9 days');
 insert into public.travellers (plan_id, position, name, area_id)
 select id, position, name, 'here' from public.plans, (values (1, 'Ana'), (2, 'Ben')) as people(position, name);
+update public.plans set changed_at = deletes_at - interval '30 days';
 insert into public.declined_places (plan_id, place_id) select id, 'diner' from public.plans;
 
 -- Supabase Auth writes the email of everyone who asks for a code here, and deleting the login leaves it.
@@ -53,14 +54,14 @@ grant select on calls to anon, authenticated;
 
 -- The tables are closed, also to the owner
 select table_privs_are('public', name, role, '{}', role || ' has no access to ' || name)
-from unnest(array['plans', 'travellers', 'declined_places']) as name, unnest(array['anon', 'authenticated']) as role;
-select is_empty($$select policyname from pg_policies where schemaname = 'public' and tablename in ('plans', 'travellers', 'declined_places')$$,
+from unnest(array['plans', 'travellers', 'declined_places', 'place_answers']) as name, unnest(array['anon', 'authenticated']) as role;
+select is_empty($$select policyname from pg_policies where schemaname = 'public' and tablename in ('plans', 'travellers', 'declined_places', 'place_answers')$$,
   'no policy opens a plan table');
 
 set local role authenticated;
 select pg_temp.log_in(1);
 select throws_ok(format('select * from public.%I', name), '42501', null, 'the owner cannot read ' || name || ' directly')
-from unnest(array['plans', 'travellers', 'declined_places']) as name;
+from unnest(array['plans', 'travellers', 'declined_places', 'place_answers']) as name;
 select throws_ok(query, '42501', null, 'the owner cannot run: ' || query) from unnest(array[
   $$update public.plans set deletes_at = 'infinity'$$, 'delete from public.plans',
   $$select private.lock_my_plan('00000000-0000-4000-8000-000000000011')$$]) as query;
