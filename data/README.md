@@ -10,7 +10,7 @@
 - Service charges are included when the source gives the rate. Parking, optional extras and drinks at restaurants are not, unless `price_note` says so.
 - Ferry and boat fares are not included. `price_note` names them.
 - If a price depends on the size of the group, it is `null`.
-- If sources disagree, it is `null`, unless one of them is official and dated.
+- If sources disagree, it is `null`, unless one of them is official and dated. Abaseria is the exception: one source prices its dearest dish exactly, and the other gives only a general range.
 
 `price_level` always follows from `price_pesos`:
 
@@ -25,13 +25,13 @@
 What counts as one visit:
 
 - Restaurant: one main and rice, or a fair share of a group order
-- Cafe: one drink, plus one dish if it serves meals
+- Cafe: one coffee, or one drink of the cafe's main kind, plus one dish if it serves meals, or one sweet if it is known for sweets. For PickUp Coffee it is the dearest drink of any kind
 - Games: one game, plus required rental
 - Karting: one 8-lap session
 - Beach or attraction: the basic entrance ticket, plus any fee everyone must pay there
 - Mall: walking in, which is free. Food, shops and activities cost extra
 
-`price_checked_on` is when the source saw or checked the price in `price_pesos`, not when we copied it. If the source gives only a month, we use the 1st, or the article's own date in that month. It is `null` for PickUp Coffee, because its official menu has no date.
+`price_checked_on` is when the source saw or checked the price in `price_pesos`, not when we copied it. If the source gives only a month, we use the 1st, or the article's own date in that month. It is `null` when there is no price, and for the PickUp Coffee branches, whose official menu has no date.
 
 ## Where the data comes from
 
@@ -50,7 +50,7 @@ What counts as one visit:
 
 1. Open a source from the last 12 months that shows the place operates. A map entry is not proof.
 2. Find it in OpenStreetMap and copy its position and id. Use `null` for the id if it isn't there.
-3. Find a dated price. If there is none, set `price_pesos`, `price_level` and `price_checked_on` to `null`.
+3. Find a dated price. If there is none, set `price_pesos`, `price_level` and `price_checked_on` to `null`. The one exception is PickUp Coffee: its price is from the official menu, which has no date, so only `price_checked_on` is `null`.
 4. Fill in every field, using a new `id` in lowercase with hyphens. `island` is `null` on the mainland.
 5. Check that the position falls in the stated city or town.
 6. Add business information only, never details of private people.
@@ -96,10 +96,12 @@ What counts as one visit:
 - **Cooee:** no `price_pesos`. The source's October 2026 prices are for the Talisay branch, and its Raintree menu board has no date.
 - **CnT Lechon:** rice is not in `price_pesos`, because the source doesn't give its price.
 - **Mang Inasal, Jollibee, Greenwich and Starbucks:** prices are from national price lists, not from the branch.
-- **PickUp Coffee and PICKUP PRIME, all branches:** the ₱155 is the dearest drink on the official menu for the whole chain, which has no date. The branches come from the official store list of April 2026.
+- **PickUp Coffee, all branches:** the ₱155 is the dearest drink of any kind on the official menu for the whole chain, which has no date. The branches come from the official store list of April 2026.
 - **PickUp Coffee Ayala Center:** not on the official store list, so check that it is still there.
 - **Siomai sa Tisa:** the price is from March 2025. Several stalls on Katipunan Street sell siomai, so the exact stall is not proven and prices may differ.
 - **Lumpia ni Senyang:** the price is from May 2025.
+- **PICKUP PRIME:** the ₱109 price is from its June 2025 opening.
+- **Abaseria:** the ₱865 is one dish on Primer in February 2026. Sugbo.ph gave ₱250 to ₱600 per dish in April 2026.
 - **Oyster Bay and Abaseria:** the dearest main may be for sharing, because no source gives portion sizes.
 - **Unity Coffee:** the source shows only the pandan coffees, up to ₱250, and doesn't say if the ₱750 osso buco comes with rice.
 
