@@ -40,6 +40,8 @@ jobs:
           version: 2.117.0
       - name: Start the database with the migrations and seed
         run: supabase db start
+      # Not part of the start above, which takes minutes for each megabyte. This takes seconds.
+      - run: supabase db query --local --file supabase/route-lines.sql
       - run: supabase test db --local
       - run: supabase db lint --local --level warning --fail-on warning
       - name: Load the seed again and check that nothing changed
@@ -50,6 +52,7 @@ jobs:
           }
           rows > "$RUNNER_TEMP/before.txt"
           supabase db query --local --file supabase/seed.sql
+          supabase db query --local --file supabase/route-lines.sql
           rows > "$RUNNER_TEMP/after.txt"
           diff "$RUNNER_TEMP/before.txt" "$RUNNER_TEMP/after.txt"
           echo "Same $(wc -l < "$RUNNER_TEMP/after.txt") lines"
