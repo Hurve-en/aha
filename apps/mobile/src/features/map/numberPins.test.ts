@@ -53,7 +53,7 @@ test('an opened place has one stop, whatever its number was in the list', () => 
 });
 
 test('numbers are above people, the lowest on top, and the longest trip is above the other labels', () => {
-  const fromTheTop = [layerOf('number', 1), layerOf('number', 5), layerOf('longest', 0), layerOf('longest', 9), layerOf('person', 0), layerOf('person', 9)];
+  const fromTheTop = [layerOf('number', 1), layerOf('number', 5), layerOf('picked', 0), layerOf('picked', 9), layerOf('person', 0), layerOf('person', 9)];
 
   expect(fromTheTop).toEqual([...fromTheTop].sort((a, b) => b - a));
   expect(new Set(fromTheTop).size).toBe(fromTheTop.length);

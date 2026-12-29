@@ -6,6 +6,7 @@ import {
   failureText,
   listAreas,
   listCategories,
+  loadRouteLines,
   suggestOutings,
   useRequest,
   type ApiResult,
@@ -249,6 +250,32 @@ test('searching goes on without the login when that is refused', async () => {
 
   expect(await suggestOutings(request)).toEqual({ ok: true, data: fiveOutings });
   expect(mockItems.size).toBe(0);
+});
+
+const linesRequest = { p_area_ids: ['sample-city-mango', 'coconut'], p_place_ids: ['first', 'second'] };
+const linesAnswer = { to_first_stop: [[{ kind: 'road', line: '{whEg{rjACAh@wA' }], null], between_stops: [null] };
+
+test('the lines of an outing are asked for without the login', async () => {
+  await logIn(60);
+  answer(linesAnswer);
+
+  expect(await loadRouteLines(linesRequest)).toEqual({ ok: true, data: linesAnswer });
+  const sent = sentRequest();
+  expect(sent.url).toBe('http://backend.test/rest/v1/rpc/route_lines');
+  expect(JSON.parse(String(sent.body))).toEqual(linesRequest);
+  expect(sent.headers.get('Authorization')).toBe('Bearer test-key');
+  await forgetLogin();
+});
+
+test.each([
+  ['an old database without the function', { code: 'PGRST202', message: '' }, 404],
+  ['a line too few', { ...linesAnswer, to_first_stop: [null] }, 200],
+  ['nothing', null, 200],
+])('%s is a failure, asked once', async (_, body, status) => {
+  answer(body, status);
+
+  expect(await loadRouteLines(linesRequest)).toEqual({ ok: false, error: { kind: 'server' } });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
 test('searching works when the phone cannot read its secure storage', async () => {

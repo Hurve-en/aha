@@ -7,7 +7,7 @@ import { numberPinWidth, type NumberPin } from './numberPins';
 const FACE = 22;
 /** `x` to the right and `y` down, in points. */
 const at = (x: number, y: number) => ({ lat: -y, lon: x });
-const label = (who: string, x: number, y: number, isLongest = false): PersonLabel => ({ key: who, face: 0, who, time: null, isLongest, ...at(x, y) });
+const label = (who: string, x: number, y: number, isPicked = false): PersonLabel => ({ key: who, face: 0, who, time: null, isPicked, ...at(x, y) });
 const pin = (lowest: number, x: number, y: number): NumberPin => ({ key: `${lowest}`, look: 'outing', text: `${lowest}`, lowest, ...at(x, y) });
 const place = (labels: PersonLabel[], pins: NumberPin[], { bounds = null, covered = [] }: { bounds?: Box | null; covered?: Box[] } = {}) =>
   arrange(labels, pins, { toPoint: ({ lat, lon }) => ({ x: lon, y: -lat }), covered, bounds, faceSize: FACE, textScale: 1 });

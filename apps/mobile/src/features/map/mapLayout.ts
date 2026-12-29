@@ -8,6 +8,7 @@ import type { Edge, MapSize } from './camera';
 export type MapPlace = 'results' | 'opened' | 'big';
 
 type Layout = {
+  /** Wide or high enough that nobody's face stands on Apple's logo. */
   edge: Edge;
   /** The part of the phone's safe area that is over this map. */
   safeArea: { top: number; bottom: number };
@@ -22,6 +23,8 @@ type Layout = {
 const CREDIT_WIDTH = 195;
 /** Between the credit's words and the edge of its white background. */
 export const CREDIT_PADDING = { side: 6, top: 2 } as const;
+/** Apple's logo stands just above the credit. The map library only says where it starts. */
+const APPLE_LOGO = { width: 52, height: 18 } as const;
 /** Room for "Save", which is wider than an icon button. */
 const TOP_RIGHT = 96;
 
@@ -37,7 +40,7 @@ export function mapLayout(place: MapPlace, { width, height }: MapSize, insets: E
       const bottom = size.sheetOverlap + space.sm;
       return {
         safeArea: { top: insets.top, bottom: 0 },
-        edge: { top: insets.top + (isCompact ? 22 : 26), bottom: size.sheetOverlap + (isCompact ? 56 : 64), side: isCompact ? 96 : 72 },
+        edge: { top: insets.top + (isCompact ? 22 : 26), bottom: size.sheetOverlap + (isCompact ? 56 : 64), side: isCompact ? 96 : 84 },
         credit: { left: space.edge, bottom },
         legalRight: space.lg + size.minTouch + space.md,
         covered: [
@@ -50,7 +53,7 @@ export function mapLayout(place: MapPlace, { width, height }: MapSize, insets: E
     case 'opened':
       return {
         safeArea: { top: 0, bottom: 0 },
-        edge: { top: 40, bottom: 62, side: 56 },
+        edge: { top: 40, bottom: 62, side: 76 },
         credit: { left: space.md, bottom: space.sm },
         legalRight: space.md,
         covered: [{ left: width - OPENED_BUTTON - size.minTouch, right: width, top: 0, bottom: OPENED_BUTTON + size.minTouch }],
@@ -58,7 +61,7 @@ export function mapLayout(place: MapPlace, { width, height }: MapSize, insets: E
     case 'big':
       return {
         safeArea: insets,
-        edge: { top: insets.top + 96, bottom: insets.bottom + 86, side: 60 },
+        edge: { top: insets.top + 96, bottom: Math.max(insets.bottom, space.sm) + 90, side: 60 },
         credit: { left: space.edge, bottom: Math.max(insets.bottom, space.sm) },
         legalRight: space.edge,
         covered: topButtons,
@@ -68,6 +71,13 @@ export function mapLayout(place: MapPlace, { width, height }: MapSize, insets: E
 
 /** The size button's distance from the top right corner of the map in an opened outing. */
 export const OPENED_BUTTON = 10;
+
+export const logoBox = (left: number, bottom: number, { height }: MapSize): Box => ({
+  left,
+  right: left + APPLE_LOGO.width,
+  top: height - bottom - APPLE_LOGO.height,
+  bottom: height - bottom,
+});
 
 /** The credit's box, with a line above it when the map shows times. */
 export const creditBox = ({ left, bottom }: Layout['credit'], { height }: MapSize, lines: number, textScale: number): Box => ({

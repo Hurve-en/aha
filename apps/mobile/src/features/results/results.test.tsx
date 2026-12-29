@@ -5,7 +5,7 @@ import { router, Stack } from 'expo-router';
 import { act, renderRouter, screen, testRouter, waitFor, within } from 'expo-router/testing-library';
 import { AccessibilityInfo, ActionSheetIOS, Alert, BackHandler, Dimensions, Linking, Settings, Share, StyleSheet } from 'react-native';
 
-import { suggestOutings, type ApiResult, type ApiFailure } from '../../api';
+import { loadRouteLines, suggestOutings, type ApiResult, type ApiFailure } from '../../api';
 import ResultsRoute from '../../app/results';
 import { Text } from '../../components';
 import {
@@ -33,6 +33,7 @@ import { MAP_APP } from '../evidence/directions';
 jest.mock('../../api', () => ({
   ...jest.requireActual<typeof import('../../api')>('../../api'),
   suggestOutings: jest.fn(),
+  loadRouteLines: jest.fn(async () => ({ ok: false, error: { kind: 'offline' } })),
 }));
 
 const search = jest.mocked(suggestOutings);
@@ -817,4 +818,26 @@ test('both Save buttons open the save form', async () => {
   await act(async () => router.back());
   await press('Save this plan');
   expect(screen).toHavePathname('/save');
+});
+
+// The lines on the map
+
+test('asks for the lines when an outing opens, not while searching, and shows them on both maps', async () => {
+  jest.mocked(loadRouteLines).mockImplementation(async ({ p_area_ids, p_place_ids }) => ({
+    ok: true,
+    data: { to_first_stop: p_area_ids.map(() => [{ kind: 'road', line: '{whEg{rjACAh@wA' }]), between_stops: p_place_ids.slice(1).map(() => null) },
+  }));
+  answerWith(fiveOutings);
+  await openResults(threeStopPlan);
+  await screen.findAllByRole('button', { name: /^1/ });
+  expect(loadRouteLines).not.toHaveBeenCalled();
+
+  await openCard(0);
+  await layOut(358, size.openedMap);
+  expect(screen.queryAllByTestId('line', HIDDEN)).not.toEqual([]);
+
+  await press('Show a bigger map');
+  await layOut(390, 844);
+  expect(screen.queryAllByTestId('line', HIDDEN)).not.toEqual([]);
+  expect(loadRouteLines).toHaveBeenCalledTimes(1);
 });

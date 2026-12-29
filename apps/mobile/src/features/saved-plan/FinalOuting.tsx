@@ -8,6 +8,7 @@ import type { Person } from '../../outing';
 import { space } from '../../theme';
 import { OpenedOuting } from '../evidence/OpenedOuting';
 import { OutingMap } from '../map/OutingMap';
+import { useRouteLines } from '../map/useRouteLines';
 import { Overlay } from '../results/Overlay';
 import { useAndroidBack } from '../results/useAndroidBack';
 
@@ -24,6 +25,7 @@ type FinalOutingProps = {
 export function FinalOuting({ outing, people, notices, buttons, onBack, onOptions }: FinalOutingProps) {
   const [isBigMap, setIsBigMap] = useState(false);
   const toggleMap = () => setIsBigMap(!isBigMap);
+  const lines = useRouteLines(people, outing);
   useAndroidBack(isBigMap, toggleMap);
   return (
     <View style={styles.fill}>
@@ -32,6 +34,7 @@ export function FinalOuting({ outing, people, notices, buttons, onBack, onOption
         outings={[outing]}
         index={0}
         people={people}
+        lines={lines}
         top={
           <View style={styles.top}>
             <View style={styles.row}>
@@ -58,7 +61,7 @@ export function FinalOuting({ outing, people, notices, buttons, onBack, onOption
       />
       {isBigMap ? (
         <Overlay>
-          <OutingMap people={people} shown={outing} isBig onToggleSize={toggleMap} />
+          <OutingMap people={people} shown={outing} lines={lines} isBig onToggleSize={toggleMap} />
         </Overlay>
       ) : null}
     </View>

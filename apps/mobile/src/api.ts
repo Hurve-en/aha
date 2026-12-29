@@ -3,6 +3,8 @@ import type {
   Category,
   Outing,
   PlanErrorCode,
+  RouteLinesRequest,
+  RouteLinesResponse,
   SuggestOutingsRequest,
   SuggestOutingsResponse,
 } from '@aha/api';
@@ -69,6 +71,24 @@ export function suggestOutings(request: SuggestOutingsRequest): Promise<ApiResul
   return send(() => client.rpc('suggest_outings', request), {
     isValid: (data) => matchesRequest(data, request),
     isPublic: true,
+  });
+}
+
+/** The roads of one opened outing. Sent without the login, so nobody can tell whose outing it is. */
+export function loadRouteLines(request: RouteLinesRequest): Promise<ApiResult<RouteLinesResponse>> {
+  const client = getClient();
+  return send(() => client.rpc('route_lines', request), {
+    isValid: (data) => {
+      const { to_first_stop: toFirstStop, between_stops: betweenStops } = (data ?? {}) as Partial<RouteLinesResponse>;
+      return (
+        Array.isArray(toFirstStop) &&
+        Array.isArray(betweenStops) &&
+        toFirstStop.length === request.p_area_ids.length &&
+        betweenStops.length === request.p_place_ids.length - 1
+      );
+    },
+    isPublic: true,
+    withoutLogin: true,
   });
 }
 
@@ -152,6 +172,8 @@ type SendOptions = {
   isValid: (data: unknown) => boolean;
   /** For what also works without an account: when the login is refused, it is forgotten and the request is sent again. */
   isPublic?: boolean;
+  /** For a public call that must not say who asks. */
+  withoutLogin?: boolean;
   /** Sent only while this account is logged in. Null is nobody, so it is never sent. */
   account?: string | null;
 };
@@ -172,6 +194,11 @@ export async function send<T>(makeQuery: () => Query, options: SendOptions): Pro
 }
 
 async function ask<T>(makeQuery: () => Query, options: SendOptions, signal: AbortSignal): Promise<ApiResult<T>> {
+  if (options.withoutLogin) {
+    // Left out, the library would add the login by itself.
+    const query = makeQuery().setHeader('Authorization', `Bearer ${process.env.EXPO_PUBLIC_SUPABASE_KEY}`);
+    return toResult(await query.retry(false).abortSignal(signal), options);
+  }
   const { data, error } = await getClient().auth.getSession();
   const sender = data.session && { email: data.session.user.email ?? '', accessToken: data.session.access_token };
   if (!options.isPublic) {
@@ -194,8 +221,11 @@ async function ask<T>(makeQuery: () => Query, options: SendOptions, signal: Abor
     const now = await readStoredLogin().catch(() => sender);
     if (now?.email !== sender?.email) return signedOut();
   }
-  return !answer.error && options.isValid(answer.data) ? { ok: true, data: answer.data as T } : { ok: false, error: toFailure(answer) };
+  return toResult(answer, options);
 }
+
+const toResult = <T>(answer: Answer, { isValid }: SendOptions): ApiResult<T> =>
+  !answer.error && isValid(answer.data) ? { ok: true, data: answer.data as T } : { ok: false, error: toFailure(answer) };
 
 const signedOut = (): ApiResult<never> => ({ ok: false, error: { kind: 'signed_out' } });
 

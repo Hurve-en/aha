@@ -16,9 +16,10 @@ import {
 } from '../../fixtures';
 import { TestProviders } from '../../fixtures/TestProviders';
 import { matchPeople } from '../../outing';
-import { animateToRegion } from './__mocks__/react-native-maps';
+import { animateToRegion, Polyline } from './__mocks__/react-native-maps';
 import { toNorthing, type MapSize } from './camera';
 import { OutingMap, type OutingMapProps } from './OutingMap';
+import type { Leg, LegPart, RouteLines } from './routeLines';
 
 const HIDDEN = { includeHiddenElements: true };
 const SMALL = { width: 390, height: 284 };
@@ -36,7 +37,7 @@ let insets = NOTCH;
 const mapWith = (props: Partial<OutingMapProps>) => (
   <TestProviders>
     <SafeAreaInsetsContext value={insets}>
-      <OutingMap people={people} shown={outings} isBig={false} onToggleSize={() => {}} {...props} />
+      <OutingMap people={people} shown={outings} lines={null} isBig={false} onToggleSize={() => {}} {...props} />
     </SafeAreaInsetsContext>
   </TestProviders>
 );
@@ -50,6 +51,9 @@ async function open(props: Partial<OutingMapProps> = {}, layout = SMALL) {
 
 const zoomTo = (longitudeDelta: number) =>
   act(async () => mapProps().onRegionChangeComplete?.({ latitude: 10.3, longitude: 123.9, latitudeDelta: longitudeDelta, longitudeDelta }, {}));
+
+const tap = (lat: number, lon: number) =>
+  fireEvent(screen.getByTestId('map', HIDDEN), 'press', { nativeEvent: { coordinate: { latitude: lat, longitude: lon }, position: { x: 0, y: 0 } } });
 
 const pins = () => screen.getAllByTestId('pin', HIDDEN);
 /** What each pin says. */
@@ -70,6 +74,7 @@ beforeEach(async () => {
   insets = NOTCH;
   await setTextSize(1);
   animateToRegion.mockClear();
+  Polyline.mockClear();
   jest.mocked(AccessibilityInfo.isReduceMotionEnabled).mockResolvedValue(false);
 });
 
@@ -109,9 +114,12 @@ test("an opened outing: only its stops, and everyone's time in the bigger map al
   expect(screen.queryByText('Minutes without traffic')).toBeNull();
 });
 
-test('a drag scrolls the page in an opened outing, and moves the map everywhere else', async () => {
-  const { update } = await open({ shown: first! });
-  expect(mapProps().scrollEnabled).toBe(false);
+test('in an opened outing a drag scrolls the page and a tap opens the bigger map. Everywhere else, a drag moves the map', async () => {
+  const onToggleSize = jest.fn();
+  const { update } = await open({ shown: first!, onToggleSize });
+  expect(mapProps()).toMatchObject({ scrollEnabled: false, zoomEnabled: false });
+  await tap(0, 0);
+  expect(onToggleSize).toHaveBeenCalledTimes(1);
 
   await update({ shown: first!, isBig: true });
   expect(mapProps().scrollEnabled).toBe(true);
@@ -189,6 +197,12 @@ function drawn({ width, height }: MapSize, safeArea: { top: number; bottom: numb
 const covers = (a: Drawn, b: Drawn) =>
   Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
 
+/** As big as it is in a screenshot. */
+const appleLogo = ({ height }: MapSize): Drawn => {
+  const { left, bottom } = mapProps().appleLogoInsets!;
+  return { left, right: left + 50, top: height - bottom - 16, bottom: height - bottom };
+};
+
 const setPhone = (phone: typeof SMALL) => {
   insets = phone === SMALL_PHONE ? NO_NOTCH : NOTCH;
   const screenSize = { ...phone, scale: 3, fontScale: 1 };
@@ -202,7 +216,7 @@ const safeAreaOver = ({ isBig, shown = outings }: Partial<OutingMapProps>) => ({
 });
 
 test.each(maps)(
-  '$name: nothing covers the credit at $layout.width x $layout.height (big: $props.isBig)',
+  "$name: nothing covers the credit or Apple's logo at $layout.width x $layout.height (big: $props.isBig)",
   async ({ props, phone, layout }) => {
     await setPhone(phone);
     await open(props, layout);
@@ -210,10 +224,35 @@ test.each(maps)(
     const lines = props.isBig && !Array.isArray(props.shown ?? outings) ? 3 : 2;
     const credit = { left, right: left + 207, top: layout.height - bottom - lines * 16 - 4, bottom: layout.height - bottom };
 
-    const over = drawn(layout, safeAreaOver(props)).filter(({ spot, label }) => covers(spot, credit) || covers(label, credit));
+    const over = drawn(layout, safeAreaOver(props)).filter(({ spot, label }) =>
+      [credit, appleLogo(layout)].some((box) => covers(spot, box) || covers(label, box)),
+    );
     expect(over.map(({ text }) => text)).toEqual([]);
   },
 );
+
+// A person and a stop, where one of them is as far to the bottom left as the map allows.
+const slopes = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1, 1.3, 1.6, 2, 2.5, 3, 4];
+test.each([
+  ['small', NORMAL_PHONE, { width: 358, height: 190 }, first!, false],
+  ['small on a small phone', SMALL_PHONE, { width: 328, height: 190 }, first!, false],
+  ['big', NORMAL_PHONE, NORMAL_PHONE, first!, true],
+  ['big on a small phone', SMALL_PHONE, SMALL_PHONE, first!, true],
+  ['results', NORMAL_PHONE, SMALL, [first!], false],
+  ['results on a small phone', SMALL_PHONE, { width: 360, height: 196 }, [first!], false],
+])("%s: nobody in the bottom left corner covers Apple's logo", async (_, phone, layout, shown, isBig) => {
+  await setPhone(phone);
+  const covering: number[] = [];
+  for (const slope of slopes) {
+    const stops = [{ ...first!.stops[0]!, lat: 10.3 + 0.1 * slope, lon: 124 }];
+    const alone = [{ ...people[0]!, origin: { ...people[0]!.origin, lat: 10.3, lon: 123.9 } }];
+    await open({ people: alone, shown: Array.isArray(shown) ? [{ ...first!, stops }] : { ...first!, stops }, isBig }, layout);
+    const logo = appleLogo(layout);
+    if (drawn(layout, safeAreaOver({ isBig, shown })).some(({ spot, label }) => covers(spot, logo) || covers(label, logo))) covering.push(slope);
+    await screen.unmount();
+  }
+  expect(covering).toEqual([]);
+});
 
 test.each(maps)(
   '$name: everyone and every stop is in view at $layout.width x $layout.height (big: $props.isBig)',
@@ -335,4 +374,107 @@ test.each([
 
   expect(within(screen.getByTestId('outing-map-space')).queryByRole('link') !== null).toBe(isOver);
   expect(screen.getByRole('link', { name: /© OpenStreetMap contributors/ })).toBeOnTheScreen();
+});
+
+// The lines of an opened outing
+
+const point = (lat: number, lon: number) => ({ latitude: lat, longitude: lon });
+const legOf = (...parts: LegPart[]): Leg => {
+  const all = parts.flatMap(({ points }) => points);
+  const [lats, lons] = [all.map(({ latitude }) => latitude), all.map(({ longitude }) => longitude)];
+  return { parts, corners: [{ lat: Math.min(...lats), lon: Math.min(...lons) }, { lat: Math.max(...lats), lon: Math.max(...lons) }] };
+};
+const road = (...points: LegPart['points']): LegPart => ({ kind: 'road', points });
+/** From someone's area to the first stop of `fourth`, with a bend. */
+const legFrom = (index: number, bend = point(10.31, 123.89)) => {
+  const { lat, lon } = people[index]!.origin;
+  return legOf(road(point(lat, lon), bend, point(fourth!.stops[0]!.lat, fourth!.stops[0]!.lon)));
+};
+const between = legOf(road(point(10.31, 123.91), point(10.33, 123.92)));
+const lines: RouteLines = { toFirstStop: [0, 1, 2, 3].map((index) => legFrom(index)), betweenStops: [between, between] };
+
+type Line = { coordinates: LegPart['points']; strokeWidth: number; strokeColor: string; lineDashPattern?: number[] };
+const drawnLines = () => screen.queryAllByTestId('line', HIDDEN).map(({ props }) => props as Line);
+/** Whose line this is: everyone starts somewhere else. */
+const ownerOf = ({ coordinates: [start] }: Line) =>
+  people.find(({ origin }) => origin.lat === start?.latitude && origin.lon === start.longitude)?.name ?? 'shared';
+const ownersAt = (strokeWidth: number) => drawnLines().filter((line) => line.strokeWidth === strokeWidth).map(ownerOf);
+const PICKED = 6;
+const FRIEND = 2.5;
+const SHARED = 5;
+
+test('the small map has the line of the longest traveller and the shared ones, and the bigger map has everyone\'s', async () => {
+  const { update } = await open({ shown: fourth!, lines });
+  expect([ownersAt(PICKED), ownersAt(FRIEND), ownersAt(SHARED)]).toEqual([['Ana'], [], ['shared', 'shared']]);
+
+  await update({ isBig: true });
+  await resize(BIG);
+  expect([ownersAt(PICKED), ownersAt(FRIEND), ownersAt(SHARED)]).toEqual([['Ana'], ['You', 'Ana', 'Ben', 'Carlo'], ['shared', 'shared']]);
+});
+
+test('a tap on a face or beside it picks that friend, and a tap on the map changes nothing', async () => {
+  await open({ shown: fourth!, lines, isBig: true }, BIG);
+  const { lat, lon } = people[2]!.origin;
+  const degreesPerPoint = mapProps().initialRegion!.longitudeDelta / BIG.width;
+
+  await tap(lat, lon + 40 * degreesPerPoint * 5);
+  expect(ownersAt(PICKED)).toEqual(['Ana']);
+
+  await tap(lat, lon + 20 * degreesPerPoint);
+  expect(ownersAt(PICKED)).toEqual(['Ben']);
+  expect(drawnLines().at(-1)).toMatchObject({ strokeWidth: PICKED });
+  const filled = pins().filter((pin) => within(pin).queryByText(/^Ben/, HIDDEN));
+  expect(StyleSheet.flatten(within(filled[0]!).getByText(/^Ben/, HIDDEN).props.style).color).toBe('#FFFFFF');
+});
+
+test('zooming draws no line again, and picking draws only the picked one', async () => {
+  await open({ shown: fourth!, lines, isBig: true }, BIG);
+  Polyline.mockClear();
+  await zoomTo(1);
+  expect(Polyline).not.toHaveBeenCalled();
+
+  await tap(people[0]!.origin.lat, people[0]!.origin.lon);
+  expect(ownersAt(PICKED)).toEqual(['You']);
+  expect(Polyline.mock.calls.every(([{ strokeWidth }]) => strokeWidth! >= PICKED)).toBe(true);
+});
+
+test('dashes ferries and walks, with one ferry picture for a crossing that several friends take', async () => {
+  const [pier, port, beach] = [point(10.4, 124), point(10.5, 124.1), point(10.51, 124.1)];
+  const crossing = (index: number) => {
+    const { lat, lon } = people[index]!.origin;
+    return legOf(road(point(lat, lon), pier), { kind: 'ferry', points: [pier, port] }, { kind: 'walk', points: [port, beach] });
+  };
+  await open({ shown: fourth!, lines: { toFirstStop: [crossing(0), crossing(1), null, null], betweenStops: [] }, isBig: true }, BIG);
+
+  const thick = drawnLines().filter(({ strokeWidth }) => strokeWidth === PICKED);
+  expect(thick.map(({ lineDashPattern }) => lineDashPattern)).toEqual([undefined, [10, 8], [10, 8]]);
+  expect(screen.getAllByTestId('ferry', HIDDEN)).toHaveLength(1);
+});
+
+test('without a line, that trip has only its pins', async () => {
+  const missing = { toFirstStop: [legFrom(0), null, legFrom(2), legFrom(3)], betweenStops: [null, between] };
+  const { update } = await open({ shown: fourth!, lines: missing, isBig: true }, BIG);
+  expect([ownersAt(PICKED), ownersAt(FRIEND), ownersAt(SHARED)]).toEqual([[], ['You', 'Ben', 'Carlo'], ['shared']]);
+  const before = words();
+
+  await update({ lines: null });
+  expect(drawnLines()).toEqual([]);
+  expect(words()).toEqual(before);
+});
+
+test('ten people have one line for each area', async () => {
+  const everyone = { toFirstStop: ten.map(({ origin }) => legOf(road(point(origin.lat, origin.lon), point(10.3, 123.9)))), betweenStops: [] };
+  await open({ people: ten, shown: tenPeopleOutings.outings[0]!, lines: everyone, isBig: true }, BIG);
+
+  expect(ownersAt(PICKED)).toHaveLength(1);
+  expect(ownersAt(FRIEND)).toHaveLength(new Set(ten.map(({ origin }) => origin.area_id)).size);
+});
+
+test('the map moves to show the whole line when it arrives', async () => {
+  const { update } = await open({ shown: fourth! });
+  const farBend = point(10.9, 123.9);
+  await update({ lines: { ...lines, toFirstStop: [0, 1, 2, 3].map((index) => legFrom(index, farBend)) } });
+
+  const [region] = animateToRegion.mock.lastCall!;
+  expect(region.latitude + region.latitudeDelta / 2).toBeGreaterThan(farBend.latitude);
 });

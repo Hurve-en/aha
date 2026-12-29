@@ -7,6 +7,7 @@ import { Button, Credit, Icon, IconButton, Link, Tag, Text, usePhoneLayout } fro
 import { personTravels, priceWords, type Person } from '../../outing';
 import { color, radius, size, space } from '../../theme';
 import { OutingMap } from '../map/OutingMap';
+import type { RouteLines } from '../map/routeLines';
 import { TripTime } from '../results/TripTime';
 import { changeMapApp, useMapApp } from './directions';
 import { StopCard } from './StopCard';
@@ -20,6 +21,8 @@ type OpenedOutingProps = {
   index: number;
   /** From `matchPeople`, in the order of the plan. */
   people: Person[];
+  /** From `useRouteLines`, for the map. */
+  lines: RouteLines | null;
   /** The row at the top, such as `CloseBar`. */
   top: ReactNode;
   /** The buttons that stay at the bottom. */
@@ -28,7 +31,7 @@ type OpenedOutingProps = {
 };
 
 /** Everything about one outing, in the colour of its first stop. It fills the space it is given. */
-export function OpenedOuting({ outings, index, people, top, buttons, onShowMap }: OpenedOutingProps) {
+export function OpenedOuting({ outings, index, people, lines, top, buttons, onShowMap }: OpenedOutingProps) {
   const insets = useSafeAreaInsets();
   const { isStacked } = usePhoneLayout();
   const words = useRef<ComponentRef<typeof View>>(null);
@@ -100,7 +103,7 @@ export function OpenedOuting({ outings, index, people, top, buttons, onShowMap }
             </>
           ) : (
             <View style={styles.map}>
-              <OutingMap people={people} shown={outing} isBig={false} onToggleSize={onShowMap} />
+              <OutingMap people={people} shown={outing} lines={lines} isBig={false} onToggleSize={onShowMap} />
             </View>
           )}
         </View>

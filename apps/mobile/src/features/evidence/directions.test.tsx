@@ -27,6 +27,7 @@ const openOuting = (index = 0) =>
         outings={fiveOutings.outings}
         index={index}
         people={matchPeople(samplePlan.travellers, fiveOutings.origins)}
+        lines={null}
         top={null}
         buttons={<Text>Buttons</Text>}
         onShowMap={() => {}}

@@ -23,8 +23,8 @@ const outingWith = (...minutes: number[]): Outing => ({
   longest_total_minutes: Math.max(...minutes),
 });
 
-const words = (people: Person[], outing: Outing | null, zoom = CLOSE_UP) =>
-  personLabels(people, outing, zoom).map(({ who, time }) => (time ? `${who} ${time}` : who));
+const words = (people: Person[], outing: Outing | null, zoom = CLOSE_UP, picked: number | null = null) =>
+  personLabels(people, outing, zoom, picked).map(({ who, time }) => (time ? `${who} ${time}` : who));
 
 const tenPeople = matchPeople(tenPeoplePlan.travellers, tenPeopleOutings.origins);
 
@@ -40,12 +40,12 @@ describe('whose time is whose', () => {
   });
 
   test('keeps two people with the same name apart by where they start', () => {
-    const labels = personLabels([person('Ana', 'a', 1), person('Ben', 'b', 2), person('Ana', 'c', 3)], outingWith(10, 20, 30), CLOSE_UP);
+    const labels = personLabels([person('Ana', 'a', 1), person('Ben', 'b', 2), person('Ana', 'c', 3)], outingWith(10, 20, 30), CLOSE_UP, null);
 
     expect(labels).toMatchObject([
       { who: 'Ana', time: '10', lon: 1 },
       { who: 'Ben', time: '20', lon: 2 },
-      { who: 'Ana', time: '30', lon: 3, isLongest: true },
+      { who: 'Ana', time: '30', lon: 3 },
     ]);
   });
 
@@ -67,16 +67,19 @@ describe('whose time is whose', () => {
   });
 });
 
-test('marks everyone who shares the longest trip', () => {
-  const labels = personLabels([person('You', 'a', 1), person('Ana', 'b', 2), person('Ben', 'c', 3)], outingWith(40, 15, 40), CLOSE_UP);
+const inOrder = (people: Person[]) => people.map((one, position) => ({ ...one, position }));
 
-  expect(labels.map(({ isLongest }) => isLongest)).toEqual([true, false, true]);
+test('marks only the picked person, even when somebody else travels as long', () => {
+  const people = inOrder([person('You', 'a', 1), person('Ana', 'b', 2), person('Ben', 'c', 3)]);
+  const labels = personLabels(people, outingWith(40, 15, 40), CLOSE_UP, 2);
+
+  expect(labels.map(({ isPicked }) => isPicked)).toEqual([false, false, true]);
 });
 
 test("a shared label has the face of the first of them in the plan", () => {
-  const people = [person('Ana', 'a', 1), person('Ben', 'b', 3), person('Cai', 'b', 3)].map((one, position) => ({ ...one, position }));
+  const people = inOrder([person('Ana', 'a', 1), person('Ben', 'b', 3), person('Cai', 'b', 3)]);
 
-  expect(personLabels([...people].reverse(), null, CLOSE_UP).map(({ who, face }) => [who, face])).toEqual([
+  expect(personLabels([...people].reverse(), null, CLOSE_UP, null).map(({ who, face }) => [who, face])).toEqual([
     ['Cai + Ben', 1],
     ['Ana', 0],
   ]);
@@ -108,21 +111,22 @@ describe('areas close together', () => {
   });
 
   test('sit in the middle of the areas they stand for', () => {
-    const [label] = personLabels([person('Ana', 'a', 1), person('Ben', 'b', 1.016, 0.01)], null, ZOOM);
+    const [label] = personLabels([person('Ana', 'a', 1), person('Ben', 'b', 1.016, 0.01)], null, ZOOM, null);
 
     expect(label?.lon).toBeCloseTo(1.008, 5);
     expect(label?.lat).toBeCloseTo(0.005, 5);
   });
 
-  test('never merge the longest trip', () => {
-    const people = [person('Ana', 'a', 1), person('Ben', 'b', 1.001), person('You', 'c', 1.002)];
+  test('never merge the picked person, so a tap can pick everyone in turn', () => {
+    const people = inOrder([person('Ana', 'a', 1), person('Ben', 'b', 1.001), person('You', 'c', 1.002)]);
 
-    expect(words(people, outingWith(20, 50, 30), ZOOM)).toEqual(['2 people up to 30', 'Ben 50']);
+    expect(words(people, outingWith(20, 50, 30), ZOOM, 1)).toEqual(['2 people up to 30', 'Ben 50']);
+    expect(words(people, outingWith(20, 50, 30), ZOOM, 0)).toEqual(['Ana 20', '2 people up to 50']);
   });
 
   test('keep merging until no two labels are too close', () => {
     const people = [0, 0.015, 0.03, 0.045].map((lon, index) => person(`P${index}`, `area-${index}`, lon));
-    const labels = personLabels(people, null, ZOOM);
+    const labels = personLabels(people, null, ZOOM, null);
 
     for (const [index, { lon }] of labels.entries()) {
       for (const other of labels.slice(index + 1)) expect(Math.abs(lon - other.lon) * ZOOM).toBeGreaterThanOrEqual(22);
@@ -130,7 +134,7 @@ describe('areas close together', () => {
   });
 
   test('have a different key each, so a pin never takes over another', () => {
-    const keys = personLabels(tenPeople, null, CLOSE_UP).map(({ key }) => key);
+    const keys = personLabels(tenPeople, null, CLOSE_UP, null).map(({ key }) => key);
 
     expect(new Set(keys).size).toBe(keys.length);
   });

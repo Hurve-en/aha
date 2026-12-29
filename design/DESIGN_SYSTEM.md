@@ -142,7 +142,7 @@ All with React Native's `Animated`. No new package. A tap always works during an
 | Travel bars | Grow from the left on opening, 40 ms apart, longest first. Only the first time an outing is opened |
 | New friend | The face hops once (240 ms) and blinks |
 | Loading | The group's faces take turns to hop, one loop in 1200 ms |
-| Route lines | Fade in together, 150 ms. A change of picked friend is a 150 ms fade |
+| Route lines | Fade in together, 150 ms. A change of picked friend is a 150 ms fade (not built: the map library can only take a line away and add it again, so a fade would flicker) |
 | Map camera | 300 ms |
 | Everything else | No animation. Lists and typing never move for decoration |
 
