@@ -39,7 +39,7 @@ const neverAnswer = () => {
 };
 const timesAsked = () => backend.sentTo('list_plans').length;
 /** What the login screens do in the end. */
-const logIn = (email: string) => act(() => enterCode(email, '123456'));
+const logIn = (email: string) => act(() => enterCode(email, '12345678'));
 
 /** Told in the very frame that a login changes, before anything can still be corrected. */
 let onLoginChange: ((account: string | null) => void) | null = null;

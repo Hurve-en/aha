@@ -130,7 +130,7 @@ test('the next account is never told that it was deleted', async () => {
   await press('Keep it');
 
   backend.answers.verify = () => ({ body: loginOf('ben@example.com') });
-  await act(async () => void (await enterCode('ben@example.com', '123456')));
+  await act(async () => void (await enterCode('ben@example.com', '12345678')));
   expect(await screen.findByText('ben@example.com')).toBeOnTheScreen();
   await press('Delete account');
   await screen.findByText(/^Deletes your login, 3 saved plans/);

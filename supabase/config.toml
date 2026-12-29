@@ -16,11 +16,11 @@ major_version = 17
 enabled = true
 port = 55324
 
-# Login is an email with a 6-digit code.
+# Login is an email with an 8-digit code.
 [auth.email]
 enable_confirmations = true
 max_frequency = "60s"
-otp_length = 6
+otp_length = 8
 otp_expiry = 600
 
 # A new email address gets this one.

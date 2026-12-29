@@ -69,7 +69,7 @@ const goToCode = async (email = EMAIL) => {
   await press('Continue');
   await type('Email', email);
   await press('Send code');
-  await field('6-digit code');
+  await field('8-digit code');
 };
 const passSeconds = (seconds: number) => act(async () => jest.advanceTimersByTimeAsync(seconds * 1000));
 let testsStarted = 0;
@@ -89,7 +89,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  backend.expectNoLogsWith(/example\.com|made-up|012345|Dea|Carlo/);
+  backend.expectNoLogsWith(/example\.com|made-up|01234567|Dea|Carlo/);
   jest.useRealTimers();
   jest.restoreAllMocks();
 });
@@ -100,13 +100,13 @@ test('after a pasted code that starts with 0, the plan saves by itself, once, an
   expect(await readUnsavedPlan()).toMatchObject({ title: 'Mall, then cafe, then games', email: EMAIL });
   const id = (await readUnsavedPlan())?.id;
 
-  await type('6-digit code', ' 012 345');
+  await type('8-digit code', ' 0123 4567');
 
   expect(await screen.findByText(`Saved plan ${id}`)).toBeOnTheScreen();
-  expect(backend.sentTo('verify')).toMatchObject([{ email: EMAIL, token: '012345' }]);
+  expect(backend.sentTo('verify')).toMatchObject([{ email: EMAIL, token: '01234567' }]);
   expect(backend.sentTo('create_plan')).toMatchObject([{ p_id: id, p_names: ['Dea', 'Ana', 'Ben', 'Carlo'] }]);
   expect(await readUnsavedPlan()).toBeNull();
-  expect([...mockItems.values()].join()).not.toContain('012345');
+  expect([...mockItems.values()].join()).not.toContain('01234567');
 
   await testRouter.back('/');
 });
@@ -126,7 +126,7 @@ test('an email is checked only after the tap, and a corrected one gets the plan'
   await press('Change the email');
   await type('Email', EMAIL);
   await press('Send code');
-  await field('6-digit code');
+  await field('8-digit code');
 
   expect(await readUnsavedPlan()).toMatchObject({ email: EMAIL });
   expect(backend.sentTo('otp')).toMatchObject([{ email: 'anna@example.com' }, { email: EMAIL }]);
@@ -138,7 +138,7 @@ test('going back to the same email within a minute keeps the code that was sent'
   await press('Change the email');
   await press('Send code');
 
-  expect(await field('6-digit code')).toBeOnTheScreen();
+  expect(await field('8-digit code')).toBeOnTheScreen();
   expect(backend.sentTo('otp')).toHaveLength(1);
 });
 
@@ -158,10 +158,10 @@ test('a wrong code empties the field, and a new one can be sent after a minute',
   await openApp('/save');
   await goToCode();
 
-  await type('6-digit code', '111111');
+  await type('8-digit code', '11111111');
 
   expect(await screen.findByText('That code is wrong or has expired. Only the newest code works.')).toBeOnTheScreen();
-  expect(await field('6-digit code')).toHaveDisplayValue('');
+  expect(await field('8-digit code')).toHaveDisplayValue('');
   expect(screen.queryByRole('button', { name: 'Send a new code' })).toBeNull();
 
   await passSeconds(60);
@@ -174,13 +174,13 @@ test('too many tries turn the field off for 5 minutes', async () => {
   backend.answers.verify = () => refuse(429, 'over_request_rate_limit');
   await openApp('/save');
   await goToCode();
-  await type('6-digit code', '111111');
+  await type('8-digit code', '11111111');
 
   expect(await screen.findByText('Too many tries')).toBeOnTheScreen();
-  expect(await field('6-digit code')).toBeDisabled();
+  expect(await field('8-digit code')).toBeDisabled();
 
   await passSeconds(300);
-  expect(await field('6-digit code')).toBeEnabled();
+  expect(await field('8-digit code')).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Send a new code' })).toBeOnTheScreen();
 });
 
@@ -188,7 +188,7 @@ test('offline, the code stays in the field to try again', async () => {
   backend.answers.verify = () => 'offline';
   await openApp('/save');
   await goToCode();
-  await type('6-digit code', '012345');
+  await type('8-digit code', '01234567');
 
   expect(await screen.findByText("You're offline")).toBeOnTheScreen();
   backend.answers.verify = () => ({ body: loginOf(EMAIL) });
@@ -201,7 +201,7 @@ test('when saving fails after the login, the form tries again with the same plan
   backend.answers.create_plan = () => 'lost';
   await openApp('/save');
   await goToCode();
-  await type('6-digit code', '012345');
+  await type('8-digit code', '01234567');
 
   expect(await screen.findByText("Your plan isn't saved yet")).toBeOnTheScreen();
   expect(screen.getByText(`Saving as ${EMAIL}`)).toBeOnTheScreen();
@@ -296,15 +296,15 @@ test('every message at the top is scrolled into view, also when the same one com
 });
 
 test.each([
-  ['right after the code was sent, the code screen', 60_000, '6-digit code'],
+  ['right after the code was sent, the code screen', 60_000, '8-digit code'],
   ['when the code no longer works, the form', 11 * 60_000, 'Your name'],
 ])('finishing after iOS closed the app opens, %s', async (_case, ago, label) => {
   await keepUnsavedPlan({ ...kept, codeSentAt: Date.now() - ago });
   await openApp('/finish-saving', { travellers: [{ id: 'you', name: 'You', area: null }] });
 
   expect(await field(label)).toBeOnTheScreen();
-  if (label !== '6-digit code') return expect(await field(label)).toHaveDisplayValue('Dea');
-  await type(label, '012345');
+  if (label !== '8-digit code') return expect(await field(label)).toHaveDisplayValue('Dea');
+  await type(label, '01234567');
   expect(await screen.findByText(/^Saved plan/)).toBeOnTheScreen();
   expect(backend.sentTo('create_plan')).toMatchObject([{ p_title: 'Sample trip', p_names: ['Dea', 'Ana', 'Ben', 'Carlo'] }]);
 });
@@ -324,7 +324,7 @@ test('a link to finish saving never replaces another plan without asking', async
 test('somebody else who logs in never sees or saves the plan of the account before', async () => {
   await keepUnsavedPlan({ ...kept, codeSentAt: Date.now(), plan: { ...kept.plan, owner: 'gia@example.com' } });
   await openApp('/finish-saving');
-  await type('6-digit code', '012345');
+  await type('8-digit code', '01234567');
 
   expect(await screen.findByText('1 in the form')).toBeOnTheScreen();
   expect(screen).toHavePathname('/');
@@ -342,7 +342,7 @@ test.each([
   await press('Change the email');
   await type('Email', EMAIL);
   await press('Send code');
-  await type('6-digit code', '012345');
+  await type('8-digit code', '01234567');
 
   await waitFor(() => expect(screen).toHavePathname(path));
   expect(backend.sentTo('create_plan')).toEqual([]);
@@ -354,6 +354,6 @@ test("the keyboard's send key uses the field's own text, also when the screen is
 
   await fireEvent(await field('Email'), 'submitEditing', { nativeEvent: { text: EMAIL } });
 
-  await field('6-digit code');
+  await field('8-digit code');
   expect(backend.sentTo('otp')).toEqual([expect.objectContaining({ email: EMAIL })]);
 });

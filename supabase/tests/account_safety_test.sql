@@ -15,6 +15,12 @@ select is(encrypted_password, '', 'a new account keeps no password') from auth.u
 update auth.users set encrypted_password = 'a password', email_confirmed_at = now() where id = pg_temp.uid(1);
 select is(encrypted_password, '', 'nobody can set a password later') from auth.users where id = pg_temp.uid(1);
 
+-- Every login token carries this data. Too much of it, sent by a stranger for someone else's email, would make every request fail
+insert into auth.users (id, email, raw_user_meta_data) values (pg_temp.uid(3), 'person-3@example.com', jsonb_build_object('x', repeat('a', 100000)));
+select is(raw_user_meta_data, '{}', 'a new account keeps no data that the sender made up') from auth.users where id = pg_temp.uid(3);
+update auth.users set raw_user_meta_data = jsonb_build_object('x', 'a') where id = pg_temp.uid(3);
+select is(raw_user_meta_data, '{}', 'nobody can add such data later') from auth.users where id = pg_temp.uid(3);
+
 -- Logins that nobody uses
 insert into auth.sessions (id, user_id, created_at, updated_at, refreshed_at) values
   (pg_temp.uid(1), pg_temp.uid(1), now() - interval '1 year', now() - interval '1 year', (now() - interval '59 days 23 hours') at time zone 'UTC'),

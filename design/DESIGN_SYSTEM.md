@@ -420,7 +420,7 @@ A link under "Start a plan": "Log in to open saved plans", or "Saved plans" when
 |---|---|
 | Save form | Title filled in from the stops. "Your name" is filled in after the first time. Always shows: "We save everyone's names and areas. Deleted after 30 days unless you change or keep the plan." Two friends with one name: a field for each of them only, labelled "Ben, from Talisay" |
 | Email | The same words for everyone, and the same next screen, so it never shows whether an email has an account. Say "New here? This also makes your account." Check the address after the tap, not while typing |
-| Code | **One field, never six boxes.** Number keyboard, `textContentType="oneTimeCode"`, `autoComplete="one-time-code"`. Keep it as text, because a code can start with 0, and remove pasted spaces. The sixth digit sends it, and the plan then saves by itself |
+| Code | **One field, never six boxes.** Number keyboard, `textContentType="oneTimeCode"`, `autoComplete="one-time-code"`. Keep it as text, because a code can start with 0, and remove pasted spaces. The eighth digit sends it, and the plan then saves by itself |
 
 - Wrong, used and expired codes share one message, and the field empties: "That code is wrong or has expired. Only the newest code works."
 - "New code in 0:42" becomes "Send a new code" after 60 seconds. Work the time out from when the code was sent, so it survives closing the app.
@@ -474,7 +474,7 @@ If a login stops working anywhere: "You're logged out", with "Log in", then back
 | Unknown price | "Up to 300 pesos each, plus 1 price unknown." |
 | Ferry part | "Stop 2, Santiago Bay. 2 hours 45 minutes from stop 1, by ferry, without boarding or waiting." |
 | Travel bar | "Dea, 49 minutes in total, longest. 35 minutes to stop 1, then 14 minutes between stops." |
-| Code field | "6-digit code, text field". Don't read the countdown every second. Announce only "You can send a new code" |
+| Code field | "8-digit code, text field". Don't read the countdown every second. Announce only "You can send a new code" |
 | Errors, strips, "Saved" | Announced when they appear. For a field error, focus moves to the field |
 | Plan row | "Mall, then cafe. Final. Malls, then Cafes, up to 700 pesos each. Will be deleted on January 27." Button |
 | Options icon | "Plan options" |
