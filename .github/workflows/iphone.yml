@@ -85,12 +85,13 @@ jobs:
           cat "$LOGS/expo.log"
 
       # A new iPhone is busy for its first minutes, and then apps open too slowly for the test.
+      # The load starts above 200 and was about 100 when the app opened well.
       - name: Wait until the Mac is less busy
         run: |
           for _ in {1..24}; do
             load=$(sysctl -n vm.loadavg | awk '{ print $2 }')
             echo "$load" | tee -a "$LOGS/load.txt"
-            if awk "BEGIN { exit !($load < 6) }"; then break; fi
+            if awk "BEGIN { exit !($load < 110) }"; then break; fi
             sleep 10
           done
 

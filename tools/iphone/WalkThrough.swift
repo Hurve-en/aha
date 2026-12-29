@@ -21,8 +21,8 @@ final class WalkThrough: XCTestCase {
       button("Add a friend").tap()
       let field = app.textFields.matching(NSPredicate(format: "label == %@", "Friend's name")).element(boundBy: index)
       check(field, "the name field of \(name)", wait: 60)
-      field.tap()
-      field.typeText("\(name)\n")
+      enter(name, into: field)
+      field.typeText("\n")
       chooseArea(area, for: name)
     }
     try save("2-group")
@@ -64,10 +64,22 @@ final class WalkThrough: XCTestCase {
     button("Choose an area for \(person)").tap()
     let search = app.textFields["Search areas"]
     check(search, "the area search", wait: 60)
-    search.tap()
-    search.typeText(area)
+    enter(area, into: search)
     button("\(area), ").tap()
     button("Area for \(person): \(area)")
+  }
+
+  /// One letter at a time, like a person. All at once, the app can still be busy with the first letter when the last one arrives.
+  @MainActor private func enter(_ text: String, into field: XCUIElement) {
+    field.tap()
+    for end in text.indices {
+      let typed = String(text[...end])
+      field.typeText(String(text[end]))
+      let isShown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", typed), object: field)
+      if XCTWaiter().wait(for: [isShown], timeout: 30) != .completed {
+        XCTFail("Typed “\(typed)”, but the field shows “\(field.value ?? "nothing")”")
+      }
+    }
   }
 
   /// The first thing whose VoiceOver words start with `words`.
