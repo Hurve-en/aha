@@ -10,6 +10,9 @@ import { track } from './track';
 /** With Reduce Motion the still logo stays this long, so that it isn't only a flash. */
 const STILL_MS = 300;
 
+/** When Home's sheet starts to rise. */
+const SHEET_MS = 540;
+
 /** `moving` is the opening, and `fading` is what Reduce Motion gets instead. */
 type Stage = 'still' | 'moving' | 'fading' | 'over';
 
@@ -59,10 +62,12 @@ export function Opening({ isReady, children }: { isReady: boolean; children: Rea
   const isSheetMoving = stage === 'still' || stage === 'moving';
   const opening = useMemo(() => {
     const hiddenBy = sheetHeight ?? screen.height;
-    const translateY = track(clock, OPENING_MS, [[0, hiddenBy], [540, hiddenBy], [740, 0, Easing.bezier(...motion.easeOut)]]);
+    const translateY = track(clock, OPENING_MS, [[0, hiddenBy], [SHEET_MS, hiddenBy], [740, 0, Easing.bezier(...motion.easeOut)]]);
+    // It can grow while it is hidden, for example when Saved plans appears, and would then peek up.
+    const sheetOpacity = track(clock, OPENING_MS, [[0, 0], [SHEET_MS, 0], [SHEET_MS + 1, 1]]);
     const sheet: FooterSheet = {
       onLayout: ({ nativeEvent }) => setSheetHeight(nativeEvent.layout.height),
-      style: isSheetMoving && { transform: [{ translateY }] },
+      style: isSheetMoving && { opacity: sheetOpacity, transform: [{ translateY }] },
     };
     return { isOver: stage === 'over', sheet };
   }, [clock, isSheetMoving, screen.height, sheetHeight, stage]);

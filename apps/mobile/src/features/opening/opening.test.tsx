@@ -76,7 +76,7 @@ test('Home is there under the logo from the start, and its faces rise only when 
   expect(facesRising()).toBe(7);
 });
 
-test('the still logo covers all of Home, and its sheet shows only once the friends move', async () => {
+test('the still logo covers all of Home, and its sheet stays out of sight until it rises', async () => {
   const uncovered = () => {
     const cover = opening()?.children[0];
     if (!cover || typeof cover === 'string') throw new Error('The app opened without its opening');
@@ -91,6 +91,7 @@ test('the still logo covers all of Home, and its sheet shows only once the frien
   await wait(50);
 
   expect(uncovered()).toBe(160);
+  expect(StyleSheet.flatten(sheet.props.style).opacity).toBe(0);
 });
 
 test('a tap goes to Home at once', async () => {
