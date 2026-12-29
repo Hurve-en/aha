@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { IconButton, Tag } from '../../components';
+import { IconButton, Tag, Text } from '../../components';
 import type { Person } from '../../outing';
 import { space } from '../../theme';
 import { OpenedOuting } from '../evidence/OpenedOuting';
@@ -44,7 +44,16 @@ export function FinalOuting({ outing, people, notices, buttons, onBack, onOption
             {notices}
           </View>
         }
-        buttons={buttons}
+        buttons={
+          <>
+            {outing.stops.length > 1 ? (
+              <Text variant="support" color="inkMuted" style={styles.centred}>
+                The trip home isn&apos;t counted.
+              </Text>
+            ) : null}
+            {buttons}
+          </>
+        }
         onShowMap={toggleMap}
       />
       {isBigMap ? (
@@ -58,6 +67,7 @@ export function FinalOuting({ outing, people, notices, buttons, onBack, onOption
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  centred: { textAlign: 'center' },
   top: { flex: 1, gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   right: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

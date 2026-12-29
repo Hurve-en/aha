@@ -4,9 +4,9 @@ import type { ApiFailure } from '../../api';
 
 export type Words = { title: string; body: string };
 
-/** "Jan 27", in the phone's own time. */
+/** "Jan 27", on the calendar in the Philippines. Without the database's 6 digits of a second, because only 3 are standard. */
 export const deletionDay = ({ deletes_at }: Pick<PlanView, 'deletes_at'>) =>
-  new Date(deletes_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  new Date(deletes_at.replace(/\.\d+/, '')).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Manila' });
 
 /** "Not changed" only when that is sure: without an answer, the change may have been made. */
 export function changeFailureText({ kind }: ApiFailure): Words {

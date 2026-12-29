@@ -1,6 +1,6 @@
 import type { PlanView } from '@aha/api';
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
-import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router, Stack } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 
@@ -68,6 +68,12 @@ const press = async (name: string) => user().press(await screen.findByRole('butt
 /** The button in a sheet comes after the one that opened it. */
 const pressLast = async (name: string) => user().press((await screen.findAllByRole('button', { name })).at(-1)!);
 const openCard = async (name: RegExp) => user().press(await screen.findByRole('button', { name }));
+/** Both before the screen can turn the button off. */
+const tapTwice = (button: Parameters<typeof fireEvent.press>[0]) =>
+  act(async () => {
+    void fireEvent.press(button);
+    void fireEvent.press(button);
+  });
 const FIRST_CARD = /^1.*Sample Mall/;
 
 /** An answer that waits until `give` is called. */
@@ -96,8 +102,7 @@ test('two taps on "see more" decline the first places once, and the declined one
   backend.answers.decline_places = () => reply;
   await openSaved(openPlan);
   const button = await screen.findByRole('button', { name: 'None of these, see more' });
-  await user().press(button);
-  await user().press(button);
+  await tapTwice(button);
   await give({ body: onlySecond });
 
   expect(await screen.findByText('10 places declined')).toBeOnTheScreen();
@@ -171,8 +176,7 @@ test('two taps make an outing final once, with every stop in order', async () =>
   await openSaved(openPlan);
   await openCard(FIRST_CARD);
   const button = await screen.findByRole('button', { name: 'Make this final' });
-  await user().press(button);
-  await user().press(button);
+  await tapTwice(button);
   await give({ body: { ...openPlan, final_outing: first } });
 
   expect(await screen.findByText('Final')).toBeOnTheScreen();
@@ -194,6 +198,7 @@ test('undoing a final outing asks only when it could not be picked again', async
   backend.answers.undo_final = () => ({ body: openPlan });
   await openSaved(finalPlan);
   expect(await screen.findByText('Sample Cafe may have closed. Check before you go.')).toBeOnTheScreen();
+  expect(screen.getByText("The trip home isn't counted.")).toBeOnTheScreen();
   await press('Undo final');
   expect(await screen.findByText("You can't pick it again, because Sample Cafe may have closed.")).toBeOnTheScreen();
   expect(backend.sentTo('undo_final')).toEqual([]);
@@ -207,7 +212,7 @@ test('undoing a final outing asks only when it could not be picked again', async
 });
 
 test('keeping the plan shows the new day', async () => {
-  backend.answers.keep_plan = () => ({ body: { id: openPlan.id, deletes_at: '2027-02-20T04:00:00+00:00' } });
+  backend.answers.keep_plan = () => ({ body: { id: openPlan.id, deletes_at: '2027-02-19T17:30:00.123456+00:00' } });
   await openSaved(openPlan);
   await press('Plan options');
   await press('Keep 30 more days');
