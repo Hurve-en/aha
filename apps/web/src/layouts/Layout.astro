@@ -1,0 +1,117 @@
+---
+// Every page uses this layout. A page that fills the "intro" slot (home) gets the lilac panel
+// around the header and the intro. Other pages get one column of up to 720 px.
+// Latin comes last, because both files have a space and the last one wins. So latin-ext loads only
+// for the peso sign, which is never bold. For a bold one, add latin-ext-700.css.
+import '@fontsource/geologica/latin-ext-500.css';
+import '@fontsource/geologica/latin-500.css';
+import '@fontsource/geologica/latin-700.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Asks search engines not to list the page */
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const hasIntro = Astro.slots.has('intro');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+  </head>
+  <body class:list={{ 'with-intro': hasIntro }}>
+    {
+      hasIntro ? (
+        <div class="panel">
+          <header>
+            <span class="wordmark">AHA</span>
+            <nav aria-label="Main">
+              <a class="tap" href="/privacy">Privacy</a>
+            </nav>
+          </header>
+          <slot name="intro" />
+        </div>
+      ) : (
+        <header>
+          <a class="wordmark tap" href="/">AHA</a>
+        </header>
+      )
+    }
+    <div class="content">
+      <main><slot /></main>
+      <Footer />
+    </div>
+  </body>
+</html>
+
+<style>
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 56px;
+  }
+
+  body:not(.with-intro) {
+    max-width: calc(720px + 2 * var(--space-edge));
+    margin-inline: auto;
+    padding-inline: var(--space-edge);
+  }
+
+  .with-intro {
+    background: var(--color-paper);
+  }
+
+  .panel {
+    background: var(--color-lilac);
+    border-radius: 0 0 var(--radius-sheet-big) var(--radius-sheet-big);
+    padding: 0 var(--space-edge) var(--space-edge);
+  }
+
+  .with-intro .content {
+    padding: var(--space-xl) var(--space-md) 0;
+  }
+
+  @media (min-width: 1000px) {
+    .with-intro {
+      display: grid;
+      grid-template-columns: minmax(360px, 34%) minmax(0, 1fr);
+      gap: var(--space-edge);
+      max-width: 1440px;
+      margin-inline: auto;
+      padding: var(--space-edge);
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      align-self: start;
+      min-height: calc(100vh - 2 * var(--space-edge));
+      border-radius: var(--radius-sheet-big);
+      padding: var(--space-md) var(--space-xxl) var(--space-xxl);
+    }
+
+    .with-intro .content {
+      padding: var(--space-lg) 0 0;
+    }
+  }
+
+  /* A panel taller than the window must not stick, or its end can't be reached */
+  @media (min-width: 1000px) and (min-height: 620px) {
+    .panel {
+      position: sticky;
+      top: var(--space-edge);
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+/* From design/tokens.json on build/s2 (the barkada look, not on dev yet), same names. Light only.
+   Only the values that the website uses. Pixels of text are written in rem. */
+:root {
+  --color-ground: #ffffff;
+  --color-paper: #f4f1fa;
+  --color-ink: #1d1330;
+  --color-ink-muted: #5d5470;
+  --color-on-ink: #ffffff;
+  --color-divider: #ded8ea;
+  --color-lilac: #c7b5ff;
+  --color-mall: #a9ceff;
+  --color-restaurant: #ffc296;
+  --color-cafe: #ffe07a;
+  --color-games: #ffb5da;
+  --color-beach: #9de3dc;
+  --color-attraction: #e2d3b4;
+
+  --type-display: 2.25rem;
+  --type-title: 1.5rem;
+  --type-name: 1.0625rem;
+  --type-body: 1rem;
+  --type-support: 0.875rem;
+  --type-label: 0.8125rem;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-edge: 20px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  --radius-badge: 9px;
+  --radius-card: 24px;
+  --radius-sheet: 28px;
+  --radius-sheet-big: 32px;
+  --radius-full: 999px;
+
+  --size-min-touch: 44px;
+  --size-badge: 28px;
+
+  --motion-fade: 150ms;
+  --motion-bar-stagger: 40ms;
+  --motion-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
