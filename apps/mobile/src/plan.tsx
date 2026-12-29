@@ -1,7 +1,7 @@
 import type { Area, CategoryId, SuggestOutingsRequest } from '@aha/api';
 import { createContext, use, useMemo, useReducer, type ReactNode } from 'react';
 
-import { groupDigits } from './components/format';
+import { groupDigits, isAnything, pickedKinds, type Stops } from './components/format';
 import { isSameEmail, SessionContext } from './sessionContext';
 
 export const MAX_PEOPLE = 10;
@@ -14,8 +14,8 @@ export type Traveller = { id: string; name: string; area: Area | null };
 /** `travellers` always starts with the organizer. */
 export type PlanState = {
   travellers: Traveller[];
-  /** 1 to 3 different ones, in visiting order. Empty when left out. */
-  stops?: CategoryId[];
+  /** 1 to 3 different kinds in visiting order, or only "anything". Empty when left out. */
+  stops?: Stops;
   /** The price field as it is shown, such as "1,500". Empty means any price. */
   priceText?: string;
   /** The account whose plan this is, by email. Null when nobody was logged in while it was open. */
@@ -34,8 +34,8 @@ export type Plan = Required<PlanState> & {
   rename: (id: string, name: string) => void;
   setArea: (id: string, area: Area) => void;
   removeFriend: (id: string) => void;
-  /** Adds a stop at the end, or removes it. At 3 stops, adding does nothing. */
-  toggleStop: (stop: CategoryId) => void;
+  /** Adds a stop at the end, or removes it. At 3 stops, adding does nothing. "anything" and kinds replace each other. */
+  toggleStop: (stop: Stops[number]) => void;
   /** Swaps a stop with the one before it: "Make 1st" on the 2nd stop, "Make 2nd" on the 3rd. */
   moveStopEarlier: (stop: CategoryId) => void;
   /** Takes whatever is typed or pasted, except a range or a price below 0, such as "50-99" and "-50". */
@@ -60,7 +60,8 @@ type Action =
   | { do: 'addFriend'; name: string }
   | { do: 'updateTraveller'; id: string; change: Partial<Omit<Traveller, 'id'>> }
   | { do: 'removeFriend'; id: string }
-  | { do: 'toggleStop' | 'moveStopEarlier'; stop: CategoryId }
+  | { do: 'toggleStop'; stop: Stops[number] }
+  | { do: 'moveStopEarlier'; stop: CategoryId }
   | { do: 'setPrice'; text: string }
   | { do: 'finishPrice' };
 
@@ -127,7 +128,8 @@ export function usePlan(): Plan {
 const startWith = (plan: PlanState): State => ({ stops: [], priceText: '', owner: null, copyOf: null, ...plan, friendsAdded: 0, isPriceOverMost: false });
 
 function reduce(state: State, action: Action): State {
-  const { travellers, friendsAdded, stops } = state;
+  const { travellers, friendsAdded } = state;
+  const kinds = pickedKinds(state.stops);
   switch (action.do) {
     case 'open': {
       // Numbered again, so a friend added later can't get an id that is already used.
@@ -156,13 +158,14 @@ function reduce(state: State, action: Action): State {
       if (action.id === ORGANIZER_ID) return state;
       return { ...state, travellers: travellers.filter(({ id }) => id !== action.id) };
     case 'toggleStop':
-      if (stops.includes(action.stop)) return { ...state, stops: stops.filter((stop) => stop !== action.stop) };
-      return stops.length < MAX_STOPS ? { ...state, stops: [...stops, action.stop] } : state;
+      if (action.stop === 'anything') return { ...state, stops: isAnything(state.stops) ? [] : ['anything'] };
+      if (kinds.includes(action.stop)) return { ...state, stops: kinds.filter((kind) => kind !== action.stop) };
+      return kinds.length < MAX_STOPS ? { ...state, stops: [...kinds, action.stop] } : state;
     case 'moveStopEarlier': {
-      const index = stops.indexOf(action.stop);
-      const before = stops[index - 1];
+      const index = kinds.indexOf(action.stop);
+      const before = kinds[index - 1];
       if (!before) return state;
-      return { ...state, stops: [...stops.slice(0, index - 1), action.stop, before, ...stops.slice(index + 1)] };
+      return { ...state, stops: [...kinds.slice(0, index - 1), action.stop, before, ...kinds.slice(index + 1)] };
     }
     case 'setPrice': {
       if (A_DASH.test(action.text)) return state;

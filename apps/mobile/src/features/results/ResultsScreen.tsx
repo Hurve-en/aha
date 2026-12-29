@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 
 import { suggestOutings, useRequest } from '../../api';
-import { Button, IconButton, PressScale, Text } from '../../components';
+import { Button, IconButton, isAnything, PressScale, Text } from '../../components';
 import { matchPeople } from '../../outing';
 import { usePlan } from '../../plan';
 import { color, radius, size } from '../../theme';
@@ -47,6 +47,7 @@ function Results({ answer }: { answer: SuggestOutingsResponse }) {
       outings={outings}
       people={people}
       leftOut={leftOut}
+      isForAnything={isAnything(stops)}
       topButtons={
         <>
           <IconButton icon="chevron-left" label="Back" background="ground" onPress={toChoose} />

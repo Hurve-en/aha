@@ -14,15 +14,16 @@ type OutingCardProps = {
   index: number;
   people: Person[];
   isAfterDecline?: boolean;
+  isForAnything?: boolean;
   onPress: () => void;
   ref?: Ref<ComponentRef<typeof Pressable>>;
 };
 
 /** One coloured band for each stop, in order. The whole card is one button. */
-export function OutingCard({ outings, index, people, isAfterDecline, onPress, ref }: OutingCardProps) {
+export function OutingCard({ outings, index, people, isAfterDecline, isForAnything, onPress, ref }: OutingCardProps) {
   const { isStacked } = usePhoneLayout();
   const outing = outings[index];
-  const words = cardWords(outings, index, people, isAfterDecline);
+  const words = cardWords(outings, index, people, isAfterDecline, isForAnything);
   if (!outing || !words) return null;
 
   const Bands = isStacked ? StackedBands : words.fairestTag ? FairestBands : PlainBands;

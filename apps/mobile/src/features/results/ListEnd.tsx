@@ -10,6 +10,7 @@ type ListEndProps = {
   resultCount: number;
   stopCount: number;
   leftOut: number;
+  isForAnything?: boolean;
   /** Where there is no map to show it. */
   hasCredit: boolean;
   /** Left out for a saved plan, which can't be changed. */
@@ -17,15 +18,17 @@ type ListEndProps = {
 };
 
 /** Under the last card: why there are no more results, and what the price and times leave out. */
-export function ListEnd({ resultCount, stopCount, leftOut, hasCredit, onChangeChoice }: ListEndProps) {
+export function ListEnd({ resultCount, stopCount, leftOut, isForAnything, hasCredit, onChangeChoice }: ListEndProps) {
   const isOneStop = stopCount === 1;
   const eachQuickest = resultCount > 1 ? ', each with its quickest outing' : '';
+
+  const everyPlace = isForAnything ? "That's the fairest place of each kind that fits." : "That's every place that fits.";
 
   return (
     <View style={styles.end}>
       {resultCount < MAX_RESULTS ? (
         <Text variant="support" color="inkMuted">
-          {isOneStop ? "That's every place that fits." : `That's every starting place that fits${eachQuickest}.`}
+          {isOneStop ? everyPlace : `That's every starting place that fits${eachQuickest}.`}
         </Text>
       ) : null}
       {leftOut > 0 ? (

@@ -36,6 +36,8 @@ type OutingResultsProps = {
   end?: ReactNode;
   /** Number 1 is then only the fairest of what is left. */
   isAfterDecline?: boolean;
+  /** The places are then the fairest of each kind. */
+  isForAnything?: boolean;
 };
 
 /** The map with a sheet of cards over it. A card opens to the whole screen, and so does the map. */
@@ -50,6 +52,7 @@ export function OutingResults({
   notice,
   end,
   isAfterDecline,
+  isForAnything,
 }: OutingResultsProps) {
   const insets = useSafeAreaInsets();
   const { isCompact, isStacked } = usePhoneLayout();
@@ -83,10 +86,10 @@ export function OutingResults({
               {label}
             </Text>
             <Text variant="title" accessibilityRole="header">
-              {resultsTitle(outings)}
+              {resultsTitle(outings, isForAnything)}
             </Text>
             <Text variant="support" weight="bold" style={styles.why}>
-              {whyFairest(outings, isAfterDecline)}
+              {whyFairest(outings, isAfterDecline, isForAnything)}
             </Text>
             <Text variant="support" color="inkMuted">
               By car, without traffic. Daytime in the city often takes twice as long.
@@ -101,6 +104,7 @@ export function OutingResults({
               index={index}
               people={people}
               isAfterDecline={isAfterDecline}
+              isForAnything={isForAnything}
               onPress={() => open(index)}
             />
           ))}
@@ -108,6 +112,7 @@ export function OutingResults({
             resultCount={outings.length}
             stopCount={outings[0]?.stops.length ?? 0}
             leftOut={leftOut}
+            isForAnything={isForAnything}
             hasCredit={isStacked}
             onChangeChoice={onChangeChoice}
           />

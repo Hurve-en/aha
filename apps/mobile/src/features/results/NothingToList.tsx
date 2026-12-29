@@ -1,7 +1,7 @@
 import type { SuggestOutingsResponse } from '@aha/api';
 
 import { failureText, type ApiFailure } from '../../api';
-import { CATEGORIES, MessageScreen, pesos } from '../../components';
+import { isAnything, MessageScreen, pesos, stopLabel } from '../../components';
 import { usePlan } from '../../plan';
 import { groupProblemText } from '../group/names';
 import { useWaysBack } from './useWaysBack';
@@ -35,20 +35,21 @@ export function NothingFits({ answer }: { answer: SuggestOutingsResponse }) {
 
   const withoutPlaces = blocked.filter(({ reason }) => reason === 'no_match');
   const names = (withoutPlaces.length > 0 ? withoutPlaces : blocked)
-    .map(({ category }) => (category === 'anything' ? category : CATEGORIES[category].label))
+    .map(({ category }) => stopLabel(category))
     .join(' or ');
+  const forNames = isAnything(stops) ? '' : ` for ${names}`;
   return withoutPlaces.length > 0 ? (
     <MessageScreen
       onBack={toChoose}
-      title={`No places for ${names}`}
+      title={`No places${forNames}`}
       body="Pick something else to do. Everything else is kept."
       buttons={[changeStops]}
     />
   ) : (
     <MessageScreen
       onBack={toChoose}
-      title={`No known prices for ${names}`}
-      body={`With a price typed, we leave out every place whose price we don't know. Remove it to see ${noun}s with this stop.`}
+      title={`No known prices${forNames}`}
+      body={`With a price typed, we leave out every place whose price we don't know. Remove it to see ${noun}s${isAnything(stops) ? '' : ' with this stop'}.`}
       buttons={[removePrice, changeStops]}
     />
   );

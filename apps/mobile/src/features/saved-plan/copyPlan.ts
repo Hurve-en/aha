@@ -1,6 +1,6 @@
 import type { Area, PlanView } from '@aha/api';
 
-import { groupDigits, isCategory } from '../../components';
+import { groupDigits, isAnything, isCategory } from '../../components';
 import { matchPeople, type Person } from '../../outing';
 import { ORGANIZER_ID, type Plan, type PlanState, type Traveller } from '../../plan';
 
@@ -19,7 +19,7 @@ export function copyOf(plan: PlanView, areas: Area[]): PlanState {
   const { title, names, origins, categories, budget_pesos: budget } = plan;
   return {
     travellers: travellersOf(plan, (index) => areas.find(({ id }) => id === origins[index]?.area_id) ?? null),
-    stops: categories.filter(isCategory),
+    stops: isAnything(categories) ? categories : categories.filter(isCategory),
     priceText: budget === null ? '' : groupDigits(budget),
     copyOf: { title, organizerName: names[0] ?? '' },
   };

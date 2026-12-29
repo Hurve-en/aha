@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { listAreas, type ApiFailure, type ApiResult } from '../../api';
-import { Button, IconButton, KindPicture, Link, MessageScreen, Sheet, Strip, Text, usePhoneLayout, type SheetProps } from '../../components';
+import { Button, IconButton, isAnything, KindPicture, Link, MessageScreen, Sheet, Strip, Text, usePhoneLayout, type SheetProps } from '../../components';
 import { usePlan, type PlanState } from '../../plan';
 import {
   declinePlaces,
@@ -310,6 +310,7 @@ export function OpenPlan({ opened, isJustSaved }: { opened: PlanView; isJustSave
         people={people}
         leftOut={plan.left_out_unknown_price}
         isAfterDecline={declinedCount > 0}
+        isForAnything={isAnything(plan.categories)}
         topButtons={
           <>
             <IconButton icon="chevron-left" label="Back" background="ground" onPress={goBack} />

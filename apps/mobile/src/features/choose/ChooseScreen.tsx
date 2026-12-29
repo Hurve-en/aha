@@ -5,7 +5,7 @@ import { AccessibilityInfo, Keyboard, KeyboardAvoidingView, ScrollView, StyleShe
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, listCategories, useRequest } from '../../api';
-import { Button, CATEGORIES, Header, MessageScreen, Screen, Strip, Text, usePhoneLayout } from '../../components';
+import { Button, CATEGORIES, Header, isAnything, MessageScreen, pickedKinds, Screen, stopLabel, Strip, Text, usePhoneLayout } from '../../components';
 import { MAX_STOPS, usePlan } from '../../plan';
 import { color, space } from '../../theme';
 import { PriceField } from './PriceField';
@@ -54,10 +54,10 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
   const showPrice = () => scroll.current?.scrollToEnd();
   const isKeyboardOpen = useKeyboard(showPrice);
 
-  const order = stops.map((stop) => CATEGORIES[stop].label).join(', then ');
+  const order = stops.map(stopLabel).join(', then ');
   useOrderAnnouncement(order);
 
-  const blockedReason = findBlockedReason(offered, stops) ?? (outingsRequest ? null : 'Choose what you want to do');
+  const blockedReason = findBlockedReason(offered, pickedKinds(stops)) ?? (outingsRequest ? null : 'Choose what you want to do');
 
   return (
     // The keyboard covers the home indicator, so the footer's space for it can go behind the keys.
@@ -100,7 +100,7 @@ function Choices({ offered }: { offered: CategoryId[] | null }) {
             </Text>
             <Text color="inkMuted">
               {stops.length < MAX_STOPS
-                ? `Pick up to ${MAX_STOPS}, in the order you'll go.`
+                ? `${isAnything(stops) ? 'Or pick' : 'Pick'} up to ${MAX_STOPS}, in the order you'll go.`
                 : `That's ${MAX_STOPS}, the most. Tap one to remove it.`}
             </Text>
           </View>
