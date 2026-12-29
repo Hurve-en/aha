@@ -67,6 +67,8 @@ The examples use this made-up data. Ana and Ben start in different areas. Three 
 
 ### Slice 2: accounts and saved plans
 
+Checked on 2026-12-30 with the local backend. S2.7 and S2.13 stay open until they are checked online: the local login server doesn't limit wrong codes, and the request limit is off until then.
+
 - [x] **S2.1 Login needed.** A signed-out person cannot save, open, list, change or delete saved plans, in the app or straight at the backend. Getting suggestions still needs no account.
 - [x] **S2.2 Plans are separate.** Organizer B cannot read, change or delete organizer A's plan, even by sending A's plan ID straight to the backend. The answer is the same as for a plan that doesn't exist.
 - [x] **S2.3 Plans are saved.** After closing and reopening the app, a plan has the same title, names, areas, stops in order, price and declined places. It has the same suggested outings, unless our place data changed.
@@ -75,7 +77,7 @@ The examples use this made-up data. Ana and Ben start in different areas. Three 
 - [x] **S2.6 Login by code.** A new or returning person types an email, gets an 8-digit code without a link, and is logged in. The code also works when pasted with spaces, and when it starts with 0. The app doesn't show whether the email already had an account.
 - [ ] **S2.7 A code that doesn't work.** A wrong, used or expired code (after 10 minutes) gives "That code is wrong or has expired", and the person can try again, ask for a new one or change the email. A new code can be asked for after 60 seconds, and then only the newest works. After too many tries, the app says to wait.
 - [x] **S2.8 Nothing lost while logging in.** If the app is closed while the person reads the email, the plan they were saving is still there. It is gone from the phone after saving, after choosing to log out, or after 1 day.
-- [ ] **S2.9 Saving once.** Tapping save twice, or losing internet while saving and trying again, gives exactly one plan. If saving fails, the app says so and keeps everything.
+- [x] **S2.9 Saving once.** Tapping save twice, or losing internet while saving and trying again, gives exactly one plan. If saving fails, the app says so and keeps everything.
 - [x] **S2.10 Names.** Saving asks for the organizer's own name and a title. Two people called "Ana", " ana" or "ANA" must get different names first. The app says which name repeats. The backend refuses it too.
 - [x] **S2.11 A place that closes.** A closed place no longer appears in an open plan. If it is in a final outing, the outing stays and says the place may have closed.
 - [x] **S2.12 Deleting plans.** The organizer can delete a plan after one confirmation. Its names, areas and declined places are gone. A plan also ends 30 days after its last change, or after the organizer last chose to keep it, not on day 29, and it shows that date. From then on nobody can open it, even if the daily clean-up is late.

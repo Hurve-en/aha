@@ -2,7 +2,7 @@
 
 AHA helps a group quickly agree on where to go by suggesting up to 5 outings in Cebu that fit everyone's distance, budget and interests.
 
-> **Status:** in development, not released. Suggestions, the travel time evidence and the map work on an iPhone, running from our Mac. Accounts, saved plans and the friends' response page are not built yet.
+> **Status:** in development, not released. Suggestions, the travel time evidence, the map with route lines, accounts and saved plans work on an iPhone simulator on our Mac. Accounts and saved plans are not online yet. The friends' response page is not built.
 
 ## The problem
 
