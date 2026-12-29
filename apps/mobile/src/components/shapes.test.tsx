@@ -5,7 +5,7 @@ import { render, screen } from '@testing-library/react-native';
 import shapes from '../../../../design/shapes.barkada.json';
 import { MAX_PEOPLE } from '../plan';
 import { color } from '../theme';
-import { CATEGORIES, Face, KindPicture, type FaceProps } from './index';
+import { CATEGORIES, Face, KindPicture, type FaceProps, type KindPictureProps } from './index';
 
 const drawing = () => JSON.stringify(screen.toJSON());
 
@@ -38,7 +38,7 @@ test.each<[FaceProps['on'], string, string]>([
   expect(fills(screen.toJSON())).toEqual([face, features, features]);
 });
 
-test.each(Object.keys(CATEGORIES) as CategoryId[])('draws every part of the %s picture', async (kind) => {
+test.each<KindPictureProps['kind']>([...(Object.keys(CATEGORIES) as CategoryId[]), 'anything'])('draws every part of the %s picture', async (kind) => {
   await render(<KindPicture kind={kind} size={40} />);
 
   const parts = shapes.kinds[kind].svg.match(/<(path|rect|circle)/g) ?? [];
