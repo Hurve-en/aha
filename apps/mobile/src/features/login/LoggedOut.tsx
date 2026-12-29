@@ -10,7 +10,7 @@ export function LoggedOut() {
   return (
     <MessageScreen
       title="You're logged out"
-      body="Log in again to open your saved plans. They are still saved."
+      body="Log in to open your saved plans."
       onBack={goBack}
       buttons={[{ label: 'Log in', onPress: () => router.push('/login') }]}
     />

@@ -12,15 +12,20 @@ type FormScreenProps = {
   children: ReactNode;
   /** The main button. It stays above the keyboard. */
   footer?: ReactNode;
+  /** What the message at the top is about. Each new one scrolls the form to the top, so the message is seen. */
+  topMessageFor?: object | null;
 };
 
 /** AHA's own forms: a title on lilac, then a white sheet with the fields. */
-export function FormScreen({ title, intro, children, footer }: FormScreenProps) {
+export function FormScreen({ title, intro, children, footer, topMessageFor }: FormScreenProps) {
   const goBack = useGoBack();
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const content = useRef<ComponentRef<typeof View>>(null);
   useFieldInView(scroll, content);
+  useEffect(() => {
+    if (topMessageFor) scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [topMessageFor]);
 
   return (
     // The keyboard covers the home indicator, so the footer's space for it can go behind the keys.

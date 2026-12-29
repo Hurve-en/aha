@@ -234,7 +234,7 @@ test('no answer in 10 seconds is about the internet too', async () => {
   expect(screen.getByText('They are still saved. Check your internet, then try again.')).toBeOnTheScreen();
 });
 
-const LOGGED_OUT = 'Log in again to open your saved plans. They are still saved.';
+const LOGGED_OUT = 'Log in to open your saved plans.';
 
 test('logged out, "Log in" opens the login, and coming back loads the plans once', async () => {
   mockItems.clear();

@@ -92,6 +92,7 @@ export function SaveScreen() {
   return (
     <FormScreen
       title="Save this plan"
+      topMessageFor={repeated.length > 0 ? problem : saveError}
       footer={
         <>
           <Text variant="support" color="inkMuted" style={styles.centred}>
@@ -134,7 +135,7 @@ export function SaveScreen() {
           onChangeText={change((name) => plan.rename(id, name))}
           error={errorOf(id)}
           isOutlinedAsWrong={isRepeated(id)}
-          autoFocus={problem?.field === 'name' && problem.travellerId === id}
+          autoFocus={Boolean(errorOf(id))}
           disabled={isBusy}
         />
       ))}
@@ -149,7 +150,7 @@ function repeatedText(people: Traveller[], nameOf: (person: Traveller) => string
   const [name = ''] = people.map((person) => nameOf(person).trim());
   const count = people.length === 2 ? 'Two' : String(people.length);
   const who = people.some(({ id }) => id === ORGANIZER_ID) ? 'people' : 'friends';
-  return { title: `${count} ${who} are called ${name}`, body: `Give one a different name, such as ${name} R.` };
+  return { title: `${count} ${who} are called ${name}`, body: `Each needs a different name, such as ${name} R.` };
 }
 
 /** From the account's newest plan, so the phone doesn't have to keep a name. Without an answer, the field stays empty. */
