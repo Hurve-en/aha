@@ -659,7 +659,7 @@ Supabase Auth also takes extra data from anyone who asks for a code, and puts it
 
 ## Slice 3: the friend link and answers
 
-**Not built yet.** This is the contract. The tasks and the tests (T1 to T47) are in [docs/slice-3-plan.md](docs/slice-3-plan.md).
+**State:** the database part is built and tested locally: `20261230120000_share_links.sql` and `20261230130000_friend_link.sql`. Nothing of slice 3 is online. This section is the contract for the app and the page too. The tasks and the tests (T1 to T47) are in [docs/slice-3-plan.md](docs/slice-3-plan.md).
 
 **The hard rule:** the friend's page never receives areas, travel times (also between stops), ferry marks, route lines, the fair order or other people's answers. Hiding them on the page is not enough.
 
