@@ -34,5 +34,6 @@ export { Strip, type StripProps } from './Strip';
 export { Tag, type TagProps } from './Tag';
 export { Text, type TextProps } from './Text';
 export { TextField, type TextFieldProps } from './TextField';
+export { useNow } from './useNow';
 export { usePhoneLayout } from './usePhoneLayout';
 export { useReduceMotion } from './useReduceMotion';

@@ -1,11 +1,11 @@
 import type { PlanSummary } from '@aha/api';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { failureText, useRequest, type ApiFailure, type RequestState } from '../../api';
-import { Header, IconButton, MessageScreen, Screen, Strip, Text, type IconButtonProps } from '../../components';
+import { Header, IconButton, MessageScreen, Screen, Strip, Text, useNow, type IconButtonProps } from '../../components';
 import { listPlans } from '../../savedPlans';
 import { useSession } from '../../session';
 import { color, radius, space } from '../../theme';
@@ -139,16 +139,6 @@ function PlanRows({ plans }: { plans: PlanSummary[] }) {
   const router = useRouter();
   const now = useNow();
   return plans.map((plan) => <PlanRow key={plan.id} plan={plan} now={now} onPress={() => router.navigate(`/plan/${plan.id}`)} />);
-}
-
-/** Keeps the days left right while the list stays open, also past midnight. */
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
 }
 
 function LoadingRows() {
