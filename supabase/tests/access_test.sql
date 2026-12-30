@@ -45,7 +45,7 @@ select is_empty(format($$select proname from pg_proc
   where pronamespace = 'private'::regnamespace and has_function_privilege(%L, oid, 'execute')$$, role), role || ' cannot run any private function')
 from unnest(array['anon', 'authenticated']) as role;
 select set_eq($$select proname from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute')$$,
-  array['list_categories', 'route_lines', 'suggest_outings']::name[], 'anon can run only these functions');
+  array['delete_friend_data', 'get_shared_plan', 'list_categories', 'respond', 'route_lines', 'suggest_outings']::name[], 'anon can run only these functions');
 
 set local role anon;
 

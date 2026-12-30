@@ -49,7 +49,7 @@ States: todo, doing, checking, done, blocked. A task stops after 3 failed tries.
 | F1 | Foundation: project setup, shared API types, and GitHub Actions running types, lint and tests on every pull request | DevOps | `build/skeleton` | done | 1 |
 | S1 | Slice 1: top 3. Split into the tasks below | Backend, Mobile | - | done | 1 |
 | S2 | Slice 2: accounts and saved plans. Split into the tasks below | Backend, Mobile | `build/s2` | done | 1 |
-| S3 | Slice 3: friend link and response page. Tasks in `docs/slice-3-plan.md`. Done: F1 (contract), F3 (database 1, not online). Next in the database: F6 | Backend, Web | - | doing | 0 |
+| S3 | Slice 3: friend link and response page. Tasks in `docs/slice-3-plan.md`. Done: F1 (contract), F3 and F6 (all of the database, not online) | Backend, Web | - | doing | 0 |
 | S4 | Slice 4: ratings and trending | Backend, Mobile | - | todo | 0 |
 | S5 | Slice 5: website | Web | - | todo | 0 |
 
